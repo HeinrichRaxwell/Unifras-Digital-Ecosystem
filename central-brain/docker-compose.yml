@@ -1,0 +1,41 @@
+services:
+  # -------------------------------------------------------------------
+  # 1. DATABASE MYSQL 8.0 (Master Database untuk db_users, db_ppob, db_news)
+  # -------------------------------------------------------------------
+  mysql:
+    image: mysql:8.0
+    container_name: unifras-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword123
+      MYSQL_DATABASE: db_users
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/migrations:/docker-entrypoint-initdb.d
+    networks:
+      - unifras-network
+
+  # -------------------------------------------------------------------
+  # 2. REDIS 7.0 (In-Memory Database untuk SSO Sessions & BullMQ Queue)
+  # -------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: unifras-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel notice
+    volumes:
+      - redis_data:/data
+    networks:
+      - unifras-network
+
+volumes:
+  mysql_data:
+  redis_data:
+
+networks:
+  unifras-network:
+    driver: bridge
