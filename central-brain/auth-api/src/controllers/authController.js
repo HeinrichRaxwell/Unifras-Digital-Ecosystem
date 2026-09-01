@@ -259,7 +259,7 @@ exports.creditWallet = async (req, res) => {
 
     // 1. CEK IDEMPOTENCY: Apakah referenceId ini sudah pernah di-refund?
     const [existing] = await connection.query(
-      'SELECT id FROM wallet_transactions WHERE reference_id = ? AND type = "REFUND"',
+      "SELECT id FROM wallet_transactions WHERE reference_id = ? AND type = 'REFUND'",
       [referenceId]
     );
 

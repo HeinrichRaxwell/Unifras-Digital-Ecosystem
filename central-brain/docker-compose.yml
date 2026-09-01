@@ -1,6 +1,75 @@
 services:
   # -------------------------------------------------------------------
-  # 1. DATABASE MYSQL 8.0 (Master Database untuk db_users, db_ppob, db_news)
+  # 1. POSTGRES 16 (DATABASE UTAMA — keputusan founder, mengganti MySQL)
+  #
+  #    Satu database `unifras`, empat schema: users, ppob, news, saas_app1.
+  #    Alasan satu database: kode melakukan query lintas-domain
+  #    (`SELECT email FROM db_users.users` dipanggil dari pool ppob).
+  #    Di Postgres, lintas DATABASE mustahil tanpa FDW — lintas SCHEMA gratis.
+  #
+  #    KEAMANAN: port hanya di-bind ke 127.0.0.1, TIDAK ke 0.0.0.0.
+  #    Akses dari luar (DBeaver di laptop -> VPS) lewat SSH tunnel, bukan
+  #    port 5432 terbuka ke internet. Lihat database/pg/AKSES-REMOTE.md
+  # -------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: unifras-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: unifras_owner
+      POSTGRES_PASSWORD: ${PG_OWNER_PASSWORD:?PG_OWNER_PASSWORD wajib diisi di central-brain/.env}
+      POSTGRES_DB: unifras
+      # Kolasi & timezone Indonesia sejak inisialisasi cluster
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+      TZ: Asia/Jakarta
+      PGTZ: Asia/Jakarta
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - unifras-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U unifras_owner -d unifras"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # -------------------------------------------------------------------
+  # 2. pgAdmin 4 (GUI maintenance database — pengganti phpMyAdmin)
+  #
+  #    Ini yang diminta founder: "library kaya phpMyAdmin buat maintenance".
+  #    Berbasis web, khusus Postgres, rasanya paling dekat ke phpMyAdmin.
+  #    DBeaver desktop tetap bisa dipakai berdampingan lewat SSH tunnel.
+  #
+  #    Port 5050 juga di-bind ke 127.0.0.1 — panel admin database TIDAK
+  #    boleh terekspos ke internet, bahkan dengan kata sandi.
+  # -------------------------------------------------------------------
+  pgadmin:
+    image: dpage/pgadmin4:8.12
+    container_name: unifras-pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@unifras.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?PGADMIN_PASSWORD wajib diisi di central-brain/.env}
+      PGADMIN_CONFIG_SERVER_MODE: "True"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_LISTEN_PORT: 80
+    ports:
+      - "127.0.0.1:5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./database/pg/pgadmin-servers.json:/pgadmin4/servers.json:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - unifras-network
+
+  # -------------------------------------------------------------------
+  # 3. DATABASE MYSQL 8.0 (LEGACY — hanya untuk membaca data lama
+  #    saat migrasi. Tidak dipakai aplikasi lagi setelah pindah selesai.)
   # -------------------------------------------------------------------
   mysql:
     image: mysql:8.0
@@ -18,7 +87,7 @@ services:
       - unifras-network
 
   # -------------------------------------------------------------------
-  # 2. REDIS 7.0 (In-Memory Database untuk SSO Sessions & BullMQ Queue)
+  # 4. REDIS 7.0 (In-Memory Database untuk SSO Sessions & BullMQ Queue)
   # -------------------------------------------------------------------
   redis:
     image: redis:7-alpine
@@ -33,6 +102,8 @@ services:
       - unifras-network
 
 volumes:
+  postgres_data:
+  pgadmin_data:
   mysql_data:
   redis_data:
 

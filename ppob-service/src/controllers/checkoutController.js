@@ -19,7 +19,7 @@ exports.checkout = async (req, res) => {
   try {
     // 1. Ambil detail produk dari db_ppob.products
     const [products] = await db.query(
-      'SELECT * FROM products WHERE product_code = ? AND status = "active"',
+      "SELECT * FROM products WHERE product_code = ? AND status = 'active'",
       [product_code]
     );
 

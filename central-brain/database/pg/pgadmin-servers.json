@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "UNIFRAS Postgres",
+      "Group": "UNIFRAS",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "unifras",
+      "Username": "unifras_owner",
+      "SSLMode": "prefer",
+      "Comment": "Database utama UNIFRAS. Schema: users, ppob, news, saas_app1. Kata sandi tidak disimpan di berkas ini — pgAdmin akan menanyakannya saat koneksi pertama."
+    }
+  }
+}

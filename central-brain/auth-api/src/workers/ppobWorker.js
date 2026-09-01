@@ -1,9 +1,10 @@
 const { Worker, Queue } = require('bullmq');
-const mysql = require('mysql2/promise');
 const axios = require('axios');
 const path = require('path');
 const DigiflazzService = require(path.resolve(__dirname, '../../../../ppob-service/src/services/DigiflazzService'));
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') });
+
+const { buatPool } = require('../../../database/pg-adapter');
 
 const redisConnection = {
   host: process.env.REDIS_HOST || '127.0.0.1',
@@ -13,15 +14,9 @@ const redisConnection = {
 const AUTH_API_URL = process.env.AUTH_API_URL || 'http://127.0.0.1:4000';
 const INTERNAL_SERVICE_SECRET = process.env.INTERNAL_SERVICE_SECRET || 'unifras_internal_secret_key_2026';
 
-const dbPpobPool = mysql.createPool({
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: parseInt(process.env.DB_PORT || '3306'),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASS || 'rootpassword123',
-  database: 'db_ppob',
-  waitForConnections: true,
-  connectionLimit: 10
-});
+/* Dulu mysql2 ke database `db_ppob`. Kini adapter Postgres ke schema `ppob`.
+   search_path juga memuat `users`, jadi query `users.users` tetap sah. */
+const dbPpobPool = buatPool({ schema: 'ppob', label: 'ppobWorker (schema ppob)' });
 
 // Queue Producer Export
 const ppobQueue = new Queue('ppob-process', { connection: redisConnection });
@@ -70,7 +65,7 @@ async function inquirePendingTransactions() {
     const [rows] = await dbPpobPool.query(
       `SELECT * FROM transactions 
        WHERE payment_status = 'PAID' AND ppob_status = 'PENDING'
-       AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+       AND created_at >= NOW() - INTERVAL '24 hours'
        LIMIT 20`
     );
 
@@ -157,7 +152,7 @@ async function inquirePendingTransactions() {
 
 
             await dbPpobPool.query(
-              'UPDATE transactions SET refund_status = "SUCCESS" WHERE id = ?',
+              "UPDATE transactions SET refund_status = 'SUCCESS' WHERE id = ?",
               [trx.id]
             );
 
@@ -165,7 +160,7 @@ async function inquirePendingTransactions() {
 
           } catch (rErr) {
             await dbPpobPool.query(
-              'UPDATE transactions SET refund_status = "FAILED" WHERE id = ?',
+              "UPDATE transactions SET refund_status = 'FAILED' WHERE id = ?",
               [trx.id]
             );
             console.error(`[ppobWorker Polling] ❌ Auto-Refund Failed untuk Ref ${trx.reference_id}:`, rErr.message);
@@ -176,7 +171,7 @@ async function inquirePendingTransactions() {
         if (finalPpobStatus === 'SUCCESS') {
           try {
             const { emailQueue } = require('./emailWorker');
-            const [userRows] = await dbPpobPool.query('SELECT email FROM db_users.users WHERE id = ?', [trx.user_id]);
+            const [userRows] = await dbPpobPool.query('SELECT email FROM users.users WHERE id = ?', [trx.user_id]);
             const userEmail = (userRows.length > 0 && userRows[0].email) ? userRows[0].email : null;
 
             if (userEmail) {

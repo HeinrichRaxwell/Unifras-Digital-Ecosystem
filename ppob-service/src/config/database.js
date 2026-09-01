@@ -1,27 +1,25 @@
-const mysql = require('mysql2/promise');
-require('dotenv').config();
+/**
+ * Koneksi database ppob-service — Postgres, schema `ppob`.
+ *
+ * Dulu: mysql2/promise ke database `db_ppob`.
+ * Kini: adapter pg dengan antarmuka mysql2 yang sama.
+ *
+ * search_path diset ke `ppob, users, ...` sehingga:
+ *   - `FROM transactions`      -> ppob.transactions   (nama telanjang)
+ *   - `FROM users.users`       -> tetap sah            (lintas domain)
+ * Ini pengganti langsung untuk `db_users.users` gaya MySQL.
+ */
 
-// Connection pool MySQL 8.0 terisolasi untuk db_ppob
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: process.env.DB_PORT || 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASS || 'rootpassword123',
-  database: process.env.DB_PPOB_NAME || 'db_ppob',
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', 'central-brain', '.env') });
+require('dotenv').config(); // .env lokal ppob-service, kalau ada, menimpa
 
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+const { buatPool } = require('../../../central-brain/database/pg-adapter');
+
+const pool = buatPool({ schema: 'ppob', label: 'ppob-service (schema ppob)' });
+
+pool.uji().catch((err) => {
+  console.error('❌ ppob-service gagal terhubung ke Postgres:', err.message);
 });
-
-// Test koneksi saat startup
-pool.getConnection()
-  .then(connection => {
-    console.log('✅ PPOB Service terhubung ke MySQL (db_ppob) di port 3306');
-    connection.release();
-  })
-  .catch(err => {
-    console.error('❌ Gagal terhubung ke MySQL db_ppob:', err.message);
-  });
 
 module.exports = pool;

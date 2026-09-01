@@ -1,23 +1,19 @@
 const { Worker, Queue } = require('bullmq');
 const axios = require('axios');
-const mysql = require('mysql2/promise');
+const path = require('path');
 const { v4: uuidv4 } = require('uuid');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') });
+
+const { buatPool } = require('../../../database/pg-adapter');
 
 const redisConnection = {
   host: process.env.REDIS_HOST || '127.0.0.1',
   port: parseInt(process.env.REDIS_PORT || '6379')
 };
 
-const dbPool = mysql.createPool({
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: parseInt(process.env.DB_PORT || '3306'),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASS || 'rootpassword123',
-  database: 'db_users',
-  waitForConnections: true,
-  connectionLimit: 10
-});
+/* Dulu mysql2 ke database `db_users`. Kini adapter Postgres ke schema `users`;
+   antarmukanya identik jadi seluruh query di bawah tak berubah. */
+const dbPool = buatPool({ schema: 'users', label: 'emailWorker (schema users)' });
 
 // Queue Producer Export
 const emailQueue = new Queue('email-notification', { connection: redisConnection });
@@ -173,7 +169,7 @@ const emailWorker = new Worker('email-notification', async (job) => {
     // Update Outbox -> PENDING / FAILED for retry
     await dbPool.query(
       `UPDATE email_deliveries 
-       SET status = IF(attempt_count >= 3, 'FAILED', 'PENDING'), last_error = ? 
+       SET status = CASE WHEN attempt_count >= 3 THEN 'FAILED' ELSE 'PENDING' END, last_error = ? 
        WHERE reference_id = ?`,
       [errorMsg, referenceId]
     );

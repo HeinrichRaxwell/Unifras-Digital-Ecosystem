@@ -57,7 +57,7 @@ exports.handleMidtransWebhook = async (req, res) => {
     if (transactionStatus === 'settlement' || transactionStatus === 'capture') {
       // Update Payment Status -> PAID
       await connection.query(
-        'UPDATE transactions SET payment_status = "PAID" WHERE id = ?',
+        "UPDATE transactions SET payment_status = 'PAID' WHERE id = ?",
         [trx.id]
       );
 
@@ -122,7 +122,7 @@ exports.handleMidtransWebhook = async (req, res) => {
       // 5. Pemicu Queue Email Struk Transaksi ke User (Secara Dinamis Dari Database db_users)
       try {
         const [userRows] = await db.query(
-          'SELECT email FROM db_users.users WHERE id = ?',
+          'SELECT email FROM users.users WHERE id = ?',
           [trx.user_id]
         );
 
@@ -153,7 +153,7 @@ exports.handleMidtransWebhook = async (req, res) => {
 
     } else if (transactionStatus === 'expire' || transactionStatus === 'cancel') {
       await connection.query(
-        'UPDATE transactions SET payment_status = "EXPIRED" WHERE id = ?',
+        "UPDATE transactions SET payment_status = 'EXPIRED' WHERE id = ?",
         [trx.id]
       );
       await connection.commit();
@@ -162,7 +162,7 @@ exports.handleMidtransWebhook = async (req, res) => {
 
     } else if (transactionStatus === 'deny') {
       await connection.query(
-        'UPDATE transactions SET payment_status = "FAILED" WHERE id = ?',
+        "UPDATE transactions SET payment_status = 'FAILED' WHERE id = ?",
         [trx.id]
       );
       await connection.commit();
@@ -271,7 +271,7 @@ exports.handleDigiflazzWebhook = async (req, res) => {
     if (ppobStatus === 'SUCCESS') {
       try {
         const [userRows] = await db.query(
-          'SELECT email FROM db_users.users WHERE id = ?',
+          'SELECT email FROM users.users WHERE id = ?',
           [trx.user_id]
         );
         const userEmail = (userRows.length > 0 && userRows[0].email) ? userRows[0].email : null;

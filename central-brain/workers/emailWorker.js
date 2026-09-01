@@ -1,7 +1,11 @@
 const { Worker, Queue } = require('bullmq');
 const axios = require('axios');
-const mysql = require('mysql2/promise');
 require('dotenv').config({ path: '../auth-api/.env' });
+
+/* CATATAN: berkas ini versi LAMA emailWorker (idempotency in-memory Set) dan
+   hanya dipakai scratch_test_bullmq.js. Versi produksi yang dipakai auth-api
+   adalah auth-api/src/workers/emailWorker.js (outbox persisten di Postgres).
+   Impor mysql2 dihapus karena tak pernah dipakai di berkas ini. */
 
 const redisConnection = {
   host: process.env.REDIS_HOST || '127.0.0.1',

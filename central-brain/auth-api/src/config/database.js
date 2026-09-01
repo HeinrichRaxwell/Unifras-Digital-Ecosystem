@@ -1,26 +1,24 @@
-const mysql = require('mysql2/promise');
-require('dotenv').config();
+/**
+ * Koneksi database auth-api (Central Brain) — Postgres, schema `users`.
+ *
+ * Dulu: mysql2/promise ke database `db_users`.
+ * Kini: adapter pg dengan antarmuka mysql2 yang sama, jadi seluruh pemanggil
+ *       (`const [rows] = await pool.query('... ?', [x])`) tidak berubah.
+ *
+ * Lihat central-brain/database/pg-adapter.js untuk detail penerjemahan.
+ */
 
-// Connection pool MySQL 8.0 terisolasi untuk db_users
-const pool = mysql.createPool({
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: process.env.DB_PORT || 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASS || 'rootpassword123',
-  database: process.env.DB_NAME || 'db_users',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '..', '.env') });
+
+const { buatPool } = require('../../../database/pg-adapter');
+
+const pool = buatPool({ schema: 'users', label: 'auth-api (schema users)' });
+
+/* Uji koneksi saat start — gagal cepat lebih baik daripada galat misterius
+   di permintaan pertama pengguna. */
+pool.uji().catch((err) => {
+  console.error('❌ auth-api gagal terhubung ke Postgres:', err.message);
 });
-
-// Test koneksi saat startup
-pool.getConnection()
-  .then(connection => {
-    console.log('✅ Central Brain Auth API terhubung ke MySQL (db_users) di port 3306');
-    connection.release();
-  })
-  .catch(err => {
-    console.error('❌ Gagal terhubung ke MySQL db_users:', err.message);
-  });
 
 module.exports = pool;

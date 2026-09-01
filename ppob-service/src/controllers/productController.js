@@ -9,7 +9,7 @@ exports.getAllProducts = async (req, res) => {
   const { category, brand } = req.query;
 
   try {
-    let query = 'SELECT * FROM products WHERE status = "active"';
+    let query = "SELECT * FROM products WHERE status = 'active'";
     const params = [];
 
     if (category) {
@@ -76,11 +76,11 @@ exports.syncProducts = async (req, res) => {
       await db.query(
         `INSERT INTO products (product_code, product_name, category, brand, cost_price, selling_price, status)
          VALUES (?, ?, ?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE
-         product_name = VALUES(product_name),
-         cost_price = VALUES(cost_price),
-         selling_price = VALUES(selling_price),
-         status = VALUES(status)`,
+         ON CONFLICT (product_code) DO UPDATE SET
+         product_name  = EXCLUDED.product_name,
+         cost_price    = EXCLUDED.cost_price,
+         selling_price = EXCLUDED.selling_price,
+         status        = EXCLUDED.status`,
         [productCode, productName, category, brand, costPrice, sellingPrice, status]
       );
 
