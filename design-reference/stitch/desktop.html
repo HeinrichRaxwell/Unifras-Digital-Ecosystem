@@ -1,0 +1,574 @@
+<!DOCTYPE html><html class="dark" lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>UNIFRAS - Ekosistem Digital</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#2c363f",
+                        "primary-container": "#2792ff",
+                        "inverse-primary": "#005faf",
+                        "outline-variant": "#404753",
+                        "surface-container": "#172129",
+                        "primary-fixed": "#d4e3ff",
+                        "surface": "#0a141d",
+                        "on-primary-fixed": "#001c3a",
+                        "background": "#0a141d",
+                        "on-error": "#690005",
+                        "on-secondary": "#402d00",
+                        "on-tertiary": "#292f48",
+                        "surface-tint": "#a5c8ff",
+                        "surface-bright": "#313a44",
+                        "primary-fixed-dim": "#a5c8ff",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary-container": "#6d5000",
+                        "secondary": "#ffe2ab",
+                        "on-tertiary-container": "#222941",
+                        "tertiary-container": "#898fad",
+                        "tertiary": "#bfc5e4",
+                        "tertiary-fixed": "#dce1ff",
+                        "on-primary-container": "#002a53",
+                        "surface-dim": "#0a141d",
+                        "on-secondary-fixed-variant": "#5c4300",
+                        "inverse-on-surface": "#28313b",
+                        "surface-container-high": "#212b34",
+                        "primary": "#a5c8ff",
+                        "inverse-surface": "#dae3f0",
+                        "outline": "#8a919f",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#261a00",
+                        "tertiary-fixed-dim": "#bfc5e4",
+                        "secondary-container": "#ffbf00",
+                        "surface-container-lowest": "#060f17",
+                        "secondary-fixed": "#ffdfa0",
+                        "secondary-fixed-dim": "#fbbc00",
+                        "surface-container-low": "#131d25",
+                        "on-background": "#dae3f0",
+                        "on-surface": "#dae3f0",
+                        "surface-container-highest": "#2c363f",
+                        "on-primary": "#00315f",
+                        "on-tertiary-fixed-variant": "#3f465f",
+                        "on-surface-variant": "#c0c7d6",
+                        "on-tertiary-fixed": "#141a32",
+                        "on-primary-fixed-variant": "#004786",
+                        "error": "#ffb4ab"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "gutter": "24px",
+                        "container-max": "1280px",
+                        "unit": "8px",
+                        "margin-desktop": "48px"
+                    },
+                    "fontFamily": {
+                        "label-sm": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "title-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-xl": ["Inter"],
+                        "label-md": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "title-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-xl": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #0A1128;
+            color: #dae3f0;
+        }
+        .bg-level-1 {
+            background-color: #15203B;
+            border: 1px solid #1E293B;
+        }
+        .bg-level-2 {
+            background-color: #1E293B;
+        }
+        .btn-primary {
+            background-color: #1E90FF;
+            color: #ffffff;
+            border-radius: 12px;
+        }
+        .btn-impact {
+            background-color: #FFBF00;
+            color: #0A1128;
+            border-radius: 12px;
+        }
+        .btn-ghost {
+            background-color: transparent;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 12px;
+        }
+        .input-dark {
+            background-color: #070D1F;
+            border: 1px solid #1E293B;
+            border-radius: 8px;
+        }
+        .input-dark:focus {
+            border-color: #1E90FF;
+            border-width: 2px;
+            outline: none;
+        }
+        .soft-shadow {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        .card-hover:hover {
+            border-color: #404753;
+            box-shadow: inset 0 0 0 2px rgba(30, 144, 255, 0.1);
+        }
+        .parallax-bg {
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body class="font-body-md antialiased overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- 1. Header (TopNavBar) -->
+<nav class="bg-surface dark:bg-surface border-b border-outline-variant docked full-width top-0 sticky shadow-sm z-50">
+<div class="flex justify-between items-center w-full px-margin-desktop max-w-container-max mx-auto h-20">
+<div class="flex items-center gap-8">
+<a class="font-headline-lg text-headline-lg font-black text-primary dark:text-primary tracking-tighter" href="#">UNIFRAS</a>
+<div class="hidden md:flex gap-6 items-center">
+<a class="text-primary font-bold border-b-2 border-primary pb-1" href="#">Ecosystem</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">PPOB</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">News</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Market</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Business Solutions</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200" href="#">Contact</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-200 px-4 py-2" href="#">Masuk</a>
+<a class="btn-primary px-6 py-2.5 font-label-md font-semibold hover:opacity-90 transition-opacity" href="#">Hubungi Tim Kami</a>
+</div>
+</div>
+</nav>
+<!-- 2. Hero Section -->
+<section class="relative pt-24 pb-32 px-margin-desktop overflow-hidden parallax-bg" style="background-image: radial-gradient(circle at 50% 50%, rgba(30, 144, 255, 0.05) 0%, transparent 70%);">
+<div class="absolute inset-0 opacity-20 pointer-events-none">
+<div class="absolute top-0 right-0 w-[800px] h-[800px] bg-primary-container rounded-full mix-blend-screen filter blur-[100px] opacity-20 animate-pulse"></div>
+</div>
+<div class="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+<div class="flex flex-col gap-6">
+<h1 class="font-headline-xl text-headline-xl text-on-surface leading-tight">
+                    Satu Ekosistem Digital untuk <span class="text-primary-container">Transaksi Harian, Informasi</span>, dan Solusi Bisnis
+                </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
+                    UNIFRAS menyatukan layanan pembayaran digital, portal berita yang berorientasi data, serta rangkaian solusi berlangganan untuk pelaku usaha dalam satu ekosistem yang terintegrasi dan aman.
+                </p>
+<ul class="flex flex-col gap-3 mt-2 text-on-surface-variant font-body-md">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container">check_circle</span>
+                        Transaksi harian dalam hitungan detik
+                    </li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container">check_circle</span>
+                        Akses berita dan insight yang relevan
+                    </li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-container">check_circle</span>
+                        Alat pengelolaan usaha yang siap tumbuh bersama Anda
+                    </li>
+</ul>
+<div class="flex flex-wrap gap-4 mt-6">
+<a class="btn-primary px-8 py-3 font-title-md shadow-lg shadow-primary-container/20 hover:-translate-y-0.5 transition-transform" href="#">Jelajahi Ekosistem</a>
+</div>
+<p class="text-xs text-on-surface-variant mt-4 opacity-80">Terhubung dengan pembayaran digital Indonesia - Infrastruktur terenkripsi - Dirancang untuk kebutuhan pengguna dan pelaku usaha di seluruh Indonesia</p>
+</div>
+<div class="relative h-[500px] w-full rounded-2xl overflow-hidden bg-level-1 soft-shadow border border-outline-variant/30 flex items-center justify-center group">
+<img alt="" class="absolute inset-0 w-full h-full object-cover transition-all duration-700 opacity-90" src="https://lh3.googleusercontent.com/aida/AP1WRLvedVI1iXmnXW38hDjqiXeOeysquJgReeCUempoxmbZ9UPjSeFiA1_4DjqPSckcSgk9Zx-HRrDsgdRyVDDh6ycwfOhsk0D0i6Om0uiplfl1sDprr9zvEySQSEhOvCdqGLApcz3Pg9l2bgzQH72wGxeo2zRr3FQ_d8OuQTs0NpXw9TLeBnSPh4Y3u3al-AUTLPsgHT6HxE2J9rYIS_Vyq7H6yAVqSdViOnA6IowbLPnGX6FRxvV0fpXMTDo">
+<div class="absolute inset-0 bg-gradient-to-t from-[#0A1128] via-transparent to-transparent opacity-80"></div>
+</div>
+</div>
+</section>
+<!-- 3. Quick Links (Bento Grid Style) -->
+<section class="py-20 px-margin-desktop bg-surface-container-lowest border-y border-outline-variant/20">
+<div class="max-w-container-max mx-auto flex flex-col gap-8">
+<h2 class="font-headline-lg text-headline-lg text-on-surface text-center">Masuk ke Bagian yang Anda Butuhkan</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<div class="bg-level-1 p-6 rounded-xl border border-outline-variant/30 hover:border-primary/50 transition-colors group flex flex-col gap-4">
+<span class="material-symbols-outlined text-3xl text-primary-container" style="font-variation-settings: 'FILL' 1;">payments</span>
+<h3 class="font-title-md text-on-surface">PPOB &amp; Produk Digital</h3>
+<p class="font-body-sm text-on-surface-variant flex-grow">Isi pulsa, paket data, token listrik, bayar tagihan dengan mudah, cepat, dan aman.</p>
+<a class="text-primary font-medium hover:underline flex items-center gap-1 mt-auto" href="#">Masuk ke PPOB <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+<div class="bg-level-1 p-6 rounded-xl border border-outline-variant/30 hover:border-primary/50 transition-colors group flex flex-col gap-4">
+<span class="material-symbols-outlined text-3xl text-primary-container" style="font-variation-settings: 'FILL' 1;">article</span>
+<h3 class="font-title-md text-on-surface">Berita &amp; Artikel</h3>
+<p class="font-body-sm text-on-surface-variant flex-grow">Baca artikel terkini dengan widget transaksi langsung di dalam halaman bacaan.</p>
+<a class="text-primary font-medium hover:underline flex items-center gap-1 mt-auto" href="#">Buka Portal Berita <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+<div class="bg-level-1 p-6 rounded-xl border border-outline-variant/30 hover:border-primary/50 transition-colors group flex flex-col gap-4">
+<span class="material-symbols-outlined text-3xl text-primary-container" style="font-variation-settings: 'FILL' 1;">monitoring</span>
+<h3 class="font-title-md text-on-surface">Market &amp; Intelligence</h3>
+<p class="font-body-sm text-on-surface-variant flex-grow">Pantau pergerakan pasar, kurs mata uang, dan tren ekonomi dalam satu dashboard.</p>
+<a class="text-primary font-medium hover:underline flex items-center gap-1 mt-auto" href="#">Lihat Market &amp; Intelligence <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+<div class="bg-level-1 p-6 rounded-xl border border-outline-variant/30 hover:border-primary/50 transition-colors group flex flex-col gap-4">
+<span class="material-symbols-outlined text-3xl text-primary-container" style="font-variation-settings: 'FILL' 1;">business_center</span>
+<h3 class="font-title-md text-on-surface">Solusi Berlangganan</h3>
+<p class="font-body-sm text-on-surface-variant flex-grow">Akses alat pengelolaan usaha, laporan otomatis, dan fitur produktivitas bisnis.</p>
+<a class="text-primary font-medium hover:underline flex items-center gap-1 mt-auto" href="#">Lihat Solusi Bisnis <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Tentang UNIFRAS -->
+<section class="py-24 px-margin-desktop bg-surface relative">
+<div class="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+<div class="lg:col-span-7 flex flex-col gap-6">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Mengenal UNIFRAS</h2>
+<p class="font-body-md text-on-surface-variant">
+                    UNIFRAS berawal dari sebuah gagasan sederhana: bagaimana jika semua kebutuhan esensial digital dapat diakses dari satu titik yang sama? Kami menyadari bahwa pengguna internet modern sering kali harus berpindah-pindah platform untuk membayar tagihan, membaca berita, hingga memantau perkembangan ekonomi.
+                </p>
+<p class="font-body-md text-on-surface-variant">
+                    Berangkat dari permasalahan tersebut, kami membangun UNIFRAS bukan sekadar sebagai aplikasi, melainkan sebagai sebuah ekosistem. Ekosistem di mana setiap layanannya tidak hanya berdiri sendiri, namun dirancang untuk saling melengkapi dan memberikan nilai tambah yang berkelanjutan.
+                </p>
+<p class="font-body-md text-on-surface-variant">
+                    Lebih dari itu, kami merancang UNIFRAS dengan memikirkan para pelaku usaha. Solusi bisnis yang kami sediakan bukanlah tambahan sekilas, melainkan pilar yang kami bangun secara khusus untuk membantu mereka menjalankan dan menumbuhkan usaha di era digital.
+                </p>
+</div>
+<div class="lg:col-span-5 bg-level-1 p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-8">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary-container">target</span>
+</div>
+<div>
+<h4 class="font-title-md text-on-surface mb-1">Fokus pada kebutuhan nyata</h4>
+<p class="font-body-sm text-on-surface-variant">Membangun fitur berdasarkan masalah harian yang dihadapi pengguna dan pelaku bisnis.</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary-container">hub</span>
+</div>
+<div>
+<h4 class="font-title-md text-on-surface mb-1">Ekosistem yang saling menguatkan</h4>
+<p class="font-body-sm text-on-surface-variant">Integrasi layanan yang membuat pengalaman digital lebih efisien dan bermakna.</p>
+</div>
+</div>
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-primary-container/20 flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary-container">account_tree</span>
+</div>
+<div>
+<h4 class="font-title-md text-on-surface mb-1">Dibangun untuk jangka panjang</h4>
+<p class="font-body-sm text-on-surface-variant">Infrastruktur kuat yang disiapkan untuk mendukung pertumbuhan Anda di masa depan.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Mengapa Memilih UNIFRAS Section -->
+<section class="py-24 px-margin-desktop bg-surface-container-lowest border-y border-outline-variant/20">
+<div class="max-w-container-max mx-auto flex flex-col gap-16">
+<div class="text-center max-w-3xl mx-auto">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-6">Mengapa Memilih UNIFRAS</h2>
+<p class="font-body-lg text-on-surface-variant">Dirancang untuk keandalan dan kenyamanan Anda.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="bg-level-1 p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">integration_instructions</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">Terintegrasi</h3>
+<p class="font-body-sm text-on-surface-variant">Semua yang Anda butuhkan dalam satu ekosistem yang kohesif.</p>
+</div>
+<div class="bg-level-1 p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">security</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">Aman</h3>
+<p class="font-body-sm text-on-surface-variant">Infrastruktur keamanan tingkat tinggi untuk melindungi data Anda.</p>
+</div>
+<div class="bg-level-1 p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">support_agent</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">Dukungan</h3>
+<p class="font-body-sm text-on-surface-variant">Tim bantuan yang siap membantu Anda kapan saja.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Untuk Siapa UNIFRAS Dihadirkan Section -->
+<section class="py-24 px-margin-desktop bg-surface border-y border-outline-variant/20">
+<div class="max-w-container-max mx-auto flex flex-col gap-16">
+<div class="text-center max-w-3xl mx-auto">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-6">Untuk Siapa UNIFRAS Dihadirkan</h2>
+<p class="font-body-lg text-on-surface-variant">Ekosistem yang inklusif untuk berbagai kebutuhan.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="bg-surface p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">person</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">Pengguna Personal</h3>
+<p class="font-body-sm text-on-surface-variant">Untuk transaksi harian dan informasi yang akurat.</p>
+</div>
+<div class="bg-surface p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">store</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">Pelaku UMKM</h3>
+<p class="font-body-sm text-on-surface-variant">Alat pengelolaan usaha untuk mendukung pertumbuhan.</p>
+</div>
+<div class="bg-surface p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">domain</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">Perusahaan</h3>
+<p class="font-body-sm text-on-surface-variant">Solusi berlangganan untuk operasional bisnis yang lebih baik.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. Tiga Pilar Ekosistem -->
+<section class="py-24 px-margin-desktop bg-level-2 parallax-bg border-y border-outline-variant/20" style="background-image: linear-gradient(rgba(30, 41, 59, 0.95), rgba(30, 41, 59, 0.95)), url('https://www.transparenttextures.com/patterns/cubes.png');">
+<div class="max-w-container-max mx-auto flex flex-col gap-16">
+<div class="text-center max-w-3xl mx-auto">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-6">Tiga Pilar Ekosistem</h2>
+<p class="font-body-lg text-on-surface-variant">Landasan utama UNIFRAS yang terintegrasi secara mendalam untuk mendukung keseharian dan bisnis Anda.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="bg-surface p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow parallax-bg" style="background-position: 50% 10%;">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">account_balance_wallet</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">PPOB &amp; Pembayaran</h3>
+<p class="font-body-sm text-on-surface-variant">Platform transaksi digital yang andal untuk kebutuhan esensial Anda.</p>
+<ul class="flex flex-col gap-3 mt-2">
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Integrasi langsung dengan berbagai biller</li>
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Keamanan transaksi tingkat tinggi</li>
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Riwayat transaksi real-time</li>
+</ul>
+</div>
+<div class="bg-surface p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow parallax-bg" style="background-position: 50% 50%;">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">feed</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">Portal Berita</h3>
+<p class="font-body-sm text-on-surface-variant">Pusat informasi terkini yang terhubung langsung dengan fitur transaksional.</p>
+<ul class="flex flex-col gap-3 mt-2">
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Konten yang dikurasi secara profesional</li>
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Widget transaksi dalam artikel</li>
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Pengalaman membaca bebas gangguan</li>
+</ul>
+</div>
+<div class="bg-surface p-8 rounded-2xl border border-outline-variant/30 flex flex-col gap-6 soft-shadow parallax-bg" style="background-position: 50% 90%;">
+<div class="w-16 h-16 rounded-xl bg-primary-container/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-3xl text-primary-container">insights</span>
+</div>
+<h3 class="font-headline-md text-2xl font-bold text-on-surface">Market Intelligence</h3>
+<p class="font-body-sm text-on-surface-variant">Data pasar esensial yang disajikan dalam antarmuka yang bersih dan mudah dipahami.</p>
+<ul class="flex flex-col gap-3 mt-2">
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Pembaruan data instan</li>
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Indikator pasar utama</li>
+<li class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary-container text-sm">done</span> Dasbor informasi yang terpusat</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<!-- Market Monitoring Section (World Monitoring) -->
+<section class="py-24 px-margin-desktop bg-surface relative overflow-hidden parallax-bg" style="background-image: radial-gradient(circle at top left, rgba(30, 144, 255, 0.05) 0%, transparent 60%);">
+<div class="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="flex flex-col gap-6">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">World Intelligence Map</h2>
+<p class="font-body-lg text-on-surface-variant">Peta dunia interaktif yang menggabungkan lebih dari 35 lapisan data: gempa, kebakaran hutan, konflik bersenjata, jalur energi, penerbangan, pengungsi, hingga gangguan jaringan — semuanya dalam satu tampilan.</p>
+<ul class="flex flex-col gap-3 mt-4 text-on-surface-variant font-body-md"><li class="flex items-center gap-3"><span class="material-symbols-outlined text-primary-container">database</span> Data real-time dari sumber resmi dunia</li><li class="flex items-center gap-3"><span class="material-symbols-outlined text-primary-container">dashboard_customize</span> Panel modular yang dapat disesuaikan</li><li class="flex items-center gap-3"><span class="material-symbols-outlined text-primary-container">layers</span> Mode Free dan Pro dengan tingkat kedalaman berbeda</li></ul><div class="mt-8"><a href="#" class="btn-primary px-8 py-3 font-title-md inline-flex items-center gap-2 shadow-lg shadow-primary-container/20 hover:-translate-y-0.5 transition-transform">Buka UNIFRAS WorldMap <span class="material-symbols-outlined text-sm">open_in_new</span></a></div>
+</div>
+<div class="relative h-[400px] w-full rounded-2xl overflow-hidden bg-level-1 soft-shadow border border-outline-variant/30 flex items-center justify-center">
+<img alt="World Monitoring Dashboard" class="absolute inset-0 w-full h-full object-cover opacity-90" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg">
+</div>
+</div>
+</section>
+<!-- 6. Solusi Berlangganan -->
+<section class="py-24 px-margin-desktop bg-surface">
+<div class="max-w-container-max mx-auto flex flex-col gap-12">
+<div class="flex justify-between items-end border-b border-outline-variant/30 pb-6">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Solusi Berlangganan Bisnis</h2>
+<p class="font-body-lg text-on-surface-variant max-w-2xl">Layanan premium yang dirancang untuk mendukung operasional bisnis Anda dengan lebih efisien.</p>
+</div>
+<a class="hidden md:flex btn-ghost px-6 py-2 font-label-md items-center gap-2" href="#">Lihat Semua Fitur <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<div class="bg-level-1 rounded-2xl overflow-hidden border border-outline-variant/30 group card-hover transition-all">
+<div class="p-8 flex flex-col gap-4">
+<h3 class="font-title-md text-xl font-bold text-on-surface">Platform Pengelolaan Usaha Terpusat</h3>
+<p class="font-body-sm text-on-surface-variant">Kelola inventaris, keuangan, dan data pelanggan dalam satu dashboard terintegrasi.</p>
+</div>
+<div class="bg-surface-container-highest px-8 py-4 border-t border-outline-variant/20">
+<span class="text-sm font-medium text-primary-container">Mulai dari Rp X/bulan</span>
+</div>
+</div>
+<div class="bg-level-1 rounded-2xl overflow-hidden border border-outline-variant/30 group card-hover transition-all relative">
+<div class="absolute top-0 right-0 bg-secondary-container text-on-secondary-container text-xs font-bold px-3 py-1 rounded-bl-lg">Paling Diminati</div>
+<div class="p-8 flex flex-col gap-4">
+<h3 class="font-title-md text-xl font-bold text-on-surface">Laporan Terjadwal dan Otomatisasi Sederhana</h3>
+<p class="font-body-sm text-on-surface-variant">Terima laporan analitik langsung ke email Anda dan otomatisasi tugas berulang.</p>
+</div>
+<div class="bg-surface-container-highest px-8 py-4 border-t border-outline-variant/20">
+<span class="text-sm font-medium text-primary-container">Mulai dari Rp Y/bulan</span>
+</div>
+</div>
+<div class="bg-level-1 rounded-2xl overflow-hidden border border-outline-variant/30 group card-hover transition-all">
+<div class="p-8 flex flex-col gap-4">
+<h3 class="font-title-md text-xl font-bold text-on-surface">Program Khusus Mitra dan Agen</h3>
+<p class="font-body-sm text-on-surface-variant">Akses harga khusus, dukungan prioritas, dan materi promosi untuk agen PPOB aktif.</p>
+</div>
+<div class="bg-surface-container-highest px-8 py-4 border-t border-outline-variant/20">
+<span class="text-sm font-medium text-primary-container">Hubungi Kami</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. Cara Kerja (Flywheel) -->
+<section class="py-24 px-margin-desktop bg-surface-container-lowest border-y border-outline-variant/20 overflow-hidden">
+<div class="max-w-container-max mx-auto flex flex-col gap-16">
+<div class="text-center">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-4">Cara Memulai di UNIFRAS</h2>
+<p class="font-body-lg text-on-surface-variant">Perjalanan digital yang mulus dalam ekosistem terintegrasi.</p>
+</div>
+<div class="relative max-w-4xl mx-auto w-full">
+<div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-outline-variant/30 -translate-y-1/2 z-0"></div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-8 relative z-10">
+<div class="flex flex-col items-center text-center gap-4">
+<div class="w-16 h-16 rounded-full bg-level-2 border-4 border-surface flex items-center justify-center font-bold text-xl text-primary-container shadow-lg shadow-black/50">1</div>
+<h4 class="font-title-md text-on-surface">Mengenal UNIFRAS</h4>
+<p class="text-sm text-on-surface-variant">Buat akun gratis dan eksplorasi fitur dasar.</p>
+</div>
+<div class="flex flex-col items-center text-center gap-4">
+<div class="w-16 h-16 rounded-full bg-level-2 border-4 border-surface flex items-center justify-center font-bold text-xl text-primary-container shadow-lg shadow-black/50">2</div>
+<h4 class="font-title-md text-on-surface">Mulai Bertransaksi</h4>
+<p class="text-sm text-on-surface-variant">Lakukan isi ulang dan bayar tagihan dengan mudah.</p>
+</div>
+<div class="flex flex-col items-center text-center gap-4">
+<div class="w-16 h-16 rounded-full bg-level-2 border-4 border-surface flex items-center justify-center font-bold text-xl text-primary-container shadow-lg shadow-black/50">3</div>
+<h4 class="font-title-md text-on-surface">Akses Data Pasar</h4>
+<p class="text-sm text-on-surface-variant">Pantau berita dan tren untuk keputusan lebih baik.</p>
+</div>
+<div class="flex flex-col items-center text-center gap-4">
+<div class="w-16 h-16 rounded-full bg-level-2 border-4 border-surface flex items-center justify-center font-bold text-xl text-primary-container shadow-lg shadow-black/50">4</div>
+<h4 class="font-title-md text-on-surface">Aktivasi Solusi Berlangganan</h4>
+<p class="text-sm text-on-surface-variant">Tingkatkan efisiensi bisnis dengan alat khusus.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 8. Keamanan & Kepatuhan -->
+<section class="py-24 px-margin-desktop bg-surface">
+<div class="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div class="order-2 lg:order-1 grid grid-cols-1 sm:grid-cols-2 gap-6">
+<div class="bg-level-1 p-6 rounded-2xl border border-outline-variant/30 flex flex-col gap-3">
+<span class="material-symbols-outlined text-primary-container mb-2">lock</span>
+<h4 class="font-title-md text-on-surface">Akses terkontrol</h4>
+<p class="text-sm text-on-surface-variant">Autentikasi berlapis memastikan hanya Anda yang memiliki kendali penuh.</p>
+</div>
+<div class="bg-level-1 p-6 rounded-2xl border border-outline-variant/30 flex flex-col gap-3 mt-0 sm:mt-12">
+<span class="material-symbols-outlined text-primary-container mb-2">verified_user</span>
+<h4 class="font-title-md text-on-surface">Transaksi terlindungi</h4>
+<p class="text-sm text-on-surface-variant">Enkripsi standar industri untuk setiap perpindahan data.</p>
+</div>
+<div class="bg-level-1 p-6 rounded-2xl border border-outline-variant/30 flex flex-col gap-3">
+<span class="material-symbols-outlined text-primary-container mb-2">policy</span>
+<h4 class="font-title-md text-on-surface">Dokumentasi yang jelas</h4>
+<p class="text-sm text-on-surface-variant">Syarat, ketentuan, dan kebijakan privasi yang transparan.</p>
+</div>
+<div class="bg-level-1 p-6 rounded-2xl border border-outline-variant/30 flex flex-col justify-center items-center text-center border-dashed mt-0 sm:mt-12 bg-transparent hover:bg-surface-container-high transition-colors cursor-pointer">
+<span class="material-symbols-outlined text-on-surface-variant mb-2">read_more</span>
+<span class="text-sm font-medium text-on-surface">Baca Selengkapnya</span>
+</div>
+</div>
+<div class="order-1 lg:order-2 flex flex-col gap-6">
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Infrastruktur yang Mengutamakan Keamanan</h2>
+<p class="font-body-lg text-on-surface-variant">
+                    Kami memahami bahwa dalam ekosistem digital, kepercayaan adalah aset terpenting. UNIFRAS dibangun di atas fondasi keamanan yang tangguh, menerapkan standar enkripsi tinggi untuk melindungi setiap data dan transaksi Anda.
+                </p>
+<a class="text-primary font-bold hover:underline flex items-center gap-2 mt-4" href="#">Pelajari Kebijakan Keamanan Kami <span class="material-symbols-outlined text-sm">arrow_forward</span></a>
+</div>
+</div>
+</section>
+<!-- 9. Hub Section -->
+<section class="py-20 px-margin-desktop bg-surface-container-lowest border-t border-outline-variant/20">
+<div class="max-w-container-max mx-auto">
+<h3 class="font-title-md text-on-surface mb-8 text-center">Langsung Menuju Layanan</h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<a class="bg-level-1 py-4 px-6 rounded-lg border border-outline-variant/30 text-center hover:bg-primary-container hover:text-on-primary-container transition-colors font-medium text-sm text-on-surface" href="#">Mulai dari PPOB</a>
+<a class="bg-level-1 py-4 px-6 rounded-lg border border-outline-variant/30 text-center hover:bg-primary-container hover:text-on-primary-container transition-colors font-medium text-sm text-on-surface" href="#">Mulai dari Berita</a>
+<a class="bg-level-1 py-4 px-6 rounded-lg border border-outline-variant/30 text-center hover:bg-primary-container hover:text-on-primary-container transition-colors font-medium text-sm text-on-surface" href="#">Mulai dari Market</a>
+<a class="bg-level-1 py-4 px-6 rounded-lg border border-outline-variant/30 text-center hover:bg-primary-container hover:text-on-primary-container transition-colors font-medium text-sm text-on-surface" href="#">Mulai dari Solusi Bisnis</a>
+</div>
+</div>
+</section>
+<!-- 10. Final CTA -->
+<section class="py-32 px-margin-desktop relative overflow-hidden parallax-bg bg-level-2" style="background-image: radial-gradient(circle at bottom right, rgba(30, 144, 255, 0.1) 0%, transparent 50%);">
+<div class="max-w-3xl mx-auto text-center flex flex-col gap-8 relative z-10">
+<h2 class="font-headline-xl text-4xl md:text-5xl font-bold text-on-surface leading-tight">Bangun Ekosistem Digital Anda bersama UNIFRAS</h2>
+<p class="font-body-lg text-xl text-on-surface-variant">Satu akun, satu ekosistem, tiga pilar utama siap mendukung aktivitas digital harian dan pengelolaan bisnis Anda.</p>
+<div class="flex flex-wrap justify-center gap-4 mt-4">
+<a class="btn-primary px-10 py-4 font-title-md shadow-lg shadow-primary-container/20 hover:-translate-y-1 transition-transform" href="#">Mulai di UNIFRAS</a>
+<a class="btn-ghost px-10 py-4 font-title-md text-on-surface hover:bg-surface-container-high transition-colors" href="#">Hubungi Tim Kami</a>
+</div>
+<p class="text-sm text-on-surface-variant mt-2 opacity-80">Tanpa komitmen jangka panjang - Dapat disesuaikan dengan kebutuhan Anda</p>
+</div>
+</section>
+<!-- 11. Footer -->
+<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest border-t border-outline-variant w-full">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-desktop py-16 max-w-container-max mx-auto">
+<div class="flex flex-col gap-4">
+<span class="font-headline-md text-headline-md font-bold text-on-surface tracking-tighter">UNIFRAS</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs mt-2">
+                    © 2026 UNIFRAS Digital Ecosystem. Seluruh hak cipta dilindungi undang-undang.
+                </p>
+</div>
+<div class="flex flex-col gap-3">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Tentang Kami</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Ekosistem Digital</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">PPOB &amp; Payment</a>
+</div>
+<div class="flex flex-col gap-3">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Portal Berita</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Market Intelligence</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Solusi Bisnis</a>
+</div>
+<div class="flex flex-col gap-3">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Kontak Kami</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Kebijakan Privasi</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Syarat &amp; Ketentuan</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-secondary-container transition-colors" href="#">Kepatuhan Hukum</a>
+</div>
+</div>
+</footer>
+
+
+</body></html>
