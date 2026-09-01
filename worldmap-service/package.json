@@ -1,0 +1,50 @@
+{
+  "name": "world-economy-map",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "tsx src/scripts/dev-all.ts",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "sync:world-bank": "tsx src/scripts/sync-world-bank.ts",
+    "sync:imf": "tsx src/scripts/sync-imf.ts",
+    "sync:calendar": "tsx src/scripts/sync-calendar.ts",
+    "sync:data": "tsx src/scripts/sync-all.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.112.1",
+    "@types/pg": "^8.20.4",
+    "@types/three": "^0.185.4",
+    "clsx": "^2.1.1",
+    "fast-xml-parser": "^5.10.1",
+    "globe.gl": "^2.46.1",
+    "lucide-react": "^1.28.0",
+    "maplibre-gl": "^6.1.0",
+    "next": "16.3.0",
+    "pg": "^8.22.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-map-gl": "^8.1.2",
+    "recharts": "^3.10.1",
+    "tailwind-merge": "^3.6.0",
+    "three": "^0.185.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/maplibre-gl": "^1.13.2",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^17.4.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.3.0",
+    "prettier": "^3.9.6",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.8",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
+  }
+}

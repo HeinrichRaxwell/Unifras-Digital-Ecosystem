@@ -1,0 +1,36 @@
+import { CalendarEventItem } from './types';
+
+// Curated verified institutional publication events
+export const CURATED_INSTITUTIONAL_EVENTS: CalendarEventItem[] = [
+  {
+    country_iso3: null,
+    entity_name: 'Global / IMF',
+    event_title: 'IMF World Economic Outlook (WEO) Fall Publication',
+    event_description: 'International Monetary Fund flagship global macroeconomic projection.',
+    event_category: 'IMF/World Bank',
+    event_subcategory: 'Global Forecast',
+    indicator_code: 'IMF_WEO_PUB',
+    scheduled_at: '2026-10-14T13:00:00.000Z',
+    scheduled_date: '2026-10-14',
+    source_timezone: 'America/New_York',
+    event_status: 'scheduled',
+    data_classification: 'forecast',
+    impact_level: 'high',
+    actual_value: null,
+    actual_numeric_value: null,
+    forecast_value: '3.20%',
+    forecast_numeric_value: 3.2,
+    previous_value: '3.10%',
+    previous_numeric_value: 3.1,
+    unit: '%',
+    period_label: 'Fall 2026',
+    source_name: 'International Monetary Fund',
+    source_url: 'https://www.imf.org/en/Publications/WEO',
+    source_type: 'forecast',
+    is_official: true,
+    is_verified: true,
+    is_forecast: true,
+    notes: 'IMF flagship 5-year global outlook publication.',
+    fetched_at: new Date().toISOString(),
+  },
+];
