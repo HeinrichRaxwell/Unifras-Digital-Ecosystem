@@ -1,0 +1,577 @@
+/**
+ * UNIFRAS Landing Page — unifras.com, port 3001 (ADR D5/D10).
+ * Express static SSR, tanpa DB. Data live diambil dari service lain via API.
+ */
+require('dotenv').config();
+
+const path = require('path');
+const express = require('express');
+const compression = require('compression');
+const helmet = require('helmet');
+
+const { getMarketSnapshot } = require('./src/market');
+const { getKalender } = require('./src/calendar');
+const { getNews } = require('./src/news');
+const { getDailyPick, getSignalHistory } = require('./src/dailyPick');
+const { resolveViewer } = require('./src/viewer');
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+const NODE_ENV = process.env.NODE_ENV || 'development';
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+app.disable('x-powered-by');
+app.set('trust proxy', 1); // di belakang Nginx reverse proxy
+
+/* CSP eksplisit: Google Fonts diizinkan, script inline dilarang. */
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'"],
+        'style-src': ["'self'", 'https://fonts.googleapis.com'],
+        'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        'img-src': ["'self'", 'data:'],
+        'connect-src': ["'self'"],
+        'frame-ancestors': ["'none'"],
+        'object-src': ["'none'"],
+        'base-uri': ["'self'"],
+        'form-action': ["'self'"],
+        'upgrade-insecure-requests': NODE_ENV === 'production' ? [] : null,
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  })
+);
+
+app.use(compression());
+
+/* Alamat kanonikal memakai bahasa Inggris (/login, /register, /about, /contact)
+   karena itu pola yang dikenali pengguna dan mesin pencari untuk halaman
+   fungsional. Alamat Indonesia lama tetap dialihkan 301 supaya tautan yang
+   sudah tersebar tidak mati. Harus berada sebelum express.static, karena opsi
+   extensions:['html'] akan menyajikan login.html untuk /login dan membuat
+   pengalihan di bawah tidak pernah terpakai. */
+const ALIAS_KANONIKAL = {
+  '/masuk': '/login',
+  '/daftar': '/register',
+  '/tentang': '/about',
+  '/kontak': '/contact',
+};
+app.get(Object.keys(ALIAS_KANONIKAL), (req, res) =>
+  res.redirect(301, ALIAS_KANONIKAL[req.path])
+);
+
+/* Alamat berakhiran .html dialihkan ke alamat bersihnya. express.static dengan
+   extensions:['html'] melayani keduanya, jadi tanpa ini setiap halaman punya
+   dua alamat yang isinya sama — duplikat yang harus dihindari mesin pencari. */
+app.get(/^\/([a-z0-9-]+)\.html$/, (req, res) => {
+  const nama = req.params[0];
+  res.redirect(301, nama === 'index' ? '/' : `/${nama}`);
+});
+
+/* ------------------------------------------------------------------
+ * Static assets
+ * ------------------------------------------------------------------ */
+app.use(
+  express.static(PUBLIC_DIR, {
+    extensions: ['html'],
+    setHeaders(res, filePath) {
+      if (/\.(css|js|woff2?|svg|png|jpe?g|webp|ico)$/i.test(filePath)) {
+        res.setHeader(
+          'Cache-Control',
+          NODE_ENV === 'production'
+            ? 'public, max-age=31536000, immutable'
+            : 'no-cache'
+        );
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      }
+    },
+  })
+);
+
+/* Health check — dipantau Uptime Kuma :3003. */
+app.get('/healthz', (_req, res) => {
+  res.json({
+    service: 'landing-page',
+    status: 'ok',
+    port: PORT,
+    env: NODE_ENV,
+    uptime_s: Math.round(process.uptime()),
+    ts: new Date().toISOString(),
+  });
+});
+
+/* URL subdomain per environment, supaya link CTA tidak hardcoded. */
+app.get('/api/config', (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json({
+    env: NODE_ENV,
+    links: {
+      ppob: process.env.URL_PPOB || 'https://ppob.unifras.com',
+      news: process.env.URL_NEWS || 'https://news.unifras.com',
+      market: process.env.URL_MARKET || 'https://market.unifras.com',
+      app1: process.env.URL_APP1 || 'https://app1.unifras.com',
+      about: process.env.URL_ABOUT || '/about',
+      login: process.env.URL_LOGIN || '/login',
+      register: process.env.URL_REGISTER || '/register',
+    },
+    contact: {
+      email: process.env.CONTACT_EMAIL || 'support@unifras.com',
+      whatsapp: process.env.CONTACT_WA || '',
+    },
+    // Stage flag: menyalakan banner "DALAM PENGEMBANGAN" di UI.
+    stage: process.env.LAUNCH_STAGE || 'development',
+    // Autentikasi baru siap kalau alamat SSO-nya memang dikonfigurasi.
+    authReady: Boolean(process.env.CENTRAL_BRAIN_URL),
+  });
+});
+
+/* Statistik dari Central Brain. Belum ada = available:false, section disembunyikan. */
+const STATS_TTL_MS = 60_000;
+let statsCache = { at: 0, body: null };
+
+app.get('/api/stats', async (_req, res) => {
+  const now = Date.now();
+  if (statsCache.body && now - statsCache.at < STATS_TTL_MS) {
+    return res.json(statsCache.body);
+  }
+
+  const brain = process.env.CENTRAL_BRAIN_URL; // contoh: http://127.0.0.1:4000
+  if (!brain) {
+    const body = {
+      available: false,
+      reason: 'CENTRAL_BRAIN_URL belum diset — statistik nyata belum tersedia.',
+    };
+    statsCache = { at: now, body };
+    return res.json(body);
+  }
+
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 2500);
+    const r = await fetch(`${brain}/api/public/stats`, { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) throw new Error(`brain responded ${r.status}`);
+    const data = await r.json();
+    const body = { available: true, ...data };
+    statsCache = { at: now, body };
+    return res.json(body);
+  } catch (err) {
+    /* Dibedakan: layanan mati vs layanan hidup tapi belum punya endpoint ini.
+       Pesan yang salah sebab akan menyesatkan saat menelusuri masalah. */
+    const body = { available: false, reason: `statistik publik belum tersedia: ${err.message}` };
+    statsCache = { at: now, body };
+    return res.status(200).json(body);
+  }
+});
+
+/* Pasar: IHSG + USD/IDR, cache 60s. */
+const MARKET_TTL_MS = 60_000;
+let marketCache = { at: 0, body: null };
+
+app.get('/api/market', async (_req, res) => {
+  const now = Date.now();
+  if (marketCache.body && now - marketCache.at < MARKET_TTL_MS) {
+    return res.json(marketCache.body);
+  }
+  try {
+    const body = await getMarketSnapshot();
+    marketCache = { at: now, body };
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json(body);
+  } catch (err) {
+    res.json({ fetched_at: new Date().toISOString(), error: err.message });
+  }
+});
+
+/* Ringkasan kesehatan sumber data World Intelligence Map.
+
+   Sumber utama = katalog lokal public/data/sumber-map.json, hasil uji jaringan
+   nyata terhadap seluruh entri katalog (scripts/_probe-sumber.mjs). Kalau
+   layanan pemantauan market.unifras.com hidup, angkanya dipakai karena lebih
+   segar; kalau tidak, katalog lokal tetap memberi angka nyata alih-alih
+   "belum tersambung". */
+let wmCache = { at: 0, body: null };
+
+function ringkasKatalog() {
+  const j = bacaKatalog();
+  if (!j) return null;
+
+  const perKategori = Object.entries(j.ringkas.perKategori || {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([nama, jumlah]) => ({ name: nama, ok: true, status: jumlah }));
+
+  const rata = null; /* probe katalog tidak merekam latensi per sumber */
+
+  return {
+    available: true,
+    asal: 'katalog-lokal',
+    total: j.ringkas.diuji,
+    healthy: j.ringkas.hidup,
+    feeds: j.ringkas.feedTerverifikasi,
+    avg_latency_ms: rata,
+    sources: perKategori,
+    fetched_at: j.diujiPada || j.dibuat,
+  };
+}
+
+app.get('/api/worldmap', async (_req, res) => {
+  res.set('Cache-Control', 'public, max-age=600');
+  if (wmCache.body && Date.now() - wmCache.at < 600_000) return res.json(wmCache.body);
+
+  const base = (process.env.URL_MARKET || '').replace(/\/$/, '');
+  if (base) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25_000);
+    try {
+      const r = await fetch(`${base}/api/sources/health`, {
+        signal: ctrl.signal,
+        headers: { Accept: 'application/json' },
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const raw = await r.json();
+      const rows = Array.isArray(raw.data) ? raw.data : [];
+
+      const body = {
+        available: true,
+        asal: 'layanan-pemantauan',
+        total: raw.summary?.total ?? rows.length,
+        healthy: raw.summary?.healthy ?? rows.filter((s) => s.last_status === 200).length,
+        avg_latency_ms: raw.summary?.avgLatencyMs ?? null,
+        sources: rows.slice(0, 5).map((s) => ({
+          name: s.source_name,
+          ok: s.last_status === 200,
+          status: s.last_status,
+        })),
+        fetched_at: new Date().toISOString(),
+      };
+      wmCache = { at: Date.now(), body };
+      return res.json(body);
+    } catch {
+      /* jatuh ke katalog lokal di bawah */
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  const lokal = ringkasKatalog();
+  if (lokal) {
+    wmCache = { at: Date.now(), body: lokal };
+    return res.json(lokal);
+  }
+  res.json({ available: false, reason: 'Katalog sumber belum dibangun (npm run katalog).' });
+});
+
+/* Kalender ekonomi: rilis resmi + indikator bernilai aktual.
+   Cache dikelola di src/calendar.js (6 jam, karena BLS membatasi 25 hit/hari). */
+app.get('/api/calendar', async (_req, res) => {
+  try {
+    const body = await getKalender();
+    res.set('Cache-Control', 'public, max-age=1800');
+    res.json(body);
+  } catch (err) {
+    res.json({ tersedia: false, alasan: err.message });
+  }
+});
+
+/* Katalog sumber World Intelligence Map. Dibangun saat build oleh
+   scripts/build-katalog.mjs dari hasil uji jaringan nyata. */
+const KATALOG_BERKAS = path.join(__dirname, 'public', 'data', 'sumber-map.json');
+let katalogCache = null;
+
+function bacaKatalog() {
+  if (katalogCache) return katalogCache;
+  try {
+    katalogCache = JSON.parse(require('fs').readFileSync(KATALOG_BERKAS, 'utf8'));
+  } catch {
+    return null;
+  }
+  return katalogCache;
+}
+
+app.get('/api/sumber-map', (_req, res) => {
+  const j = bacaKatalog();
+  if (!j) return res.json({ tersedia: false, alasan: 'katalog sumber belum dibangun' });
+  res.set('Cache-Control', 'public, max-age=3600');
+  const ringkas = _req.query.ringkas === '1';
+  res.json(ringkas ? { tersedia: true, dibuat: j.dibuat, ringkas: j.ringkas } : { tersedia: true, ...j });
+});
+
+/* Berita pasar dari feed katalog terverifikasi. Cache 5 menit di src/news.js. */
+app.get('/api/news', async (_req, res) => {
+  try {
+    const body = await getNews();
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json(body);
+  } catch (err) {
+    res.json({ tersedia: false, alasan: err.message });
+  }
+});
+
+/* Stockpick harian — dibaca dari file, tidak memicu pemindaian baru.
+   Angka entry/SL/TP ditahan di server untuk yang belum berhak. */
+app.get('/api/daily-pick', async (req, res) => {
+  res.set('Cache-Control', 'private, no-store');
+  res.set('Vary', 'Cookie');
+  res.json(await getDailyPick(await resolveViewer(req)));
+});
+
+/* Riwayat signal — publik, hanya hasil yang sudah selesai. */
+app.get('/api/signal-history', async (req, res) => {
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 8, 1), 50);
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json(await getSignalHistory(limit));
+});
+
+/* Katalog pulsa untuk widget hero — nominal populer saja. */
+const NOMINAL_HERO = [5000, 10000, 25000, 50000];
+const PULSA_TTL_MS = 300_000;
+let pulsaCache = { at: 0, body: null };
+
+app.get('/api/pulsa', async (_req, res) => {
+  const now = Date.now();
+  if (pulsaCache.body && now - pulsaCache.at < PULSA_TTL_MS) {
+    return res.json(pulsaCache.body);
+  }
+
+  const base = process.env.URL_PPOB;
+  if (!base) {
+    return res.json({ available: false, reason: 'URL_PPOB belum diset.' });
+  }
+
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3000);
+    const upstream = await fetch(`${base.replace(/\/$/, '')}/api/products`, {
+      signal: ctrl.signal,
+      headers: { Accept: 'application/json' },
+    });
+    clearTimeout(timer);
+    if (!upstream.ok) throw new Error(`HTTP ${upstream.status}`);
+
+    const data = await upstream.json();
+    const all = Array.isArray(data.products) ? data.products : [];
+
+    // Ambil satu produk termurah per (brand, nominal) agar daftar tidak duplikat.
+    const best = new Map();
+    for (const p of all) {
+      if (p.category !== 'Pulsa' || p.status !== 'active') continue;
+      const nominal = Number(String(p.product_name).replace(/[^\d]/g, ''));
+      if (!NOMINAL_HERO.includes(nominal)) continue;
+
+      const key = `${p.brand}|${nominal}`;
+      const price = Number(p.selling_price);
+      if (!best.has(key) || price < best.get(key).price) {
+        best.set(key, { code: p.product_code, brand: p.brand, nominal, price });
+      }
+    }
+
+    // by.U memakai prefix Telkomsel, jadi tidak bisa dideteksi dari nomor.
+    // Dibuang dari widget agar tidak ada opsi yang mustahil terpilih.
+    for (const key of [...best.keys()]) {
+      if (key.startsWith('by.U|')) best.delete(key);
+    }
+
+    const items = [...best.values()].sort(
+      (a, b) => a.brand.localeCompare(b.brand) || a.nominal - b.nominal
+    );
+
+    const body = {
+      available: items.length > 0,
+      count: items.length,
+      brands: [...new Set(items.map((i) => i.brand))],
+      items,
+    };
+    pulsaCache = { at: now, body };
+    res.set('Cache-Control', 'public, max-age=300');
+    res.json(body);
+  } catch (err) {
+    const body = { available: false, reason: err.message };
+    pulsaCache = { at: now, body };
+    res.json(body);
+  }
+});
+
+/* Probe HTTP nyata per service (ADR D5).
+   online = 2xx · development = tidak menjawab/non-2xx · not_configured = URL kosong. */
+const SERVICE_PROBES = [
+  { key: 'cell', env: 'URL_PPOB', path: '/api/products' },
+  { key: 'news', env: 'URL_NEWS', path: '/healthz' },
+  { key: 'market', env: 'URL_MARKET', path: '/' },
+  { key: 'app1', env: 'URL_APP1', path: '/healthz' },
+];
+
+const SERVICES_TTL_MS = 30_000;
+let servicesCache = { at: 0, body: null };
+
+async function probe({ key, env, path: probePath }) {
+  const base = process.env[env];
+  if (!base) return { key, status: 'not_configured' };
+
+  const started = Date.now();
+  try {
+    const ctrl = new AbortController();
+    // Next.js cold start bisa lambat; jangan buru-buru dianggap mati.
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(base.replace(/\/$/, '') + probePath, {
+      signal: ctrl.signal,
+      headers: { Accept: 'application/json' },
+    });
+    clearTimeout(timer);
+    return {
+      key,
+      status: res.ok ? 'online' : 'development',
+      http: res.status,
+      latency_ms: Date.now() - started,
+    };
+  } catch (err) {
+    // Tidak menjawab = belum jalan.
+    return { key, status: 'development', error: err.name || 'unreachable' };
+  }
+}
+
+app.get('/api/services', async (_req, res) => {
+  const now = Date.now();
+  if (servicesCache.body && now - servicesCache.at < SERVICES_TTL_MS) {
+    return res.json(servicesCache.body);
+  }
+  const results = await Promise.all(SERVICE_PROBES.map(probe));
+  const body = {
+    checked_at: new Date().toISOString(),
+    services: results.reduce((acc, r) => {
+      acc[r.key] = r;
+      return acc;
+    }, {}),
+  };
+  servicesCache = { at: now, body };
+  res.set('Cache-Control', 'no-store');
+  res.json(body);
+});
+
+/* Root & halaman legal. HTML-nya di-generate dari vault: npm run legal */
+app.get('/', (_req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
+
+/* Berkas temuan. Disajikan eksplisit dengan tipe teks polos supaya perayap
+   tidak menerimanya sebagai unduhan. */
+for (const f of ['llms.txt', 'llms-full.txt', 'robots.txt']) {
+  app.get(`/${f}`, (_req, res) => {
+    res.type('text/plain; charset=utf-8');
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.sendFile(path.join(PUBLIC_DIR, f));
+  });
+}
+
+app.get('/sitemap.xml', (_req, res) => {
+  res.type('application/xml; charset=utf-8');
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.sendFile(path.join(PUBLIC_DIR, 'sitemap.xml'));
+});
+
+const LEGAL_SLUGS = ['kebijakan-privasi', 'syarat-ketentuan', 'kebijakan-refund', 'contact'];
+app.get(`/:slug(${LEGAL_SLUGS.join('|')})`, (req, res) =>
+  res.sendFile(path.join(PUBLIC_DIR, `${req.params.slug}.html`))
+);
+
+/* Login & daftar: halaman disajikan di sini, submit-nya diteruskan ke SSO
+   Central Brain. Kalau SSO belum aktif, form memberi tahu apa adanya. */
+const AUTH_PAGES = { '/login': 'login', '/register': 'register' };
+for (const [route, file] of Object.entries(AUTH_PAGES)) {
+  app.get(route, (_req, res) => res.sendFile(path.join(PUBLIC_DIR, `${file}.html`)));
+}
+
+/* Penerusan autentikasi ke Central Brain.
+   Kalau CENTRAL_BRAIN_URL kosong atau layanannya mati, jawabannya 503 dengan
+   sebab yang sebenarnya. Tidak pernah memalsukan keberhasilan. */
+const AUTH_ACTIONS = new Set(['login', 'register', 'logout']);
+
+/* Hanya jalur autentikasi yang butuh badan JSON; halaman statis tidak. */
+const bodyJsonMentah = express.json({ limit: '8kb' });
+
+/* Badan permintaan yang cacat adalah kesalahan pengirim, bukan kesalahan
+   server, jadi dijawab 400 dan bukan 500. */
+const bodyJson = (req, res, next) =>
+  bodyJsonMentah(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, message: 'Format permintaan tidak valid.' });
+    }
+    next();
+  });
+
+app.post('/api/auth/:aksi', bodyJson, async (req, res) => {
+  const { aksi } = req.params;
+  if (!AUTH_ACTIONS.has(aksi)) {
+    return res.status(404).json({ success: false, message: 'Aksi tidak dikenal.' });
+  }
+
+  const dasar = (process.env.CENTRAL_BRAIN_URL || '').replace(/\/+$/, '');
+  if (!dasar) {
+    return res.status(503).json({
+      success: false,
+      message: 'Layanan autentikasi belum tersambung, jadi permintaan tidak diproses.',
+    });
+  }
+
+  try {
+    const kendali = new AbortController();
+    const batas = setTimeout(() => kendali.abort(), 8000);
+
+    const hulu = await fetch(`${dasar}/api/auth/${aksi}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(req.body || {}),
+      signal: kendali.signal,
+    });
+    clearTimeout(batas);
+
+    const teks = await hulu.text();
+
+    /* Cookie sesi dari Central Brain diteruskan apa adanya supaya SSO
+       benar-benar berlaku di peramban pengguna. */
+    const kue = hulu.headers.getSetCookie ? hulu.headers.getSetCookie() : [];
+    if (kue.length) res.setHeader('set-cookie', kue);
+
+    res.status(hulu.status).type('application/json').send(teks);
+  } catch (err) {
+    const mati = err.name === 'AbortError';
+    res.status(503).json({
+      success: false,
+      message: mati
+        ? 'Layanan autentikasi tidak merespons. Coba lagi sebentar lagi.'
+        : 'Layanan autentikasi sedang tidak dapat dihubungi.',
+    });
+  }
+});
+
+/* /about dan /contact disajikan langsung oleh express.static (extensions:['html'])
+   dari about.html dan contact.html; alias Indonesia lama dialihkan 301 di atas. */
+
+app.use((req, res) => {
+  if (req.accepts('html')) {
+    return res.status(404).sendFile(path.join(PUBLIC_DIR, '404.html'));
+  }
+  res.status(404).json({ error: 'not_found', path: req.path });
+});
+
+app.use((err, _req, res, _next) => {
+  console.error('[landing-page] unhandled:', err);
+  res.status(500).json({ error: 'internal_error' });
+});
+
+const server = app.listen(PORT, () => {
+  console.log(`[landing-page] UNIFRAS listening on http://127.0.0.1:${PORT} (${NODE_ENV})`);
+});
+
+for (const sig of ['SIGTERM', 'SIGINT']) {
+  process.on(sig, () => {
+    console.log(`[landing-page] ${sig} received, closing...`);
+    server.close(() => process.exit(0));
+  });
+}
+
+module.exports = app;

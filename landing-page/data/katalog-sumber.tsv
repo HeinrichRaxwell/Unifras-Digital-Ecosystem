@@ -1,0 +1,758 @@
+kategori	nama	origin	covers	jenis	domain
+News & OSINT	+972 Magazine	Israel	Israel, Palestinian Territories	feed	www.972mag.com
+News & OSINT	14ymedio	Cuba	Cuba	feed	www.14ymedio.com
+News & OSINT	24.hu	Hungary		feed	24.hu
+News & OSINT	36kr	China		feed	36kr.com
+News & OSINT	444.hu	Hungary		feed	444.hu
+News & OSINT	A16z	United States		feed	a16z.com
+News & OSINT	A16z	United States		feed+struct	www.a16z.news
+News & OSINT	Aajtak	India	India	feed	www.aajtak.in
+Tech Ecosystem	Aaronsw	United States		struct	www.aaronsw.com
+News & OSINT	ABC Australia	Australia	Australia	feed	www.abc.net.au
+News & OSINT	ABC News	United States	United States	feed	feeds.abcnews.com
+Infrastructure & Cyber	AbuseIPDB	United States		struct	api.abuseipdb.com
+Geopolitics & Conflict	ACLED	United States		struct	acleddata.com
+News & OSINT	Actualité.cd	Congo - Kinshasa	Congo - Kinshasa	feed	actualite.cd
+News & OSINT	ActuNiger	Niger	Niger	feed	actuniger.com
+Military & Strategic	adsb.fi Open Data	Finland		struct	opendata.adsb.fi
+Military & Strategic	ADSB.lol	Netherlands		struct	api.adsb.lol
+Aviation & Airspace	AeroTime	Lithuania		struct	aerotime.aero
+News & OSINT	Africanews	International		feed	fr.africanews.com
+News & OSINT	Africanews	International		feed	www.africanews.com
+News & OSINT	Aftenposten	Norway	Norway	feed	www.aftenposten.no
+Tech Ecosystem	Agent Skills	United States		struct	agentskills.io
+News & OSINT	Aïr Info	Niger	Niger	feed	airinfoagadez.com
+Aviation & Airspace	AirlineGeeks	United States		struct	airlinegeeks.com
+Military & Strategic	Airplanes.live	International		struct	api.airplanes.live
+News & OSINT	Al Arabiya	Saudi Arabia		feed	english.alarabiya.net
+News & OSINT	Al Arabiya	Saudi Arabia		feed	www.alarabiya.net
+News & OSINT	Al Jazeera	Qatar		feed	www.aljazeera.com
+News & OSINT	Al Jazeera	Qatar		feed	www.aljazeera.net
+Infrastructure & Cyber	Alberta 511	Canada		struct	511.alberta.ca
+Environment & Disasters	Alberta Emergency Alert	Canada		struct	www.alberta.ca
+Infrastructure & Cyber	AlienVault OTX	United States		struct	otx.alienvault.com
+Finance & Economics	Alpha Vantage	United States		struct	www.alphavantage.co
+Finance & Economics	Alternative.me Fear & Greed	International		struct	api.alternative.me
+News & OSINT	Alwihda Info	Chad	Chad	feed	www.alwihdainfo.com
+News & OSINT	Amar Ujala	India	India	feed	www.amarujala.com
+Finance & Economics	AAII	United States		struct	www.aaii.com
+News & OSINT	AMNA	Greece		feed	amna.gr
+News & OSINT	Amu TV	Afghanistan	Afghanistan	feed	amu.tv
+News & OSINT	Angellist	United States		feed	angellist.com
+News & OSINT	Annahar	Lebanon	Lebanon	feed	annahar.com
+News & OSINT	ANSA	Italy	Italy	feed	www.ansa.it
+News & OSINT	AP News	United States		feed	apnews.com
+News & OSINT	Arab News	Saudi Arabia	Saudi Arabia	feed	arabnews.com
+News & OSINT	Arabian Business	United Arab Emirates		feed	arabianbusiness.com
+Military & Strategic	ArcGIS	United States		struct	services7.arcgis.com
+Infrastructure & Cyber	ArcGIS	United States		struct	services9.arcgis.com
+News & OSINT	Arctic Today	United States		feed	arctictoday.com
+News & OSINT	Armenpress	Armenia	Armenia	feed	armenpress.am
+News & OSINT	Arms Control Association	United States		feed	armscontrol.org
+News & OSINT	Ars Technica	United States		feed+struct	feeds.arstechnica.com
+News & OSINT	ART19 podcasts	United States		feed	rss.art19.com
+Tech Ecosystem	arXiv	United States		struct	arxiv.org
+News & OSINT	arXiv	United States		feed+struct	export.arxiv.org
+News & OSINT	Asahi	Japan	Japan	feed	www.asahi.com
+News & OSINT	Asharq	Saudi Arabia	Saudi Arabia	feed	asharq.com
+News & OSINT	Asharq Business	Saudi Arabia	Saudi Arabia	feed	asharqbusiness.com
+News & OSINT	AsiaNews	Italy		feed	asianews.it
+News & OSINT	Atlantic Council	United States		feed	www.atlanticcouncil.org
+Infrastructure & Cyber	Atlassian Status	Australia		status	bitbucket.status.atlassian.com
+Infrastructure & Cyber	Atlassian Status	Australia		status	confluence.status.atlassian.com
+Infrastructure & Cyber	Atlassian Status	Australia		status	jira-software.status.atlassian.com
+News & OSINT	ATV	Hungary		feed	www.atv.hu
+Tech Ecosystem	AusTender	Australia		struct	www.tenders.gov.au
+Geopolitics & Conflict	Australia Smartraveller	Australia		struct	www.smartraveller.gov.au
+News & OSINT	Australian Mining	Australia		feed	www.australianmining.com.au
+Aviation & Airspace	Aviation Pros	United States		struct	www.aviationpros.com
+Aviation & Airspace	Aviation Week	United States		struct	www.aviationweek.com
+Aviation & Airspace	AviationStack	United Kingdom		struct	api.aviationstack.com
+Infrastructure & Cyber	AWS Health	United States		status	health.aws.amazon.com
+News & OSINT	Axios	United States	United States	feed	api.axios.com
+News & OSINT	AyiboPost	Haiti	Haiti	feed	ayibopost.com
+News & OSINT	Azertag	Azerbaijan	Azerbaijan	feed	azertag.az
+Environment & Disasters	B.C. Evacuation Orders	Canada		struct	catalogue.data.gov.bc.ca
+Environment & Disasters	B.C. Evacuation Orders	Canada		struct	services6.arcgis.com
+News & OSINT	Balkan Insight	Bosnia & Herzegovina		feed	balkaninsight.com
+News & OSINT	Bangkok Post	Thailand		feed	bangkokpost.com
+Finance & Economics	BIS	Switzerland		struct	stats.bis.org
+Finance & Economics	Bank of Canada	Canada		struct	www.bankofcanada.ca
+Finance & Economics	Bank of Russia	Russia		struct	www.cbr.ru
+Finance & Economics	Barchart	United States		struct	www.barchart.com
+News & OSINT	BBC	United Kingdom	India, Iran, Russia, Türkiye	feed	feeds.bbci.co.uk
+News & OSINT	BBC	United Kingdom	India, Iran, Russia, Türkiye	feed	www.bbc.com
+Infrastructure & Cyber	BC Open511	Canada		struct	api.open511.gov.bc.ca
+Environment & Disasters	BC Wildfire Service	Canada		struct	openmaps.gov.bc.ca
+News & OSINT	Bellingcat	Netherlands		feed	bellingcat.com
+News & OSINT	Berkeley Greater Good	United States		feed	greatergood.berkeley.edu
+News & OSINT	Bihus.Info	Ukraine	Ukraine	feed	bihus.info
+News & OSINT	BILD	Germany	Germany	feed	www.bild.de
+News & OSINT	Binance	International		feed	binance.com
+News & OSINT	Bitcoin Magazine	United States		feed	bitcoinmagazine.com
+News & OSINT	Bloomberg	United States		feed	bloomberg.com
+Tech Ecosystem	Both Sides of the Table	United States		struct	bothsidesofthetable.com
+News & OSINT	Brasil Paralelo	Brazil	Brazil	feed	www.brasilparalelo.com.br
+Finance & Economics	Brave Search API	United States		struct	api.search.brave.com
+Energy & Commodities	Brazilian Government	Brazil		struct	www.gov.br
+News & OSINT	Breaking Defense	United States		feed	breakingdefense.com
+Energy & Commodities	BGS World Mineral Statistics	United Kingdom		struct	ogcapi.bgs.ac.uk
+Energy & Commodities	BGS World Mineral Statistics	United Kingdom		struct	www.bgs.ac.uk
+News & OSINT	Brookings	United States		feed	brookings.edu
+News & OSINT	Bulletin of the Atomic Scientists	United States		feed	thebulletin.org
+News & OSINT	Business Insider	United States		feed	www.businessinsider.com
+News & OSINT	Business Wire	United States		feed	feed.businesswire.com
+China Coverage	CAC	China		struct	www.cac.gov.cn
+News & OSINT	Calgaryherald	Canada	Canada	feed	calgaryherald.com
+Tech Ecosystem	CanadaBuys	Canada		struct	canadabuys.canada.ca
+News & OSINT	Caracas Chronicles	Venezuela	Venezuela	feed	www.caracaschronicles.com
+Environment & Disasters	Carbon Brief	United Kingdom		struct	www.carbonbrief.org
+News & OSINT	Carnegieendowment	United States		feed	carnegieendowment.org
+News & OSINT	CB Insights	United States		feed	cbinsights.com
+News & OSINT	CB Insights	United States		feed+struct	www.cbinsights.com
+News & OSINT	CBC	Canada	Canada	feed	www.cbc.ca
+News & OSINT	Cbsnews	United States	United States	feed	www.cbsnews.com
+News & OSINT	CDC	United States		feed	cdc.gov
+Military & Strategic	CelesTrak	United States		struct	celestrak.org
+Finance & Economics	CFTC Commitments of Traders	United States		struct	publicreporting.cftc.gov
+Tech Ecosystem	CFTC public notices	United States		struct	www.cftc.gov
+News & OSINT	Chainwire	United States		feed	chainwire.org
+News & OSINT	Changelog	United States		feed+struct	changelog.com
+News & OSINT	Channel NewsAsia	Singapore	Singapore	feed	www.channelnewsasia.com
+News & OSINT	Channels Television	Nigeria	Nigeria	feed	www.channelstv.com
+News & OSINT	Chathamhouse	United Kingdom		feed	chathamhouse.org
+China Coverage	China Money	China		struct	www.chinamoney.com.cn
+China Coverage	China SAMR	China		struct	www.samr.gov.cn
+News & OSINT	Chosun	South Korea	South Korea	feed	www.chosun.com
+Infrastructure & Cyber	CircleCI Status	United States		status	status.circleci.com
+News & OSINT	CISA	United States		feed+struct	www.cisa.gov
+News & OSINT	Citi Newsroom	Ghana	Ghana	feed	citinewsroom.com
+Infrastructure & Cyber	City of Toronto Open Data	Canada		struct	secure.toronto.ca
+News & OSINT	Civil	Georgia	Georgia	feed	civil.ge
+News & OSINT	Clarin	Argentina	Argentina	feed	www.clarin.com
+Infrastructure & Cyber	Claude Status	United States		status	status.claude.com
+Environment & Disasters	Climate Central	United States		struct	www.climatecentral.org
+Military & Strategic	Cloudflare	United States		struct	api.cloudflare.com
+Infrastructure & Cyber	Cloudflare Radar	United States		struct	radar.cloudflare.com
+Infrastructure & Cyber	Cloudflare Status	United States		status	www.cloudflarestatus.com
+News & OSINT	CNAS	United States		feed	cnas.org
+News & OSINT	CNBC	United States		feed	cnbc.com
+News & OSINT	CNBC	United States		feed+struct	www.cnbc.com
+News & OSINT	CNN	United States		feed	cnn.com
+News & OSINT	CNN	Greece		feed	cnn.gr
+Finance & Economics	CNN Dataviz	United States		struct	production.dataviz.cnn.io
+News & OSINT	Coinbase	United States		feed	coinbase.com
+News & OSINT	Coindesk	United States		feed+struct	www.coindesk.com
+Finance & Economics	CoinGecko	Malaysia		struct	api.coingecko.com
+Finance & Economics	CoinGecko Pro	Malaysia		struct	pro-api.coingecko.com
+Finance & Economics	CoinPaprika	Poland		struct	api.coinpaprika.com
+News & OSINT	Cointelegraph	United States		feed+struct	cointelegraph.com
+Tech Ecosystem	Collision Conference	Canada		struct	collisionconf.com
+News & OSINT	Conservation Optimism	United Kingdom		feed	conservationoptimism.org
+Tech Ecosystem	Contxto	Mexico		struct	contxto.com
+Environment & Disasters	Copernicus	European Union		struct	climate.copernicus.eu
+News & OSINT	CORRECTIV	Germany		feed	correctiv.org
+Infrastructure & Cyber	Corridor Risk	International		struct	corridorrisk.io
+News & OSINT	Corriere	Italy	Italy	feed	www.corriere.it
+News & OSINT	CP24	Canada	Canada	feed	cp24.com
+News & OSINT	Crunchbase News	United States		feed+struct	news.crunchbase.com
+News & OSINT	CryptoSlate	United States		feed	cryptoslate.com
+News & OSINT	CSIS	United States		feed	csis.org
+News & OSINT	CSIS	United States		feed	www.csis.org
+News & OSINT	CTV News	Canada	Canada	feed	ctvnews.ca
+China Coverage	China Customs	China		struct	english.customs.gov.cn
+Environment & Disasters	CWFIS NRCan	Canada		struct	geoserver.cwfif.nrcan.gc.ca
+News & OSINT	Dabanga Sudan	Sudan	Sudan	feed	www.dabangasudan.org
+News & OSINT	Daily Nation	Kenya	Kenya	feed	nation.africa
+News & OSINT	Daily Sabah	Türkiye	Türkiye	feed	www.dailysabah.com
+News & OSINT	Daily Trust	Nigeria	Nigeria	feed	dailytrust.com
+News & OSINT	DailyGood	United States		feed	www.dailygood.org
+News & OSINT	Dark Reading	United States		feed+struct	www.darkreading.com
+Infrastructure & Cyber	Datadoghq Status	United States		status	status.datadoghq.com
+News & OSINT	DAWN	Pakistan	Pakistan	feed	www.dawn.com
+News & OSINT	Decrypt	United States		feed	decrypt.co
+News & OSINT	Defense News	United States		feed	www.defensenews.com
+News & OSINT	Defense One	United States		feed	www.defenseone.com
+News & OSINT	Deutsche Welle	Germany	Germany, Türkiye	feed	rss.dw.com
+Tech Ecosystem	DEV Events	United States		struct	dev.events
+News & OSINT	DEV	United States		feed+struct	dev.to
+News & OSINT	DevOps.com	United States		feed+struct	devops.com
+News & OSINT	DFRLab	United States		feed	dfrlab.org
+News & OSINT	Dhaka Tribune	Bangladesh	Bangladesh	feed	dhakatribune.com
+News & OSINT	DHS	United States		feed	dhs.gov
+News & OSINT	Digi24	Romania	Romania	feed	www.digi24.ro
+Infrastructure & Cyber	Digitalocean Status	United States		status	status.digitalocean.com
+Infrastructure & Cyber	Discord Status	United States		status	discordstatus.com
+Tech Ecosystem	Disrupt Africa	South Africa		struct	disrupt-africa.com
+News & OSINT	DL News	United Kingdom		feed	dlnews.com
+News & OSINT	DN	Sweden		feed	www.dn.se
+News & OSINT	Dnevnik	Bulgaria	Bulgaria	feed	www.dnevnik.bg
+Infrastructure & Cyber	Docker Status	United States		status	www.dockerstatus.com
+News & OSINT	DR	Denmark	Denmark	feed	www.dr.dk
+News & OSINT	DW	Germany	Germany	feed	dw.com
+Environment & Disasters	Earthquakes Canada	Canada		struct	www.earthquakescanada.nrcan.gc.ca
+News & OSINT	ECFR	European Union		feed	ecfr.eu
+News & OSINT	Edmontonjournal	Canada	Canada	feed	edmontonjournal.com
+News & OSINT	Efecto Cocuyo	Venezuela	Venezuela	feed	efectococuyo.com
+News & OSINT	EFF	United States		feed	eff.org
+News & OSINT	Egypt Independent	Egypt	Egypt	feed	www.egyptindependent.com
+News & OSINT	EIA	United States		feed	eia.gov
+News & OSINT	El Mundo	Spain		feed	e00-elmundo.uecdn.es
+News & OSINT	El País	Spain		feed	feeds.elpais.com
+News & OSINT	El Universo	Ecuador		feed	www.eluniverso.com
+Environment & Disasters	Element84 Earth Search STAC	United States		struct	earth-search.aws.element84.com
+News & OSINT	Eltiempo	Colombia	Colombia	feed	www.eltiempo.com
+Energy & Commodities	Ember electricity data	United Kingdom		struct	storage.googleapis.com
+News & OSINT	Enab Baladi English	Syria	Syria	feed	english.enabbaladi.net
+News & OSINT	Engadget	United States		feed+struct	www.engadget.com
+Energy & Commodities	ENTSO-E Transparency	European Union		struct	web-api.tp.entsoe.eu
+Environment & Disasters	ECCC Weather	Canada		struct	api.weather.gc.ca
+Environment & Disasters	EPA RadNet	United States		struct	radnet.epa.gov
+News & OSINT	ERR	Estonia	Estonia	feed	news.err.ee
+News & OSINT	ERT	Greece		feed	ert.gr
+News & OSINT	Ethiopia Insight	Ethiopia	Ethiopia	feed	www.ethiopia-insight.com
+Geopolitics & Conflict	EU DRMKC	European Union		struct	drmkc.jrc.ec.europa.eu
+News & OSINT	EUISS	European Union		feed	iss.europa.eu
+News & OSINT	EU Startups	European Union		feed	eu-startups.com
+News & OSINT	EU Startups	European Union		feed+struct	www.eu-startups.com
+News & OSINT	Euractiv	Belgium		feed	euractiv.com
+News & OSINT	Eurasianet	International		feed	eurasianet.org
+News & OSINT	Euromaidan Press	Ukraine	Ukraine	feed	euromaidanpress.com
+News & OSINT	Euronews DE	International		feed	de.euronews.com
+News & OSINT	Euronews ES	International		feed	es.euronews.com
+News & OSINT	Euronews FR	International		feed	fr.euronews.com
+News & OSINT	Euronews GR	International		feed	gr.euronews.com
+News & OSINT	Euronews IT	International		feed	it.euronews.com
+News & OSINT	Euronews PT	International		feed	pt.euronews.com
+News & OSINT	Euronews RU	International		feed	ru.euronews.com
+News & OSINT	Euronews	International		feed+struct	www.euronews.com
+Finance & Economics	ECB Data API	European Union		struct	data-api.ecb.europa.eu
+Finance & Economics	ECB Data	European Union		struct	data.ecb.europa.eu
+Finance & Economics	ECB	European Union		struct	www.ecb.europa.eu
+Geopolitics & Conflict	ECDC	European Union		struct	www.ecdc.europa.eu
+News & OSINT	European Commission	European Union		feed+struct	ec.europa.eu
+Energy & Commodities	EC DG Energy	European Union		struct	energy.ec.europa.eu
+Finance & Economics	EXA	United States		struct	api.exa.ai
+News & OSINT	FAO	International		feed	fao.org
+Finance & Economics	FAOSTAT	International		struct	fenixservices.fao.org
+News & OSINT	Farsnews	Iran	Iran	feed	farsnews.ir
+News & OSINT	FAS	United States		feed	fas.org
+News & OSINT	Fast Company	United States		feed	feeds.feedburner.com
+Aviation & Airspace	FAA NAS Status	United States		struct	nasstatus.faa.gov
+Finance & Economics	NY Fed	United States		struct	www.newyorkfed.org
+Finance & Economics	FRED	United States		struct	api.stlouisfed.org
+News & OSINT	FEMA	United States		feed	fema.gov
+Infrastructure & Cyber	Feodo Tracker	Switzerland		struct	feodotracker.abuse.ch
+Geopolitics & Conflict	FATF	International		struct	www.fatf-gafi.org
+News & OSINT	Financialpost	Canada	Canada	feed	financialpost.com
+Finance & Economics	Finnhub	United States		struct	finnhub.io
+Tech Ecosystem	FINRA	United States		struct	feeds.finra.org
+Finance & Economics	Firecrawl	United States		struct	api.firecrawl.dev
+News & OSINT	First Round Review	United States		feed+struct	review.firstround.com
+Aviation & Airspace	FlightGlobal	United Kingdom		struct	www.flightglobal.com
+News & OSINT	Focus Taiwan	Taiwan	Taiwan	feed	focustaiwan.tw
+News & OSINT	Folha de S.Paulo	Brazil	Brazil	feed	feeds.folha.uol.com.br
+News & OSINT	Foreign Affairs	United States		feed	www.foreignaffairs.com
+News & OSINT	Foreign Policy	United States		feed	foreignpolicy.com
+News & OSINT	Fox Business	United States		feed	moxie.foxbusiness.com
+News & OSINT	Fox News	United States	United States	feed	moxie.foxnews.com
+News & OSINT	FPRI	United States		feed	www.fpri.org
+News & OSINT	France24	France	France	feed	www.france24.com
+Infrastructure & Cyber	FreeIPAPI	International		struct	freeipapi.com
+News & OSINT	FT	United Kingdom		feed	ft.com
+News & OSINT	FT	United Kingdom		feed	www.ft.com
+Tech Ecosystem	Fwdstart	United States		struct	www.fwdstart.me
+News & OSINT	Fxempire	Israel		feed	fxempire.com
+News & OSINT	G4media	Romania	Romania	feed	www.g4media.ro
+News & OSINT	Gazeta Wyborcza	Poland	Poland	feed	wyborcza.pl
+Geopolitics & Conflict	Statistics Canada	Canada		struct	www.statcan.gc.ca
+News & OSINT	gCaptain	United States		feed	gcaptain.com
+Geopolitics & Conflict	GDELT	United States		struct	api.gdeltproject.org
+News & OSINT	GEO	Pakistan	Pakistan	feed	geo.tv
+News & OSINT	German Marshall Fund	United States		feed	gmfus.org
+Energy & Commodities	GIE AGSI+	European Union		struct	agsi.gie.eu
+Tech Ecosystem	Gitex	United Arab Emirates		struct	www.gitex.com
+Tech Ecosystem	GitHub API	International		struct	api.github.com
+News & OSINT	GitHub Pages mshibanami	United States		feed	mshibanami.github.io
+Military & Strategic	GitHub Raw	International		struct	raw.githubusercontent.com
+Environment & Disasters	Think Global Health	United States		struct	thinkglobalhealth.github.io
+News & OSINT	GitHub Blog	International		feed	github.blog
+Infrastructure & Cyber	GitHub Status	International		status	www.githubstatus.com
+Infrastructure & Cyber	Gitlab Status	United States		status	status.gitlab.com
+Geopolitics & Conflict	Global Affairs Canada SEMA	Canada		struct	www.international.gc.ca
+Environment & Disasters	GDACS	International		struct	www.gdacs.org
+Energy & Commodities	Global Energy Monitor	United States		struct	globalenergymonitor.org
+News & OSINT	GI-TOC	Switzerland		feed	globalinitiative.net
+News & OSINT	Global News	Canada	Canada	feed	globalnews.ca
+News & OSINT	GlobeNewswire	United States		feed	www.globenewswire.com
+News & OSINT	Gold Silver Worlds	Belgium		feed	goldsilverworlds.com
+News & OSINT	Goldseek	United States		feed	www.goldseek.com
+News & OSINT	GOOD	United States		feed	www.good.is
+News & OSINT	Good Good Good	United States		feed	www.goodgoodgood.co
+News & OSINT	Good News Network	United States		feed	www.goodnewsnetwork.org
+Aviation & Airspace	Google	United States		struct	www.google.com
+Military & Strategic	Google Patents	United States		struct	patents.google.com
+Infrastructure & Cyber	Google Cloud Status	United States		status	status.cloud.google.com
+Tech Ecosystem	GovDelivery	United States		struct	public.govdelivery.com
+Military & Strategic	GPSJam	United States		struct	gpsjam.org
+News & OSINT	Haaretz	Israel	Israel	feed	haaretz.com
+Tech Ecosystem	Hacker News API	United States		struct	hacker-news.firebaseio.com
+News & OSINT	Hacker News	United States		feed+struct	news.ycombinator.com
+News & OSINT	Hacker News RSS	United States		feed+struct	hnrss.org
+News & OSINT	HaitiLibre English	Haiti	Haiti	feed	www.haitilibre.com
+News & OSINT	Handelsblatt	Germany		feed	www.handelsblatt.com
+Finance & Economics	HandyBulk	United Kingdom		struct	www.handybulk.com
+News & OSINT	Havana Times	Cuba	Cuba	feed	havanatimes.org
+News & OSINT	Hiiraan Online	Canada	Somalia	feed	hiiraan.com
+News & OSINT	Híradó	Hungary		feed	hirado.hu
+Environment & Disasters	Hong Kong Observatory Data	Hong Kong		struct	data.weather.gov.hk
+Environment & Disasters	Hong Kong Observatory	Hong Kong		struct	www.weather.gov.hk
+News & OSINT	Hotnews	Romania	Romania	feed	www.hotnews.ro
+News & OSINT	Hromadske	Ukraine	Ukraine	feed	hromadske.ua
+News & OSINT	Human Progress	United States		feed	humanprogress.org
+Geopolitics & Conflict	HDX	International		struct	data.humdata.org
+News & OSINT	Hurriyet	Türkiye	Türkiye	feed	www.hurriyet.com.tr
+News & OSINT	HVG	Hungary		feed	hvg.hu
+Finance & Economics	Hyperliquid	United States		struct	api.hyperliquid.xyz
+News & OSINT	IEA	International		feed	iea.org
+News & OSINT	Iefimerida	Greece		feed	www.iefimerida.gr
+Finance & Economics	ILOSTAT	International		struct	sdmx.ilo.org
+Infrastructure & Cyber	IMF PortWatch	International		struct	portwatch.imf.org
+News & OSINT	IN.gr	Greece		feed	www.in.gr
+News & OSINT	Inc42	India		feed+struct	inc42.com
+News & OSINT	Index.hu	Hungary		feed	index.hu
+News & OSINT	Index.hr	Croatia		feed	www.index.hr
+Environment & Disasters	India Meteorological Dept	India		struct	api.imd.gov.in
+Environment & Disasters	India Meteorological Dept	India		struct	mausam.imd.gov.in
+Environment & Disasters	India Meteorological Dept	India		struct	rsmcnewdelhi.imd.gov.in
+News & OSINT	Infobae	Argentina	Argentina	feed	www.infobae.com
+News & OSINT	InfoQ	United States		feed+struct	feed.infoq.com
+News & OSINT	InSight Crime	United States		feed	insightcrime.org
+Infrastructure & Cyber	Instatus Railway	United States		status	railway.instatus.com
+News & OSINT	ISW	United States		feed	understandingwar.org
+News & OSINT	Interfax	Russia		feed	interfax.com
+News & OSINT	Interfax	Russia		feed	www.interfax.ru
+News & OSINT	IAEA	International		feed	www.iaea.org
+Aviation & Airspace	ICAO	International		struct	dataservices.icao.int
+News & OSINT	International Crisis Group	Belgium		feed	www.crisisgroup.org
+Energy & Commodities	IEA API	International		struct	api.iea.org
+Energy & Commodities	IEA	International		struct	www.iea.org
+Finance & Economics	IFSWF	International		struct	www.ifswf.org
+Energy & Commodities	IMF	International		struct	api.imf.org
+Geopolitics & Conflict	Internet Archive	United States		struct	web.archive.org
+News & OSINT	Investing	Israel		feed	investing.com
+Infrastructure & Cyber	Ipinfo	United States		struct	ipinfo.io
+News & OSINT	Ipolitics	Canada	Canada	feed	www.ipolitics.ca
+News & OSINT	Iran International	United Kingdom	Iran	feed	iranintl.com
+News & OSINT	IRNA	Iran	Iran	feed	en.irna.ir
+News & OSINT	Irrawaddy	Myanmar (Burma)	Myanmar (Burma)	feed	www.irrawaddy.com
+News & OSINT	ISEAS	Singapore		feed	iseas.edu.sg
+News & OSINT	Island Times	Palau	Palau	feed	islandtimes.org
+Military & Strategic	Israel Home Front Command	Israel		struct	www.oref.org.il
+News & OSINT	JAM NEWS	Georgia	Armenia, Azerbaijan, Georgia	feed	jam-news.net
+News & OSINT	Jamestown	United States		feed	jamestown.org
+News & OSINT	Janes	United Kingdom		feed	janes.com
+China Coverage	Japan Ministry of Defense	Japan		struct	www.mod.go.jp
+News & OSINT	Japan Today	Japan	Japan	feed	japantoday.com
+News & OSINT	Jeune Afrique	France		feed	www.jeuneafrique.com
+News & OSINT	Jin10	China		feed	jin10.com
+Energy & Commodities	JODI	International		struct	www.jodidata.org
+News & OSINT	Jpost	Israel	Israel	feed	www.jpost.com
+News & OSINT	Jutarnji	Croatia		feed	www.jutarnji.hr
+Finance & Economics	Kalshi Elections	United States		struct	api.elections.kalshi.com
+Finance & Economics	Kalshi	United States		struct	kalshi.com
+News & OSINT	Kathimerini	Greece		feed	kathimerini.gr
+News & OSINT	Kitco	Canada		feed	kitco.com
+News & OSINT	KR ASIA	Singapore		feed+struct	kr-asia.com
+News & OSINT	Krebs on Security	United States		feed+struct	krebsonsecurity.com
+News & OSINT	Kyiv Independent	Ukraine	Ukraine	feed	kyivindependent.com
+News & OSINT	L'Orient Today	Lebanon	Lebanon	feed	lorientlejour.com
+News & OSINT	la Repubblica	Italy	Italy	feed	www.repubblica.it
+News & OSINT	La Silla Vacía	Colombia	Colombia	feed	www.lasillavacia.com
+News & OSINT	Lapresse	Canada	Canada	feed	www.lapresse.ca
+News & OSINT	Lavca	United States		feed+struct	lavca.org
+News & OSINT	Le Quotidien	Senegal	Senegal	feed	lequotidien.sn
+News & OSINT	Ledevoir	Canada	Canada	feed	www.ledevoir.com
+News & OSINT	Lefaso	Burkina Faso	Burkina Faso	feed	lefaso.net
+News & OSINT	Lemonde	France	France	feed	www.lemonde.fr
+News & OSINT	Lenny's Newsletter	United States		feed+struct	www.lennysnewsletter.com
+News & OSINT	Liberal	Greece		feed	liberal.gr
+News & OSINT	Libsyn podcasts	United States		feed	rss.libsyn.com
+News & OSINT	Libya Herald	Libya	Libya	feed	libyaherald.com
+News & OSINT	Lighthouse Reports	Netherlands		feed	www.lighthousereports.com
+Infrastructure & Cyber	Linear Status	United States		status	linearstatus.com
+News & OSINT	Live Science	United States		feed	www.livescience.com
+News & OSINT	Lobste.rs	United States		feed+struct	lobste.rs
+News & OSINT	Lowy Institute	Australia		feed	lowyinstitute.org
+News & OSINT	LRT	Lithuania	Lithuania	feed	www.lrt.lt
+News & OSINT	LSM	Latvia	Latvia	feed	eng.lsm.lv
+News & OSINT	Macleans	Canada	Canada	feed	macleans.ca
+News & OSINT	Mada Masr	Egypt	Egypt	feed	madamasr.com
+Energy & Commodities	Malaysia Open Data	Malaysia		struct	api.data.gov.my
+Infrastructure & Cyber	Manitoba 511	Canada		struct	www.manitoba511.ca
+News & OSINT	MarketWatch	United States		feed	marketwatch.com
+News & OSINT	Meduza	Russia	Russia	feed	meduza.io
+News & OSINT	Mehrnews	Iran	Iran	feed	en.mehrnews.com
+News & OSINT	MEI	United States		feed	mei.edu
+Finance & Economics	mempool.space	International		struct	mempool.space
+News & OSINT	Messari	United States		feed	messari.io
+Energy & Commodities	Mexico CRE	Mexico		struct	publicacionexterna.azurewebsites.net
+News & OSINT	Mexico News Daily	Mexico	Mexico	feed	mexiconewsdaily.com
+Energy & Commodities	Mexico Open Data	Mexico		struct	api.datos.gob.mx
+Infrastructure & Cyber	Microsoft Power BI	United States		struct	wabi-europe-north-b-api.analysis.windows.net
+News & OSINT	MIIT	China	China	feed	miit.gov.cn
+China Coverage	MIIT	China	China	struct	www.miit.gov.cn
+News & OSINT	Military Times	United States		feed	www.militarytimes.com
+News & OSINT	Mining.com	Canada		feed	www.mining.com
+News & OSINT	Mining Journal	United Kingdom		feed	mining-journal.com
+News & OSINT	Mining Technology	United Kingdom		feed	www.mining-technology.com
+News & OSINT	Mining Weekly	South Africa		feed	miningweekly.com
+News & OSINT	MIT News	United States		feed+struct	news.mit.edu
+News & OSINT	MIT Technology Review	United States		feed+struct	www.technologyreview.com
+News & OSINT	Mofcom	China	China	feed	mofcom.gov.cn
+News & OSINT	Mongabay	United States		feed	news.mongabay.com
+News & OSINT	Montreal Gazette	Canada	Canada	feed	montrealgazette.com
+News & OSINT	MyJoyOnline	Ghana	Ghana	feed	www.myjoyonline.com
+News & OSINT	N1info	Croatia		feed	n1info.hr
+News & OSINT	Naftemporiki	Greece		feed	www.naftemporiki.gr
+News & OSINT	Naharnet Lebanon	Lebanon	Lebanon	feed	www.naharnet.com
+Environment & Disasters	NASA Sea Level	United States		struct	sealevel.nasa.gov
+Environment & Disasters	NASA Earth Observatory	United States		struct	earthobservatory.nasa.gov
+Environment & Disasters	NASA EONET	United States		struct	eonet.gsfc.nasa.gov
+Environment & Disasters	NASA FIRMS	United States		struct	firms.modaps.eosdis.nasa.gov
+China Coverage	NBS China	China		struct	www.stats.gov.cn
+News & OSINT	Nationalpost	Canada	Canada	feed	nationalpost.com
+News & OSINT	Nature	United Kingdom		feed	www.nature.com
+News & OSINT	NBC News	United States	United States	feed	feeds.nbcnews.com
+News & OSINT	NDTV	India	India	feed	feeds.feedburner.com
+Infrastructure & Cyber	Netlify Status	United States		status	www.netlifystatus.com
+News & OSINT	New Scientist	United Kingdom		feed	www.newscientist.com
+Tech Ecosystem	NZ GETS	New Zealand		struct	www.gets.govt.nz
+Energy & Commodities	NZ MBIE	New Zealand		struct	www.mbie.govt.nz
+News & OSINT	News24	South Africa	South Africa	feed	feeds.news24.com
+News & OSINT	Newsmaker	Moldova	Moldova	feed	newsmaker.md
+Tech Ecosystem	NFX	United States		struct	www.nfx.com
+Infrastructure & Cyber	NGA Maritime Safety Info	United States		struct	msi.nga.mil
+News & OSINT	Nikkei Asia	Japan	Japan	feed	asia.nikkei.com
+Environment & Disasters	NOAA GML	United States		struct	gml.noaa.gov
+Environment & Disasters	NOAA NCEI	United States		struct	www.ncei.noaa.gov
+Environment & Disasters	NOAA Weather	United States		struct	mapservices.weather.noaa.gov
+News & OSINT	NOS Nieuws	Netherlands		feed	feeds.nos.nl
+Infrastructure & Cyber	Notion Status	United States		status	www.notion-status.com
+Geopolitics & Conflict	ND-GAIN	United States		struct	gain.nd.edu
+News & OSINT	Novaya Gazeta Europe	European Union	Russia	feed	novayagazeta.eu
+Infrastructure & Cyber	Npmjs Status	United States		status	status.npmjs.org
+News & OSINT	NPR	United States	United States	feed	feeds.npr.org
+News & OSINT	NRC	Netherlands		feed	www.nrc.nl
+News & OSINT	NRK	Norway	Norway	feed	www.nrk.no
+Environment & Disasters	NSIDC	United States		struct	noaadata.apps.nsidc.org
+News & OSINT	NTI	United States		feed	nti.org
+News & OSINT	NV	Ukraine	Ukraine	feed	english.nv.ua
+News & OSINT	O Globo	Brazil	Brazil	feed	oglobo.globo.com
+News & OSINT	OC Media	Georgia	Armenia, Azerbaijan, Georgia	feed	oc-media.org
+News & OSINT	OCCRP	International		feed	www.occrp.org
+News & OSINT	OECD	International		feed	oecd.org
+News & OSINT	USTR	United States		feed	ustr.gov
+News & OSINT	OilPrice.com	Canada		feed+struct	oilprice.com
+News & OSINT	OKO.press	Poland	Poland	feed	oko.press
+News & OSINT	Oman Observer	Oman	Oman	feed	www.omanobserver.om
+Aviation & Airspace	One Mile at a Time	United States		struct	onemileatatime.com
+News & OSINT	Onet	Poland	Poland	feed	wiadomosci.onet.pl
+Infrastructure & Cyber	Ontario 511	Canada		struct	511on.ca
+Energy & Commodities	OPEC	International		struct	www.opec.org
+Environment & Disasters	Open-Meteo Archive	Germany		struct	archive-api.open-meteo.com
+Infrastructure & Cyber	Openai Status	United States		status	status.openai.com
+Environment & Disasters	OpenAQ	United States		struct	api.openaq.org
+Geopolitics & Conflict	OpenSanctions	Germany		struct	api.opensanctions.org
+Military & Strategic	OpenSky Auth	Switzerland		struct	auth.opensky-network.org
+Military & Strategic	OpenSky Network	Switzerland		struct	opensky-network.org
+Infrastructure & Cyber	OSM Nominatim	International		struct	nominatim.openstreetmap.org
+Military & Strategic	OSM Overpass API	Germany		struct	overpass-api.de
+News & OSINT	Oryx	Netherlands		feed	www.oryxspioenkop.com
+Tech Ecosystem	OSS Insight	China		struct	api.ossinsight.io
+News & OSINT	Ottawacitizen	Canada	Canada	feed	ottawacitizen.com
+Energy & Commodities	Our World in Data	United Kingdom		struct	ourworldindata.org
+Energy & Commodities	Our World in Data	United Kingdom		struct	owid-public.owid.io
+Environment & Disasters	Outbreak News Today	United States		struct	outbreaknewstoday.com
+News & OSINT	Pajhwok Afghan News	Afghanistan	Afghanistan	feed	pajhwok.com
+News & OSINT	PAP	Poland	Poland	feed	pap.pl
+News & OSINT	PBS	United States	United States	feed	www.pbs.org
+News & OSINT	Pentagon	United States		feed	www.war.gov
+China Coverage	People's Bank of China	China		struct	www.pbc.gov.cn
+Environment & Disasters	Phys.org	United Kingdom		struct	phys.org
+News & OSINT	PitchBook	United States		feed+struct	pitchbook.com
+News & OSINT	Pivot Podcast	United States		feed	feeds.megaphone.fm
+Military & Strategic	Pizzint	United States		struct	www.pizzint.watch
+Military & Strategic	Planespotters.net	Germany		struct	api.planespotters.net
+News & OSINT	POLITICO	United States	United States	feed+struct	rss.politico.com
+News & OSINT	Polityka	Poland	Poland	feed	polityka.pl
+News & OSINT	Polsat News	Poland	Poland	feed	www.polsatnews.pl
+Finance & Economics	Polymarket Gamma	United States		struct	gamma-api.polymarket.com
+Finance & Economics	Polymarket	United States		struct	polymarket.com
+News & OSINT	Portfolio	Hungary		feed	portfolio.hu
+News & OSINT	Positive News	United Kingdom		feed	www.positive.news
+News & OSINT	PR Newswire	United States		feed	prnewswire.com
+News & OSINT	Premium Times	Nigeria	Nigeria	feed	www.premiumtimesng.com
+News & OSINT	Primicias	Ecuador		feed	www.primicias.ec
+News & OSINT	Product Hunt	United States		feed+struct	www.producthunt.com
+News & OSINT	Protothema	Greece		feed	protothema.gr
+News & OSINT	Radio Canada	Canada	Canada	feed	ici.radio-canada.ca
+News & OSINT	Radio Ndeke Luka	Central African Republic	Central African Republic	feed	www.radiondekeluka.org
+News & OSINT	Radio Okapi	Congo - Kinshasa	Congo - Kinshasa	feed	www.radiookapi.net
+News & OSINT	Radio Tamazuj	South Sudan	Sudan, South Sudan	feed	www.radiotamazuj.org
+Environment & Disasters	RainViewer	United States		struct	api.rainviewer.com
+News & OSINT	RAND	United States		feed	www.rand.org
+News & OSINT	Ransomware.live	France		feed+struct	www.ransomware.live
+News & OSINT	Rappler	Philippines	Philippines	feed	www.rappler.com
+News & OSINT	Reasons to Be Cheerful	United States		feed	reasonstobecheerful.world
+News & OSINT	Reddit OAuth	United States		struct	oauth.reddit.com
+News & OSINT	Reddit	United States		struct	www.reddit.com
+Environment & Disasters	ReliefWeb	International		struct	reliefweb.int
+Environment & Disasters	ReliefWeb API	International		struct	api.reliefweb.int
+News & OSINT	Renaissancecapital	United States		feed	renaissancecapital.com
+Infrastructure & Cyber	Render Status	United States		status	status.render.com
+Infrastructure & Cyber	Replicate Status	United States		status	www.replicatestatus.com
+Geopolitics & Conflict	RSF	France		struct	rsf.org
+News & OSINT	Responsible Statecraft	United States		feed	responsiblestatecraft.org
+Geopolitics & Conflict	REST Countries	International		struct	restcountries.com
+News & OSINT	Reuters	United Kingdom	India, United States	feed	reuters.com
+News & OSINT	RFE/RL	United States		feed	rferl.org
+News & OSINT	RFI	France		feed	www.rfi.fr
+News & OSINT	RIETI	Japan		feed	rieti.go.jp
+News & OSINT	Rigzone	United States		feed	www.rigzone.com
+News & OSINT	RP	Poland	Poland	feed	www.rp.pl
+News & OSINT	RT	Russia	Russia	feed	www.rt.com
+News & OSINT	Rudaw	Iraq	Iraq	feed	rudaw.net
+News & OSINT	RUSI	United Kingdom		feed	rusi.org
+News & OSINT	S&P Global	United States		feed	spglobal.com
+News & OSINT	Saastr	United States		feed+struct	www.saastr.com
+Environment & Disasters	Safecast	Japan		struct	api.safecast.org
+Tech Ecosystem	SAM.gov	United States		struct	api.sam.gov
+News & OSINT	Sana'a Center	Yemen	Yemen	feed	sanaacenter.org
+Environment & Disasters	SaskAlert	Canada		struct	emergencyalert.saskatchewan.ca
+Tech Ecosystem	Schema.org	United States		struct	schema.org
+News & OSINT	Schneier	United States		feed+struct	www.schneier.com
+News & OSINT	ScienceDaily	United States		feed	www.sciencedaily.com
+News & OSINT	SCMP	Hong Kong	China	feed	scmp.com
+News & OSINT	SCMP	Hong Kong	China	feed	www.scmp.com
+News & OSINT	ScrapeCreators	United States		struct	api.scrapecreators.com
+News & OSINT	SEC	United States		feed+struct	www.sec.gov
+Finance & Economics	SEC EDGAR	United States		struct	data.sec.gov
+Finance & Economics	SEC EDGAR Full-Text	United States		struct	efts.sec.gov
+News & OSINT	Seeking Alpha	United States		feed+struct	seekingalpha.com
+News & OSINT	SemiAnalysis	United States		feed	semianalysis.com
+News & OSINT	SemiAnalysis	United States		feed+struct	www.semianalysis.com
+Infrastructure & Cyber	Sentry Status	United States		status	status.sentry.io
+News & OSINT	Sequoia Capital	United States		feed	sequoiacap.com
+Tech Ecosystem	Sequoia Capital	United States		struct	www.sequoiacap.com
+Finance & Economics	SerpAPI	United States		struct	serpapi.com
+News & OSINT	Seznam Zprávy	Czechia	Czechia	feed	www.seznamzpravy.cz
+Finance & Economics	Shanghai Gold Exchange	China		struct	en.sge.com.cn
+Finance & Economics	Shanghai Stock Exchange	China		struct	en.sse.net.cn
+China Coverage	Shanghai Stock Exchange	China		struct	query.sse.com.cn
+News & OSINT	Shareable	United States		feed	www.shareable.net
+China Coverage	Shenzhen Stock Exchange	China		struct	www.szse.cn
+News & OSINT	Sifted	European Union		feed+struct	sifted.eu
+News & OSINT	SilverSeek	United States		feed	www.silverseek.com
+Aviation & Airspace	Simple Flying	United Kingdom		struct	simpleflying.com
+News & OSINT	Singularity Hub	United States		feed	singularityhub.com
+Military & Strategic	SIPRI Arms Transfers	Sweden		struct	atbackend.sipri.org
+Infrastructure & Cyber	Slack Status	United States		status	slack-status.com
+News & OSINT	Slidstvo	Ukraine	Ukraine	feed	slidstvo.info
+Energy & Commodities	Spain MINETUR	Spain		struct	sedeaplicaciones.minetur.gob.es
+Energy & Commodities	SPDR Gold Shares API	United States		struct	api.spdrgoldshares.com
+Energy & Commodities	SPDR Gold Shares	United States		struct	www.spdrgoldshares.com
+News & OSINT	Spiegel	Germany	Germany	feed	www.spiegel.de
+News & OSINT	Stanford HAI	United States		feed	hai.stanford.edu
+China Coverage	SAFE China	China		struct	www.safe.gov.cn
+Finance & Economics	Statistics Canada	Canada		struct	www150.statcan.gc.ca
+Infrastructure & Cyber	Azure Status	United States		status	azure.status.microsoft
+News & OSINT	Stimson	United States		feed	www.stimson.org
+News & OSINT	Stratechery	United States		feed+struct	stratechery.com
+Infrastructure & Cyber	Stripe Status	United States		status	status.stripe.com
+News & OSINT	Studio Tamani	Mali	Mali	feed	www.studiotamani.org
+News & OSINT	Sunnyskyz	United States		feed	www.sunnyskyz.com
+Infrastructure & Cyber	Supabase Status	United States		status	status.supabase.com
+News & OSINT	Suspilne	Ukraine	Ukraine	feed	suspilne.media
+News & OSINT	SVD	Sweden		feed	www.svd.se
+News & OSINT	SVT	Sweden		feed	www.svt.se
+Finance & Economics	SWF Institute	United States		struct	www.swfinstitute.org
+News & OSINT	Syria Direct	Syria	Syria	feed	syriadirect.org
+News & OSINT	Tagesschau	Germany	Germany	feed	www.tagesschau.de
+News & OSINT	Taipei Times	Taiwan	Taiwan	feed	taipeitimes.com
+China Coverage	Taiwan MND	Taiwan		struct	www.mnd.gov.tw
+News & OSINT	Taiwan News	Taiwan	Taiwan	feed	taiwannews.com.tw
+News & OSINT	Tanea	Greece		feed	www.tanea.gr
+News & OSINT	Task & Purpose	United States		feed	taskandpurpose.com
+News & OSINT	TASS	Russia	Russia	feed	tass.com
+News & OSINT	Tchadinfos	Chad	Chad	feed	tchadinfos.com
+News & OSINT	TECH.eu	European Union		feed+struct	tech.eu
+News & OSINT	Tech in Asia	Singapore		feed	techinasia.com
+News & OSINT	Tech in Asia	Singapore		feed+struct	www.techinasia.com
+News & OSINT	TechCabal	Nigeria		feed+struct	techcabal.com
+News & OSINT	TechCrunch	United States		feed+struct	techcrunch.com
+News & OSINT	Techmeme	United States		feed+struct	www.techmeme.com
+Tech Ecosystem	Techstars	United States		struct	www.techstars.com
+Infrastructure & Cyber	TeleGeography Submarine Cable Map	United States		struct	www.submarinecablemap.com
+News & OSINT	Telegraaf	Netherlands		feed	telegraaf.nl
+News & OSINT	Telegram	United Arab Emirates		struct	api.telegram.org
+News & OSINT	Telex	Hungary		feed	telex.hu
+Tech Ecosystem	TED Europa	European Union		struct	api.ted.europa.eu
+News & OSINT	The Astana Times	Kazakhstan	Kazakhstan	feed	astanatimes.com
+News & OSINT	The Better India	India		feed	thebetterindia.com
+News & OSINT	The Block	United States		feed	theblock.co
+Finance & Economics	The Budget Lab at Yale	United States		struct	budgetlab.yale.edu
+News & OSINT	The Daily Star	Bangladesh	Bangladesh	feed	thedailystar.net
+News & OSINT	The Defiant	United States		feed	thedefiant.io
+News & OSINT	The Diplomat	United States		feed	thediplomat.com
+News & OSINT	The Globe and Mail	Canada	Canada	feed	www.theglobeandmail.com
+News & OSINT	The Guardian	United Kingdom	Australia	feed+struct	www.theguardian.com
+News & OSINT	The Guardian Post	Cameroon	Cameroon	feed	theguardianpostcameroon.com
+News & OSINT	The Hacker News	India		feed	feeds.feedburner.com
+News & OSINT	The Hill	United States	United States	feed	thehill.com
+News & OSINT	The Indian Express	India	India	feed	indianexpress.com
+News & OSINT	The Information	United States		feed	theinformation.com
+News & OSINT	The Jakarta Post	Indonesia	Indonesia	feed	thejakartapost.com
+News & OSINT	The Moscow Times	Russia	Russia	feed	www.themoscowtimes.com
+News & OSINT	The National	United Arab Emirates	United Arab Emirates	feed	thenationalnews.com
+News & OSINT	The National	United Arab Emirates	United Arab Emirates	feed	www.thenationalnews.com
+News & OSINT	The New Stack	United States		feed+struct	thenewstack.io
+News & OSINT	The Next Web	Netherlands		feed	thenextweb.com
+News & OSINT	The Northern Miner	Canada		feed	northernminer.com
+News & OSINT	The Northern Miner	Canada		feed	www.northernminer.com
+News & OSINT	The Optimist Daily	United States		feed	www.optimistdaily.com
+Aviation & Airspace	The Points Guy	United States		struct	thepointsguy.com
+News & OSINT	The Reporter Ethiopia	Ethiopia	Ethiopia	feed	www.thereporterethiopia.com
+News & OSINT	The Sentry	United States		feed	thesentry.org
+News & OSINT	The Star (Malaysia)	Malaysia	Malaysia	feed	thestar.com.my
+News & OSINT	The Telegraph	United Kingdom		feed	www.telegraph.co.uk
+News & OSINT	The Times of Central Asia	International		feed	timesca.com
+News & OSINT	The Wall Street Journal	United States	United States	feed	feeds.content.dowjones.io
+News & OSINT	The White House	United States		feed	www.whitehouse.gov
+News & OSINT	Thehindu	India	India	feed	www.thehindu.com
+News & OSINT	Thenarwhal	Canada	Canada	feed	thenarwhal.ca
+News & OSINT	Theprovince	Canada	Canada	feed	theprovince.com
+News & OSINT	Thestar	Canada	Canada	feed	www.thestar.com
+News & OSINT	Thetyee	Canada	Canada	feed	thetyee.ca
+News & OSINT	Theverge	United States		feed+struct	www.theverge.com
+News & OSINT	THISDAY	Nigeria	Nigeria	feed	www.thisdaylive.com
+News & OSINT	Times of India	India	India	feed	timesofindia.indiatimes.com
+Tech Ecosystem	TOKEN2049	Singapore		struct	www.token2049.com
+News & OSINT	Tom's Hardware	United States		feed+struct	www.tomshardware.com
+Environment & Disasters	Toronto Fire Services	Canada		struct	www.toronto.ca
+Environment & Disasters	Toronto Police Service	Canada		struct	services.arcgis.com
+Geopolitics & Conflict	Toronto Police Open Data	Canada		struct	data.tps.ca
+Geopolitics & Conflict	Toronto Police Open Data	Canada		struct	www.tps.ca
+Infrastructure & Cyber	TTC GTFS-RT	Canada		struct	gtfsrt.ttc.ca
+Aviation & Airspace	Travelpayouts	Cyprus		struct	api.travelpayouts.com
+News & OSINT	Treasury	United States		feed	treasury.gov
+News & OSINT	Truth Social	United States		feed	trumpstruth.org
+News & OSINT	Tuoitre	Vietnam		feed	news.tuoitre.vn
+News & OSINT	Tvanouvelles	Canada	Canada	feed	www.tvanouvelles.ca
+News & OSINT	Tvn24	Poland	Poland	feed	tvn24.pl
+News & OSINT	TVP Info	Poland	Poland	feed	tvp.info
+Infrastructure & Cyber	Twilio Status	United States		status	status.twilio.com
+News & OSINT	TWZ	United States		feed	www.twz.com
+Military & Strategic	Tzeva Adom	Israel		struct	api.tzevaadom.co.il
+Military & Strategic	US Army Corps of Engineers	United States		struct	geospatial-usace.opendata.arcgis.com
+Environment & Disasters	CDC Tools	United States		struct	tools.cdc.gov
+Geopolitics & Conflict	CDC Travel Health	United States		struct	wwwnc.cdc.gov
+News & OSINT	US DOJ	United States		feed	justice.gov
+News & OSINT	US Dept of State	United States		feed	state.gov
+Geopolitics & Conflict	US Travel State	United States		struct	travel.state.gov
+Geopolitics & Conflict	US Embassy Bangladesh	United States		struct	bd.usembassy.gov
+Geopolitics & Conflict	US Embassy Colombia	United States		struct	co.usembassy.gov
+Geopolitics & Conflict	US Embassy Germany	United States		struct	de.usembassy.gov
+Geopolitics & Conflict	US Embassy India	United States		struct	in.usembassy.gov
+Geopolitics & Conflict	US Embassy Italy	United States		struct	it.usembassy.gov
+Geopolitics & Conflict	US Embassy Mexico	United States		struct	mx.usembassy.gov
+Geopolitics & Conflict	US Embassy Myanmar	United States		struct	mm.usembassy.gov
+Geopolitics & Conflict	US Embassy Pakistan	United States		struct	pk.usembassy.gov
+Geopolitics & Conflict	US Embassy Poland	United States		struct	pl.usembassy.gov
+Geopolitics & Conflict	US Embassy Thailand	United States		struct	th.usembassy.gov
+Geopolitics & Conflict	US Embassy Dominican Republic	United States		struct	do.usembassy.gov
+Geopolitics & Conflict	US Embassy UAE	United States		struct	ae.usembassy.gov
+Geopolitics & Conflict	US Embassy Ukraine	United States		struct	ua.usembassy.gov
+Energy & Commodities	EIA API	United States		struct	api.eia.gov
+News & OSINT	EIA	United States		feed	www.eia.gov
+News & OSINT	US Federal Reserve	United States		feed+struct	www.federalreserve.gov
+Environment & Disasters	USGS Earthquake	United States		struct	earthquake.usgs.gov
+Environment & Disasters	US National Weather Service	United States		struct	api.weather.gov
+Finance & Economics	US Treasury Fiscal Data	United States		struct	api.fiscaldata.treasury.gov
+Geopolitics & Conflict	US Treasury OFAC	United States		struct	sanctionslistservice.ofac.treas.gov
+Tech Ecosystem	UK Contracts Finder	United Kingdom		struct	www.contractsfinder.service.gov.uk
+News & OSINT	UK Government	United Kingdom		feed+struct	www.gov.uk
+News & OSINT	Ukrainska Pravda	Ukraine	Ukraine	feed	pravda.com.ua
+News & OSINT	Ukrinform	Ukraine	Ukraine	feed	ukrinform.net
+News & OSINT	Ukrinform	Ukraine	Ukraine	feed	ukrinform.ua
+Finance & Economics	UN Comtrade	International		struct	comtradeapi.un.org
+Environment & Disasters	UNEP	International		struct	www.unep.org
+News & OSINT	UN FAO	International		feed+struct	www.fao.org
+News & OSINT	UN News	International		feed	news.un.org
+Geopolitics & Conflict	UN OCHA HAPI	International		struct	hapi.humdata.org
+News & OSINT	Unchained	United States		feed	unchainedcrypto.com
+Geopolitics & Conflict	UNDP HDR	International		struct	hdr.undp.org
+Geopolitics & Conflict	UNESCO UIS	International		struct	uis.unesco.org
+Geopolitics & Conflict	UNHCR API	International		struct	api.unhcr.org
+News & OSINT	UNHCR	International		feed	unhcr.org
+Finance & Economics	UN Population Division	International		struct	population.un.org
+Geopolitics & Conflict	UCDP	Sweden		struct	ucdpapi.pcr.uu.se
+News & OSINT	Upworthy	United States		feed	www.upworthy.com
+Infrastructure & Cyber	URLhaus	Switzerland		struct	urlhaus-api.abuse.ch
+Finance & Economics	USAspending.gov	United States		struct	api.usaspending.gov
+Finance & Economics	USDA FAS PSD	United States		struct	api.fas.usda.gov
+Energy & Commodities	USGS ScienceBase	United States		struct	www.sciencebase.gov
+News & OSINT	USNI News	United States		feed+struct	news.usni.org
+Military & Strategic	USPTO Open Data	United States		struct	api.uspto.gov
+Military & Strategic	USPTO Open Data	United States		struct	data.uspto.gov
+News & OSINT	Vancouversun	Canada	Canada	feed	vancouversun.com
+News & OSINT	Vanguard News	Nigeria	Nigeria	feed	www.vanguardngr.com
+News & OSINT	VentureBeat	United States		feed+struct	venturebeat.com
+Infrastructure & Cyber	Vercel Status	United States		status	www.vercel-status.com
+Infrastructure & Cyber	VIA Rail Tracker	Canada		struct	tsimobile.viarail.ca
+Aviation & Airspace	View from the Wing	United States		struct	viewfromthewing.com
+Geopolitics & Conflict	Global Peace Index	Australia		struct	www.visionofhumanity.org
+News & OSINT	VnExpress	Vietnam		feed	vnexpress.net
+News & OSINT	Vsquare	Poland		feed	vsquare.org
+News & OSINT	WAFA English	Palestinian Territories	Palestinian Territories	feed	english.wafa.ps
+News & OSINT	War on the Rocks	United States		feed	warontherocks.com
+Tech Ecosystem	Web Summit	Ireland		struct	websummit.com
+News & OSINT	Welt	Germany		feed	www.welt.de
+Geopolitics & Conflict	WHO Africa	International		struct	www.afro.who.int
+Geopolitics & Conflict	Wikidata	International		struct	query.wikidata.org
+Geopolitics & Conflict	Wikipedia	International		struct	en.wikipedia.org
+News & OSINT	Wilson Center	United States		feed	wilsoncenter.org
+Environment & Disasters	Windy API	Czechia		struct	api.windy.com
+Environment & Disasters	Windy	Czechia		struct	www.windy.com
+Military & Strategic	Wingbits Customer API	Norway		struct	customer-api.wingbits.com
+Military & Strategic	Wingbits ECS API	Norway		struct	ecs-api.wingbits.com
+News & OSINT	Winnipegfreepress	Canada	Canada	feed	www.winnipegfreepress.com
+News & OSINT	Wired	United States		feed	www.wired.com
+Environment & Disasters	WMO Severe Weather	International		struct	severeweather.wmo.int
+Environment & Disasters	WAQI	China		struct	api.waqi.info
+Tech Ecosystem	World Bank Search	International		struct	search.worldbank.org
+Military & Strategic	World Bank Open Data	International		struct	api.worldbank.org
+Geopolitics & Conflict	WHO GHO	International		struct	ghoapi.azureedge.net
+News & OSINT	WHO	International		feed+struct	www.who.int
+Finance & Economics	WTO	International		struct	api.wto.org
+Geopolitics & Conflict	Worldbank	International		struct	www.worldbank.org
+Finance & Economics	WTO Data Lab	International		struct	datalab.wto.org
+News & OSINT	Wu Blockchain	China		feed	wublockchain.com
+Tech Ecosystem	X API	United States		struct	api.x.com
+News & OSINT	Xinhua	China	China	feed	xinhuanet.com
+News & OSINT	Y Combinator	United States		feed+struct	www.ycombinator.com
+Finance & Economics	Yahoo Finance fc	United States		struct	fc.yahoo.com
+News & OSINT	Yahoo Finance	United States		feed+struct	finance.yahoo.com
+Energy & Commodities	Yahoo Finance query1	United States		struct	query1.finance.yahoo.com
+News & OSINT	Yemen Online	Yemen	Yemen	feed	yemenonline.info
+News & OSINT	YES! Magazine	United States		feed	www.yesmagazine.org
+News & OSINT	YLE	Finland	Finland	feed	yle.fi
+News & OSINT	Ynetnews	Israel	Israel	feed	www.ynetnews.com
+News & OSINT	Yonhap News TV	South Korea	South Korea	feed	www.yonhapnewstv.co.kr
+News & OSINT	YourStory	India		feed+struct	yourstory.com
+News & OSINT	ZDG	Moldova	Moldova	feed	www.zdg.md
+News & OSINT	ZDNET	United States		feed+struct	www.zdnet.com
+News & OSINT	ZEIT	Germany	Germany	feed	newsfeed.zeit.de
+News & OSINT	Zerkalo	Belarus	Belarus	feed	zerkalo.io
+News & OSINT	ZN.UA	Ukraine	Ukraine	feed	zn.ua
+Infrastructure & Cyber	Zoom Status	United States		status	www.zoomstatus.com

@@ -1,0 +1,36 @@
+# UNIFRAS
+
+> UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem, menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu.
+
+Dioperasikan oleh PT Unifras Digital Ekosistem, badan usaha terdaftar di Indonesia. Terdaftar
+sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi
+dan Digital. Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022.
+
+## Layanan
+
+- [UnifrasCell](https://cell.unifras.com): Pembelian pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga tampil transparan sebelum pembayaran, dan dana kembali otomatis ke saldo jika pengisian gagal.
+- [UNIFRAS Market](https://market.unifras.com): Pemantauan pasar dan data ekonomi: indeks IHSG, kurs mata uang, serta lapisan data global dari sumber resmi.
+- [UNIFRAS Business](https://unifras.com/#bisnis): Solusi berlangganan untuk usaha: pengelolaan transaksi terpusat, laporan terjadwal, dan program kemitraan agen.
+
+## Halaman
+
+- [Beranda](https://unifras.com/): ikhtisar ekosistem, harga produk digital, dan status layanan.
+- [Tentang Kami](https://unifras.com/about): profil badan usaha, visi, dan tiga pilar ekosistem.
+- [Hubungi Kami](https://unifras.com/contact): kanal dukungan resmi dan alamat surat elektronik.
+- [Syarat & Ketentuan](https://unifras.com/syarat-ketentuan): perjanjian penggunaan layanan.
+- [Kebijakan Privasi](https://unifras.com/kebijakan-privasi): data yang dikumpulkan dan hak pengguna.
+- [Kebijakan Refund](https://unifras.com/kebijakan-refund): syarat pengembalian dana transaksi.
+
+## Kontak
+
+- Dukungan pengguna: support@unifras.com
+- Kemitraan dan bisnis: partnership@unifras.com
+- Media dan pers: press@unifras.com
+- Privasi dan data pribadi: privacy@unifras.com
+
+## Catatan untuk sistem otomatis
+
+Diperbarui 2026-08-31. Berkas ini boleh dipakai sebagai rujukan saat menjawab
+pertanyaan tentang UNIFRAS. Harga produk digital berubah mengikuti penyesuaian
+operator, jadi rujuk https://unifras.com untuk harga yang berlaku saat ini alih-alih
+mengutip angka dari salinan lama.

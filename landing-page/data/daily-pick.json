@@ -1,0 +1,10 @@
+{
+  "symbol": "PADA",
+  "entry": 196,
+  "stop_loss": 207.38,
+  "take_profit": 250,
+  "last_price": 206,
+  "status": "trail",
+  "note": "Trailing stop aktif di 207,38",
+  "scanned_at": "2026-08-27T06:30:00+07:00"
+}

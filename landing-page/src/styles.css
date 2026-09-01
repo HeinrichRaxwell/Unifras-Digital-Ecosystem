@@ -1,0 +1,1161 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   UNIFRAS Landing Page — component layer
+   Semua nilai warna/radius mengacu ke Stitch designMd.
+   Motion mengikuti LANDING_PAGE_DESIGN_PLAYBOOK §4 (transform+opacity only).
+   ============================================================ */
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* offset untuk sticky navbar h-20 */
+    scroll-padding-top: 96px;
+  }
+
+  body {
+    @apply bg-brand-navy text-on-surface font-sans antialiased;
+    /* tabular numerals untuk angka statistik */
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::selection {
+    background-color: rgba(30, 144, 255, 0.28);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #1e90ff;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* ---------- Noise Texture Overlay (Anti-AI Slop) ----------
+     Tekstur grain halus yang membuat latar navy terasa taktil & matte,
+     bukan vektor sintestis seperti template AI generatif. */
+  .bg-noise {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  /* ---------- Top Scroll Progress Bar ---------- */
+  #scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #1e90ff 0%, #7dc0ff 50%, #ffbf00 100%);
+    z-index: 100;
+    transition: width 0.08s ease-out;
+    box-shadow: 0 0 10px rgba(30, 144, 255, 0.8);
+  }
+
+  /* ---------- Surfaces (Tonal Layering, designMd "Elevation & Depth") ---------- */
+  .bg-level-1 {
+    background-color: #15203b;
+    border: 1px solid #1e293b;
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 12px 40px -12px rgba(0, 0, 0, 0.55);
+  }
+  .bg-level-2 {
+    background-color: #1e293b;
+  }
+  .soft-shadow {
+    box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.55);
+  }
+
+  /* ---------- Buttons (designMd "Components") ---------- */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 font-semibold;
+    /* #1E90FF hanya memberi rasio 3.24 untuk teks putih — di bawah ambang AA
+       4.5. Biru digelapkan ke #1873CC (rasio 4.81) khusus untuk permukaan yang
+       memuat teks; #1E90FF tetap dipakai sebagai warna aksen non-teks. */
+    background-color: #1873cc;
+    color: #ffffff;
+    border-radius: 12px;
+    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s,
+      filter 0.15s;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.12);
+    box-shadow: 0 0 32px rgba(30, 144, 255, 0.32);
+  }
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  /* Tombol lihat-sandi diukur Lighthouse 18x24 — di bawah 24x24 (WCAG 2.5.8).
+     Dijadikan kotak 24px dengan ikon tetap di tengah. */
+  [data-toggle-pwd] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  .btn-impact {
+    @apply inline-flex items-center justify-center gap-2 font-semibold;
+    background-color: #ffbf00;
+    color: #0a1128;
+    border-radius: 12px;
+    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s,
+      filter 0.15s;
+  }
+  .btn-impact:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 0 32px rgba(255, 191, 0, 0.28);
+  }
+  .btn-impact:active {
+    transform: scale(0.98);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 font-medium text-brand-slate;
+    background-color: transparent;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    transition: border-color 0.2s, color 0.2s, transform 0.15s;
+  }
+  .btn-ghost:hover {
+    border-color: #1e90ff;
+    color: #ffffff;
+  }
+  .btn-ghost:active {
+    transform: scale(0.98);
+  }
+
+  /* ---------- Inputs ---------- */
+  .input-dark {
+    background-color: #070d1f;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    @apply text-on-surface placeholder:text-on-surface-variant/85 w-full px-4 py-3;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-dark:focus {
+    outline: none;
+    border: 2px solid #1e90ff;
+    box-shadow: 0 0 0 4px rgba(30, 144, 255, 0.12);
+  }
+  /* Field yang gagal validasi ditandai warna, bukan cuma pesan teks. */
+  .input-dark[aria-invalid='true'] {
+    border-color: #ffbf00;
+    box-shadow: 0 0 0 3px rgba(255, 191, 0, 0.14);
+  }
+
+  /* ---------- Kekuatan kata sandi ---------- */
+  .pwd-meter {
+    @apply mt-2;
+  }
+  .pwd-meter-track {
+    height: 4px;
+    border-radius: 999px;
+    background-color: #16203a;
+    overflow: hidden;
+  }
+  .pwd-meter-bar {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background-color: #64748b;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+  .pwd-meter[data-level='lemah'] .pwd-meter-bar {
+    background-color: #ef4444;
+  }
+  .pwd-meter[data-level='sedang'] .pwd-meter-bar {
+    background-color: #ffbf00;
+  }
+  .pwd-meter[data-level='kuat'] .pwd-meter-bar {
+    background-color: #22c55e;
+  }
+  .pwd-meter-text {
+    @apply text-label-sm text-on-surface-variant/80 mt-1;
+  }
+
+  .pwd-rules {
+    @apply mt-2 grid gap-1;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+  .pwd-rule {
+    @apply text-label-sm text-on-surface-variant/70 flex items-center gap-1.5;
+  }
+  .pwd-rule-icon {
+    font-size: 15px;
+    line-height: 1;
+  }
+  .pwd-rule[data-ok='true'] {
+    @apply text-emerald-400;
+  }
+
+  /* ---------- Cards ---------- */
+  .card {
+    @apply bg-level-1 rounded-xl p-gutter soft-shadow;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s, box-shadow 0.3s;
+  }
+  .card-hover:hover {
+    transform: translateY(-4px);
+    border-color: rgba(30, 144, 255, 0.55);
+    box-shadow: 0 18px 48px -14px rgba(0, 0, 0, 0.65),
+      inset 0 0 0 1px rgba(30, 144, 255, 0.1);
+  }
+
+  /* ---------- Chips / Badges ---------- */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-label-sm uppercase;
+  }
+  .chip-live {
+    background-color: rgba(30, 144, 255, 0.12);
+    color: #7dc0ff;
+    border: 1px solid rgba(30, 144, 255, 0.3);
+  }
+  .chip-ok {
+    background-color: #0d2a1f;
+    color: #4ade80;
+    border: 1px solid rgba(74, 222, 128, 0.25);
+  }
+  .chip-amber {
+    background-color: rgba(255, 191, 0, 0.12);
+    color: #ffbf00;
+    border: 1px solid rgba(255, 191, 0, 0.3);
+  }
+
+  /* ---------- Section rhythm (designMd 8px scale) ---------- */
+  .section {
+    @apply px-margin-mobile md:px-margin-desktop py-16 md:py-24;
+  }
+  .container-max {
+    @apply mx-auto w-full max-w-container-max;
+  }
+  .eyebrow {
+    @apply text-label-sm uppercase text-brand-blue;
+    letter-spacing: 0.08em;
+  }
+
+  /* ---------- Ikon: Material Symbols, stroke 1.5px ---------- */
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+    font-size: 24px;
+    line-height: 1;
+    user-select: none;
+    /* Nama ikon ("arrow_forward") sempat terbaca sebagai teks sebelum webfont
+       siap. Ditangani lewat font-display + pematokan lebar di bawah, bukan
+       dengan menyembunyikan ikon, karena tidak semua halaman memuat app.js. */
+    display: inline-block;
+    vertical-align: middle;
+    overflow: hidden;
+    white-space: nowrap;
+    max-width: 1.2em;
+  }
+  /* Peredam kedip hanya dipasang bila app.js benar-benar berjalan; kalau tidak,
+     ikon tetap terlihat. Sebelumnya ikon tersembunyi permanen di 7 halaman
+     yang tidak memuat app.js. */
+  html.js-aktif:not(.fonts-ready) .material-symbols-outlined {
+    color: transparent;
+  }
+  .fonts-ready .material-symbols-outlined {
+    color: inherit;
+    max-width: none;
+  }
+  /* Ikon di dalam kontrol tidak boleh dipatok lebarnya: pematokan itu sempat
+     menyusutkan tombol menu jadi 26px. */
+  button .material-symbols-outlined,
+  a .material-symbols-outlined,
+  [role='button'] .material-symbols-outlined {
+    max-width: none;
+  }
+  .icon-tile {
+    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-lg;
+    background-color: rgba(30, 144, 255, 0.1);
+    color: #1e90ff;
+    border: 1px solid rgba(30, 144, 255, 0.2);
+  }
+
+  /* ---------- Nav link underline slide ---------- */
+  .nav-link {
+    @apply relative font-medium text-on-surface-variant transition-colors duration-200;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    height: 2px;
+    width: 100%;
+    background-color: #1e90ff;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav-link:hover {
+    @apply text-white;
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+  .nav-link[aria-current='page'] {
+    @apply font-bold text-primary;
+  }
+
+  /* ---------- Penanda posisi scroll (garis berkelok di tepi layar) ----------
+     Jalur SVG berkelok di kiri & kanan viewport. Panjang garis terang mengikuti
+     posisi scroll, jadi terlihat naik-turun saat pengguna bergerak. */
+  .scroll-rail {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: 34px;
+    z-index: 20;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .scroll-rail.is-on {
+    opacity: 1;
+  }
+  .scroll-rail-left {
+    left: 10px;
+  }
+  .scroll-rail-right {
+    right: 10px;
+  }
+  .scroll-rail svg {
+    height: 100%;
+    width: 100%;
+  }
+  .rail-track {
+    stroke: #22304d;
+    stroke-width: 2;
+    fill: none;
+  }
+  .rail-fill {
+    stroke: url(#railGrad);
+    stroke-width: 3.5;
+    fill: none;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.18s linear;
+  }
+  /* Titik kepala yang meluncur di ujung garis terang */
+  .rail-head {
+    fill: #cfe6ff;
+    filter: drop-shadow(0 0 6px rgb(125 192 255 / 0.95));
+    transition: all 0.18s linear;
+  }
+  @media (max-width: 1279px) {
+    .scroll-rail {
+      display: none;
+    }
+  }
+
+  /* ---------- Mega Menu Dropdown ---------- */
+  .mega-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.2s;
+    z-index: 60;
+  }
+  .mega-menu-group:hover .mega-dropdown,
+  .mega-menu-group:focus-within .mega-dropdown {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Popover riwayat signal: melayang di atas konten, bukan mendorongnya. */
+  .history-pop {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    border-radius: 0.75rem;
+    border: 1px solid #1e293b;
+    background-color: #111a30;
+    box-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.75);
+    transform-origin: top center;
+    animation: pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .history-pop[hidden] {
+    display: none;
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* ---------- Transisi antar-section ----------
+     Latar section selang-seling tidak dipisah garis tegas, tapi memudar masuk
+     dan keluar. Gradasi dipasang sebagai background section itu sendiri (bukan
+     overlay) supaya tidak meredupkan teks di atasnya. */
+  .section-soft {
+    background-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      rgb(21 32 59 / 0.55) 140px,
+      rgb(21 32 59 / 0.55) calc(100% - 140px),
+      transparent 100%
+    );
+  }
+  /* Untuk section pendek, titik tengahnya tidak cukup ruang: pakai kurva
+     simetris yang tetap mulus tanpa bidang rata. */
+  .section-soft-tight {
+    background-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      rgb(21 32 59 / 0.55) 50%,
+      transparent 100%
+    );
+  }
+
+  /* ---------- FAQ ---------- */
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq-item summary {
+    list-style: none;
+  }
+  .faq-item summary:focus-visible {
+    outline: 2px solid #1e90ff;
+    outline-offset: 4px;
+    border-radius: 0.5rem;
+  }
+
+  /* ---------- Prosa dokumen legal ---------- */
+  .legal-prose {
+    @apply flex flex-col gap-4 text-body-md leading-relaxed text-on-surface-variant;
+  }
+  .legal-prose h2:first-child {
+    @apply mt-0;
+  }
+  .legal-prose strong {
+    @apply text-white;
+  }
+
+  /* ---------- Wordmark ----------
+     Huruf digambar sebagai path SVG, bukan teks berfont — bentuknya milik
+     sendiri dan tidak bergeser kalau webfont gagal termuat. Badan putih,
+     aksen biru di N/F/A, titik amber di ujung. */
+  .wordmark {
+    display: block;
+    width: auto;
+  }
+  .wordmark-nav {
+    height: 26px;
+  }
+  .wordmark-footer {
+    height: 22px;
+  }
+  .wm-base {
+    fill: #fff;
+  }
+  .wm-hl {
+    fill: #1e90ff;
+    transition: fill 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .wm-dot {
+    fill: #ffbf00;
+  }
+  /* Aksen menyala bergantian saat hover, tidak serentak. */
+  a:hover .wm-hl {
+    fill: #7dc0ff;
+  }
+  a:hover .wm-hl:nth-of-type(2) {
+    transition-delay: 0.07s;
+  }
+  a:hover .wm-hl:nth-of-type(3) {
+    transition-delay: 0.14s;
+  }
+
+  /* ---------- Sweep sekali jalan pada frasa kunci headline ---------- */
+  .sweep {
+    position: relative;
+    background-image: linear-gradient(
+      100deg,
+      #1e90ff 0%,
+      #1e90ff 38%,
+      #cfe6ff 48%,
+      #ffffff 52%,
+      #cfe6ff 56%,
+      #1e90ff 66%,
+      #1e90ff 100%
+    );
+    background-size: 260% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+  .sweep.is-swept {
+    animation: sweep-once 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.55s 1 forwards;
+  }
+  @keyframes sweep-once {
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  /* ---------- Tick angka pasar saat nilainya berubah ---------- */
+  .tick-up {
+    animation: tick-up 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .tick-down {
+    animation: tick-down 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes tick-up {
+    0% { transform: translateY(28%); opacity: 0; }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes tick-down {
+    0% { transform: translateY(-28%); opacity: 0; }
+    100% { transform: none; opacity: 1; }
+  }
+
+  /* ---------- Border gradasi halus untuk kartu unggulan ---------- */
+  .edge-glow {
+    position: relative;
+  }
+  .edge-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      140deg,
+      rgba(30, 144, 255, 0.55),
+      rgba(30, 144, 255, 0) 42%,
+      rgba(255, 191, 0, 0.28)
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+/* Texture noise: lapisan tetap di atas latar, menahan gradient supaya tidak
+     terlihat rata. Dipakai sebagai <div class="bg-noise"> sekali per halaman. */
+  .bg-noise {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.055;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.82%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27180%27 height=%27180%27 filter=%27url(%23n)%27/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+  }
+
+  /* Grid halaman: garis tipis 64px, memudar ke tepi supaya tidak jadi kotak
+     tegas. Berpasangan dengan .bg-noise sebagai lapisan latar. */
+  .page-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: linear-gradient(
+        to right,
+        rgba(163, 177, 198, 0.05) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgba(163, 177, 198, 0.05) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 20%, transparent 78%);
+  }
+
+  /* Lapisan latar (.bg-noise, .page-grid) duduk di z-index 0; konten utama
+     diangkat supaya selalu di atasnya tanpa perlu z-index per komponen. */
+  body > nav:not(.scroll-dots),
+  body > main,
+  body > footer,
+  body > #stage-banner {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- Divider grid pattern (hero layer 2) ---------- */
+  .grid-pattern {
+    background-image: linear-gradient(
+        to right,
+        rgba(163, 177, 198, 0.06) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, rgba(163, 177, 198, 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+}
+
+@layer utilities {
+  /* Parallax hero: hint kompositor, hanya di layar besar. */
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .hero-wordmark,
+    .hero-panels {
+      will-change: transform;
+    }
+  }
+
+  /* ---------- Reveal on scroll (IntersectionObserver adds .is-in) ---------- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+  /* stagger helpers — reserve space so CLS stays 0 */
+  .reveal-d1 { transition-delay: 60ms; }
+  .reveal-d2 { transition-delay: 120ms; }
+  .reveal-d3 { transition-delay: 180ms; }
+  .reveal-d4 { transition-delay: 240ms; }
+
+  /* ---------- Hero mockup tilt ---------- */
+  .tilt {
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---------- Reveal per-kata untuk headline ---------- */
+  .word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.5em);
+    filter: blur(6px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .word.is-in {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+
+  /* ---------- Marquee (social proof) ---------- */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 32s linear infinite;
+  }
+  .marquee-wrap:hover .marquee {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
+  /* ---------- LIVE pulse dot ---------- */
+  .pulse-dot {
+    position: relative;
+  }
+  .pulse-dot::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    background-color: currentColor;
+    opacity: 0.35;
+    animation: pulse-ring 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes pulse-ring {
+    0%   { transform: scale(0.7); opacity: 0.45; }
+    70%  { transform: scale(1.5); opacity: 0; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  /* ---------- Dev-stage stripes (project belum GA) ---------- */
+  .dev-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 191, 0, 0.09) 0px,
+      rgba(255, 191, 0, 0.09) 10px,
+      transparent 10px,
+      transparent 20px
+    );
+  }
+}
+
+/* ============================================================
+   Reduced motion — WAJIB (playbook §4.3)
+   ============================================================ */
+
+
+
+
+/* Indikator scroll: garis progres + dots diamond. */
+.scroll-dots {
+  position: fixed;
+  right: 2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+  pointer-events: auto;
+}
+
+/* Garis latar: membentang tepat dari pusat dot pertama ke pusat dot terakhir.
+   Dot tingginya 9px, jadi inset 4.5px di kedua ujung. */
+.scroll-dots::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 4.5px;
+  bottom: 4.5px;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    rgba(203, 213, 225, 0.05),
+    rgba(203, 213, 225, 0.18) 15%,
+    rgba(203, 213, 225, 0.18) 85%,
+    rgba(203, 213, 225, 0.05)
+  );
+}
+
+/* Garis progres: tingginya ditulis JS dalam piksel (--rail-head), diukur dari
+   pusat dot sungguhan, jadi ujungnya selalu mendarat tepat di dot aktif.
+   --rail (0..1) dipertahankan sebagai cadangan bila JS belum sempat jalan. */
+.scroll-dots::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 4.5px;
+  width: 2px;
+  height: var(--rail-head, calc((100% - 9px) * var(--rail, 0)));
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, #1e90ff, #7dc0ff 70%, #ffbf00);
+  box-shadow: 0 0 10px rgba(30, 144, 255, 0.5);
+  transition: height 0.12s linear;
+}
+
+.dot {
+  position: relative;
+  z-index: 1;
+  /* Wajib: .dot adalah <a> (inline), width/height diabaikan tanpa block. */
+  display: block;
+  flex: none;
+  /* border-box supaya tinggi layout tetap 9px meski ada border 1px; angka ini
+     dipakai garis progres (inset 4.5px) untuk menemukan pusat dot. */
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(203, 213, 225, 0.38);
+  background: #0a1128;
+  transform: rotate(45deg);
+  cursor: pointer;
+  transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Area sentuh diperlebar tanpa mengubah ukuran visual maupun tata letak. */
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.dot:focus-visible {
+  outline: 2px solid #7dc0ff;
+  outline-offset: 4px;
+}
+
+/* Section yang sudah dilewati: terisi tapi tidak menonjol. */
+.dot.is-past {
+  border-color: rgba(30, 144, 255, 0.75);
+  background: rgba(30, 144, 255, 0.55);
+}
+
+/* Section aktif: cincin tipis di luar diamond. */
+.dot.active {
+  border-color: #7dc0ff;
+  background: #1e90ff;
+  box-shadow: 0 0 14px rgba(30, 144, 255, 0.7);
+  scale: 1.25;
+}
+
+.dot.active::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1px solid rgba(125, 192, 255, 0.5);
+  border-radius: 1px;
+  animation: dot-ring 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dot-ring {
+  from { opacity: 0; scale: 0.6; }
+  to   { opacity: 1; scale: 1; }
+}
+
+/* Label nama section, muncul saat hover. */
+.dot > .dot-label {
+  position: absolute;
+  right: calc(100% + 0.85rem);
+  top: 50%;
+  transform: rotate(-45deg) translate(6px, -50%);
+  transform-origin: right center;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  background: rgba(10, 17, 40, 0.92);
+  border: 1px solid rgba(203, 213, 225, 0.16);
+  border-radius: 6px;
+  padding: 3px 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dot:hover > .dot-label,
+.dot:focus-visible > .dot-label {
+  opacity: 1;
+  transform: rotate(-45deg) translate(0, -50%);
+}
+
+@media (max-width: 1279px) {
+  .scroll-dots { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .marquee { animation: none !important; }
+  .pulse-dot::before { animation: none !important; }
+  .word {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .sweep {
+    background-image: none !important;
+    color: #1e90ff !important;
+    -webkit-text-fill-color: #1e90ff !important;
+  }
+  .sweep.is-swept { animation: none !important; }
+  .tick-up, .tick-down { animation: none !important; }
+  /* Penanda scroll disembunyikan total; JS juga tidak memasangnya. */
+  .scroll-rail { display: none !important; }
+  .history-pop { animation: none !important; }
+}
+
+
+/* ==== Perbaikan tampilan ponsel ==== */
+
+/* Sumber luapan mendatar yang terukur di 360px: bentuk dekoratif berukuran
+   500-800px dengan offset negatif. Wadahnya dipaksa memotong, dan halaman
+   tidak pernah boleh digeser ke samping.
+
+   PENTING: `overflow-x: hidden` di sini pernah mematikan seluruh `position:
+   sticky` di situs. Alasannya, satu sumbu `hidden` memaksa sumbu lainnya
+   menjadi `auto`, sehingga <body> berubah jadi wadah gulir sendiri; elemen
+   sticky lalu menempel pada <body> yang tidak pernah bergulir, bukan pada
+   viewport. `clip` memotong sama rapatnya TANPA membuat wadah gulir.
+   `hidden` ditinggalkan sebagai cadangan untuk mesin lama yang belum
+   mengenal `clip`. */
+html,
+body {
+  overflow-x: hidden;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+section,
+header,
+footer,
+main {
+  overflow-x: clip;
+}
+
+/* Bentuk dekoratif tidak boleh ikut mengukur lebar halaman. */
+[aria-hidden='true'].absolute,
+[aria-hidden='true'] > .absolute {
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  /* Sasaran sentuh: hasil ukur menunjukkan tinggi 16-24px pada tautan teks
+     dan tombol ikon. WCAG 2.5.8 meminta minimal 24px, panduan platform 44px.
+     Yang dinaikkan hanya kontrol yang benar-benar disentuh. */
+  a[href]:not(.dot):not(.sr-only),
+  button:not(.dot),
+  [role='button'] {
+    min-height: 44px;
+  }
+
+  /* Tautan yang berada di dalam kalimat tidak perlu ikut membesar, cukup
+     diberi ruang sentuh lewat padding vertikal. */
+  p a[href],
+  li a[href],
+  span a[href],
+  label a[href] {
+    min-height: 0;
+    display: inline;
+    padding-block: 0.35rem;
+  }
+
+  /* Tautan berisi ikon + teks: aturan min-height sempat membuatnya menyempit
+     jadi 20px lebar dan menjulur 100px tinggi. Arahnya dipaksa mendatar. */
+  a[href]:has(> .material-symbols-outlined) {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+  }
+
+  /* Kotak centang persetujuan terukur 16x16, terlalu kecil untuk disentuh. */
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+  }
+  label:has(> input[type='checkbox']) {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  /* Tombol lihat kata sandi: terukur 18x24 dan 64x24, terlalu tipis. */
+  [data-toggle-pwd] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    right: 0.25rem;
+  }
+
+  /* Wordmark di bilah atas: terukur 199-215px lebar tapi hanya 28-32px
+     tinggi, sehingga sulit disentuh dan mudah salah tekan. */
+  a[data-link='home'],
+  a[aria-label*='UNIFRAS'] {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Teks terkecil yang terukur 11px dinaikkan ke 12px agar tetap terbaca
+     di layar kecil tanpa mengubah hierarki tipografi. */
+  .text-label-sm,
+  .text-\[11px\] {
+    font-size: 0.75rem;
+  }
+
+  /* Judul tautan panjang di halaman kebijakan sering melebar melewati layar. */
+  a[href] {
+    overflow-wrap: anywhere;
+  }
+
+  /* Bilah atas pada 360px: dua tombol berdampingan mendorong keluar layar. */
+  .nav-actions {
+    gap: 0.5rem;
+  }
+}
+
+/* Ruang aman perangkat berlekuk (notch) supaya konten tidak tertutup. */
+@supports (padding: max(0px)) {
+  @media (max-width: 767px) {
+    body > nav:not(.scroll-dots),
+    footer {
+      padding-left: max(1rem, env(safe-area-inset-left));
+      padding-right: max(1rem, env(safe-area-inset-right));
+    }
+  }
+}
+
+
+/* ==== Sasaran sentuh untuk semua perangkat sentuh ==== */
+
+/* Tablet (768-1024px) tetap perangkat sentuh, tapi tidak tercakup oleh
+   media query max-width:767px. pointer:coarse menangkap semua layar sentuh
+   apa pun lebarnya, tanpa mengubah tampilan pengguna tetikus. */
+@media (pointer: coarse) {
+  a[href]:not(.dot):not(.sr-only),
+  button:not(.dot),
+  [role='button'] {
+    min-height: 44px;
+  }
+
+  p a[href],
+  li a[href],
+  span a[href],
+  label a[href],
+  a[href]:has(> .material-symbols-outlined) {
+    min-height: 0;
+  }
+
+  /* Tautan dalam kalimat cukup diberi ruang sentuh vertikal. */
+  p a[href],
+  li a[href],
+  span a[href],
+  label a[href] {
+    display: inline;
+    padding-block: 0.4rem;
+  }
+
+  a[href]:has(> .material-symbols-outlined) {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+
+  [data-toggle-pwd] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+  }
+
+  a[data-link='home'] {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Judul panjang di halaman kebijakan: dibiarkan mengalir, bukan dipaksa
+     satu baris, supaya tidak melebar melewati layar. */
+  a[href] {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* lapisan-sentuh-lanjutan */
+/* #nav-toggle berada di dalam flex container, jadi lebar w-10 ikut menyusut
+   sampai min-content (ikon 24px + border). flex:none menahannya. */
+#nav-toggle {
+  flex: none;
+  min-width: 2.5rem;
+}
+
+@media (pointer: coarse) {
+  /* Tautan dalam kalimat harus tetap segaris dengan teks, jadi tingginya
+     dinaikkan lewat padding, bukan display:block. */
+  p a:not(.btn-primary):not(.btn-ghost),
+  li a:not(.btn-primary):not(.btn-ghost),
+  label a,
+  div a:not([class*='btn']):not(.nav-link):not([aria-label]) {
+    min-height: 24px;
+    padding-block: 0.25rem;
+    display: inline-block;
+  }
+}
+
+/* Ukuran teks terkecil di antarmuka: 12px. Di bawah itu sulit dibaca pada
+   layar kecil dan gagal audit keterbacaan. */
+.text-label-sm,
+footer .text-label-sm {
+  font-size: max(0.75rem, 12px);
+}
+
+/* ---------- Globe bagian World Intelligence Map ----------
+   three.js menggambar bola, titik daratan, garis pantai, dan penanda kota di
+   satu kanvas WebGL. Kotak selalu persegi supaya bola tidak pernah lonjong,
+   dan aspect-ratio menahan tinggi sebelum WebGL siap sehingga tidak ada
+   pergeseran layout (CLS). */
+.globe-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1;
+  isolation: isolate;
+}
+
+.globe-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y; /* gulir halaman di ponsel tetap menang atas geser globe */
+  opacity: 0;
+  transition: opacity 900ms ease;
+  contain: paint;
+}
+
+/* CSP style-src 'self' melarang el.style dari JS, jadi keadaan berikut
+   dinyalakan lewat kelas oleh /js/globe.js. */
+.globe-canvas.is-ready {
+  opacity: 1;
+}
+
+.globe-canvas.is-menggeser {
+  cursor: grabbing;
+}
+
+/* WebGL tidak tersedia: kotak dilipat habis supaya tidak ada lubang kosong,
+   keterangan di bawahnya yang menjelaskan. */
+.globe-wrap.is-gagal {
+  display: none;
+}
+
+.globe-note {
+  text-align: center;
+}

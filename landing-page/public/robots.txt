@@ -1,0 +1,8 @@
+# PT Unifras Digital Ekosistem
+# Perayapan diizinkan penuh, termasuk untuk agen AI.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://unifras.com/sitemap.xml

@@ -1,0 +1,22 @@
+[
+  { "symbol": "PADA", "scanned_at": "2026-08-26T17:00:00+00:00", "status": "trail", "result_pct": 0.67 },
+  { "symbol": "KOTA", "scanned_at": "2026-08-26T17:00:00+00:00", "status": "trail", "result_pct": -0.6 },
+  { "symbol": "TMPO", "scanned_at": "2026-08-26T17:00:00+00:00", "status": "expired", "result_pct": null },
+  { "symbol": "CSMI", "scanned_at": "2026-08-23T17:00:00+00:00", "status": "expired", "result_pct": null },
+  { "symbol": "COIN", "scanned_at": "2026-08-20T17:00:00+00:00", "status": "trail", "result_pct": 1.15 },
+  { "symbol": "KIJA", "scanned_at": "2026-08-20T17:00:00+00:00", "status": "trail", "result_pct": 1.57 },
+  { "symbol": "JARR", "scanned_at": "2026-08-20T17:00:00+00:00", "status": "trail", "result_pct": 0.93 },
+  { "symbol": "TEBE", "scanned_at": "2026-08-19T17:00:00+00:00", "status": "trail", "result_pct": 0.93 },
+  { "symbol": "FPNI", "scanned_at": "2026-08-19T17:00:00+00:00", "status": "trail", "result_pct": 5.27 },
+  { "symbol": "INET", "scanned_at": "2026-08-18T17:00:00+00:00", "status": "trail", "result_pct": 7.48 },
+  { "symbol": "KIJA", "scanned_at": "2026-08-18T17:00:00+00:00", "status": "trail", "result_pct": 10.47 },
+  { "symbol": "FAST", "scanned_at": "2026-08-17T17:00:00+00:00", "status": "trail", "result_pct": 6.42 },
+  { "symbol": "LUCY", "scanned_at": "2026-08-13T17:00:00+00:00", "status": "trail", "result_pct": 0.17 },
+  { "symbol": "TMPO", "scanned_at": "2026-08-13T17:00:00+00:00", "status": "trail", "result_pct": -0.74 },
+  { "symbol": "BABY", "scanned_at": "2026-08-13T17:00:00+00:00", "status": "trail", "result_pct": 3.34 },
+  { "symbol": "FUTR", "scanned_at": "2026-08-11T17:00:00+00:00", "status": "trail", "result_pct": 2.99 },
+  { "symbol": "CSMI", "scanned_at": "2026-08-11T17:00:00+00:00", "status": "trail", "result_pct": 2.07 },
+  { "symbol": "MCAS", "scanned_at": "2026-08-09T17:00:00+00:00", "status": "hit", "result_pct": 2.79 },
+  { "symbol": "SULI", "scanned_at": "2026-08-09T17:00:00+00:00", "status": "hit", "result_pct": 3.64 },
+  { "symbol": "KBLV", "scanned_at": "2026-08-09T17:00:00+00:00", "status": "miss", "result_pct": -4.24 }
+]

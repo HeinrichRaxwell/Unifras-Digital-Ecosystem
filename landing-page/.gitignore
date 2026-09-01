@@ -1,4 +1,21 @@
+node_modules/
 .env
 .env.local
-node_modules/
-*.log
+npm-debug.log*
+public/css/app.css
+qa-*.png
+*.tmp.*
+tmp-*.png
+
+# Aset globe yang dihasilkan build (npm run peta, npm run globe).
+# Sumber mentahnya diunduh ulang oleh scripts/unduh-peta.mjs.
+public/data/ne_50m_land.json
+public/data/land.json
+public/js/globe.js
+
+# Katalog sumber map: hasil build dari data/katalog-sumber.tsv + data/probe-sumber.json.
+# probe-sumber.json = hasil uji jaringan (memakan ~1 jam), jadi ia DIIKUTKAN repo
+# supaya build di mesin lain tidak perlu memprobe 757 domain lagi.
+public/data/sumber-map.json
+data/_cal.json
+data/_t.json
