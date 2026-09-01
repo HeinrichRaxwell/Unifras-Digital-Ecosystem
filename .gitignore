@@ -23,3 +23,9 @@ Thumbs.db
 
 # Temp test files
 scratch_*.js
+
+# Profil browser & artefak Lighthouse (ratusan MB, dibuat ulang tiap audit)
+landing-page/cache/
+*/cache/edge-lighthouse*
+*/cache/lighthouse*
+*/cache/tmp-lighthouse/

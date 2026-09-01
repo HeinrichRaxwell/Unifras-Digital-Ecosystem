@@ -14,6 +14,31 @@ exports.register = async (req, res) => {
     return res.status(400).json({ success: false, message: 'Semua kolom (name, email, phone_number, password) wajib diisi' });
   }
 
+  // Kekuatan kata sandi divalidasi di server juga, karena pemeriksaan di
+  // browser bisa dilewati dengan memanggil endpoint ini langsung.
+  const syarat = [
+    [password.length >= 8, 'minimal 8 karakter'],
+    [/[A-Z]/.test(password), 'ada huruf besar'],
+    [/[a-z]/.test(password), 'ada huruf kecil'],
+    [/[0-9]/.test(password), 'ada angka'],
+    [/[^A-Za-z0-9]/.test(password), 'ada simbol'],
+  ];
+  const kurang = syarat.filter(([lolos]) => !lolos).map(([, teks]) => teks);
+  if (kurang.length) {
+    return res.status(400).json({
+      success: false,
+      message: `Kata sandi belum memenuhi: ${kurang.join(', ')}`,
+    });
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return res.status(400).json({ success: false, message: 'Format email tidak valid' });
+  }
+
+  if (!/^0[0-9]{8,13}$/.test(String(phone_number).replace(/[\s-]/g, ''))) {
+    return res.status(400).json({ success: false, message: 'Nomor telepon harus format Indonesia (08xxxxxxxxx)' });
+  }
+
   const connection = await db.getConnection();
 
   try {
