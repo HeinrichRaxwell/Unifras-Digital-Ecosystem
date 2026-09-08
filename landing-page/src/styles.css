@@ -1578,4 +1578,175 @@ footer .text-label-sm {
     }
   }
 
+
+  /* ============================================================
+     Cinematic Dark Bento & Pill System (Route Radar / Travelynx Inspired)
+     ============================================================ */
+  .bento-card {
+    background-color: rgba(16, 26, 52, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.5rem;
+    padding: 1.75rem;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  @media (min-width: 768px) {
+    .bento-card {
+      padding: 2.25rem;
+      border-radius: 2rem;
+    }
+  }
+  .bento-card:hover {
+    border-color: rgba(150, 160, 198, 0.4);
+    background-color: rgba(22, 36, 70, 0.9);
+    transform: translateY(-3px);
+    box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.75);
+  }
+  .bento-card-featured {
+    background: linear-gradient(135deg, rgba(26, 40, 74, 0.9) 0%, rgba(14, 22, 43, 0.98) 100%);
+    border: 1px solid rgba(59, 69, 116, 0.65);
+  }
+
+  /* Pill Buttons */
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.625rem 1.35rem;
+    min-height: 44px;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .btn-pill:active {
+    transform: scale(0.97);
+  }
+  .btn-pill-primary {
+    background-color: #ffffff;
+    color: #0a1128 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  .btn-pill-primary:hover {
+    background-color: #f1f5f9;
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.2);
+    transform: translateY(-1px);
+  }
+  .btn-pill-brand {
+    background-color: #3b4574;
+    color: #ffffff !important;
+    border: 1px solid rgba(150, 160, 198, 0.3);
+  }
+  .btn-pill-brand:hover {
+    background-color: #2a3358;
+    border-color: #96a0c6;
+  }
+  .btn-pill-ghost {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: #e1e5f0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .btn-pill-ghost:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Pill Status Badges */
+  .pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 0.25rem 0.75rem;
+    white-space: nowrap;
+  }
+  .pill-tag-live {
+    background-color: rgba(74, 222, 128, 0.12);
+    color: #4ade80;
+    border: 1px solid rgba(74, 222, 128, 0.3);
+  }
+  .pill-tag-building {
+    background-color: rgba(251, 191, 36, 0.12);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+  }
+  .pill-tag-plan {
+    background-color: rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .pill-filter {
+    cursor: pointer;
+    border-radius: 9999px;
+    padding: 0.4rem 1.1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #96a0c6;
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .pill-filter:hover, .pill-filter.active {
+    background-color: #ffffff;
+    color: #0a1128;
+    border-color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* Bento FAQ Item */
+  .bento-faq-item {
+    background-color: rgba(16, 26, 52, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    transition: all 0.25s ease;
+  }
+  .bento-faq-item:hover, .bento-faq-item[open] {
+    background-color: rgba(22, 34, 68, 0.9);
+    border-color: rgba(150, 160, 198, 0.35);
+  }
+  .bento-faq-item summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    gap: 1rem;
+  }
+  .bento-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .bento-faq-toggle {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+    color: #e1e5f0;
+  }
+  .bento-faq-item[open] .bento-faq-toggle {
+    background-color: #ffffff;
+    color: #0a1128;
+    transform: rotate(45deg);
+  }
+
 }

@@ -160,6 +160,7 @@ module.exports = {
         'warning-soft': '#FFF6E6',
       },
       fontFamily: {
+        serif: ['Newsreader', 'Playfair Display', 'Georgia', 'serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         'headline-xl': ['Inter'],
         'headline-lg': ['Inter'],
