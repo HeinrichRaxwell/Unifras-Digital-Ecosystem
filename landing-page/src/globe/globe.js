@@ -26,7 +26,9 @@
       1.097 cincin / 57.674 titik itu ratusan ribu segi untuk bola selebar
       460 px. LineSegments memberi hasil yang sama pada ukuran ini.
 
-   Warna memakai token Stitch: navy #0A1128, biru #1E90FF, amber #FFBF00. */
+   Warna memakai skala brand: navy #0A1128, aksen #96A0C6 (brand-300), amber
+   #FFBF00. Aksen dipilih dari ujung TERANG skala karena globe berdiri di latar
+   navy — brand-600 hanya 2.04:1 di sana dan garis pantainya akan hilang. */
 import {
   Scene,
   PerspectiveCamera,
@@ -60,9 +62,9 @@ const ATUR = {
   ukuranTitik: 5, // 1-10, prop dots.size
   kecepatanGeser: 5, // 1-10, prop dragSpeed
   warnaSamudra: '#0A1128',
-  warnaTitik: '#7DC0FF',
-  warnaGarisPantai: '#1E90FF',
-  warnaKisi: 'rgba(30,144,255,0.16)',
+  warnaTitik: '#C2C9DF',
+  warnaGarisPantai: '#96A0C6',
+  warnaKisi: 'rgba(150,160,198,0.18)',
   warnaPenanda: '#FFBF00',
   ukuranPenanda: 26, // 0-100, prop markerConfig.size
   tampilkanKisi: true,
@@ -70,16 +72,15 @@ const ATUR = {
   berhentiSaatDisentuh: true,
 };
 
-/* Kota tempat layanan berjalan. Bukan data pasar, jadi tidak melanggar
-   aturan nol data contoh: ini fakta tetap tentang cakupan layanan. */
-const PENANDA = [
-  { lat: -6.2, lng: 106.8 }, // Jakarta
-  { lat: -7.25, lng: 112.75 }, // Surabaya
-  { lat: -6.9, lng: 107.6 }, // Bandung
-  { lat: 3.59, lng: 98.67 }, // Medan
-  { lat: -5.13, lng: 119.41 }, // Makassar
-  { lat: 1.29, lng: 103.85 }, // Singapura
-];
+/* Penanda globe dibangkitkan oleh scripts/build-penanda.mjs dari katalog
+   sumber nyata (public/data/sumber-map.json), lalu di-inline oleh esbuild.
+   Isinya: 6 kota layanan + negara dengan >= 5 sumber. Sengaja BUKAN 590
+   sumber dan bukan 86 negara — jumlah penanda ditahan supaya render ringan. */
+import datapenanda from './penanda.json';
+
+const PENANDA = datapenanda.penanda;
+const JML_LAYANAN = PENANDA.filter((p) => p.jenis === 'layanan').length;
+const JML_NEGARA = PENANDA.filter((p) => p.jenis === 'sumber').length;
 
 /* ---- pembantu, disalin apa adanya dari komponen aslinya ---- */
 function petakanLinier(nilai, dariMin, dariMax, keMin, keMax) {
@@ -188,7 +189,7 @@ function jalankan() {
     bumi.add(
       new LineSegments(
         geo,
-        new LineBasicMaterial({ color: new Color('#1E90FF'), transparent: true, opacity: 0.16 })
+        new LineBasicMaterial({ color: new Color('#96A0C6'), transparent: true, opacity: 0.16 })
       )
     );
   }
@@ -434,13 +435,18 @@ function jalankan() {
       status.cincin = cincin.length;
     }
 
-    /* Penanda kota. */
+    /* Penanda: kota layanan (amber) + negara sumber data (biru terang).
+       Dua bahan dipakai bersama, geometri tunggal — jumlah draw call sama
+       dengan jumlah penanda, ditahan di puluhan bukan ratusan. */
     const jariPenanda = 0.012 * kaliPenanda(ATUR.ukuranPenanda) * kaliSkalaNilai;
     const geoPenanda = new SphereGeometry(jariPenanda, 12, 12);
-    const bahanPenanda = new MeshBasicMaterial({ color: new Color(ATUR.warnaPenanda) });
+    const bahanLayanan = new MeshBasicMaterial({ color: new Color(ATUR.warnaPenanda) });
+    const bahanSumber = new MeshBasicMaterial({ color: new Color(ATUR.warnaTitik) });
     for (const p of PENANDA) {
       const v = keVektor(p.lat, p.lng);
-      const titik = new Mesh(geoPenanda, bahanPenanda);
+      const skalaTitik = p.jenis === 'sumber' ? 0.7 : 1;
+      const titik = new Mesh(geoPenanda, p.jenis === 'sumber' ? bahanSumber : bahanLayanan);
+      titik.scale.setScalar(skalaTitik);
       titik.position.set(v.x * radius * 1.012, v.y * radius * 1.012, v.z * radius * 1.012);
       bumi.add(titik);
     }
@@ -448,7 +454,8 @@ function jalankan() {
     kanvas.classList.add('is-ready');
     status.tahap = 'jalan';
     if (catatan) {
-      catatan.textContent = `Cakupan layanan aktif di ${PENANDA.length} kota.`;
+      catatan.textContent =
+        `Layanan aktif di ${JML_LAYANAN} kota; sumber data terpantau di ${JML_NEGARA} negara.`;
     }
     mulai();
   }

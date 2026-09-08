@@ -11,7 +11,7 @@ const wordmark = readFileSync(`${ASET}/wordmark.svg`, 'utf8').replace(/<!--[\s\S
 const favicon = readFileSync(`${ASET}/favicon.svg`, 'utf8').trim();
 
 const NAVY = '#0A1128';
-const BIRU = '#1E90FF';
+const BIRU = '#96A0C6';
 const AMBER = '#FFBF00';
 
 /* Kartu berbagi: wordmark + satu kalimat definisi. Tanpa angka, supaya tidak
@@ -21,7 +21,7 @@ const ogHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   body { width: 1200px; height: 630px; background: ${NAVY}; overflow: hidden;
          font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; position: relative; }
   .cahaya { position: absolute; width: 900px; height: 900px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(30,144,255,.20) 0%, rgba(30,144,255,0) 62%);
+            background: radial-gradient(circle, rgba(150,160,198,.18) 0%, rgba(150,160,198,0) 62%);
             top: -380px; right: -260px; }
   .cahaya2 { position: absolute; width: 620px; height: 620px; border-radius: 50%;
              background: radial-gradient(circle, rgba(255,191,0,.10) 0%, rgba(255,191,0,0) 65%);
@@ -44,7 +44,7 @@ const ogHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   .tag { color: rgba(255,255,255,.88); font-size: 25px; font-weight: 500; }
   .titik { width: 7px; height: 7px; border-radius: 50%; background: ${AMBER}; }
   .rel { position: absolute; left: 0; right: 0; bottom: 0; height: 8px;
-         background: linear-gradient(90deg, ${BIRU} 0%, #7DC0FF 52%, ${AMBER} 100%); }
+         background: ${BIRU}; }
 </style></head><body>
   <div class="cahaya"></div><div class="cahaya2"></div><div class="kisi"></div>
   <div class="isi">

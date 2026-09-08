@@ -1,62 +1,203 @@
 const { v4: uuidv4 } = require('uuid');
 const crypto = require('crypto');
+const axios = require('axios');
 const db = require('../config/database');
-const MidtransService = require('../services/MidtransService');
+const registri = require('../payments/registri');
+const { STATUS } = require('../payments/kontrak');
 
+const AUTH_API_URL = process.env.AUTH_API_URL || 'http://127.0.0.1:4000';
 
 /**
- * 1. CHECKOUT PPOB (Buat Invoice & Snap QRIS Midtrans)
+ * GET /api/payment-methods
+ * Daftar gateway yang benar-benar bisa dipakai sekarang. Frontend TIDAK boleh
+ * menghardcode pilihan pembayaran — ia bertanya ke sini.
+ */
+exports.metodePembayaran = async (req, res) => {
+  try {
+    const amount = req.query.amount ? parseFloat(req.query.amount) : null;
+    const daftar = await registri.tersedia(amount);
+    return res.json({ success: true, methods: daftar });
+  } catch (error) {
+    return res
+      .status(error.status || 500)
+      .json({ success: false, message: error.message });
+  }
+};
+
+/**
  * POST /api/checkout
+ * Body: { product_code, target_number, payment_gateway? }
+ *
+ * `payment_gateway` opsional. Kalau tidak disebut, registri memilih gateway
+ * aktif dengan prioritas tertinggi. Tidak ada satu pun nama PG di berkas ini —
+ * itu inti permintaan founder: "buat lebih universal, bisa multi payment gateway".
  */
 exports.checkout = async (req, res) => {
-  const { product_code, target_number } = req.body;
-  const user = req.user; // Dari authMiddleware (SSO)
+  const { product_code, target_number, payment_gateway } = req.body;
+  const user = req.user;
 
   if (!product_code || !target_number) {
-    return res.status(400).json({ success: false, message: 'product_code dan target_number wajib diisi' });
+    return res
+      .status(400)
+      .json({ success: false, message: 'product_code dan target_number wajib diisi' });
   }
 
   try {
-    // 1. Ambil detail produk dari db_ppob.products
     const [products] = await db.query(
       "SELECT * FROM products WHERE product_code = ? AND status = 'active'",
       [product_code]
     );
 
     if (products.length === 0) {
-      return res.status(404).json({ success: false, message: 'Produk tidak ditemukan atau sedang tidak aktif' });
+      return res
+        .status(404)
+        .json({ success: false, message: 'Produk tidak ditemukan atau sedang tidak aktif' });
     }
 
     const product = products[0];
     const grossAmount = parseFloat(product.selling_price);
 
-    // 2. Generate Order Reference ID unik (Contoh: TRX-20260810-XXXX)
+    const driver = await registri.pilih(payment_gateway || null, grossAmount);
+
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const randomHex = crypto.randomBytes(3).toString('hex').toUpperCase();
     const referenceId = `TRX-${dateStr}-${randomHex}`;
     const transactionId = uuidv4();
 
-    // 3. Panggil Midtrans Service untuk membuat Snap Invoice QRIS
-    const midtransInvoice = await MidtransService.createTransactionInvoice(
+    /* ------------------------------------------------------------------
+       Jalur saldo: debit + catat transaksi dalam SATU transaksi DB.
+       Founder: "Klo pembayaran pulsa pake duit top up integrasi nya cepet
+       cuma callback agregator." Jadi tidak ada tagihan eksternal sama sekali;
+       transaksi langsung PAID dan pengisian dipicu segera.
+       ------------------------------------------------------------------ */
+    if (driver.jenis === 'wallet') {
+      const tagihan = await driver.buatTagihan({ referenceId, amount: grossAmount });
+
+      /* Debit saldo lewat endpoint internal auth-api dengan amount negatif.
+         Idempoten lewat reference_id UNIQUE di users.wallet_transactions. */
+      try {
+        await axios.post(
+          `${AUTH_API_URL}/api/auth/wallets/credit`,
+          {
+            userId: user.id,
+            amount: -grossAmount,
+            referenceId,
+            type: 'PAYMENT',
+            description: `Pembelian ${product.product_name} ke ${target_number}`,
+          },
+          {
+            headers: { 'x-internal-secret': process.env.INTERNAL_SERVICE_SECRET || '' },
+            timeout: 10_000,
+          }
+        );
+      } catch (e) {
+        const pesan =
+          e.response?.data?.message || 'Saldo tidak cukup atau layanan saldo tidak merespons';
+        return res.status(402).json({ success: false, message: pesan, code: 'SALDO_GAGAL' });
+      }
+
+      await db.query(
+        `INSERT INTO transactions
+           (id, reference_id, user_id, target_number, product_code, amount,
+            payment_status, ppob_status, payment_gateway, payment_method, payment_ref)
+         VALUES (?, ?, ?, ?, ?, ?, 'PAID', 'PENDING', ?, ?, ?)`,
+        [
+          transactionId,
+          referenceId,
+          user.id,
+          target_number,
+          product.product_code,
+          grossAmount,
+          driver.kode,
+          tagihan.metode,
+          tagihan.paymentRef,
+        ]
+      );
+
+      await db.query(
+        `INSERT INTO api_logs (transaction_id, provider, endpoint, request_payload, response_payload)
+         VALUES (?, ?, '/internal/wallet-debit', ?, ?)`,
+        [
+          transactionId,
+          driver.kode,
+          JSON.stringify({ referenceId, grossAmount }),
+          JSON.stringify({ debited: true }),
+        ]
+      );
+
+      /* Pengisian dipicu oleh pemroses yang sama dengan jalur berbayar,
+         supaya perilakunya identik apa pun gateway-nya. */
+      const { prosesPengisian } = require('./webhookController');
+      prosesPengisian(transactionId).catch((e) =>
+        console.error(`[checkout wallet] pengisian ${referenceId} galat:`, e.message)
+      );
+
+      return res.status(201).json({
+        success: true,
+        message: 'Pembayaran dari saldo berhasil, pengisian diproses',
+        data: {
+          transaction_id: transactionId,
+          reference_id: referenceId,
+          product_name: product.product_name,
+          target_number,
+          amount: grossAmount,
+          payment_gateway: driver.kode,
+          payment_status: 'PAID',
+          instruksi: tagihan.instruksi,
+        },
+      });
+    }
+
+    /* ------------------------------------------------------------------
+       Jalur gateway eksternal: minta tagihan ke driver, simpan PENDING,
+       tunggu callback yang diverifikasi driver yang sama.
+       ------------------------------------------------------------------ */
+    const tagihan = await driver.buatTagihan({
       referenceId,
-      grossAmount,
-      { name: user.name, email: user.email, phone_number: user.phone_number || target_number },
-      [{ id: product.product_code, price: grossAmount, quantity: 1, name: product.product_name }]
-    );
+      amount: grossAmount,
+      pelanggan: {
+        name: user.name,
+        email: user.email,
+        phone_number: user.phone_number || target_number,
+      },
+      item: [
+        {
+          id: product.product_code,
+          price: grossAmount,
+          quantity: 1,
+          name: product.product_name,
+        },
+      ],
+    });
 
-    // 4. Catat Transaksi di db_ppob.transactions (Status PENDING)
     await db.query(
-      `INSERT INTO transactions 
-       (id, reference_id, user_id, target_number, product_code, amount, payment_status, ppob_status)
-       VALUES (?, ?, ?, ?, ?, ?, 'PENDING', 'PENDING')`,
-      [transactionId, referenceId, user.id, target_number, product.product_code, grossAmount]
+      `INSERT INTO transactions
+         (id, reference_id, user_id, target_number, product_code, amount,
+          payment_status, ppob_status, payment_gateway, payment_method, payment_ref)
+       VALUES (?, ?, ?, ?, ?, ?, 'PENDING', 'PENDING', ?, ?, ?)`,
+      [
+        transactionId,
+        referenceId,
+        user.id,
+        target_number,
+        product.product_code,
+        grossAmount,
+        driver.kode,
+        tagihan.metode,
+        tagihan.paymentRef,
+      ]
     );
 
-    // 5. Catat Audit Log di db_ppob.api_logs
     await db.query(
       `INSERT INTO api_logs (transaction_id, provider, endpoint, request_payload, response_payload)
-       VALUES (?, 'MIDTRANS', '/snap/v1/transactions', ?, ?)`,
-      [transactionId, JSON.stringify({ referenceId, grossAmount }), JSON.stringify(midtransInvoice)]
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        transactionId,
+        driver.kode,
+        `/${driver.kode}/buat-tagihan`,
+        JSON.stringify({ referenceId, grossAmount }),
+        JSON.stringify(tagihan.mentah ?? {}),
+      ]
     );
 
     return res.status(201).json({
@@ -66,21 +207,29 @@ exports.checkout = async (req, res) => {
         transaction_id: transactionId,
         reference_id: referenceId,
         product_name: product.product_name,
-        target_number: target_number,
+        target_number,
         amount: grossAmount,
-        snap_token: midtransInvoice.token,
-        payment_url: midtransInvoice.redirect_url
-      }
+        payment_gateway: driver.kode,
+        payment_status: 'PENDING',
+        /* Bentuk generik. `snap_token`/`payment_url` dipertahankan sebagai
+           alias supaya klien lama tidak pecah saat gateway-nya redirect. */
+        token: tagihan.token,
+        payment_url: tagihan.redirectUrl,
+        snap_token: tagihan.token,
+        instruksi: tagihan.instruksi,
+      },
     });
-
   } catch (error) {
     console.error('Checkout Error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal memproses checkout PPOB', error: error.message });
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.message || 'Gagal memproses checkout PPOB',
+      code: error.kodeGalat || null,
+    });
   }
 };
 
 /**
- * 2. GET TRANSACTION STATUS
  * GET /api/transactions/:referenceId
  */
 exports.getTransactionStatus = async (req, res) => {
@@ -88,7 +237,7 @@ exports.getTransactionStatus = async (req, res) => {
 
   try {
     const [transactions] = await db.query(
-      `SELECT t.*, p.product_name, p.brand, p.category 
+      `SELECT t.*, p.product_name, p.brand, p.category
        FROM transactions t
        JOIN products p ON t.product_code = p.product_code
        WHERE t.reference_id = ?`,
@@ -100,8 +249,9 @@ exports.getTransactionStatus = async (req, res) => {
     }
 
     return res.json({ success: true, transaction: transactions[0] });
-
   } catch (error) {
-    return res.status(500).json({ success: false, message: 'Gagal mengambil status transaksi', error: error.message });
+    return res
+      .status(500)
+      .json({ success: false, message: 'Gagal mengambil status transaksi', error: error.message });
   }
 };

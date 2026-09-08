@@ -32,10 +32,8 @@
   <div class="container-max flex h-20 items-center justify-between px-margin-mobile md:px-margin-desktop">
     <a href="/" class="flex items-center gap-2.5" aria-label="UNIFRAS — beranda">
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#7DC0FF"/><stop offset="1" stop-color="#1E90FF"/></linearGradient></defs>
-        <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="url(#lg)" stroke-width="1.5"/>
-        <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#96A0C6" stroke-width="1.5"/>
+        <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#96A0C6" stroke-width="2.5" stroke-linecap="round"/>
         <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
       </svg>
       <svg class="wordmark wordmark-nav" viewBox="0 0 296 44" fill="none" role="img" aria-label="UNIFRAS">
@@ -106,7 +104,7 @@
 <li><strong class="font-semibold text-white">Alur &amp; Kepastian Pembayaran</strong>:</li>
 </ol>
 <ul class="flex flex-col gap-2 list-disc pl-5">
-<li>Transaksi diproses setelah mitra pembayaran resmi menerbitkan konfirmasi status pembayaran lunas.</li>
+<li>Transaksi diproses setelah pembayaran terkonfirmasi berstatus lunas — baik melalui Payment Gateway berlisensi maupun melalui verifikasi mutasi transfer bank dengan kode unik.</li>
 <li>Batas waktu pembayaran invoice QRIS atau Virtual Account diatur sesuai dengan waktu yang tertera pada layar checkout. Jika pembayaran dilakukan melewati batas waktu kedaluwarsa (<em>expired</em>), invoice akan batal secara otomatis.</li>
 </ul>
 <ol class="flex flex-col gap-2 list-decimal pl-5">
@@ -162,7 +160,7 @@
 </ul>
 <hr class="my-10 border-outline-variant/50">
 <h2 id="8-ketentuan-kontributor-jurnalis-perjanjian-kontributor-terp" class="mt-12 scroll-mt-28 text-headline-lg-mobile font-bold text-white md:text-[26px]">8. KETENTUAN KONTRIBUTOR JURNALIS &amp; PERJANJIAN KONTRIBUTOR TERPISAH</h2>
-<p>Kontributor/jurnalis yang bergabung melalui undangan redaksi terikat <strong class="font-semibold text-white">Perjanjian Kontributor terpisah</strong> (bagi hasil 30%, jadwal pencairan melalui kanal resmi, verifikasi kartu pers). Syarat &amp; Ketentuan umum ini tetap berlaku sebagai dasar hukum penggunaan layanan.</p>
+<p>Kontributor/jurnalis yang bergabung melalui undangan redaksi terikat <strong class="font-semibold text-white">Perjanjian Kontributor terpisah</strong> (bagi hasil 30%, jadwal payout tanggal 25–28 tiap bulan, verifikasi kartu pers). Syarat &amp; Ketentuan umum ini tetap berlaku sebagai dasar hukum penggunaan layanan.</p>
 <hr class="my-10 border-outline-variant/50">
 <h2 id="9-hukum-yang-berlaku-dan-penyelesaian-sengketa" class="mt-12 scroll-mt-28 text-headline-lg-mobile font-bold text-white md:text-[26px]">9. HUKUM YANG BERLAKU DAN PENYELESAIAN SENGKETA</h2>
 <ol class="flex flex-col gap-2 list-decimal pl-5">
@@ -179,23 +177,23 @@
     <aside class="lg:sticky lg:top-28 lg:self-start">
       <p class="mb-3 text-label-sm uppercase tracking-wider text-on-surface-variant">Daftar isi</p>
       <nav class="flex flex-col gap-1 border-l border-outline-variant/60 pl-3">
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#1-penerimaan-ketentuan">1. PENERIMAAN KETENTUAN</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#2-kelayakan-dan-registrasi-akun">2. KELAYAKAN DAN REGISTRASI AKUN</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#3-ketentuan-transaksi-ppob-produk-digital">3. KETENTUAN TRANSAKSI PPOB &amp; PRODUK DIGITAL</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#4-kebijakan-saldo-wallet-pembatalan">4. KEBIJAKAN SALDO WALLET &amp; PEMBATALAN</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#5-hak-kekayaan-intelektual-haki">5. HAK KEKAYAAN INTELEKTUAL (HAKI)</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#6-larangan-penggunaan-prohibited-uses">6. LARANGAN PENGGUNAAN (PROHIBITED USES)</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#7-batasan-tanggung-jawab-limitation-of-liability">7. BATASAN TANGGUNG JAWAB (LIMITATION OF LIABILITY)</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#8-ketentuan-kontributor-jurnalis-perjanjian-kontributor-terp">8. KETENTUAN KONTRIBUTOR JURNALIS &amp; PERJANJIAN KONTRIBUTOR TERPISAH</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#9-hukum-yang-berlaku-dan-penyelesaian-sengketa">9. HUKUM YANG BERLAKU DAN PENYELESAIAN SENGKETA</a>
-        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#10-hubungi-kami">10. HUBUNGI KAMI</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#1-penerimaan-ketentuan">1. PENERIMAAN KETENTUAN</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#2-kelayakan-dan-registrasi-akun">2. KELAYAKAN DAN REGISTRASI AKUN</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#3-ketentuan-transaksi-ppob-produk-digital">3. KETENTUAN TRANSAKSI PPOB &amp; PRODUK DIGITAL</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#4-kebijakan-saldo-wallet-pembatalan">4. KEBIJAKAN SALDO WALLET &amp; PEMBATALAN</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#5-hak-kekayaan-intelektual-haki">5. HAK KEKAYAAN INTELEKTUAL (HAKI)</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#6-larangan-penggunaan-prohibited-uses">6. LARANGAN PENGGUNAAN (PROHIBITED USES)</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#7-batasan-tanggung-jawab-limitation-of-liability">7. BATASAN TANGGUNG JAWAB (LIMITATION OF LIABILITY)</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#8-ketentuan-kontributor-jurnalis-perjanjian-kontributor-terp">8. KETENTUAN KONTRIBUTOR JURNALIS &amp; PERJANJIAN KONTRIBUTOR TERPISAH</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#9-hukum-yang-berlaku-dan-penyelesaian-sengketa">9. HUKUM YANG BERLAKU DAN PENYELESAIAN SENGKETA</a>
+        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#10-hubungi-kami">10. HUBUNGI KAMI</a>
       </nav>
       <div class="mt-8 rounded-xl border border-level-2 bg-level-1 p-4">
         <p class="mb-2 text-label-md font-semibold text-white">Dokumen lain</p>
         <ul class="flex flex-col gap-1.5 text-label-md text-on-surface-variant">
-          <li><a class="transition-colors hover:text-brand-blue" href="/kebijakan-privasi">Kebijakan Privasi</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" href="/kebijakan-refund">Kebijakan Refund</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" href="/contact">Hubungi Kami</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/kebijakan-privasi">Kebijakan Privasi</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/kebijakan-refund">Kebijakan Refund</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/contact">Hubungi Kami</a></li>
         </ul>
       </div>
     </aside>

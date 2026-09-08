@@ -1,9 +1,14 @@
 /* Memeriksa status HTTP nyata semua alamat: kanonikal harus 200,
-   alamat Indonesia lama harus 301 ke padanan Inggrisnya. */
-const BASIS = 'http://localhost:3001';
+   alamat Indonesia lama harus 301 ke padanan Inggrisnya.
+
+   BASIS bisa ditimpa lewat env (URL atau BASIS) supaya bisa dijalankan pada
+   server uji lewat _dengan-server.sh, bukan hanya :3001 yang harus hidup. */
+const BASIS = (process.env.URL || process.env.BASIS || 'http://127.0.0.1:3001').replace(/\/$/, '');
 
 const KANONIKAL = ['/', '/login', '/register', '/about', '/contact',
-  '/syarat-ketentuan', '/kebijakan-privasi', '/kebijakan-refund'];
+  '/syarat-ketentuan', '/kebijakan-privasi', '/kebijakan-refund',
+  // Halaman rencana produk yang ditautkan footer & kartu "dalam perencanaan".
+  '/produk/berita', '/produk/market', '/produk/saas'];
 
 const ALIAS = [
   ['/masuk', '/login'],

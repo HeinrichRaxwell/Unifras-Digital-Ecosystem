@@ -314,10 +314,8 @@ const shell = ({ title, slug, body, toc, updated }) => `<!DOCTYPE html>
   <div class="container-max flex h-20 items-center justify-between px-margin-mobile md:px-margin-desktop">
     <a href="/" class="flex items-center gap-2.5" aria-label="UNIFRAS — beranda">
       <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stop-color="#7DC0FF"/><stop offset="1" stop-color="#1E90FF"/></linearGradient></defs>
-        <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="url(#lg)" stroke-width="1.5"/>
-        <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#96A0C6" stroke-width="1.5"/>
+        <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#96A0C6" stroke-width="2.5" stroke-linecap="round"/>
         <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
       </svg>
       <svg class="wordmark wordmark-nav" viewBox="0 0 296 44" fill="none" role="img" aria-label="UNIFRAS">
@@ -353,13 +351,13 @@ ${body}
     <aside class="lg:sticky lg:top-28 lg:self-start">
       <p class="mb-3 text-label-sm uppercase tracking-wider text-on-surface-variant">Daftar isi</p>
       <nav class="flex flex-col gap-1 border-l border-outline-variant/60 pl-3">
-${toc.map((t) => `        <a class="py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#${t.id}">${esc(t.text)}</a>`).join('\n')}
+${toc.map((t) => `        <a class="flex min-h-[24px] items-center py-1 text-label-md text-on-surface-variant transition-colors hover:text-brand-blue" href="#${t.id}">${esc(t.text)}</a>`).join('\n')}
       </nav>
       <div class="mt-8 rounded-xl border border-level-2 bg-level-1 p-4">
         <p class="mb-2 text-label-md font-semibold text-white">Dokumen lain</p>
         <ul class="flex flex-col gap-1.5 text-label-md text-on-surface-variant">
 ${PAGES.filter((p) => p.slug !== slug)
-  .map((p) => `          <li><a class="transition-colors hover:text-brand-blue" href="/${p.slug}">${esc(p.title)}</a></li>`)
+  .map((p) => `          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/${p.slug}">${esc(p.title)}</a></li>`)
   .join('\n')}
         </ul>
       </div>

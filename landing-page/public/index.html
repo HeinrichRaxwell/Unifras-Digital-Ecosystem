@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UNIFRAS — Satu Ekosistem Digital untuk Transaksi, Informasi, dan Solusi Bisnis</title>
-<meta name="description" content="UNIFRAS menyatukan pembelian produk digital (pulsa, paket data, token listrik, voucher game), pembayaran tagihan, portal informasi, dan solusi berlangganan usaha dalam satu akun terpadu.">
+<title>PT Unifras Digital Ekosistem — Platform Ekosistem Digital Terpadu</title>
+<meta name="description" content="PT Unifras Digital Ekosistem membangun infrastruktur digital terpadu untuk kebutuhan transaksi harian, operasional usaha, dan keterbukaan informasi di Indonesia.">
 <meta name="theme-color" content="#0A1128">
 <link rel="canonical" href="https://unifras.com/">
 
@@ -248,53 +248,49 @@
 </head>
 
 <body>
-  <!-- Texture halaman: noise + grid halus, menahan latar supaya tidak rata. -->
-  <div class="bg-noise" aria-hidden="true"></div>
-  <div class="page-grid" aria-hidden="true"></div>
-
+  <!-- Lompat ke konten utama HARUS jadi elemen fokusable pertama di dokumen.
+       Sebelumnya ia ditaruh setelah <!-- Indikator scroll: garis progres + dots, tiap dot melompat ke section. -->
   <!-- Indikator scroll: garis progres + dots, tiap dot melompat ke section. -->
   <nav class="scroll-dots" aria-label="Navigasi cepat antar bagian">
     <a class="dot" href="#hero"><span class="dot-label">Beranda</span></a>
+    <a class="dot" href="#showcase"><span class="dot-label">Arsitektur</span></a>
     <a class="dot" href="#ekosistem"><span class="dot-label">Ekosistem</span></a>
-    <a class="dot" href="#tentang"><span class="dot-label">Tentang</span></a>
-    <a class="dot" href="#pilar"><span class="dot-label">Pilar</span></a>
-    <a class="dot" href="#bisnis"><span class="dot-label">Bisnis</span></a>
+    <a class="dot" href="#tentang"><span class="dot-label">Perusahaan</span></a>
+    <a class="dot" href="#worldmap"><span class="dot-label">Intelijen</span></a>
     <a class="dot" href="#keamanan"><span class="dot-label">Keamanan</span></a>
     <a class="dot" href="#faq"><span class="dot-label">FAQ</span></a>
     <a class="dot" href="#kontak"><span class="dot-label">Kontak</span></a>
   </nav>
 
-<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand-blue focus:px-4 focus:py-2 focus:text-white">Lompat ke konten utama</a>
-
-<svg width="0" height="0" aria-hidden="true" class="absolute">
-  <defs>
-    <linearGradient id="railGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1E90FF"/>
-      <stop offset="0.55" stop-color="#7DC0FF"/>
-      <stop offset="1" stop-color="#FFBF00"/>
-    </linearGradient>
-  </defs>
-</svg>
-<div id="stage-banner" class="dev-stripes hidden border-b border-brand-amber/25 bg-brand-amber/[0.06]">
-  <div class="container-max flex items-center justify-center gap-2 px-margin-mobile py-2 md:px-margin-desktop">
-    <span class="material-symbols-outlined text-[18px] text-brand-amber" aria-hidden="true">construction</span>
-    <p class="text-label-sm uppercase tracking-wider text-brand-amber">Platform dalam pengembangan aktif — beberapa layanan belum tersedia untuk publik</p>
+<!-- Definisi <linearGradient id="railGrad"> dihapus: satu-satunya pemakainya
+     adalah .rail-fill, dan kelas itu tidak dipakai di markup mana pun sejak
+     indikator scroll pindah ke .scroll-dots (warna solid). -->
+<!-- Banner tahap: pemberitahuan jujur, bukan tanda bahaya. Dulu memakai
+     .dev-stripes (garis diagonal hazard) + teks amber penuh — kebaca seperti
+     situs rusak. Sekarang permukaan warning lembut dengan teks nada tanah,
+     sama seperti lencana "Sedang dibangun" di kartu produk. Satu arti, satu
+     perlakuan warna. -->
+<div id="stage-banner" class="stage-note hidden border-b">
+  <div class="container-max flex items-center justify-center gap-2 px-margin-mobile py-2.5 md:px-margin-desktop">
+    <span class="stage-note-icon material-symbols-outlined text-[18px]" aria-hidden="true">build_circle</span>
+    <p class="stage-note-text text-label-sm normal-case tracking-normal" id="stage-note-text">UNIFRAS sedang dalam pengembangan aktif.</p>
   </div>
 </div>
 
-<nav id="navbar" class="sticky top-0 z-50 w-full border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300">
+<!-- aria-label wajib: halaman ini punya beberapa landmark <nav> (scroll-dots,
+     navbar utama, tiga nav di footer). Tanpa label, pembaca layar cuma
+     mengumumkan "navigation" berulang kali dan pengguna tidak bisa memilih
+     mana yang mau dilompati. Bukti: .audit/header-footer.md → "nav aria-label:
+     (tidak ada)". -->
+<nav id="navbar" aria-label="Navigasi utama" class="sticky top-0 z-50 w-full border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-300">
   <div class="container-max flex h-20 w-full items-center justify-between px-margin-mobile md:px-margin-desktop">
     <div class="flex items-center gap-8">
       <a href="/" class="group flex items-center gap-2.5" aria-label="UNIFRAS — beranda">
         <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="lg" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#7DC0FF"/>
-              <stop offset="1" stop-color="#1E90FF"/>
-            </linearGradient>
-          </defs>
-          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="url(#lg)" stroke-width="1.5"/>
-          <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="url(#lg)" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- Stroke satu warna, bukan gradient dua-stop. Titik amber tetap:
+               itu penanda khas UNIFRAS dan satu-satunya amber di navbar. -->
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#96A0C6" stroke-width="1.5"/>
+          <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#96A0C6" stroke-width="2.5" stroke-linecap="round"/>
           <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
         </svg>
         <svg class="wordmark wordmark-nav" viewBox="0 0 296 44" fill="none" role="img" aria-label="UNIFRAS">
@@ -310,19 +306,26 @@
   <circle class="wm-dot" cx="288" cy="7" r="4.4"/>
 </svg>
       </a>
+      <!-- Navigasi berbahasa Indonesia, sama seperti seluruh halaman. Dulu
+           campur ("Ecosystem", "Business Solutions", "Contact") — itu bikin
+           brand terasa template impor. Urutannya juga mengikuti hierarki:
+           yang bisa dipakai dulu, arah jangka panjang belakangan. -->
       <div class="hidden items-center gap-6 lg:flex">
-        <a class="nav-link" href="#ekosistem" aria-current="page">Ecosystem</a>
-        <a class="nav-link" data-link="ppob" href="#pilar">UnifrasCell</a>
-        <a class="nav-link" data-link="news" href="#pilar">News</a>
-        <a class="nav-link" data-link="market" href="#worldmap">Market</a>
-        <a class="nav-link" href="#bisnis">Business Solutions</a>
-        <a class="nav-link" href="#kontak">Contact</a>
+        <a class="nav-link" data-link="ppob" href="#ekosistem">UnifrasCell</a>
+        <a class="nav-link" href="#bisnis">Solusi Usaha</a>
+        <a class="nav-link" href="#ekosistem">Ekosistem</a>
+        <a class="nav-link" href="#tentang">Tentang</a>
+        <a class="nav-link" href="#kontak">Kontak</a>
       </div>
     </div>
 
     <div class="flex items-center gap-3">
       <a class="hidden px-4 py-2 font-medium text-on-surface-variant transition-colors hover:text-white md:inline-block" data-link="login" href="#">Masuk</a>
-      <a class="btn-primary px-5 py-2.5 text-label-md md:px-6" href="#kontak">Hubungi Tim Kami</a>
+      <!-- CTA navbar = tindakan utama halaman, bukan tindakan sekunder. Dulu
+           "Hubungi Tim Kami": itu memindahkan pengunjung ke percakapan padahal
+           produknya sudah bisa dipakai. Bulan ini fokusnya launching, jadi
+           tombol yang menetap di layar harus membuka produk. -->
+      <a class="btn-primary px-5 py-2.5 text-label-md md:px-6" data-link="ppob" data-label-pending="Status UnifrasCell" href="#ekosistem">Buka UnifrasCell</a>
       <button id="nav-toggle" class="flex h-10 w-10 items-center justify-center rounded-lg border border-outline-variant text-on-surface lg:hidden" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-mobile">
         <span class="material-symbols-outlined" aria-hidden="true">menu</span>
       </button>
@@ -331,11 +334,13 @@
 
   <div id="nav-mobile" class="hidden border-t border-outline-variant bg-brand-navy/95 backdrop-blur-lg lg:hidden">
     <div class="flex flex-col gap-1 px-margin-mobile py-4">
-      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#ekosistem">Ecosystem</a>
-      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#pilar">UnifrasCell &amp; Berita</a>
-      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#worldmap">Market</a>
-      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#bisnis">Business Solutions</a>
-      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#kontak">Contact</a>
+      <!-- Isi & urutan disamakan dengan navigasi desktop supaya tidak ada dua
+           versi struktur situs. Label bahasa Indonesia, konsisten. -->
+      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" data-link="ppob" href="#ekosistem">UnifrasCell</a>
+      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#bisnis">Solusi Usaha</a>
+      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#ekosistem">Ekosistem</a>
+      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#tentang">Tentang</a>
+      <a class="rounded-lg px-3 py-3 font-medium text-on-surface-variant hover:bg-level-2 hover:text-white" href="#kontak">Kontak</a>
       <a class="mt-2 rounded-lg px-3 py-3 font-semibold text-primary" data-link="login" href="#">Masuk</a>
     </div>
   </div>
@@ -343,387 +348,508 @@
 
 <main id="main">
 
-<section id="hero" class="relative overflow-hidden px-margin-mobile pb-24 pt-16 md:px-margin-desktop md:pb-32 md:pt-24">
-  <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-    <div data-parallax="0.2" class="absolute -right-40 -top-40 h-[800px] w-[800px] rounded-full bg-brand-blue/20 mix-blend-screen blur-[110px]"></div>
-  </div>
-  <div data-parallax="0.1" class="grid-pattern pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]" aria-hidden="true"></div>
+<!-- Hero: navy rata, tanpa gradient. Dulu di sini ada blob blur 800px
+     bg-brand-blue/20 mix-blend-screen + grid bermask radial — dua-duanya
+     dibuang. Alasan: glow biru raksasa di sudut kanan atas itu penanda paling
+     kuat "template AI fintech", dan tidak menyampaikan apa pun soal layanan.
+     Kedalaman sekarang datang dari lapisan warna solid + garis, bukan cahaya. -->
 
+<!-- ============================================================
+     2. HERO: Brand Introduction + Live UnifrasCell Gateway
+     ============================================================ -->
+
+<!-- ============================================================
+     2. HERO: Brand Introduction + Live UnifrasCell Gateway
+     ============================================================ -->
+<section id="hero" class="relative overflow-hidden border-b border-white/[0.07] px-margin-mobile pb-24 pt-16 md:px-margin-desktop md:pb-32 md:pt-24 bg-brand-navy">
   <div class="container-max relative z-10 grid grid-cols-1 items-start gap-12 lg:grid-cols-2 lg:gap-16">
-    <!-- items-start di grid induk: kolom kanan boleh memanjang saat riwayat
-         dibuka tanpa ikut menggeser kolom ini. Jangan pakai sticky di sini —
-         kotak sticky ikut tumbuh bersama baris grid dan justru menggeser teks. -->
     <div class="flex flex-col gap-6">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-brand-600/50 bg-brand-600/20 px-3 py-1 text-label-sm font-semibold tracking-wide text-brand-300">
+          <span class="size-1.5 rounded-full bg-brand-amber animate-pulse" aria-hidden="true"></span>
+          PT UNIFRAS DIGITAL EKOSISTEM
+        </span>
+        <p class="chip w-fit" id="cell-launch-chip" data-status-chip="cell">Memeriksa status layanan…</p>
+      </div>
+
       <h1 id="hero-title" class="text-[32px] font-bold leading-tight tracking-[-0.02em] text-white md:text-headline-xl hero-wordmark">
-        <span data-words>Satu Ekosistem Digital untuk</span> <span class="sweep" data-sweep>Transaksi Harian, Informasi</span><span data-words>, dan Solusi Bisnis</span>
+        <span data-words>Satu Ekosistem Digital. Menghubungkan Transaksi, Usaha, dan Informasi.</span>
       </h1>
 
       <p class="max-w-xl text-body-md text-on-surface-variant md:text-body-lg">
-        UNIFRAS menyatukan pembelian produk digital dan pembayaran tagihan, portal informasi, serta rangkaian solusi berlangganan untuk pelaku usaha dalam satu ekosistem yang terintegrasi dan aman.
+        UNIFRAS membangun infrastruktur teknologi terpadu untuk kebutuhan utilitas masyarakat dan pengelolaan bisnis Indonesia. Dimulai dari <strong class="text-white font-semibold">UnifrasCell</strong> yang aktif melayani hari ini.
       </p>
 
       <ul class="mt-2 flex flex-col gap-3 text-body-md text-on-surface-variant">
         <li class="flex items-start gap-3">
           <span class="material-symbols-outlined shrink-0 text-brand-blue" aria-hidden="true">check_circle</span>
-          Transaksi harian dalam hitungan detik
+          <span><strong>Transparansi Harga Real-Time</strong> — harga final terlihat sebelum konfirmasi pembayaran</span>
         </li>
         <li class="flex items-start gap-3">
           <span class="material-symbols-outlined shrink-0 text-brand-blue" aria-hidden="true">check_circle</span>
-          Akses berita dan insight yang relevan
+          <span><strong>Audit Trail Mutasi</strong> — nomor referensi pelacakan otomatis untuk setiap mutasi</span>
         </li>
         <li class="flex items-start gap-3">
           <span class="material-symbols-outlined shrink-0 text-brand-blue" aria-hidden="true">check_circle</span>
-          Alat pengelolaan usaha yang siap tumbuh bersama Anda
+          <span><strong>Single Sign-On (SSO)</strong> — satu identitas terpadu untuk seluruh portofolio layanan</span>
         </li>
       </ul>
 
       <div class="mt-6 flex flex-wrap gap-4">
-        <a class="btn-primary px-8 py-3.5 text-title-md" href="#ekosistem">Jelajahi Ekosistem</a>
-        <a class="btn-ghost px-8 py-3.5 text-title-md" data-link="ppob" href="#pilar">Coba UnifrasCell</a>
+        <a class="btn-primary" data-link="ppob" data-label-pending="Lihat status UnifrasCell" href="#cell-widget">
+          Buka UnifrasCell
+        </a>
+        <a class="btn-ghost" href="#showcase">
+          Jelajahi Arsitektur
+        </a>
       </div>
+    </div>
 
-      <p class="mt-2 text-label-sm normal-case tracking-normal text-on-surface-variant/80">
-        Melayani pembelian produk digital dan tagihan · Infrastruktur terenkripsi · Dirancang untuk pengguna dan pelaku usaha di seluruh Indonesia
+    <!-- Kolom kanan: Widget Transaksi UnifrasCell -->
+    <div class="relative w-full">
+      <div id="cell-widget" class="relative rounded-2xl border border-white/[0.12] bg-brand-900/90 p-6 shadow-2xl backdrop-blur-xl md:p-8">
+        <div class="mb-6 flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <div class="flex items-center gap-3">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-brand-600/30 text-brand-300 border border-brand-600/50">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+            </div>
+            <div>
+              <h2 class="text-title-md font-bold text-white leading-tight">UnifrasCell</h2>
+              <p class="text-label-sm text-on-surface-variant">Layanan Transaksi Harian</p>
+            </div>
+          </div>
+          <span id="cell-badge" class="chip shrink-0 chip-ok">Memeriksa status…</span>
+        </div>
+
+        <form id="cell-form" class="flex flex-col gap-5" onsubmit="return false;">
+          <div>
+            <label for="cell-phone" class="mb-2 block text-label-md font-semibold text-white">
+              Nomor Ponsel (Pulsa &amp; Paket Data)
+            </label>
+            <div class="relative">
+              <input
+                id="cell-phone"
+                type="tel"
+                inputmode="numeric"
+                autocomplete="tel"
+                placeholder="Contoh: 081234567890"
+                class="w-full rounded-xl border border-white/[0.15] bg-input-dark px-4 py-3.5 text-body-md text-white placeholder:text-on-surface-variant/40 focus:border-brand-blue focus:outline-none"
+              />
+              <span id="cell-operator" class="hidden absolute right-3 top-1/2 -translate-y-1/2 rounded-md bg-white/[0.08] px-2.5 py-1 text-label-sm font-semibold uppercase tracking-wider text-brand-300">
+                Operator
+              </span>
+            </div>
+          </div>
+
+          <div>
+            <label for="cell-nominal" class="mb-2 block text-label-md font-semibold text-white">
+              Pilihan Nominal
+            </label>
+            <div class="relative">
+              <select
+                id="cell-nominal"
+                disabled
+                class="w-full rounded-xl border border-white/[0.15] bg-input-dark px-4 py-3.5 text-body-md text-white focus:border-brand-blue focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <option value="">Masukkan nomor lebih dulu</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            id="cell-submit"
+            type="submit"
+            disabled
+            class="btn-primary w-full py-3.5 text-body-md font-bold tracking-wide"
+          >
+            Lanjutkan ke Pembayaran
+          </button>
+
+          <p id="cell-msg" class="text-center text-label-sm text-on-surface-variant min-h-[20px]" aria-live="polite">
+            Memuat katalog produk…
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SHOWCASE: ScrollExpand Platform Architecture (React-Bits Port)
+     Transisi sinematik dari Hero ke Ekosistem Produk.
+     ============================================================ -->
+<section id="showcase" class="scroll-expand-root relative w-full" data-scroll-expand>
+  <div class="scroll-expand-track relative w-full" data-se-track>
+    <div class="scroll-expand-stage sticky top-0 w-full overflow-hidden" data-se-stage>
+      <div class="scroll-expand-frame absolute inset-0 will-change-[clip-path]" data-se-frame>
+        <div class="scroll-expand-media absolute inset-0 w-full h-full will-change-transform" data-se-media>
+          
+<svg viewBox="0 0 1200 700" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full max-w-5xl object-contain select-none">
+  <defs>
+    <pattern id="archGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(59,69,116,0.22)" stroke-width="0.75"/>
+    </pattern>
+    <linearGradient id="coreGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B4574"/>
+      <stop offset="100%" stop-color="#141C38"/>
+    </linearGradient>
+    <linearGradient id="activeNodeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A284A"/>
+      <stop offset="100%" stop-color="#0E162B"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="700" fill="#0A1128"/>
+  <rect width="1200" height="700" fill="url(#archGrid)"/>
+
+  <!-- Radial Guide Rings -->
+  <circle cx="600" cy="350" r="160" stroke="rgba(59,69,116,0.3)" stroke-dasharray="4 4" fill="none"/>
+  <circle cx="600" cy="350" r="280" stroke="rgba(59,69,116,0.2)" stroke-dasharray="6 6" fill="none"/>
+
+  <!-- Connection Lines with Data Streams -->
+  <path d="M 600 350 C 450 350 350 260 260 210" stroke="#3B4574" stroke-width="2.5" stroke-dasharray="8 6" fill="none"/>
+  <path d="M 600 350 C 750 350 850 260 940 210" stroke="#3B4574" stroke-width="2.5" stroke-dasharray="8 6" fill="none"/>
+  <path d="M 600 350 C 450 350 350 440 260 490" stroke="rgba(59,69,116,0.6)" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+  <path d="M 600 350 C 750 350 850 440 940 490" stroke="rgba(59,69,116,0.6)" stroke-width="2" stroke-dasharray="6 6" fill="none"/>
+
+  <!-- Data Packets -->
+  <circle r="4" fill="#FFBF00">
+    <animateMotion path="M 600 350 C 450 350 350 260 260 210" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="3.5" fill="#96A0C6">
+    <animateMotion path="M 600 350 C 750 350 850 260 940 210" dur="3.2s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="3" fill="#6D79A8">
+    <animateMotion path="M 600 350 C 450 350 350 440 260 490" dur="4s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="3" fill="#6D79A8">
+    <animateMotion path="M 600 350 C 750 350 850 440 940 490" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- NODE 1: UNIFRASCELL (Top Left) -->
+  <g transform="translate(100, 140)">
+    <rect width="320" height="140" rx="16" fill="url(#activeNodeGrad)" stroke="#3B4574" stroke-width="1.5"/>
+    <rect x="20" y="20" width="40" height="40" rx="10" fill="rgba(59,69,116,0.4)" stroke="#96A0C6" stroke-width="1"/>
+    <path d="M 35 28 h 10 a 2 2 0 0 1 2 2 v 20 a 2 2 0 0 1 -2 2 h -10 a 2 2 0 0 1 -2 -2 v -20 a 2 2 0 0 1 2 -2 z" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+    <circle cx="40" cy="48" r="1" fill="#FFFFFF"/>
+    
+    <text x="72" y="36" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="16" font-weight="700">UnifrasCell</text>
+    <rect x="72" y="44" width="104" height="20" rx="10" fill="rgba(21,128,61,0.2)" stroke="#15803D" stroke-width="1"/>
+    <text x="82" y="58" fill="#4ADE80" font-family="Inter, sans-serif" font-size="10" font-weight="600">AKTIF · TERSERVE</text>
+
+    <text x="20" y="92" fill="#C2C9DF" font-family="Inter, sans-serif" font-size="12">Transaksi digital harian &amp; utilitas</text>
+    <text x="20" y="114" fill="#96A0C6" font-family="Inter, sans-serif" font-size="11" font-weight="500">Pulsa · Data · Listrik · QRIS · Multi-PG</text>
+  </g>
+
+  <!-- NODE 2: UNIFRAS BISNIS (Top Right) -->
+  <g transform="translate(780, 140)">
+    <rect width="320" height="140" rx="16" fill="#141C38" stroke="rgba(59,69,116,0.6)" stroke-width="1"/>
+    <rect x="20" y="20" width="40" height="40" rx="10" fill="rgba(59,69,116,0.25)" stroke="#6D79A8" stroke-width="1"/>
+    <path d="M 28 32 h 24 l -2 16 h -20 z M 26 32 l 4 -6 h 20 l 4 6" stroke="#96A0C6" stroke-width="1.5" fill="none"/>
+    
+    <text x="72" y="36" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="16" font-weight="700">Unifras Bisnis</text>
+    <rect x="72" y="44" width="132" height="20" rx="10" fill="rgba(180,83,9,0.18)" stroke="#B45309" stroke-width="1"/>
+    <text x="82" y="58" fill="#FBBF24" font-family="Inter, sans-serif" font-size="10" font-weight="600">SEDANG DIBANGUN</text>
+
+    <text x="20" y="92" fill="#C2C9DF" font-family="Inter, sans-serif" font-size="12">SaaS manajemen operasional usaha UMKM</text>
+    <text x="20" y="114" fill="#96A0C6" font-family="Inter, sans-serif" font-size="11" font-weight="500">Kasir Digital · Pembukuan · Multi-Cabang</text>
+  </g>
+
+  <!-- NODE 3: UNIFRAS NEWS (Bottom Left) -->
+  <g transform="translate(100, 420)">
+    <rect width="320" height="140" rx="16" fill="#101833" stroke="rgba(59,69,116,0.4)" stroke-width="1"/>
+    <rect x="20" y="20" width="40" height="40" rx="10" fill="rgba(59,69,116,0.2)" stroke="#4F5A8C" stroke-width="1"/>
+    <path d="M 28 30 h 20 a 2 2 0 0 1 2 2 v 16 a 2 2 0 0 1 -2 2 h -24 a 2 2 0 0 1 -2 -2 v -14 a 2 2 0 0 1 2 -2 h 4" stroke="#6D79A8" stroke-width="1.5" fill="none"/>
+    <line x1="33" y1="36" x2="45" y2="36" stroke="#6D79A8" stroke-width="1.5"/>
+    <line x1="33" y1="41" x2="42" y2="41" stroke="#6D79A8" stroke-width="1.5"/>
+    
+    <text x="72" y="36" fill="#E1E5F0" font-family="Inter, sans-serif" font-size="16" font-weight="700">Unifras News</text>
+    <rect x="72" y="44" width="144" height="20" rx="10" fill="rgba(71,85,105,0.25)" stroke="#475569" stroke-width="1"/>
+    <text x="82" y="58" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10" font-weight="600">DALAM PERENCANAAN</text>
+
+    <text x="20" y="92" fill="#C2C9DF" font-family="Inter, sans-serif" font-size="12">Kurasi informasi &amp; jurnalisme ekonomi</text>
+    <text x="20" y="114" fill="#96A0C6" font-family="Inter, sans-serif" font-size="11" font-weight="500">Riset Terverifikasi · Analisis Industri</text>
+  </g>
+
+  <!-- NODE 4: UNIFRAS MARKET (Bottom Right) -->
+  <g transform="translate(780, 420)">
+    <rect width="320" height="140" rx="16" fill="#101833" stroke="rgba(59,69,116,0.4)" stroke-width="1"/>
+    <rect x="20" y="20" width="40" height="40" rx="10" fill="rgba(59,69,116,0.2)" stroke="#4F5A8C" stroke-width="1"/>
+    <circle cx="40" cy="40" r="11" stroke="#6D79A8" stroke-width="1.5" fill="none"/>
+    <path d="M 29 40 h 22 M 40 29 c 3 3 5 7 5 11 s -2 8 -5 11 c -3 -3 -5 -7 -5 -11 s 2 -8 5 -11" stroke="#6D79A8" stroke-width="1.2" fill="none"/>
+    
+    <text x="72" y="36" fill="#E1E5F0" font-family="Inter, sans-serif" font-size="16" font-weight="700">Unifras Market</text>
+    <rect x="72" y="44" width="144" height="20" rx="10" fill="rgba(71,85,105,0.25)" stroke="#475569" stroke-width="1"/>
+    <text x="82" y="58" fill="#94A3B8" font-family="Inter, sans-serif" font-size="10" font-weight="600">DALAM PERENCANAAN</text>
+
+    <text x="20" y="92" fill="#C2C9DF" font-family="Inter, sans-serif" font-size="12">Makroekonomi &amp; data pasar global</text>
+    <text x="20" y="114" fill="#96A0C6" font-family="Inter, sans-serif" font-size="11" font-weight="500">590+ Sumber Resmi · Saham IDX</text>
+  </g>
+
+  <!-- CENTER HUB: CENTRAL BRAIN -->
+  <g transform="translate(460, 270)">
+    <rect width="280" height="160" rx="20" fill="url(#coreGlow)" stroke="#3B4574" stroke-width="2"/>
+    <circle cx="140" cy="48" r="26" fill="#141C38" stroke="#96A0C6" stroke-width="1.5"/>
+    <circle cx="152" cy="38" r="3.5" fill="#FFBF00"/>
+    <path d="M 140 34 l 12 7 -12 7 -12 -7 z M 140 44 l 12 7 -12 7 -12 -7 z" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+    
+    <text x="140" y="96" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="15" font-weight="800" letter-spacing="0.02em">UNIFRAS CENTRAL BRAIN</text>
+    <text x="140" y="116" text-anchor="middle" fill="#96A0C6" font-family="Inter, sans-serif" font-size="11" font-weight="500">Single Sign-On · Enkripsi Terisolasi</text>
+    <text x="140" y="134" text-anchor="middle" fill="#C2C9DF" font-family="Inter, sans-serif" font-size="10">Multi-Schema PostgreSQL · Central Engine</text>
+  </g>
+</svg>
+
+        </div>
+        <div class="scroll-expand-scrim absolute inset-0 pointer-events-none" data-se-scrim></div>
+        <div class="scroll-expand-overlay absolute inset-0 flex flex-col items-center justify-center text-center p-6 will-change-[opacity,transform]" data-se-overlay>
+          <span class="eyebrow text-brand-300 mb-3">INFRASTRUKTUR TEKNOLOGI TERPADU</span>
+          <h2 class="text-headline-xl font-bold text-white mb-4">Satu Identitas. Seluruh Layanan.</h2>
+          <p class="max-w-2xl text-body-lg text-slate-200 mb-6">
+            Dihubungkan oleh UNIFRAS Central Brain dengan standar enkripsi terisolasi untuk transaksi harian, operasional usaha, dan keterbukaan informasi.
+          </p>
+          <a href="#ekosistem" class="btn-primary text-label-md px-6 py-3">Jelajahi Portofolio Layanan</a>
+        </div>
+      </div>
+      <div class="scroll-expand-title absolute inset-0 flex items-center justify-center px-6 text-center font-bold text-white pointer-events-none will-change-[opacity,transform]" data-se-title>
+        Arsitektur Ekosistem Terpadu
+      </div>
+      <div class="scroll-expand-hint absolute inset-x-0 bottom-8 text-center text-label-sm text-white/70 pointer-events-none will-change-[opacity,transform]" data-se-hint>
+        <span class="material-symbols-outlined text-[18px] align-middle" aria-hidden="true">arrow_downward</span>
+        Gulir untuk membuka arsitektur platform
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     3. PORTOFOLIO PRODUK EKOSISTEM
+     ============================================================ -->
+<section id="ekosistem" class="section section-light">
+  <div class="container-max">
+    <div class="mb-10 max-w-2xl">
+      <span class="eyebrow mb-2 block">PORTOFOLIO LAYANAN</span>
+      <h2 class="reveal mb-3 text-headline-lg-mobile font-bold tracking-[-0.01em] text-text-strong md:text-headline-lg">
+        Satu Arah. Dibangun Bertahap.
+      </h2>
+      <p class="reveal text-body-md text-text-body md:text-body-lg">
+        UNIFRAS mengembangkan layanan yang saling terhubung di atas satu infrastruktur akun tunggal. Dibuka ke publik satu per satu setelah teruji keandalannya.
       </p>
     </div>
 
-    <!-- Panel hero: widget pulsa + pasar + status modul. Semua data dari API. -->
-    <div id="hero-mockup" class="tilt relative mx-auto w-full max-w-[560px] [perspective:1200px]">
-      <div class="edge-glow relative flex flex-col gap-3 rounded-2xl border border-outline-variant/40 bg-level-1 p-4 shadow-soft md:p-5">
-
-        <!-- UnifrasCell: isi pulsa, kirim ke checkout PPOB -->
-        <form id="cell-widget" class="rounded-xl border border-level-2 bg-brand-navy/60 p-4" novalidate>
-          <div class="mb-3 flex items-center justify-between">
-            <span class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-[20px] text-brand-blue" aria-hidden="true">smartphone</span>
-              <span class="text-label-md font-semibold text-white">UnifrasCell</span>
+    <div class="grid grid-cols-1 gap-gutter lg:grid-cols-3">
+      <!-- UnifrasCell: 2 Kolom Dominan (Tersedia Sekarang) -->
+      <div class="card-light card-light-hover reveal group flex flex-col justify-between lg:col-span-2">
+        <div>
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div class="icon-tile-light">
+              <span class="material-symbols-outlined" aria-hidden="true">payments</span>
+            </div>
+            <span class="badge-status badge-live" data-status-badge="cell">
+              Tersedia sekarang
             </span>
-            <span class="chip shrink-0" id="cell-badge">Memeriksa…</span>
           </div>
 
-          <label class="sr-only" for="cell-phone">Nomor ponsel</label>
-          <input id="cell-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel"
-                 placeholder="08xx xxxx xxxx" class="input-dark tabular mb-2.5 !py-2.5 text-label-md" />
+          <h3 class="mb-2 text-title-md font-bold text-text-strong md:text-headline-lg-mobile">UnifrasCell</h3>
+          <p class="mb-6 text-body-md text-text-body">
+            Infrastruktur transaksi harian: pengisian pulsa, paket data internet, token listrik PLN, dan pembayaran tagihan multi-biller. Harga final terlihat jelas sebelum konfirmasi, dan setiap mutasi tercatat dengan nomor referensi unik.
+          </p>
 
-          <p id="cell-operator" class="mb-2.5 hidden text-label-sm normal-case tracking-normal text-brand-blue"></p>
-
-          <label class="sr-only" for="cell-nominal">Nominal pulsa</label>
-          <select id="cell-nominal" name="nominal" class="input-dark mb-3 !py-2.5 text-label-md" disabled>
-            <option value="">Masukkan nomor lebih dulu</option>
-          </select>
-
-          <button type="submit" id="cell-submit" class="btn-primary w-full py-2.5 text-label-md" disabled>Bayar</button>
-          <p id="cell-msg" class="mt-2 text-label-sm normal-case tracking-normal text-on-surface-variant" role="status" aria-live="polite"></p>
-        </form>
-
-        <div class="rounded-xl border border-level-2 bg-brand-navy/60 p-4">
-          <div class="mb-3 flex items-center justify-between">
-            <span class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-[20px] text-brand-blue" aria-hidden="true">insights</span>
-              <span class="text-label-md font-semibold text-white">Pasar hari ini</span>
-            </span>
-            <span class="text-label-sm normal-case tracking-normal text-on-surface-variant/70" id="market-time">—</span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div data-quote="ihsg">
-              <p class="text-label-sm uppercase text-on-surface-variant">IHSG</p>
-              <p class="tabular text-title-md font-semibold text-white" data-price>—</p>
-              <p class="tabular text-label-sm normal-case tracking-normal text-on-surface-variant" data-change>memuat…</p>
+          <dl class="mb-6 grid grid-cols-3 gap-3">
+            <div class="stat-box">
+              <dt class="text-label-sm text-text-muted">Produk aktif</dt>
+              <dd class="tabular text-title-md font-bold text-text-strong" id="cell-produk">60</dd>
             </div>
-            <div data-quote="usdidr">
-              <p class="text-label-sm uppercase text-on-surface-variant">USD/IDR</p>
-              <p class="tabular text-title-md font-semibold text-white" data-price>—</p>
-              <p class="tabular text-label-sm normal-case tracking-normal text-on-surface-variant" data-change>memuat…</p>
+            <div class="stat-box">
+              <dt class="text-label-sm text-text-muted">Operator</dt>
+              <dd class="tabular text-title-md font-bold text-text-strong" id="cell-brand">6</dd>
             </div>
-          </div>
-
-          <!-- Stockpick harian: satu pick, dipindai sekali tiap pagi -->
-          <div id="pick-box" class="mt-3 hidden border-t border-level-2 pt-3">
-            <div class="mb-2 flex items-center justify-between">
-              <span class="text-label-sm uppercase text-brand-amber">Stockpick harian</span>
-              <span class="tabular text-label-sm normal-case tracking-normal text-on-surface-variant/70" id="pick-time"></span>
+            <div class="stat-box">
+              <dt class="text-label-sm text-text-muted">Kanal Bayar</dt>
+              <dd class="text-label-md font-semibold text-text-strong">Multi-PG &amp; Bank</dd>
             </div>
-
-            <div class="mb-2 flex items-baseline justify-between gap-2">
-              <span class="flex items-baseline gap-2">
-                <span class="text-title-md font-bold text-white" id="pick-symbol"></span>
-                <span class="tabular text-label-md font-semibold" id="pick-change"></span>
-              </span>
-              <span class="chip chip-amber shrink-0" id="pick-status"></span>
-            </div>
-
-            <!-- Angka entry/SL/TP hanya dikirim server bila pembaca berhak.
-                 Saat terkunci, elemen ini diisi placeholder lalu di-blur. -->
-            <div class="relative">
-              <dl id="pick-levels" class="grid grid-cols-3 gap-2 text-center">
-                <div class="rounded-lg border border-level-2 bg-brand-navy/80 px-2 py-1.5">
-                  <dt class="text-label-sm uppercase text-on-surface-variant/70">Entry</dt>
-                  <dd class="tabular text-label-md font-semibold text-white" id="pick-entry">—</dd>
-                </div>
-                <div class="rounded-lg border border-level-2 bg-brand-navy/80 px-2 py-1.5">
-                  <dt class="text-label-sm uppercase text-on-surface-variant/70">SL</dt>
-                  <dd class="tabular text-label-md font-semibold text-[#ffb4ab]" id="pick-sl">—</dd>
-                </div>
-                <div class="rounded-lg border border-level-2 bg-brand-navy/80 px-2 py-1.5">
-                  <dt class="text-label-sm uppercase text-on-surface-variant/70">TP</dt>
-                  <dd class="tabular text-label-md font-semibold text-[#4ade80]" id="pick-tp">—</dd>
-                </div>
-              </dl>
-
-              <div id="pick-lock" class="absolute inset-0 hidden items-center justify-center rounded-lg bg-brand-navy/80">
-                <span class="flex items-center gap-1.5">
-                  <span class="material-symbols-outlined text-[16px] text-brand-amber" aria-hidden="true">lock</span>
-                  <a class="text-label-sm font-semibold text-brand-blue hover:text-white" data-link="login" href="#" id="pick-cta">Masuk untuk lihat level</a>
-                </span>
-              </div>
-            </div>
-
-            <p class="mt-2 text-label-sm normal-case tracking-normal text-on-surface-variant/70" id="pick-hint"></p>
-
-            <div class="relative mt-3">
-            <button type="button" id="history-toggle"
-                    class="flex w-full items-center justify-between rounded-lg border border-level-2 bg-brand-navy/60 px-3 py-2 text-label-sm normal-case tracking-normal text-on-surface-variant transition-colors hover:border-brand-blue/50 hover:text-white"
-                    aria-expanded="false" aria-controls="history-panel">
-              <span>Riwayat signal</span>
-              <span class="flex items-center gap-2">
-                <span class="tabular text-on-surface-variant/70" id="history-summary"></span>
-                <span class="material-symbols-outlined text-[18px] transition-transform" id="history-caret" aria-hidden="true">expand_more</span>
-              </span>
-            </button>
-
-            <div id="history-panel" class="history-pop" hidden>
-              <div class="flex items-center justify-between gap-3 border-b border-outline-variant/40 px-3.5 py-2.5">
-                <p class="text-label-sm uppercase tracking-wider text-on-surface-variant">Riwayat signal</p>
-                <button type="button" id="history-close" class="flex h-6 w-6 items-center justify-center rounded text-on-surface-variant transition-colors hover:text-white" aria-label="Tutup riwayat">
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
-                </button>
-              </div>
-              <ul id="history-list" class="max-h-72 overflow-y-auto px-3.5 py-2"></ul>
-              <p class="border-t border-outline-variant/40 px-3.5 py-2.5 text-label-sm normal-case tracking-normal text-on-surface-variant/70" id="history-note"></p>
-            </div>
-            </div>
-
-            <p class="mt-2 text-label-sm normal-case tracking-normal text-on-surface-variant/60">Bukan rekomendasi transaksi. Keputusan tetap milik Anda.</p>
-          </div>
+          </dl>
         </div>
 
-        <!-- Status modul, hasil probe langsung -->
-        <ul id="module-status" class="grid grid-cols-2 gap-2">
-          <li class="flex items-center justify-between gap-2 rounded-lg border border-level-2 bg-brand-navy/60 px-3 py-2" data-svc="cell">
-            <span class="truncate text-label-sm normal-case tracking-normal text-on-surface-variant">UnifrasCell</span>
-            <span class="h-2 w-2 shrink-0 rounded-full bg-outline" data-dot title="Memeriksa…"></span>
-          </li>
-          <li class="flex items-center justify-between gap-2 rounded-lg border border-level-2 bg-brand-navy/60 px-3 py-2" data-svc="news">
-            <span class="truncate text-label-sm normal-case tracking-normal text-on-surface-variant">Berita</span>
-            <span class="h-2 w-2 shrink-0 rounded-full bg-outline" data-dot title="Memeriksa…"></span>
-          </li>
-          <li class="flex items-center justify-between gap-2 rounded-lg border border-level-2 bg-brand-navy/60 px-3 py-2" data-svc="market">
-            <span class="truncate text-label-sm normal-case tracking-normal text-on-surface-variant">Market</span>
-            <span class="h-2 w-2 shrink-0 rounded-full bg-outline" data-dot title="Memeriksa…"></span>
-          </li>
-          <li class="flex items-center justify-between gap-2 rounded-lg border border-level-2 bg-brand-navy/60 px-3 py-2" data-svc="app1">
-            <span class="truncate text-label-sm normal-case tracking-normal text-on-surface-variant">Bisnis</span>
-            <span class="h-2 w-2 shrink-0 rounded-full bg-outline" data-dot title="Memeriksa…"></span>
-          </li>
-        </ul>
+        <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-line">
+          <a class="btn-primary" data-link="ppob" data-label-pending="Lihat status UnifrasCell" href="#cell-widget">
+            Buka UnifrasCell
+          </a>
+          <span class="text-label-sm text-text-muted">Tersedia via web dan WhatsApp bot terverifikasi.</span>
+        </div>
       </div>
 
-      <div class="pointer-events-none absolute -bottom-8 left-1/2 h-16 w-3/4 -translate-x-1/2 rounded-full bg-brand-blue/25 blur-3xl" aria-hidden="true"></div>
+      <!-- Unifras Bisnis / SaaS: 1 Kolom (Sedang Dibangun) -->
+      <div class="card-light card-light-hover reveal reveal-d1 flex flex-col justify-between">
+        <div>
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div class="icon-tile-light">
+              <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+            </div>
+            <span class="badge-status badge-building">
+              Sedang dibangun
+            </span>
+          </div>
+
+          <h3 class="mb-2 text-title-md font-bold text-text-strong md:text-headline-lg-mobile">Unifras Bisnis</h3>
+          <p class="mb-6 text-body-md text-text-body">
+            Sistem manajemen operasional usaha untuk pelaku UMKM dan merchant. Mengintegrasikan kasir digital (POS), pencatatan pembukuan otomatis, dan manajemen inventaris stok barang.
+          </p>
+
+          <ul class="mb-6 flex flex-col gap-2.5 text-body-md text-text-body">
+            <li class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-brand-blue-ink" aria-hidden="true">check</span>
+              Kasir digital berbasis web &amp; mobile
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-brand-blue-ink" aria-hidden="true">check</span>
+              Pencatatan mutasi transaksi otomatis
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-brand-blue-ink" aria-hidden="true">check</span>
+              Laporan keuangan berkala untuk UMKM
+            </li>
+          </ul>
+        </div>
+
+        <div class="pt-4 border-t border-line">
+          <a class="inline-flex min-h-[36px] items-center gap-1.5 py-1 text-label-md font-semibold text-brand-blue-ink hover:underline" href="/produk/saas">
+            Pelajari arah produk <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Unifras News: 1 Kolom (Dalam Perencanaan) -->
+      <div class="card-plan reveal flex flex-col justify-between">
+        <div>
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div class="icon-tile-light">
+              <span class="material-symbols-outlined" aria-hidden="true">newspaper</span>
+            </div>
+            <span class="badge-status badge-planned">
+              Dalam perencanaan
+            </span>
+          </div>
+
+          <h3 class="mb-2 text-title-md font-bold text-text-strong">Unifras News</h3>
+          <p class="mb-4 text-body-md text-text-body">
+            Portal kurasi jurnalisme independen yang menyajikan analisis ekonomi, perkembangan teknologi, dan kebijakan publik tanpa clickbait dan dengan sumber data yang dapat diverifikasi.
+          </p>
+        </div>
+
+        <div class="pt-4 border-t border-line">
+          <a class="inline-flex min-h-[36px] items-center gap-1.5 py-1 text-label-md font-semibold text-brand-blue-ink hover:underline" href="/produk/berita">
+            Pelajari visi <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Unifras Market & WorldMap: 2 Kolom (Dalam Perencanaan) -->
+      <div class="card-plan reveal reveal-d1 flex flex-col justify-between lg:col-span-2">
+        <div>
+          <div class="mb-4 flex items-start justify-between gap-3">
+            <div class="icon-tile-light">
+              <span class="material-symbols-outlined" aria-hidden="true">trending_up</span>
+            </div>
+            <span class="badge-status badge-planned">
+              Dalam perencanaan
+            </span>
+          </div>
+
+          <h3 class="mb-2 text-title-md font-bold text-text-strong">Unifras Market &amp; World Intelligence</h3>
+          <p class="mb-4 text-body-md text-text-body">
+            Intelijen makroekonomi global dan konteks pasar modal Indonesia. Menghubungkan 590+ sumber data resmi dunia (bank sentral, lembaga multilateral, bursa komoditas) untuk navigasi bisnis yang terarah.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-line">
+          <a class="inline-flex min-h-[36px] items-center gap-1.5 py-1 text-label-md font-semibold text-brand-blue-ink hover:underline" href="/produk/market">
+            Pelajari visi <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </a>
+          <span class="text-label-sm text-text-muted">Visualisasi peta interaktif dapat dilihat di bawah.</span>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="ekosistem" class="section">
-  <div class="container-max">
-    <h2 class="reveal mb-10 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Masuk ke Bagian yang Anda Butuhkan</h2>
-    <div class="grid grid-cols-1 gap-gutter sm:grid-cols-2 lg:grid-cols-4">
-
-      <a data-link="ppob" href="#" class="card card-hover reveal group flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">payments</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">UnifrasCell &amp; Produk Digital</h3>
-        <p class="mb-5 flex-1 text-body-md text-on-surface-variant">Isi pulsa, paket data, token listrik, bayar tagihan dengan mudah, cepat, dan aman.</p>
-        <span class="inline-flex items-center gap-1.5 text-label-md font-semibold text-brand-blue">Masuk ke UnifrasCell
-          <span class="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
-        </span>
-      </a>
-
-      <a data-link="news" href="#" class="card card-hover reveal reveal-d1 group flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">article</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">Berita &amp; Artikel</h3>
-        <p class="mb-5 flex-1 text-body-md text-on-surface-variant">Baca artikel terkini dengan widget transaksi langsung di dalam halaman bacaan.</p>
-        <span class="inline-flex items-center gap-1.5 text-label-md font-semibold text-brand-blue">Buka Portal Berita
-          <span class="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
-        </span>
-      </a>
-
-      <a data-link="market" href="#" class="card card-hover reveal reveal-d2 group flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">monitoring</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">Market &amp; Intelligence</h3>
-        <p class="mb-5 flex-1 text-body-md text-on-surface-variant">Pantau pergerakan pasar, kurs mata uang, dan tren ekonomi dalam satu dashboard.</p>
-        <span class="inline-flex items-center gap-1.5 text-label-md font-semibold text-brand-blue">Lihat Market &amp; Intelligence
-          <span class="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
-        </span>
-      </a>
-
-      <a href="#bisnis" class="card card-hover reveal reveal-d3 group flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">business_center</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">Solusi Berlangganan</h3>
-        <p class="mb-5 flex-1 text-body-md text-on-surface-variant">Akses alat pengelolaan usaha, laporan otomatis, dan fitur produktivitas bisnis.</p>
-        <span class="inline-flex items-center gap-1.5 text-label-md font-semibold text-brand-blue">Lihat Solusi Bisnis
-          <span class="material-symbols-outlined text-[18px] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">arrow_forward</span>
-        </span>
-      </a>
-
-    </div>
-  </div>
-</section>
-
-<section id="tentang" class="section section-soft">
-  <div class="container-max grid grid-cols-1 gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+<!-- ============================================================
+     4. TENTANG PERUSAHAAN & TATA KELOLA (COMPANY PROFILE)
+     ============================================================ -->
+<section id="tentang" class="section section-light border-t border-line">
+  <div class="container-max grid grid-cols-1 gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16 items-start">
     <div class="reveal">
-      <span class="eyebrow mb-3 block">Tentang kami</span>
-      <h2 class="mb-6 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Mengenal UNIFRAS</h2>
-      <div class="flex flex-col gap-4 text-body-md text-on-surface-variant md:text-body-lg">
-        <p>UNIFRAS berawal dari sebuah gagasan sederhana: bagaimana jika semua kebutuhan esensial digital dapat diakses dari satu titik yang sama? Kami menyadari bahwa pengguna internet modern sering kali harus berpindah-pindah platform untuk membayar tagihan, membaca berita, hingga memantau perkembangan ekonomi.</p>
-        <p>Berangkat dari permasalahan tersebut, kami membangun UNIFRAS bukan sekadar sebagai aplikasi, melainkan sebagai sebuah ekosistem. Ekosistem di mana setiap layanannya tidak hanya berdiri sendiri, namun dirancang untuk saling melengkapi dan memberikan nilai tambah yang berkelanjutan.</p>
-        <p>Lebih dari itu, kami merancang UNIFRAS dengan memikirkan para pelaku usaha. Solusi bisnis yang kami sediakan bukanlah tambahan sekilas, melainkan pilar yang kami bangun secara khusus untuk membantu mereka menjalankan dan menumbuhkan usaha di era digital.</p>
+      <span class="eyebrow mb-2 block">PROFIL PERUSAHAAN</span>
+      <h2 class="mb-6 text-headline-lg-mobile font-bold tracking-[-0.01em] text-text-strong md:text-headline-lg">
+        Mengenal PT Unifras Digital Ekosistem
+      </h2>
+      <div class="flex flex-col gap-4 text-body-md text-text-body md:text-body-lg">
+        <p>
+          <strong>PT Unifras Digital Ekosistem</strong> adalah perseroan teknologi Indonesia yang berfokus pada pembangunan infrastruktur digital terpadu. Kami meyakini bahwa masyarakat dan pelaku usaha membutuhkan platform yang transparan, tanpa perantara berlapis, dan dapat dipertanggungjawabkan secara operasional.
+        </p>
+        <p>
+          Filosofi rekayasa kami berakar pada <strong>kejujuran teknis (Zero Dummy)</strong>: kami tidak mempublikasikan metrik fiktif atau menjanjikan fitur yang belum siap. Layanan dibuka bertahap melalui pengujian ketat demi menjamin stabilitas setiap transaksi.
+        </p>
+        <p>
+          Melalui arsitektur <em>Single Sign-On (SSO)</em> Central Brain, pengguna dapat mengakses seluruh layanan ekosistem dengan satu akun terverifikasi tanpa perlu mendaftar ulang saat berpindah kebutuhan.
+        </p>
       </div>
-    </div>
 
-    <div class="flex flex-col gap-gutter">
-      <div class="card reveal reveal-d1 flex gap-4">
-        <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">target</span></div>
+      <dl class="mt-8 grid grid-cols-1 gap-x-8 gap-y-4 border-t border-line pt-6 text-body-md sm:grid-cols-2">
         <div>
-          <h3 class="mb-1.5 text-title-md font-semibold text-white">Fokus pada kebutuhan nyata</h3>
-          <p class="text-body-md text-on-surface-variant">Membangun fitur berdasarkan masalah harian yang dihadapi pengguna dan pelaku bisnis.</p>
+          <dt class="text-label-sm uppercase tracking-wide text-text-muted">Badan Hukum</dt>
+          <dd class="mt-1 font-semibold text-text-strong">PT Unifras Digital Ekosistem</dd>
         </div>
-      </div>
-      <div class="card reveal reveal-d2 flex gap-4">
-        <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">hub</span></div>
         <div>
-          <h3 class="mb-1.5 text-title-md font-semibold text-white">Ekosistem yang saling menguatkan</h3>
-          <p class="text-body-md text-on-surface-variant">Integrasi layanan yang membuat pengalaman digital lebih efisien dan bermakna.</p>
+          <dt class="text-label-sm uppercase tracking-wide text-text-muted">Domisili Resmi</dt>
+          <dd class="mt-1 font-semibold text-text-strong">Jakarta Selatan, DKI Jakarta</dd>
         </div>
-      </div>
-      <div class="card reveal reveal-d3 flex gap-4">
-        <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">account_tree</span></div>
         <div>
-          <h3 class="mb-1.5 text-title-md font-semibold text-white">Dibangun untuk jangka panjang</h3>
-          <p class="text-body-md text-on-surface-variant">Infrastruktur kuat yang disiapkan untuk mendukung pertumbuhan Anda di masa depan.</p>
+          <dt class="text-label-sm uppercase tracking-wide text-text-muted">Arsitektur Akun</dt>
+          <dd class="mt-1 font-semibold text-text-strong">Central Brain SSO Terisolasi</dd>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container-max grid grid-cols-1 gap-16 lg:grid-cols-2">
-
-    <div>
-      <div class="reveal mb-8">
-        <h2 class="mb-2 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Mengapa Memilih UNIFRAS</h2>
-        <p class="text-body-md text-on-surface-variant">Dirancang untuk keandalan dan kenyamanan Anda.</p>
-      </div>
-      <div class="flex flex-col gap-4">
-        <div class="reveal reveal-d1 flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-          <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">integration_instructions</span></div>
-          <div>
-            <h3 class="mb-1 text-title-md font-semibold text-white">Terintegrasi</h3>
-            <p class="text-body-md text-on-surface-variant">Semua yang Anda butuhkan dalam satu ekosistem yang kohesif.</p>
-          </div>
+        <div>
+          <dt class="text-label-sm uppercase tracking-wide text-text-muted">Kepatuhan Regulasi</dt>
+          <dd class="mt-1 font-semibold text-text-strong">Pendaftaran PSE Komdigi (Dalam Proses)</dd>
         </div>
-        <div class="reveal reveal-d2 flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-          <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">security</span></div>
-          <div>
-            <h3 class="mb-1 text-title-md font-semibold text-white">Aman</h3>
-            <p class="text-body-md text-on-surface-variant">Infrastruktur keamanan tingkat tinggi untuk melindungi data Anda.</p>
-          </div>
-        </div>
-        <div class="reveal reveal-d3 flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-          <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">support_agent</span></div>
-          <div>
-            <h3 class="mb-1 text-title-md font-semibold text-white">Dukungan</h3>
-            <p class="text-body-md text-on-surface-variant">Tim bantuan yang siap membantu Anda kapan saja.</p>
-          </div>
-        </div>
-      </div>
+      </dl>
     </div>
 
-    <div>
-      <div class="reveal mb-8">
-        <h2 class="mb-2 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Untuk Siapa UNIFRAS Dihadirkan</h2>
-        <p class="text-body-md text-on-surface-variant">Ekosistem yang inklusif untuk berbagai kebutuhan.</p>
+    <div class="flex flex-col gap-4">
+      <div class="card-light reveal p-6">
+        <div class="mb-3 flex items-center gap-3">
+          <div class="icon-tile-light">
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+          </div>
+          <h3 class="text-title-md font-bold text-text-strong">Keandalan Operasional Nyata</h3>
+        </div>
+        <p class="text-body-md text-text-body">
+          Setiap status layanan didasarkan pada telemetri sistem nyata. Kami tidak menggunakan data palsu untuk menciptakan kesan skala.
+        </p>
       </div>
-      <div class="flex flex-col gap-4">
-        <div class="reveal reveal-d1 flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-          <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">person</span></div>
-          <div>
-            <h3 class="mb-1 text-title-md font-semibold text-white">Pengguna Personal</h3>
-            <p class="text-body-md text-on-surface-variant">Untuk transaksi harian dan informasi yang akurat.</p>
+
+      <div class="card-light reveal reveal-d1 p-6">
+        <div class="mb-3 flex items-center gap-3">
+          <div class="icon-tile-light">
+            <span class="material-symbols-outlined" aria-hidden="true">lock</span>
           </div>
+          <h3 class="text-title-md font-bold text-text-strong">Privasi &amp; Isolasi Data</h3>
         </div>
-        <div class="reveal reveal-d2 flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-          <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">store</span></div>
-          <div>
-            <h3 class="mb-1 text-title-md font-semibold text-white">Pelaku UMKM</h3>
-            <p class="text-body-md text-on-surface-variant">Alat pengelolaan usaha untuk mendukung pertumbuhan.</p>
-          </div>
-        </div>
-        <div class="reveal reveal-d3 flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-          <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">domain</span></div>
-          <div>
-            <h3 class="mb-1 text-title-md font-semibold text-white">Perusahaan</h3>
-            <p class="text-body-md text-on-surface-variant">Solusi berlangganan untuk operasional bisnis yang lebih baik.</p>
-          </div>
-        </div>
+        <p class="text-body-md text-text-body">
+          Basis data dipisahkan per domain (multi-schema PostgreSQL) dan dilindungi protokol enkripsi modern sesuai Undang-Undang Perlindungan Data Pribadi (UU PDP).
+        </p>
       </div>
-    </div>
 
-  </div>
-</section>
-
-<section id="pilar" class="section section-soft">
-  <div class="container-max">
-    <div class="reveal mb-12 max-w-2xl">
-      <span class="eyebrow mb-3 block">Arsitektur layanan</span>
-      <h2 class="mb-3 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Tiga Pilar Ekosistem</h2>
-      <p class="text-body-md text-on-surface-variant md:text-body-lg">Landasan utama UNIFRAS yang terintegrasi secara mendalam untuk mendukung keseharian dan bisnis Anda.</p>
-    </div>
-
-    <div class="grid grid-cols-1 gap-gutter md:grid-cols-3">
-      <article class="card card-hover reveal flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">account_balance_wallet</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">UnifrasCell &amp; Pembayaran</h3>
-        <p class="mb-5 text-body-md text-on-surface-variant">Platform transaksi digital yang andal untuk kebutuhan esensial Anda.</p>
-        <ul class="mt-auto flex flex-col gap-2.5 border-t border-level-2 pt-5 text-body-md text-on-surface-variant">
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Integrasi langsung dengan berbagai biller</li>
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Keamanan transaksi tingkat tinggi</li>
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Riwayat transaksi real-time</li>
-        </ul>
-      </article>
-
-      <article class="card card-hover reveal reveal-d1 flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">feed</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">Portal Berita</h3>
-        <p class="mb-5 text-body-md text-on-surface-variant">Pusat informasi terkini yang terhubung langsung dengan fitur transaksional.</p>
-        <ul class="mt-auto flex flex-col gap-2.5 border-t border-level-2 pt-5 text-body-md text-on-surface-variant">
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Konten yang dikurasi secara profesional</li>
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Widget transaksi dalam artikel</li>
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Pengalaman membaca bebas gangguan</li>
-        </ul>
-      </article>
-
-      <article class="card card-hover reveal reveal-d2 flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">insights</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">Market Intelligence</h3>
-        <p class="mb-5 text-body-md text-on-surface-variant">Data pasar esensial yang disajikan dalam antarmuka yang bersih dan mudah dipahami.</p>
-        <ul class="mt-auto flex flex-col gap-2.5 border-t border-level-2 pt-5 text-body-md text-on-surface-variant">
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Pembaruan data instan</li>
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Indikator pasar utama</li>
-          <li class="flex items-start gap-2.5"><span class="material-symbols-outlined text-[20px] shrink-0 text-brand-blue" aria-hidden="true">done</span>Dasbor informasi yang terpusat</li>
-        </ul>
-      </article>
+      <div class="card-light reveal reveal-d2 p-6">
+        <div class="mb-3 flex items-center gap-3">
+          <div class="icon-tile-light">
+            <span class="material-symbols-outlined" aria-hidden="true">transcribe</span>
+          </div>
+          <h3 class="text-title-md font-bold text-text-strong">Transparansi Tanpa Friksi</h3>
+        </div>
+        <p class="text-body-md text-text-body">
+          Biaya transaksi diumumkan secara final sebelum pembayaran. Nomor referensi instan memudahkan konfirmasi status dan penanganan kendala.
+        </p>
+      </div>
     </div>
   </div>
 </section>
@@ -741,8 +867,8 @@
         <li class="flex items-start gap-3"><span class="material-symbols-outlined shrink-0 text-brand-blue" aria-hidden="true">dashboard_customize</span>Panel modular yang dapat disesuaikan</li>
         <li class="flex items-start gap-3"><span class="material-symbols-outlined shrink-0 text-brand-blue" aria-hidden="true">layers</span>Mode Free dan Pro dengan tingkat kedalaman berbeda</li>
       </ul>
-      <a class="btn-primary px-7 py-3.5 text-title-md" data-link="market" href="#">
-        Buka UNIFRAS WorldMap
+      <a class="btn-primary px-7 py-3.5 text-title-md" data-link="market" data-label-pending="WorldMap sedang dibangun" href="#">
+        <span data-label-slot>Buka UNIFRAS WorldMap</span>
         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">open_in_new</span>
       </a>
     </div>
@@ -757,271 +883,158 @@
       </div>
       <p class="globe-note text-label-sm normal-case tracking-normal text-on-surface-variant" id="globe-note">Memuat peta cakupan layanan.</p>
 
-      <!-- Panel status sumber data. Angka diisi dari /api/worldmap; kalau gagal, blok
-           ini tetap kosong dan menampilkan keterangan, tidak pernah angka contoh. -->
-      <div class="rounded-2xl border border-outline-variant/40 bg-level-1 p-5 shadow-soft">
-      <div class="mb-4 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[20px] text-brand-blue" aria-hidden="true">lan</span>
-          <p class="text-label-md font-semibold text-white">Status sumber data</p>
-        </div>
-        <span class="chip chip-amber" id="wm-badge">Memuat</span>
-      </div>
-
-      <dl class="grid grid-cols-3 gap-2.5" id="wm-stats" hidden>
-        <div class="rounded-lg border border-level-2 bg-brand-navy/60 px-3 py-3 text-center">
-          <dd class="text-[22px] font-bold tabular-nums text-white" id="wm-total">—</dd>
-          <dt class="mt-0.5 text-label-sm normal-case tracking-normal text-on-surface-variant">Terhubung</dt>
-        </div>
-        <div class="rounded-lg border border-level-2 bg-brand-navy/60 px-3 py-3 text-center">
-          <dd class="text-[22px] font-bold tabular-nums text-[#4ade80]" id="wm-healthy">—</dd>
-          <dt class="mt-0.5 text-label-sm normal-case tracking-normal text-on-surface-variant">Sehat</dt>
-        </div>
-        <div class="rounded-lg border border-level-2 bg-brand-navy/60 px-3 py-3 text-center">
-          <dd class="text-[22px] font-bold tabular-nums text-white" id="wm-latency">—</dd>
-          <dt class="mt-0.5 text-label-sm normal-case tracking-normal text-on-surface-variant">Latensi rata-rata</dt>
-        </div>
-      </dl>
-
-      <ul class="mt-3 flex flex-col divide-y divide-level-2" id="wm-list"></ul>
-
-      <p class="mt-3 text-label-sm normal-case tracking-normal text-on-surface-variant/70" id="wm-note">
-        Menghubungi layanan pemantauan.
-      </p>
-      </div>
-
-      <!-- Kalender ekonomi. Indikator dan rilis diisi dari /api/calendar; sumber
-           yang gagal dijawab dicatat apa adanya, tidak diganti angka contoh. -->
-      <div class="mt-4 rounded-2xl border border-outline-variant/40 bg-level-1 p-5 shadow-soft">
-        <div class="mb-4 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-[20px] text-brand-blue" aria-hidden="true">event_note</span>
-            <p class="text-label-md font-semibold text-white">Kalender ekonomi</p>
-          </div>
-          <span class="chip chip-amber" id="cal-badge">Memuat</span>
-        </div>
-
-        <dl class="flex flex-col divide-y divide-level-2" id="cal-indikator"></dl>
-        <ul class="mt-3 flex flex-col divide-y divide-level-2" id="cal-rilis"></ul>
-
-        <p class="mt-3 text-label-sm normal-case tracking-normal text-on-surface-variant/70" id="cal-note">
-          Menghubungi bank sentral dan biro statistik.
-        </p>
-      </div>
-
-      <!-- Berita pasar. Item diambil server dari feed katalog terverifikasi;
-           CSP melarang peramban menembak domain luar langsung. -->
-      <div class="mt-4 rounded-2xl border border-outline-variant/40 bg-level-1 p-5 shadow-soft">
-        <div class="mb-4 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-[20px] text-brand-blue" aria-hidden="true">newspaper</span>
-            <p class="text-label-md font-semibold text-white">Berita pasar</p>
-          </div>
-          <span class="chip chip-amber" id="news-badge">Memuat</span>
-        </div>
-
-        <ul class="flex flex-col divide-y divide-level-2" id="news-list"></ul>
-
-        <p class="mt-3 text-label-sm normal-case tracking-normal text-on-surface-variant/70" id="news-note">
-          Menghubungi kantor berita.
-        </p>
-      </div>
     </div>
 
   </div>
 </section>
 
-<section id="bisnis" class="section section-soft">
+<!-- ============================================================
+     5. STANDAR KEAMANAN & PRIVASI
+     ============================================================ -->
+<section id="keamanan" class="section section-light border-t border-line">
   <div class="container-max">
-    <div class="reveal mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-      <div class="max-w-2xl">
-        <span class="eyebrow mb-3 block">Untuk pelaku usaha</span>
-        <h2 class="mb-3 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Solusi Berlangganan Bisnis</h2>
-        <p class="text-body-md text-on-surface-variant md:text-body-lg">Layanan premium yang dirancang untuk mendukung operasional bisnis Anda dengan lebih efisien.</p>
-      </div>
-      <a class="inline-flex shrink-0 items-center gap-1.5 text-label-md font-semibold text-brand-blue hover:text-white" data-link="app1" href="#">
-        Lihat Semua Fitur <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-      </a>
+    <div class="mb-12 max-w-2xl">
+      <span class="eyebrow mb-2 block">KEAMANAN &amp; REGULASI</span>
+      <h2 class="reveal mb-3 text-headline-lg-mobile font-bold tracking-[-0.01em] text-text-strong md:text-headline-lg">
+        Standar Keamanan &amp; Perlindungan Data
+      </h2>
+      <p class="reveal text-body-md text-text-body md:text-body-lg">
+        Infrastruktur teknologi UNIFRAS menerapkan standar keamanan berlapis untuk menjamin kerahasiaan identitas dan integritas transaksi.
+      </p>
     </div>
 
     <div class="grid grid-cols-1 gap-gutter md:grid-cols-3">
-      <article class="card card-hover reveal flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">Platform Pengelolaan Usaha Terpusat</h3>
-        <p class="mb-6 flex-1 text-body-md text-on-surface-variant">Kelola inventaris, keuangan, dan data pelanggan dalam satu dashboard terintegrasi.</p>
-        <p class="border-t border-level-2 pt-5 text-label-md text-on-surface-variant">Paket <span class="font-semibold text-white">Starter</span> — harga diumumkan saat rilis</p>
-      </article>
-
-      <article class="card card-hover reveal reveal-d1 relative flex flex-col !border-brand-blue/60 shadow-glow">
-        <span class="chip chip-amber absolute -top-3 left-6">Paling Diminati</span>
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">schedule_send</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">Laporan Terjadwal dan Otomatisasi Sederhana</h3>
-        <p class="mb-6 flex-1 text-body-md text-on-surface-variant">Terima laporan analitik langsung ke email Anda dan otomatisasi tugas berulang.</p>
-        <p class="border-t border-level-2 pt-5 text-label-md text-on-surface-variant">Paket <span class="font-semibold text-white">Pro</span> — harga diumumkan saat rilis</p>
-      </article>
-
-      <article class="card card-hover reveal reveal-d2 flex flex-col">
-        <div class="icon-tile mb-4"><span class="material-symbols-outlined" aria-hidden="true">handshake</span></div>
-        <h3 class="mb-2 text-title-md font-semibold text-white">Program Khusus Mitra dan Agen</h3>
-        <p class="mb-6 flex-1 text-body-md text-on-surface-variant">Akses harga khusus, dukungan prioritas, dan materi promosi untuk agen UnifrasCell aktif.</p>
-        <a class="btn-ghost w-full py-2.5 text-label-md" href="#kontak">Hubungi Kami</a>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container-max">
-    <div class="reveal mb-12 max-w-2xl">
-      <h2 class="mb-3 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Cara Memulai di UNIFRAS</h2>
-      <p class="text-body-md text-on-surface-variant md:text-body-lg">Perjalanan digital yang mulus dalam ekosistem terintegrasi.</p>
-    </div>
-
-    <ol class="relative grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-gutter">
-      <li class="reveal relative">
-        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-brand-blue/40 bg-brand-blue/10 text-title-md font-bold text-brand-blue">1</div>
-        <h3 class="mb-1.5 text-title-md font-semibold text-white">Mengenal UNIFRAS</h3>
-        <p class="text-body-md text-on-surface-variant">Buat akun gratis dan eksplorasi fitur dasar.</p>
-      </li>
-      <li class="reveal reveal-d1 relative">
-        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-brand-blue/40 bg-brand-blue/10 text-title-md font-bold text-brand-blue">2</div>
-        <h3 class="mb-1.5 text-title-md font-semibold text-white">Mulai Bertransaksi</h3>
-        <p class="text-body-md text-on-surface-variant">Lakukan isi ulang dan bayar tagihan dengan mudah.</p>
-      </li>
-      <li class="reveal reveal-d2 relative">
-        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-brand-blue/40 bg-brand-blue/10 text-title-md font-bold text-brand-blue">3</div>
-        <h3 class="mb-1.5 text-title-md font-semibold text-white">Akses Data Pasar</h3>
-        <p class="text-body-md text-on-surface-variant">Pantau berita dan tren untuk keputusan lebih baik.</p>
-      </li>
-      <li class="reveal reveal-d3 relative">
-        <div class="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-brand-amber/40 bg-brand-amber/10 text-title-md font-bold text-brand-amber">4</div>
-        <h3 class="mb-1.5 text-title-md font-semibold text-white">Aktivasi Solusi Berlangganan</h3>
-        <p class="text-body-md text-on-surface-variant">Tingkatkan efisiensi bisnis dengan alat khusus.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
-<section id="keamanan" class="section section-soft">
-  <div class="container-max grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-    <div class="reveal order-2 flex flex-col gap-4 lg:order-1">
-      <div class="flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-        <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">lock</span></div>
+      <div class="card-light reveal p-6 flex flex-col justify-between">
         <div>
-          <h3 class="mb-1 text-title-md font-semibold text-white">Akses terkontrol</h3>
-          <p class="text-body-md text-on-surface-variant">Autentikasi berlapis memastikan hanya Anda yang memiliki kendali penuh.</p>
+          <div class="icon-tile-light mb-4">
+            <span class="material-symbols-outlined" aria-hidden="true">key</span>
+          </div>
+          <h3 class="mb-2 text-title-md font-bold text-text-strong">Enkripsi &amp; Hashing Standar</h3>
+          <p class="text-body-md text-text-body">
+            Kata sandi di-hash menggunakan algoritma Bcrypt dengan salt unik. Sesi pengguna dilindungi token JWT dengan pembatasan masa berlaku dan cookie HttpOnly.
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-line text-label-sm text-text-muted">
+          Proteksi brute-force &amp; rate-limiting aktif
         </div>
       </div>
-      <div class="flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-        <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span></div>
+
+      <div class="card-light reveal reveal-d1 p-6 flex flex-col justify-between">
         <div>
-          <h3 class="mb-1 text-title-md font-semibold text-white">Transaksi terlindungi</h3>
-          <p class="text-body-md text-on-surface-variant">Enkripsi standar industri untuk setiap perpindahan data.</p>
+          <div class="icon-tile-light mb-4">
+            <span class="material-symbols-outlined" aria-hidden="true">database</span>
+          </div>
+          <h3 class="mb-2 text-title-md font-bold text-text-strong">Isolasi Skema Basis Data</h3>
+        </div>
+        <p class="text-body-md text-text-body">
+          Penyimpanan data dipisahkan secara ketat menggunakan multi-schema PostgreSQL (<code class="font-mono text-[13px] bg-canvas px-1.5 py-0.5 rounded text-brand-blue-ink">users</code>, <code class="font-mono text-[13px] bg-canvas px-1.5 py-0.5 rounded text-brand-blue-ink">ppob</code>, <code class="font-mono text-[13px] bg-canvas px-1.5 py-0.5 rounded text-brand-blue-ink">news</code>, <code class="font-mono text-[13px] bg-canvas px-1.5 py-0.5 rounded text-brand-blue-ink">saas</code>).
+        </p>
+        <div class="mt-6 pt-4 border-t border-line text-label-sm text-text-muted">
+          Pemisahan wewenang &amp; hak akses terisolasi
         </div>
       </div>
-      <div class="flex items-start gap-4 rounded-xl border border-level-2 bg-level-1/60 p-5">
-        <div class="icon-tile"><span class="material-symbols-outlined" aria-hidden="true">policy</span></div>
+
+      <div class="card-light reveal reveal-d2 p-6 flex flex-col justify-between">
         <div>
-          <h3 class="mb-1 text-title-md font-semibold text-white">Dokumentasi yang jelas</h3>
-          <p class="text-body-md text-on-surface-variant">Syarat, ketentuan, dan kebijakan privasi yang transparan.</p>
+          <div class="icon-tile-light mb-4">
+            <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
+          </div>
+          <h3 class="mb-2 text-title-md font-bold text-text-strong">Kepatuhan UU PDP</h3>
+          <p class="text-body-md text-text-body">
+            Tata kelola pemrosesan data pribadi mematuhi Undang-Undang Pelindungan Data Pribadi (UU PDP). Data tidak diperjualbelikan kepada pihak ketiga.
+          </p>
+        </div>
+        <div class="mt-6 pt-4 border-t border-line text-label-sm text-text-muted">
+          Hak akses, koreksi, dan penghapusan data terjamin
         </div>
       </div>
     </div>
-
-    <div class="reveal order-1 lg:order-2">
-      <span class="eyebrow mb-3 block">Kepercayaan</span>
-      <h2 class="mb-4 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Infrastruktur yang Mengutamakan Keamanan</h2>
-      <p class="mb-8 text-body-md text-on-surface-variant md:text-body-lg">
-        Kami memahami bahwa dalam ekosistem digital, kepercayaan adalah aset terpenting. UNIFRAS dibangun di atas fondasi keamanan yang tangguh, menerapkan standar enkripsi tinggi untuk melindungi setiap data dan transaksi Anda.
-      </p>
-      <a class="inline-flex items-center gap-1.5 text-label-md font-semibold text-brand-blue hover:text-white" href="/kebijakan-privasi">
-        Pelajari Kebijakan Keamanan Kami <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-      </a>
-    </div>
   </div>
 </section>
 
-<section id="stats" class="section section-soft hidden">
-  <div class="container-max">
-    <h3 class="mb-8 text-label-sm uppercase tracking-wider text-on-surface-variant">Aktivitas Ekosistem</h3>
-    <div class="grid grid-cols-2 gap-gutter md:grid-cols-4" id="stats-grid"></div>
-  </div>
-</section>
-
-<section id="faq" class="section section-soft">
+<section id="faq" class="section section-light-muted section-soft">
   <div class="container-max grid grid-cols-1 gap-12 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16">
     <div class="reveal lg:sticky lg:top-28 lg:self-start">
       <span class="eyebrow mb-3 block">Pertanyaan umum</span>
-      <h2 class="mb-4 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Yang paling sering ditanyakan</h2>
-      <p class="text-body-md text-on-surface-variant">Belum menemukan jawabannya? Kirim pertanyaan ke <a class="text-brand-blue underline decoration-brand-blue/40 hover:text-white" href="mailto:support@unifras.com">support@unifras.com</a>.</p>
+      <h2 class="mb-4 text-headline-lg-mobile font-bold tracking-[-0.01em] text-text-strong md:text-headline-lg">Yang paling sering ditanyakan</h2>
+      <p class="text-body-md text-text-body">Belum menemukan jawabannya? Kirim pertanyaan ke <a class="text-brand-blue underline decoration-brand-blue/40 hover:text-white" href="mailto:support@unifras.com">support@unifras.com</a>.</p>
     </div>
 
     <div class="flex flex-col divide-y divide-outline-variant/40">
         <details class="faq-item group reveal">
           <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-left">
-            <h3 class="text-body-lg font-semibold text-white">Apa itu UNIFRAS?</h3>
+            <h3 class="text-body-lg font-semibold text-text-strong">Apa itu UNIFRAS?</h3>
             <span class="material-symbols-outlined shrink-0 text-brand-blue transition-transform duration-300 group-open:rotate-45" aria-hidden="true">add</span>
           </summary>
-          <p class="pb-5 pr-10 text-body-md leading-relaxed text-on-surface-variant">UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan oleh PT Unifras Digital Ekosistem. UNIFRAS menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu, sehingga pengguna tidak perlu berpindah aplikasi untuk kebutuhan yang berbeda.</p>
+          <p class="pb-5 pr-10 text-body-md leading-relaxed text-text-body">UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan oleh PT Unifras Digital Ekosistem. UNIFRAS menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu, sehingga pengguna tidak perlu berpindah aplikasi untuk kebutuhan yang berbeda.</p>
         </details>
         <details class="faq-item group reveal reveal-d1">
           <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-left">
-            <h3 class="text-body-lg font-semibold text-white">Siapa yang mengelola UNIFRAS?</h3>
+            <h3 class="text-body-lg font-semibold text-text-strong">Siapa yang mengelola UNIFRAS?</h3>
             <span class="material-symbols-outlined shrink-0 text-brand-blue transition-transform duration-300 group-open:rotate-45" aria-hidden="true">add</span>
           </summary>
-          <p class="pb-5 pr-10 text-body-md leading-relaxed text-on-surface-variant">UNIFRAS dikelola oleh PT Unifras Digital Ekosistem, badan usaha yang terdaftar di Indonesia. Pendaftaran layanan elektroniknya sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi dan Digital sedang diproses, dan nomor tanda daftar akan dicantumkan setelah diterbitkan. Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
+          <p class="pb-5 pr-10 text-body-md leading-relaxed text-text-body">UNIFRAS dikelola oleh PT Unifras Digital Ekosistem, badan usaha yang terdaftar di Indonesia. Pendaftaran layanan elektroniknya sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi dan Digital sedang diproses, dan nomor tanda daftar akan dicantumkan setelah diterbitkan. Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.</p>
         </details>
         <details class="faq-item group reveal">
           <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-left">
-            <h3 class="text-body-lg font-semibold text-white">Apa itu UnifrasCell?</h3>
+            <h3 class="text-body-lg font-semibold text-text-strong">Apa itu UnifrasCell?</h3>
             <span class="material-symbols-outlined shrink-0 text-brand-blue transition-transform duration-300 group-open:rotate-45" aria-hidden="true">add</span>
           </summary>
-          <p class="pb-5 pr-10 text-body-md leading-relaxed text-on-surface-variant">UnifrasCell adalah layanan pembayaran dan produk digital milik UNIFRAS di cell.unifras.com. Melalui UnifrasCell pengguna dapat membeli pulsa, paket data, token listrik PLN, voucher game, dan membayar tagihan. Harga akhir ditampilkan sebelum pembayaran dikonfirmasi, dan jika pengisian gagal dana dikembalikan otomatis ke saldo pengguna.</p>
+          <p class="pb-5 pr-10 text-body-md leading-relaxed text-text-body">UnifrasCell adalah layanan pembayaran dan produk digital milik UNIFRAS di cell.unifras.com. Melalui UnifrasCell pengguna dapat membeli pulsa, paket data, token listrik PLN, voucher game, dan membayar tagihan. Harga akhir ditampilkan sebelum pembayaran dikonfirmasi, dan jika pengisian gagal dana dikembalikan otomatis ke saldo pengguna.</p>
         </details>
         <details class="faq-item group reveal reveal-d1">
           <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-left">
-            <h3 class="text-body-lg font-semibold text-white">Bagaimana cara membeli pulsa di UNIFRAS?</h3>
+            <h3 class="text-body-lg font-semibold text-text-strong">Bagaimana cara membeli pulsa di UNIFRAS?</h3>
             <span class="material-symbols-outlined shrink-0 text-brand-blue transition-transform duration-300 group-open:rotate-45" aria-hidden="true">add</span>
           </summary>
-          <p class="pb-5 pr-10 text-body-md leading-relaxed text-on-surface-variant">Masukkan nomor ponsel pada kolom pengisian di halaman utama unifras.com atau di cell.unifras.com. Operator terdeteksi otomatis dari nomor tersebut, lalu pilih nominal yang tersedia beserta harga akhirnya. Setelah pembayaran melalui QRIS atau transfer bank dikonfirmasi, pulsa dikirim otomatis ke nomor tujuan.</p>
+          <p class="pb-5 pr-10 text-body-md leading-relaxed text-text-body">Masukkan nomor ponsel pada kolom pengisian di halaman utama unifras.com atau di cell.unifras.com. Operator terdeteksi otomatis dari nomor tersebut, lalu pilih nominal yang tersedia beserta harga akhirnya. Setelah pembayaran melalui QRIS atau transfer bank dikonfirmasi, pulsa dikirim otomatis ke nomor tujuan.</p>
         </details>
         <details class="faq-item group reveal">
           <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-left">
-            <h3 class="text-body-lg font-semibold text-white">Apakah harga di UNIFRAS transparan?</h3>
+            <h3 class="text-body-lg font-semibold text-text-strong">Apakah harga di UNIFRAS transparan?</h3>
             <span class="material-symbols-outlined shrink-0 text-brand-blue transition-transform duration-300 group-open:rotate-45" aria-hidden="true">add</span>
           </summary>
-          <p class="pb-5 pr-10 text-body-md leading-relaxed text-on-surface-variant">Ya. Harga akhir setiap produk digital ditampilkan sebelum pengguna menyelesaikan pembayaran, tanpa biaya tambahan yang muncul di tahap akhir. Harga dapat berubah mengikuti penyesuaian resmi dari operator, dan perubahan tersebut selalu tercermin pada harga yang ditampilkan saat transaksi dibuat.</p>
+          <p class="pb-5 pr-10 text-body-md leading-relaxed text-text-body">Ya. Harga akhir setiap produk digital ditampilkan sebelum pengguna menyelesaikan pembayaran, tanpa biaya tambahan yang muncul di tahap akhir. Harga dapat berubah mengikuti penyesuaian resmi dari operator, dan perubahan tersebut selalu tercermin pada harga yang ditampilkan saat transaksi dibuat.</p>
         </details>
         <details class="faq-item group reveal reveal-d1">
           <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-left">
-            <h3 class="text-body-lg font-semibold text-white">Bagaimana jika transaksi gagal?</h3>
+            <h3 class="text-body-lg font-semibold text-text-strong">Bagaimana jika transaksi gagal?</h3>
             <span class="material-symbols-outlined shrink-0 text-brand-blue transition-transform duration-300 group-open:rotate-45" aria-hidden="true">add</span>
           </summary>
-          <p class="pb-5 pr-10 text-body-md leading-relaxed text-on-surface-variant">Jika pembayaran sudah berhasil tetapi pengisian produk digital dinyatakan gagal, seluruh dana dikembalikan otomatis ke saldo akun pengguna tanpa perlu pengajuan manual. Ketentuan lengkapnya tercantum pada Kebijakan Refund di unifras.com/kebijakan-refund.</p>
+          <p class="pb-5 pr-10 text-body-md leading-relaxed text-text-body">Jika pembayaran sudah berhasil tetapi pengisian produk digital dinyatakan gagal, seluruh dana dikembalikan otomatis ke saldo akun pengguna tanpa perlu pengajuan manual. Ketentuan lengkapnya tercantum pada Kebijakan Refund di unifras.com/kebijakan-refund.</p>
         </details>
         <details class="faq-item group reveal">
           <summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-left">
-            <h3 class="text-body-lg font-semibold text-white">Apakah satu akun UNIFRAS bisa dipakai di semua layanan?</h3>
+            <h3 class="text-body-lg font-semibold text-text-strong">Apakah satu akun UNIFRAS bisa dipakai di semua layanan?</h3>
             <span class="material-symbols-outlined shrink-0 text-brand-blue transition-transform duration-300 group-open:rotate-45" aria-hidden="true">add</span>
           </summary>
-          <p class="pb-5 pr-10 text-body-md leading-relaxed text-on-surface-variant">Ya. UNIFRAS memakai satu akun terpadu, sehingga pengguna yang mendaftar sekali dapat mengakses UnifrasCell, portal informasi, dan layanan berlangganan bisnis tanpa membuat akun baru di setiap layanan.</p>
+          <p class="pb-5 pr-10 text-body-md leading-relaxed text-text-body">Ya. UNIFRAS memakai satu akun terpadu, sehingga pengguna yang mendaftar sekali dapat mengakses UnifrasCell, portal informasi, dan layanan berlangganan bisnis tanpa membuat akun baru di setiap layanan.</p>
         </details>
     </div>
   </div>
 </section>
 
+<!-- Penutup: navy kembali sebagai penutup otoritas. Blob blur biru 600px di
+     atas kartu ini dihapus — glow di belakang CTA tidak menambah keterbacaan,
+     dan itu elemen terakhir bergaya "template" yang tersisa di halaman. -->
+
 <section id="kontak" class="section">
   <div class="container-max">
     <div class="reveal relative overflow-hidden rounded-2xl border border-outline-variant/40 bg-level-1 px-6 py-14 text-center shadow-soft md:px-16 md:py-20">
-      <div class="pointer-events-none absolute -top-32 left-1/2 h-64 w-[600px] -translate-x-1/2 rounded-full bg-brand-blue/15 blur-[100px]" aria-hidden="true"></div>
       <div class="relative">
-        <h2 class="mx-auto mb-4 max-w-3xl text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Bangun Ekosistem Digital Anda bersama UNIFRAS</h2>
-        <p class="mx-auto mb-8 max-w-2xl text-body-md text-on-surface-variant md:text-body-lg">Satu akun, satu ekosistem, tiga pilar utama siap mendukung aktivitas digital harian dan pengelolaan bisnis Anda.</p>
+        <!-- Satu tindakan utama, sama seperti hero: buka produk yang sudah
+             jalan. Dulu headline-nya "Bangun Ekosistem Digital Anda bersama
+             UNIFRAS" dengan CTA "Mulai di UNIFRAS" — dua-duanya menjanjikan
+             ekosistem, padahal yang bisa dipakai hari ini satu layanan.
+             Penutup halaman harus mengulang tindakan yang sama, bukan
+             memperkenalkan tindakan baru. -->
+        <h2 class="mx-auto mb-4 max-w-3xl text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-lg">Ikuti perkembangan UNIFRAS</h2>
+        <p class="mx-auto mb-8 max-w-2xl text-body-md text-on-surface-variant md:text-body-lg">Layanan pertama kami, UnifrasCell, menangani pulsa, paket data, token listrik, dan tagihan. Katalog dan statusnya bisa dilihat langsung di halaman ini, dan akan dibuka begitu alur pembayarannya selesai diuji.</p>
         <div class="flex flex-wrap items-center justify-center gap-4">
-          <a class="btn-impact px-8 py-3.5 text-title-md" data-link="register" href="#">Mulai di UNIFRAS</a>
-          <a class="btn-ghost px-8 py-3.5 text-title-md" id="contact-mail" href="mailto:support@unifras.com">Hubungi Tim Kami</a>
+          <a class="btn-primary px-8 py-3.5 text-title-md" data-link="ppob" data-label-pending="Lihat status UnifrasCell" href="#ekosistem">Buka UnifrasCell</a>
+          <a class="btn-ghost px-8 py-3.5 text-title-md" id="contact-mail" href="mailto:support@unifras.com">Tanya lewat email</a>
         </div>
-        <p class="mt-6 text-label-sm normal-case tracking-normal text-on-surface-variant/80">Tanpa komitmen jangka panjang · Dapat disesuaikan dengan kebutuhan Anda</p>
+        <p class="mt-6 text-label-sm normal-case tracking-normal text-on-surface-variant/80">Tanpa biaya berlangganan · Bantuan lewat kanal dukungan pada jam kerja</p>
       </div>
     </div>
   </div>
@@ -1029,14 +1042,20 @@
 
 </main>
 
+<!-- Header dan footer memakai keluarga permukaan yang sama, bukan warna lepas:
+     navbar = brand-navy/85 saat digeser, footer = surface-container-lowest
+     (#070C1C, satu tingkat lebih gelap dari body #0A1128). Efeknya halaman
+     ditutup, bukan sekadar berhenti. Garis atas footer memakai
+     outline-variant/40 — sama seperti pembatas nav saat digeser. -->
+
 <footer class="border-t border-outline-variant/40 bg-surface-container-lowest">
   <div class="container-max px-margin-mobile py-16 md:px-margin-desktop">
     <div class="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <div>
         <div class="mb-4 flex items-center gap-2.5">
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#1E90FF" stroke-width="1.5"/>
-            <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#1E90FF" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#96A0C6" stroke-width="1.5"/>
+            <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#96A0C6" stroke-width="2.5" stroke-linecap="round"/>
             <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
           </svg>
           <svg class="wordmark wordmark-footer" viewBox="0 0 296 44" fill="none" role="img" aria-label="UNIFRAS">
@@ -1058,30 +1077,34 @@
 
       <nav aria-label="Ekosistem">
         <h2 class="mb-4 text-label-sm uppercase tracking-wider text-white">Ekosistem Digital</h2>
+        <!-- Status ikut ditulis di footer. Sebelumnya keempatnya tampil sebagai
+             tautan setara, jadi footer diam-diam menjanjikan empat layanan yang
+             bisa dibuka. Yang belum jalan diarahkan ke Product Brief — halaman
+             yang jujur menjelaskan arahnya, bukan tautan mati. -->
         <ul class="flex flex-col gap-2.5 text-body-md text-on-surface-variant">
-          <li><a class="transition-colors hover:text-brand-blue" data-link="ppob" href="#">UnifrasCell (PPOB)</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" data-link="news" href="#">Portal Berita</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" data-link="market" href="#">Market Intelligence</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" href="#bisnis">Solusi Bisnis</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" data-link="ppob" data-label-pending="UnifrasCell (PPOB) · segera" href="#ekosistem">UnifrasCell (PPOB)</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="#bisnis">Solusi Usaha</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/produk/berita">Portal Berita <span class="text-on-surface-variant/60">· dalam perencanaan</span></a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/produk/market">Market Intelligence <span class="text-on-surface-variant/60">· dalam perencanaan</span></a></li>
         </ul>
       </nav>
 
       <nav aria-label="Perusahaan">
         <h2 class="mb-4 text-label-sm uppercase tracking-wider text-white">Perusahaan</h2>
         <ul class="flex flex-col gap-2.5 text-body-md text-on-surface-variant">
-          <li><a class="transition-colors hover:text-brand-blue" href="#tentang">Tentang Kami</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" data-link="about" href="#">Portofolio</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" href="#kontak">Kontak Kami</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="#tentang">Tentang Kami</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" data-link="about" href="#">Portofolio</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="#kontak">Kontak Kami</a></li>
         </ul>
       </nav>
 
       <nav aria-label="Legal">
         <h2 class="mb-4 text-label-sm uppercase tracking-wider text-white">Legal</h2>
         <ul class="flex flex-col gap-2.5 text-body-md text-on-surface-variant">
-          <li><a class="transition-colors hover:text-brand-blue" href="/kebijakan-privasi">Kebijakan Privasi</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" href="/syarat-ketentuan">Syarat &amp; Ketentuan</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" href="/kebijakan-refund">Kebijakan Refund</a></li>
-          <li><a class="transition-colors hover:text-brand-blue" href="#keamanan">Kepatuhan Hukum</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/kebijakan-privasi">Kebijakan Privasi</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/syarat-ketentuan">Syarat &amp; Ketentuan</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="/kebijakan-refund">Kebijakan Refund</a></li>
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-brand-blue" href="#keamanan">Kepatuhan Hukum</a></li>
         </ul>
       </nav>
     </div>

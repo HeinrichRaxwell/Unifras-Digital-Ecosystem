@@ -260,9 +260,38 @@
       { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
     );
     revealables.forEach((el) => io.observe(el));
+
+    /* Tab bisa memindahkan fokus ke elemen .reveal yang belum tersorot
+       IntersectionObserver, jadi opacity-nya masih 0 saat menerima fokus.
+       CSS `:focus-within` sudah menanganinya secara visual, tapi kelas `is-in`
+       tetap perlu dipasang supaya elemennya tidak kembali menghilang begitu
+       fokus berpindah (dan supaya observer tidak lagi mengamatinya).
+       Bukti masalahnya: .audit/fokus.md — Tab #21-22 mendarat di kartu
+       ber-opacity 0. `focusin` dipakai karena ia menggelembung, `focus` tidak. */
+    document.addEventListener(
+      'focusin',
+      (e) => {
+        const target = e.target instanceof Element ? e.target.closest('.reveal') : null;
+        if (target && !target.classList.contains('is-in')) {
+          target.classList.add('is-in');
+          io.unobserve(target);
+        }
+      },
+      { passive: true }
+    );
   }
 
-  /* Parallax hero — transform only, rAF-batched */
+  /* Parallax — mesin dipertahankan, target dikosongkan.
+     Konsepnya sengaja dibatasi: parallax hanya boleh dipakai untuk lapisan
+     LATAR yang tidak membawa informasi, dengan speed <= 0.15, dan hanya
+     selama hero masih berpotensi terlihat. Dua elemen [data-parallax] lama
+     (blob blur 800px speed 0.2 + overlay grid speed 0.1) sudah dihapus dari
+     markup karena lapisan itu sendiri yang dibuang.
+     Yang TIDAK boleh: menggerakkan teks, kartu, angka, atau apa pun yang bisa
+     diklik — pengunjung PPOB datang untuk menyelesaikan transaksi, dan konten
+     yang bergeser saat scroll memperlambat pembacaan harga.
+     Loop di bawah aman ber-nol target (dijaga layers.length) dan siap dipakai
+     kalau nanti ada lapisan latar yang benar-benar perlu kedalaman. */
   const layers = Array.from(document.querySelectorAll('[data-parallax]'));
   if (layers.length && !reduceMotion) {
     let pTick = false;
@@ -290,57 +319,66 @@
     applyParallax();
   }
 
-  /* Tilt panel hero, maksimal 6 derajat */
-  const mockup = document.getElementById('hero-mockup');
-  if (mockup && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
-    const MAX = 6;
-    let rect = null;
-    let tTick = false;
-    let nx = 0;
-    let ny = 0;
-
-    const render = () => {
-      mockup.style.transform = `rotateY(${(nx * MAX).toFixed(2)}deg) rotateX(${(-ny * MAX).toFixed(2)}deg)`;
-      tTick = false;
-    };
-
-    mockup.addEventListener('pointerenter', () => {
-      rect = mockup.getBoundingClientRect(); // layout read sekali, di luar loop
-      mockup.style.willChange = 'transform';
-    });
-    mockup.addEventListener(
-      'pointermove',
-      (e) => {
-        if (!rect) return;
-        nx = (e.clientX - rect.left) / rect.width - 0.5;
-        ny = (e.clientY - rect.top) / rect.height - 0.5;
-        if (!tTick) {
-          tTick = true;
-          requestAnimationFrame(render);
-        }
-      },
-      { passive: true }
-    );
-    mockup.addEventListener('pointerleave', () => {
-      rect = null;
-      nx = 0;
-      ny = 0;
-      mockup.style.transform = '';
-      mockup.style.willChange = 'auto';
-    });
-  }
+  /* Tilt panel hero DIHAPUS. Panel itu berisi form transaksi (nomor ponsel,
+     pilih nominal); memiringkannya mengikuti kursor membuat target klik
+     bergeser dari posisi yang dilihat mata, dan efeknya tidak menyampaikan
+     informasi apa pun. Sisa hover-nya diurus CSS (.tilt → transisi shadow).
+     Jangan dihidupkan lagi tanpa alasan fungsional. */
 
   /* Rewrite semua <a data-link> ke URL environment aktif (ADR D10).
      Tautan ke layanan yang belum jalan tidak dibiarkan menunjuk ke port mati;
-     status hidup/mati diambil dari /api/services, bukan diasumsikan. */
+     status hidup/mati diambil dari /api/services, bukan diasumsikan.
+
+     Status 'api_only' = API-nya menjawab tapi tidak ada halaman yang bisa
+     dibuka manusia (kasus nyata: ppob-service :3000 hanya punya /api/*, jadi
+     akarnya 404). Tombol tetap dinonaktifkan — mengirim pengunjung ke 404 lebih
+     buruk daripada tombol yang jujur bilang belum siap. */
   const SERVICE_OF = { ppob: 'cell', news: 'news', market: 'market', app1: 'app1' };
 
+  const ALASAN_MATI = {
+    development: 'Layanan ini belum aktif.',
+    api_only: 'Layanan ini belum punya halaman yang bisa dibuka.',
+    not_configured: 'Alamat layanan ini belum dikonfigurasi.',
+    unknown: 'Status layanan ini belum diketahui.',
+  };
+
+  /* Tautan ke layanan yang belum bisa dibuka.
+
+     Dua hal yang diperbaiki dari versi sebelumnya:
+     1. href dipaksa '#' — itu membuang tujuan yang masih berguna (mis. tombol
+        hero aslinya menunjuk ke #ekosistem). Sekarang href asal dipertahankan
+        kalau berupa anchor internal, dan pencegahan klik hanya dipasang untuk
+        tautan yang benar-benar keluar.
+     2. Labelnya tetap berbunyi "Buka UnifrasCell" padahal tidak membuka apa pun.
+        Elemen boleh membawa data-label-pending berisi teks jujur penggantinya. */
   const disableLink = (a, reason) => {
-    a.setAttribute('href', '#');
-    a.setAttribute('aria-disabled', 'true');
+    const asal = a.getAttribute('href') || '';
+    const anchorInternal = asal.startsWith('#') && asal.length > 1;
+
+    if (!anchorInternal) {
+      a.setAttribute('href', '#');
+      a.addEventListener('click', (e) => e.preventDefault());
+      /* aria-disabled HANYA untuk tautan yang kliknya benar-benar dicegah.
+         Memasangnya pada anchor internal yang masih menggulir halaman itu
+         kontradiktif: pembaca layar mengumumkan "unavailable" padahal
+         tautannya berfungsi. Bukti: .audit/tautan-pending.md (6 temuan). */
+      a.setAttribute('aria-disabled', 'true');
+    } else {
+      a.removeAttribute('aria-disabled');
+    }
+
     a.dataset.pending = '1';
     a.title = reason;
-    a.addEventListener('click', (e) => e.preventDefault());
+
+    const labelPending = a.dataset.labelPending;
+    if (labelPending) {
+      /* Ganti HANYA slot labelnya, bukan seluruh isi anchor.
+         Beberapa anchor di sini adalah kartu utuh (judul + paragraf + statistik).
+         Menimpa textContent-nya akan menghapus seluruh kartu. */
+      const slot = a.querySelector('[data-label-slot]');
+      if (slot) slot.textContent = labelPending;
+      else if (!a.children.length) a.textContent = labelPending;
+    }
   };
 
   const applyConfig = (cfg, services) => {
@@ -353,7 +391,7 @@
       const svc = SERVICE_OF[key];
       const state = svc && services ? services[svc] : null;
       if (svc && state && state.status !== 'online') {
-        disableLink(a, 'Layanan ini belum aktif.');
+        disableLink(a, ALASAN_MATI[state.status] || ALASAN_MATI.unknown);
         return;
       }
 
@@ -375,6 +413,20 @@
     }
   };
 
+  /* Kalimat banner tahap disusun dari status probe, bukan ditulis tetap di HTML.
+     Versi lama menyatakan "UnifrasCell sudah dapat digunakan" secara permanen —
+     tetap terbaca begitu walau layanannya belum bisa dibuka. */
+  const renderStageNote = (services) => {
+    const el = document.getElementById('stage-note-text');
+    if (!el) return;
+    const cell = services && services.cell ? services.cell.status : null;
+    const lanjutan = {
+      online: ' UnifrasCell sudah dapat digunakan.',
+      api_only: ' UnifrasCell segera dibuka.',
+    };
+    el.textContent = 'UNIFRAS sedang dalam pengembangan aktif.' + (lanjutan[cell] || '');
+  };
+
   /* Statistik. Backend bilang unavailable -> section tetap tersembunyi. */
   const countUp = (el, target, suffix) => {
     if (reduceMotion) {
@@ -393,6 +445,23 @@
   };
 
   const renderStats = (data) => {
+    /* Angka katalog di hero: bukti bahwa UnifrasCell benar-benar jalan.
+       Kalau API mati, elemen tetap '—' — tidak pernah diisi angka tebakan. */
+    if (data && data.available === true) {
+      /* Satu daftar, dua tempat: angka katalog dipakai di hero DAN di kartu
+         UnifrasCell pada section portofolio. Elemen yang tidak ada dilewati. */
+      [
+        ['hero-produk', data.produk_aktif],
+        ['hero-brand', data.brand_aktif],
+        ['cell-produk', data.produk_aktif],
+        ['cell-brand', data.brand_aktif],
+        ['cell-kategori', data.kategori_aktif],
+      ].forEach(([id, nilai]) => {
+        const el = document.getElementById(id);
+        if (el && Number.isFinite(Number(nilai))) countUp(el, Number(nilai));
+      });
+    }
+
     if (!data || data.available !== true || !Array.isArray(data.metrics) || !data.metrics.length) {
       return; // tetap hidden
     }
@@ -437,15 +506,54 @@
     section.classList.remove('hidden');
   };
 
-  /* Status modul dari hasil probe. Gagal = 'dalam pengembangan', bukan ditebak aktif. */
+  /* Status modul dari hasil probe. Gagal = 'dalam pengembangan', bukan ditebak aktif.
+     'api_only' punya baris sendiri: datanya sudah nyata (API menjawab) tapi
+     permukaan untuk pengguna belum ada, dan itu keadaan yang berbeda dari
+     "belum dikerjakan". Warna amber sama seperti development karena bagi
+     pengunjung hasilnya sama: belum bisa dipakai. */
   const SERVICE_STATE = {
     online: { dot: 'bg-[#4ade80]', title: 'Aktif' },
+    api_only: { dot: 'bg-brand-amber', title: 'Backend siap, antarmuka belum' },
     development: { dot: 'bg-brand-amber', title: 'Dalam pengembangan' },
     not_configured: { dot: 'bg-outline', title: 'Belum tersedia' },
     unknown: { dot: 'bg-outline', title: 'Tidak diketahui' },
   };
 
   const renderServices = (data) => {
+    /* Chip hero & badge kartu: teks status ditulis dari hasil probe, bukan
+       di-hardcode di HTML. Sebelumnya HTML menyatakan "Tersedia sekarang" secara
+       permanen — klaim yang tetap tampil walau layanannya 404. */
+    const LABEL_CHIP = {
+      online: { teks: 'Tersedia sekarang · UnifrasCell', kelas: 'chip chip-ok w-fit' },
+      api_only: { teks: 'Segera dibuka · UnifrasCell', kelas: 'chip chip-amber w-fit' },
+      development: { teks: 'Dalam pengembangan · UnifrasCell', kelas: 'chip chip-amber w-fit' },
+      not_configured: { teks: 'Belum tersedia · UnifrasCell', kelas: 'chip w-fit' },
+      unknown: { teks: 'Status belum diketahui', kelas: 'chip w-fit' },
+    };
+    const LABEL_BADGE = {
+      online: { teks: 'Tersedia sekarang', kelas: 'badge-status badge-active' },
+      api_only: { teks: 'Segera dibuka', kelas: 'badge-status badge-building' },
+      development: { teks: 'Sedang dibangun', kelas: 'badge-status badge-building' },
+      not_configured: { teks: 'Belum tersedia', kelas: 'badge-status badge-planned' },
+      unknown: { teks: 'Status belum diketahui', kelas: 'badge-status badge-planned' },
+    };
+
+    const statusOf = (kunci) => {
+      const entry = data && data.services ? data.services[kunci] : null;
+      return entry && LABEL_BADGE[entry.status] ? entry.status : 'unknown';
+    };
+
+    document.querySelectorAll('[data-status-chip]').forEach((el) => {
+      const meta = LABEL_CHIP[statusOf(el.dataset.statusChip)];
+      el.textContent = meta.teks;
+      el.className = meta.kelas;
+    });
+    document.querySelectorAll('[data-status-badge]').forEach((el) => {
+      const meta = LABEL_BADGE[statusOf(el.dataset.statusBadge)];
+      el.textContent = meta.teks;
+      el.className = meta.kelas;
+    });
+
     const list = document.getElementById('module-status');
     if (!list) return;
 
@@ -602,167 +710,6 @@
     }
   };
 
-  /* ---------- Status sumber data WorldMap ---------- */
-  const renderWorldMap = (data) => {
-    const badge = document.getElementById('wm-badge');
-    const note = document.getElementById('wm-note');
-    const stats = document.getElementById('wm-stats');
-    const list = document.getElementById('wm-list');
-    if (!badge || !note || !stats || !list) return;
-
-    if (!data || !data.available) {
-      badge.textContent = 'Dalam pengembangan';
-      note.textContent = (data && data.reason) || 'Layanan pemantauan belum tersambung.';
-      return;
-    }
-
-    badge.textContent = 'Terhubung';
-    badge.className = 'chip chip-ok';
-    document.getElementById('wm-total').textContent = data.total;
-    document.getElementById('wm-healthy').textContent = data.healthy;
-    document.getElementById('wm-latency').textContent =
-      data.avg_latency_ms === null ? '—' : `${Math.round(data.avg_latency_ms)}ms`;
-    stats.hidden = false;
-
-    list.innerHTML = '';
-    for (const s of data.sources || []) {
-      const li = document.createElement('li');
-      li.className = 'flex items-center justify-between gap-3 py-2';
-
-      const left = document.createElement('span');
-      left.className = 'flex min-w-0 items-center gap-2';
-      const dot = document.createElement('span');
-      dot.className = `h-1.5 w-1.5 shrink-0 rounded-full ${s.ok ? 'bg-[#4ade80]' : 'bg-brand-amber'}`;
-      const name = document.createElement('span');
-      name.className = 'truncate text-label-md text-on-surface';
-      name.textContent = s.name;
-      left.append(dot, name);
-
-      const right = document.createElement('span');
-      right.className = `shrink-0 text-label-sm normal-case tracking-normal ${
-        s.ok ? 'text-on-surface-variant' : 'text-brand-amber'
-      }`;
-      /* Dari katalog lokal, `status` berarti jumlah sumber hidup pada kategori
-         itu. Dari layanan pemantauan, ia kode HTTP. */
-      right.textContent =
-        data.asal === 'katalog-lokal' ? `${s.status} sumber` : s.ok ? 'sehat' : `HTTP ${s.status}`;
-
-      li.append(left, right);
-      list.append(li);
-    }
-
-    note.textContent =
-      data.asal === 'katalog-lokal'
-        ? `${data.healthy} dari ${data.total} sumber katalog menjawab saat pengujian terakhir, ${data.feeds} di antaranya feed terverifikasi. Peta dan lapisan data lengkap dimuat di market.unifras.com.`
-        : `${data.healthy} dari ${data.total} sumber menjawab normal saat pemeriksaan terakhir. Peta dan lapisan data lengkap dimuat di market.unifras.com.`;
-  };
-
-  /* ---------- Kalender ekonomi ---------- */
-  const renderCalendar = (data) => {
-    const badge = document.getElementById('cal-badge');
-    const note = document.getElementById('cal-note');
-    const dl = document.getElementById('cal-indikator');
-    const ul = document.getElementById('cal-rilis');
-    if (!badge || !note || !dl || !ul) return;
-
-    if (!data || !data.tersedia) {
-      badge.textContent = 'Belum tersambung';
-      note.textContent = (data && data.alasan) || 'Sumber kalender belum menjawab.';
-      return;
-    }
-
-    badge.textContent = 'Terhubung';
-    badge.className = 'chip chip-ok';
-
-    dl.innerHTML = '';
-    for (const i of data.indikator || []) {
-      const row = document.createElement('div');
-      row.className = 'flex items-baseline justify-between gap-3 py-2';
-
-      const kiri = document.createElement('dt');
-      kiri.className = 'min-w-0 text-label-md text-on-surface';
-      kiri.textContent = i.indikator;
-
-      const kanan = document.createElement('dd');
-      kanan.className = 'shrink-0 text-right';
-
-      const nilai = document.createElement('span');
-      nilai.className = 'tabular text-label-md font-semibold text-white';
-      nilai.textContent = `${fmtNum(i.nilai, 2)}${i.satuan === '%' ? '%' : ''}`;
-
-      const meta = document.createElement('span');
-      meta.className = 'ml-2 tabular text-label-sm normal-case tracking-normal text-on-surface-variant/70';
-      meta.textContent = i.periode;
-
-      kanan.append(nilai, meta);
-      row.append(kiri, kanan);
-      dl.append(row);
-    }
-
-    ul.innerHTML = '';
-    for (const r of (data.rilis || []).slice(0, 6)) {
-      const li = document.createElement('li');
-      li.className = 'py-2';
-
-      const a = document.createElement('a');
-      a.className = 'block text-label-md text-on-surface hover:text-brand-blue';
-      a.href = r.tautan || '#';
-      a.rel = 'noopener noreferrer';
-      a.target = '_blank';
-      a.textContent = r.judul;
-
-      const meta = document.createElement('p');
-      meta.className = 'mt-0.5 text-label-sm normal-case tracking-normal text-on-surface-variant/70';
-      meta.textContent = `${r.sumber}${r.waktu ? ` · ${shortTime(r.waktu)}` : ''}`;
-
-      li.append(a, meta);
-      ul.append(li);
-    }
-
-    const g = data.sumberGagal || [];
-    note.textContent = `${data.ringkas.sumberHidup} dari ${data.ringkas.sumberTotal} sumber resmi menjawab · ${data.ringkas.indikator} indikator, ${data.ringkas.rilis} rilis${
-      g.length ? ` · belum menjawab: ${g.map((x) => x.nama).join(', ')}` : ''
-    }`;
-  };
-
-  /* ---------- Berita pasar ---------- */
-  const renderNews = (data) => {
-    const badge = document.getElementById('news-badge');
-    const note = document.getElementById('news-note');
-    const ul = document.getElementById('news-list');
-    if (!badge || !note || !ul) return;
-
-    if (!data || !data.tersedia) {
-      badge.textContent = 'Belum tersambung';
-      note.textContent = (data && data.alasan) || 'Feed berita belum menjawab.';
-      return;
-    }
-
-    badge.textContent = 'Terhubung';
-    badge.className = 'chip chip-ok';
-
-    ul.innerHTML = '';
-    for (const it of (data.item || []).slice(0, 8)) {
-      const li = document.createElement('li');
-      li.className = 'py-2';
-
-      const a = document.createElement('a');
-      a.className = 'block text-label-md text-on-surface hover:text-brand-blue';
-      a.href = it.tautan || `https://${it.domain}`;
-      a.rel = 'noopener noreferrer';
-      a.target = '_blank';
-      a.textContent = it.judul;
-
-      const meta = document.createElement('p');
-      meta.className = 'mt-0.5 text-label-sm normal-case tracking-normal text-on-surface-variant/70';
-      meta.textContent = `${it.sumber}${it.waktu ? ` · ${shortTime(it.waktu)}` : ''}`;
-
-      li.append(a, meta);
-      ul.append(li);
-    }
-
-    note.textContent = `${data.ringkas.sumberHidup} dari ${data.ringkas.sumberTotal} feed menjawab · ${data.ringkas.item} berita unik`;
-  };
 
   /* ---------- Stockpick harian ---------- */
   const shortTime = (iso) =>
@@ -943,7 +890,7 @@
     return null;
   };
 
-  const initCellWidget = (catalog, links) => {
+  const initCellWidget = (catalog, links, cellState) => {
     const form = document.getElementById('cell-widget');
     if (!form) return;
 
@@ -955,13 +902,59 @@
     const msg = document.getElementById('cell-msg');
 
     const ready = catalog && catalog.available;
+
+    /* Dua syarat berbeda, jangan dicampur:
+       1. katalog tersedia  -> harga yang ditampilkan nyata, boleh dijelajahi;
+       2. tujuan checkout bisa dibuka -> tombol kirim boleh aktif.
+       Sebelumnya hanya syarat 1 yang diperiksa, jadi tombol mengirim orang ke
+       `:3000/checkout` yang 404 (rute itu POST + butuh auth, bukan halaman).
+       Sekarang harga tetap tampil apa adanya, tapi tombolnya jujur. */
+    const bisaCheckout = Boolean(cellState && cellState.status === 'online');
+    const statusCell = (cellState && cellState.status) || 'unknown';
+
     badge.textContent = ready ? 'Katalog aktif' : 'Dalam pengembangan';
     badge.className = `chip shrink-0 ${ready ? 'chip-ok' : 'chip-amber'}`;
 
+    /* Pesan katalog-kosong dibedakan per sebab.
+
+       Versi sebelumnya selalu berbunyi "Layanan belum aktif. Katalog produk
+       belum bisa dimuat." — keliru untuk dua keadaan:
+       - status `api_only`: API-nya HIDUP dan menjawab, cuma permukaan
+         penggunanya belum ada. Bilang "layanan belum aktif" itu salah fakta.
+       - katalog kosong karena sumbernya memang belum diisi (reason dari
+         /api/pulsa), bukan karena layanannya mati.
+       `catalog.reason` berasal dari server (URL_PPOB belum diset / galat fetch /
+       katalog kosong), jadi sebabnya diambil dari data, bukan dikira-kira. */
+    const pesanKatalogKosong = () => {
+      if (statusCell === 'api_only') {
+        /* JANGAN tulis "layanan sudah berjalan" di sini. Itu klaim yang tidak
+           bisa diperiksa pengunjung — dan basis buktinya lemah (belum ada
+           transaksi yang tuntas). Cukup nyatakan apa yang terlihat: katalognya
+           sedang disiapkan, halaman transaksinya belum dibuka. */
+        return 'Katalog produk sedang disiapkan. Halaman transaksinya belum dibuka.';
+      }
+      if (statusCell === 'not_configured') {
+        return 'Layanan belum dihubungkan pada lingkungan ini.';
+      }
+      if (catalog && catalog.reason) {
+        return `Katalog belum bisa ditampilkan: ${catalog.reason}`;
+      }
+      return 'Katalog produk belum tersedia.';
+    };
+
     if (!ready) {
       phone.disabled = true;
-      msg.textContent = 'Layanan belum aktif. Katalog produk belum bisa dimuat.';
+      submit.disabled = true;
+      submit.setAttribute('aria-disabled', 'true');
+      msg.textContent = pesanKatalogKosong();
       return;
+    }
+
+    if (!bisaCheckout) {
+      submit.disabled = true;
+      submit.setAttribute('aria-disabled', 'true');
+      msg.textContent =
+        'Harga di bawah ini nyata dan diperbarui dari katalog. Pembayaran belum dibuka — halaman checkout UnifrasCell masih dalam pengerjaan.';
     }
 
     const fillNominal = (brand) => {
@@ -1006,16 +999,26 @@
         );
         nominal.disabled = true;
       }
-      submit.disabled = !(brand && nominal.value);
-      msg.textContent = '';
+      submit.disabled = !bisaCheckout || !(brand && nominal.value);
+      msg.textContent = bisaCheckout
+        ? ''
+        : 'Harga di bawah ini nyata dan diperbarui dari katalog. Pembayaran belum dibuka — halaman checkout UnifrasCell masih dalam pengerjaan.';
     });
 
     nominal.addEventListener('change', () => {
-      submit.disabled = !nominal.value;
+      submit.disabled = !bisaCheckout || !nominal.value;
     });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+
+      // Penjaga terakhir: kalau checkout belum ada, jangan pernah navigasi.
+      if (!bisaCheckout) {
+        msg.textContent =
+          'Pembayaran belum dibuka. Halaman checkout UnifrasCell masih dalam pengerjaan.';
+        return;
+      }
+
       const digits = phone.value.replace(/\D/g, '');
 
       if (digits.length < 10 || digits.length > 14) {
@@ -1049,6 +1052,141 @@
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null);
 
+  
+  /* ---------- ScrollExpand (Brand Ecosystem Showcase) ----------
+     Porting vanilla JS performa tinggi dari komponen React-Bits.
+     Membuka bingkai arsitektur ekosistem secara sinematik seiring guliran pengguna.
+     Mati secara instan pada prefers-reduced-motion. */
+  const initScrollExpand = () => {
+    const root = document.querySelector("[data-scroll-expand]");
+    if (!root) return;
+
+    const track = root.querySelector("[data-se-track]");
+    const stage = root.querySelector("[data-se-stage]");
+    const frame = root.querySelector("[data-se-frame]");
+    const media = root.querySelector("[data-se-media]");
+    const title = root.querySelector("[data-se-title]");
+    const overlay = root.querySelector("[data-se-overlay]");
+    const scrim = root.querySelector("[data-se-scrim]");
+    const hint = root.querySelector("[data-se-hint]");
+
+    if (!track || !stage || !frame || !media) return;
+
+    const config = {
+      startWidth: 44,
+      startHeight: 56,
+      startRadius: 24,
+      endRadius: 0,
+      mediaZoom: 1.25,
+      scrollDistance: 1.0,
+      holdDistance: 0.25,
+      smoothing: 0.1,
+      overlayScrim: 0.5,
+    };
+
+    const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+    const smoothstep = (edge0, edge1, x) => {
+      const t = clamp((x - edge0) / (edge1 - edge0 || 1e-6), 0, 1);
+      return t * t * (3 - 2 * t);
+    };
+
+    let stageH = 0;
+    let current = 0;
+    let target = 0;
+    let rafId = 0;
+    let running = false;
+
+    const applyProgress = (p) => {
+      const e = smoothstep(0, 1, p);
+      const w = config.startWidth + (100 - config.startWidth) * e;
+      const h = config.startHeight + (100 - config.startHeight) * e;
+      const ix = Math.max(0, (100 - w) / 2);
+      const iy = Math.max(0, (100 - h) / 2);
+      const r = config.startRadius + (config.endRadius - config.startRadius) * e;
+
+      frame.style.clipPath = "inset(" + iy.toFixed(2) + "% " + ix.toFixed(2) + "% " + iy.toFixed(2) + "% " + ix.toFixed(2) + "% round " + r.toFixed(1) + "px)";
+      media.style.transform = "scale(" + (config.mediaZoom + (1 - config.mediaZoom) * e).toFixed(3) + ")";
+
+      if (scrim) {
+        scrim.style.opacity = (config.overlayScrim * e).toFixed(3);
+      }
+
+      if (title) {
+        const out = smoothstep(0.3, 0.75, p);
+        title.style.opacity = (1 - out).toFixed(3);
+        title.style.transform = "translate3d(0, " + (-32 * out).toFixed(1) + "px, 0) scale(" + (1 + 0.05 * out).toFixed(3) + ")";
+      }
+
+      if (hint) {
+        const gone = smoothstep(0, 0.15, p);
+        hint.style.opacity = (1 - gone).toFixed(3);
+        hint.style.transform = "translate3d(0, " + (10 * gone).toFixed(1) + "px, 0)";
+      }
+
+      if (overlay) {
+        const inn = smoothstep(0.65, 1, p);
+        overlay.style.opacity = inn.toFixed(3);
+        overlay.style.transform = "translate3d(0, " + (20 * (1 - inn)).toFixed(1) + "px, 0)";
+        overlay.style.pointerEvents = inn > 0.8 ? "auto" : "none";
+      }
+    };
+
+    const measure = () => {
+      stageH = window.innerHeight;
+      if (stageH <= 0) return;
+      stage.style.height = stageH + "px";
+      track.style.height = Math.round(stageH * (1 + config.scrollDistance + config.holdDistance)) + "px";
+    };
+
+    const readProgress = () => {
+      const span = stageH * Math.max(0.01, config.scrollDistance);
+      const top = track.getBoundingClientRect().top;
+      return clamp(-top / span, 0, 1);
+    };
+
+    const tick = () => {
+      const k = config.smoothing <= 0 ? 1 : 1 - Math.exp(-1 / (60 * config.smoothing));
+      current += (target - current) * k;
+      if (Math.abs(target - current) < 0.0005) {
+        current = target;
+        running = false;
+      }
+      applyProgress(current);
+      if (running) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onScroll = () => {
+      target = readProgress();
+      if (reduceMotion || config.smoothing <= 0) {
+        current = target;
+        applyProgress(current);
+        return;
+      }
+      if (!running) {
+        running = true;
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const onResize = () => {
+      measure();
+      target = readProgress();
+      current = target;
+      applyProgress(current);
+    };
+
+    measure();
+    target = readProgress();
+    current = target;
+    applyProgress(current);
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+  };
+
+  initScrollExpand();
   splitWords();
   initSmoothScroll();
   initScrollSpy();
@@ -1066,33 +1204,21 @@
     return;
   }
 
+  /* Hero tidak lagi memuat /api/market, /api/daily-pick, /api/signal-history:
+     panelnya sudah dicabut dari index.html karena Market masih "Dalam
+     perencanaan". renderMarket/renderPick/renderHistory dibiarkan ada supaya
+     bisa dipakai ulang di market.unifras.com nanti — tapi tidak dipanggil dan
+     tidak ada lagi polling 60 detik ke pasar dari landing page. */
   Promise.all([
     safeJson('/api/config'),
     safeJson('/api/stats'),
     safeJson('/api/services'),
-    safeJson('/api/market'),
-    safeJson('/api/daily-pick'),
     safeJson('/api/pulsa'),
-    safeJson('/api/signal-history?limit=8'),
-    safeJson('/api/worldmap'),
-    safeJson('/api/calendar'),
-    safeJson('/api/news'),
-  ]).then(([cfg, stats, services, market, pick, pulsa, history, worldmap, calendar, news]) => {
+  ]).then(([cfg, stats, services, pulsa]) => {
     applyConfig(cfg, services && services.services);
+    renderStageNote(services && services.services);
     renderStats(stats);
     renderServices(services);
-    renderMarket(market);
-    renderPick(pick);
-    renderHistory(history);
-    renderWorldMap(worldmap);
-    renderCalendar(calendar);
-    renderNews(news);
-    initCellWidget(pulsa, cfg && cfg.links);
-
-    // Segarkan harga tiap 60s, tapi hanya saat tab terlihat.
-    setInterval(() => {
-      if (document.hidden) return;
-      safeJson('/api/market').then(renderMarket);
-    }, 60_000);
+    initCellWidget(pulsa, cfg && cfg.links, services && services.services && services.services.cell);
   });
 })();

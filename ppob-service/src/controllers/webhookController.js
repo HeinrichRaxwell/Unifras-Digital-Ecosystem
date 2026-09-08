@@ -1,311 +1,346 @@
 const db = require('../config/database');
-const MidtransService = require('../services/MidtransService');
 const DigiflazzService = require('../services/DigiflazzService');
+const registri = require('../payments/registri');
+const { STATUS } = require('../payments/kontrak');
 const axios = require('axios');
 
 const AUTH_API_URL = process.env.AUTH_API_URL || 'http://127.0.0.1:4000';
+const INTERNAL_SERVICE_SECRET = process.env.INTERNAL_SERVICE_SECRET || '';
+
+/* ==========================================================================
+   BAGIAN 1 · Pengisian produk (dipakai SEMUA gateway)
+   ==========================================================================
+   Dulu logika ini terkubur di dalam handler webhook Midtrans, jadi jalur
+   pembayaran lain otomatis kehilangan pengisian, refund, dan email struk.
+   Sekarang dipisah dan diekspor, sehingga checkout saldo maupun callback
+   gateway apa pun memicu perilaku yang sama persis.
+   ========================================================================== */
+
+/** Kredit/debit saldo lewat auth-api. Idempoten via reference_id UNIQUE. */
+async function ubahSaldo({ userId, amount, referenceId, description }) {
+  await axios.post(
+    `${AUTH_API_URL}/api/auth/wallets/credit`,
+    { userId, amount, referenceId, description },
+    { headers: { 'x-internal-secret': INTERNAL_SERVICE_SECRET }, timeout: 10_000 }
+  );
+}
+
+/** Kirim job email struk. Kegagalan di sini tidak boleh menggagalkan transaksi. */
+async function antreEmailStruk(trx, snCode, asal) {
+  try {
+    const [userRows] = await db.query('SELECT email FROM users.users WHERE id = ?', [trx.user_id]);
+    const userEmail = userRows.length > 0 ? userRows[0].email : null;
+
+    if (!userEmail) {
+      console.warn(`[${asal}] email user ${trx.user_id} tidak ada, job email dilewati`);
+      return;
+    }
+
+    const { Queue } = require('bullmq');
+    const emailQueue = new Queue('email-notification', {
+      connection: {
+        host: process.env.REDIS_HOST || '127.0.0.1',
+        port: parseInt(process.env.REDIS_PORT || '6379', 10),
+      },
+    });
+    await emailQueue.add('send-receipt', {
+      email: userEmail,
+      referenceId: trx.reference_id,
+      amount: trx.amount,
+      productName: trx.product_code,
+      targetNumber: trx.target_number,
+      snCode,
+    });
+    await emailQueue.close();
+    console.log(`[${asal}] job email struk masuk antrean untuk ${userEmail}`);
+  } catch (e) {
+    console.error(`[${asal}] antre email galat:`, e.message);
+  }
+}
 
 /**
- * 1. MIDTRANS WEBHOOK CALLBACK HANDLER
- * POST /api/webhook/midtrans
+ * Eksekusi pengisian ke agregator untuk transaksi yang SUDAH lunas.
+ * Aman dipanggil berulang: transaksi yang ppob_status-nya bukan PENDING
+ * langsung dilewati.
+ *
+ * @param {string} transactionId
+ * @returns {Promise<{dilewati?:string, ppobStatus?:string, snCode?:string|null}>}
  */
-exports.handleMidtransWebhook = async (req, res) => {
-  const notification = req.body;
+async function prosesPengisian(transactionId) {
+  const [rows] = await db.query('SELECT * FROM transactions WHERE id = ?', [transactionId]);
+  if (rows.length === 0) return { dilewati: 'transaksi tidak ada' };
 
-  const orderId = notification.order_id;
-  const statusCode = notification.status_code;
-  const grossAmount = notification.gross_amount;
-  const signatureKey = notification.signature_key;
-  const transactionStatus = notification.transaction_status;
+  const trx = rows[0];
+  if (trx.payment_status !== 'PAID') return { dilewati: `belum lunas (${trx.payment_status})` };
+  if (trx.ppob_status !== 'PENDING') return { dilewati: `sudah diproses (${trx.ppob_status})` };
 
-  console.log(`📩 Midtrans Webhook Received: ${orderId} - Status: ${transactionStatus}`);
-
-  // 1. Verifikasi SHA512 Signature Key (WAJIB KEAMANAN!)
-  const isValidSignature = MidtransService.verifySignature(orderId, statusCode, grossAmount, signatureKey);
-  if (!isValidSignature) {
-    console.error(`🚨 FAKE WEBHOOK ATTACK DETECTED! Signature mismatch for order: ${orderId}`);
-    return res.status(403).json({ success: false, message: 'Signature tidak sah!' });
-  }
-
-  const connection = await db.getConnection();
+  let hasil = null;
+  let ppobStatus = 'PENDING';
+  let snCode = null;
 
   try {
-    await connection.beginTransaction();
+    hasil = await DigiflazzService.topUp(trx.reference_id, trx.product_code, trx.target_number);
+    snCode = hasil.sn || null;
+    if (hasil.status === 'Sukses') ppobStatus = 'SUCCESS';
+    if (hasil.status === 'Gagal') ppobStatus = 'FAILED';
+  } catch (e) {
+    console.error('Digiflazz API galat:', e.message);
+    ppobStatus = 'FAILED';
+    hasil = { error: e.message };
+  }
 
-    // 2. Cari transaksi di db_ppob.transactions (FOR UPDATE row lock)
-    const [transactions] = await connection.query(
+  await db.query('UPDATE transactions SET ppob_status = ?, sn_code = ? WHERE id = ?', [
+    ppobStatus,
+    snCode,
+    trx.id,
+  ]);
+
+  await db.query(
+    `INSERT INTO api_logs (transaction_id, provider, endpoint, request_payload, response_payload)
+     VALUES (?, 'DIGIFLAZZ', '/v1/transaction', ?, ?)`,
+    [trx.id, JSON.stringify({ refId: trx.reference_id }), JSON.stringify(hasil)]
+  );
+
+  if (ppobStatus === 'FAILED') {
+    console.log(`pengisian gagal, refund Rp ${trx.amount} ke user ${trx.user_id}`);
+    try {
+      await ubahSaldo({
+        userId: trx.user_id,
+        amount: parseFloat(trx.amount),
+        referenceId: `REFUND-${trx.reference_id}`,
+        description: `Refund pengisian gagal ${trx.reference_id}`,
+      });
+      await db.query("UPDATE transactions SET refund_status = 'SUCCESS' WHERE id = ?", [trx.id]);
+    } catch (e) {
+      console.error('refund otomatis gagal:', e.message);
+      await db.query("UPDATE transactions SET refund_status = 'FAILED' WHERE id = ?", [trx.id]);
+    }
+  }
+
+  await antreEmailStruk(trx, snCode, 'pengisian');
+  return { ppobStatus, snCode };
+}
+
+/* ==========================================================================
+   BAGIAN 2 · Webhook pembayaran generik (satu rute untuk semua gateway)
+   ==========================================================================
+   POST /api/webhook/payment/:gateway
+
+   Rute lama /api/webhook/midtrans dipertahankan sebagai alias supaya
+   konfigurasi callback yang sudah terdaftar di dashboard PG tidak langsung
+   mati saat deploy.
+   ========================================================================== */
+
+exports.handlePaymentWebhook = async (req, res) => {
+  const kodeGateway = req.params.gateway;
+
+  let driver;
+  try {
+    driver = registri.driverCallback(kodeGateway);
+  } catch (e) {
+    return res.status(e.status || 404).json({ success: false, message: e.message });
+  }
+
+  const hasil = driver.verifikasiCallback(req.body, req.headers);
+
+  if (!hasil.sah) {
+    /* Alasan ditulis ke log, TIDAK dikembalikan ke pemanggil: memberi tahu
+       penyerang mengapa tanda tangannya salah = membantu dia memperbaikinya. */
+    console.error(`WEBHOOK DITOLAK [${kodeGateway}]: ${hasil.alasan}`);
+    return res.status(403).json({ success: false, message: 'Callback tidak sah' });
+  }
+
+  const { referenceId, status, paymentRef } = hasil;
+  console.log(`webhook ${kodeGateway}: ${referenceId} -> ${status}`);
+
+  const koneksi = await db.getConnection();
+  let idUntukDiisi = null;
+
+  try {
+    await koneksi.beginTransaction();
+
+    const [rows] = await koneksi.query(
       'SELECT * FROM transactions WHERE reference_id = ? FOR UPDATE',
-      [orderId]
+      [referenceId]
     );
 
-    if (transactions.length === 0) {
-      await connection.rollback();
-      connection.release();
+    if (rows.length === 0) {
+      await koneksi.rollback();
+      koneksi.release();
       return res.status(404).json({ success: false, message: 'Transaksi tidak ditemukan' });
     }
 
-    const trx = transactions[0];
+    const trx = rows[0];
 
-    // Jika pembayaran sudah bernilai PAID sebelumnya, abaikan (Idempotency)
+    /* Idempotency: sudah PAID, callback ulang tidak boleh memicu pengisian kedua. */
     if (trx.payment_status === 'PAID') {
-      await connection.rollback();
-      connection.release();
+      await koneksi.rollback();
+      koneksi.release();
       return res.json({ success: true, message: 'Transaksi sudah diproses sebelumnya' });
     }
 
-    // 3. Evaluasi Status Pembayaran Midtrans
-    if (transactionStatus === 'settlement' || transactionStatus === 'capture') {
-      // Update Payment Status -> PAID
-      await connection.query(
-        "UPDATE transactions SET payment_status = 'PAID' WHERE id = ?",
-        [trx.id]
+    /* Guard silang-gateway: callback dari gateway A tidak boleh melunasi
+       transaksi yang dibuat lewat gateway B. Tanpa ini, satu gateway yang
+       bocor kuncinya bisa melunasi transaksi gateway lain. */
+    if (trx.payment_gateway && trx.payment_gateway !== kodeGateway) {
+      await koneksi.rollback();
+      koneksi.release();
+      console.error(
+        `WEBHOOK SILANG DITOLAK: ${referenceId} milik ${trx.payment_gateway}, callback dari ${kodeGateway}`
       );
-
-      console.log(`✅ Pembayaran PAID untuk ${orderId}. Memulai pengisian Digiflazz...`);
-
-      // 4. Eksekusi Pengisian PPOB ke Digiflazz
-      let topupResult = null;
-      let ppobStatus = 'PENDING';
-      let snCode = null;
-
-      try {
-        topupResult = await DigiflazzService.topUp(trx.reference_id, trx.product_code, trx.target_number);
-        
-        const digiflazzStatus = topupResult.status; // 'Pengisian', 'Sukses', 'Gagal'
-        snCode = topupResult.sn || null;
-
-        if (digiflazzStatus === 'Sukses') ppobStatus = 'SUCCESS';
-        if (digiflazzStatus === 'Gagal') ppobStatus = 'FAILED';
-
-      } catch (digiErr) {
-        console.error('⚠️ Digiflazz API Error:', digiErr.message);
-        ppobStatus = 'FAILED';
-        topupResult = { error: digiErr.message };
-      }
-
-      // Update status PPOB dan serial number
-      await connection.query(
-        'UPDATE transactions SET ppob_status = ?, sn_code = ? WHERE id = ?',
-        [ppobStatus, snCode, trx.id]
-      );
-
-      // Catat Audit Log Digiflazz
-      await connection.query(
-        `INSERT INTO api_logs (transaction_id, provider, endpoint, request_payload, response_payload)
-         VALUES (?, 'DIGIFLAZZ', '/v1/transaction', ?, ?)`,
-        [trx.id, JSON.stringify({ refId: trx.reference_id }), JSON.stringify(topupResult)]
-      );
-
-      // Commit DB Transaction setelah seluruh perubahan data lokal konsisten
-      await connection.commit();
-      connection.release();
-
-      // Jika Digiflazz FAILED -> Pemicu Auto Refund ke Saldo Wallet Central Brain
-      if (ppobStatus === 'FAILED') {
-        console.log(`⚠️ Digiflazz Gagal. Memproses Auto-Refund Rp ${trx.amount} ke User ${trx.user_id}`);
-        try {
-          const INTERNAL_SERVICE_SECRET = process.env.INTERNAL_SERVICE_SECRET || 'unifras_internal_secret_key_2026';
-          await axios.post(`${AUTH_API_URL}/api/auth/wallets/credit`, {
-            userId: trx.user_id,
-            amount: trx.amount,
-            referenceId: trx.reference_id
-          }, {
-            headers: { 'x-internal-secret': INTERNAL_SERVICE_SECRET }
-          });
-
-
-        } catch (refundErr) {
-          console.error('❌ Auto-Refund HTTP Call Failed:', refundErr.message);
-        }
-      }
-
-      // 5. Pemicu Queue Email Struk Transaksi ke User (Secara Dinamis Dari Database db_users)
-      try {
-        const [userRows] = await db.query(
-          'SELECT email FROM users.users WHERE id = ?',
-          [trx.user_id]
-        );
-
-        const userEmail = (userRows.length > 0 && userRows[0].email) ? userRows[0].email : null;
-
-        if (userEmail) {
-          const { Queue } = require('bullmq');
-          const redisConnection = { host: process.env.REDIS_HOST || '127.0.0.1', port: parseInt(process.env.REDIS_PORT || '6379') };
-          const emailQueue = new Queue('email-notification', { connection: redisConnection });
-          await emailQueue.add('send-receipt', {
-            email: userEmail,
-            referenceId: trx.reference_id,
-            amount: trx.amount,
-            productName: trx.product_code,
-            targetNumber: trx.target_number,
-            snCode: snCode
-          });
-          await emailQueue.close();
-          console.log(`[Webhook Midtrans] 📧 Job email receipt enqueued to BullMQ for ${userEmail}`);
-        } else {
-          console.warn(`[Webhook Midtrans] ⚠️ User email tidak ditemukan untuk user_id ${trx.user_id}, job email dilewati dengan aman.`);
-        }
-      } catch (qErr) {
-        console.error('❌ Queue Email Error:', qErr.message);
-      }
-
-      return res.json({ success: true, message: 'Midtrans Webhook diproses sukses (PAID)' });
-
-    } else if (transactionStatus === 'expire' || transactionStatus === 'cancel') {
-      await connection.query(
-        "UPDATE transactions SET payment_status = 'EXPIRED' WHERE id = ?",
-        [trx.id]
-      );
-      await connection.commit();
-      connection.release();
-      return res.json({ success: true, message: 'Transaksi Expired/Cancelled' });
-
-    } else if (transactionStatus === 'deny') {
-      await connection.query(
-        "UPDATE transactions SET payment_status = 'FAILED' WHERE id = ?",
-        [trx.id]
-      );
-      await connection.commit();
-      connection.release();
-      return res.json({ success: true, message: 'Transaksi Denied' });
-
-    } else {
-      await connection.commit();
-      connection.release();
-      return res.json({ success: true, message: `Status ${transactionStatus} diterima` });
+      return res.status(409).json({ success: false, message: 'Gateway tidak cocok' });
     }
 
+    if (status === STATUS.PAID) {
+      await koneksi.query(
+        "UPDATE transactions SET payment_status = 'PAID', payment_ref = COALESCE(?, payment_ref) WHERE id = ?",
+        [paymentRef, trx.id]
+      );
+      idUntukDiisi = trx.id;
+    } else if (status === STATUS.EXPIRED) {
+      await koneksi.query("UPDATE transactions SET payment_status = 'EXPIRED' WHERE id = ?", [trx.id]);
+    } else if (status === STATUS.FAILED) {
+      await koneksi.query("UPDATE transactions SET payment_status = 'FAILED' WHERE id = ?", [trx.id]);
+    }
+
+    await koneksi.query(
+      `INSERT INTO api_logs (transaction_id, provider, endpoint, request_payload, response_payload)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        trx.id,
+        kodeGateway,
+        `/webhook/payment/${kodeGateway}`,
+        JSON.stringify({ referenceId, status }),
+        JSON.stringify(req.body ?? {}),
+      ]
+    );
+
+    await koneksi.commit();
+    koneksi.release();
   } catch (error) {
-    await connection.rollback();
-    connection.release();
-    console.error('Midtrans Webhook Error (Transaction Rollback):', error);
-    return res.status(500).json({ success: false, message: 'Gagal memproses webhook (Transaction Rollback)', error: error.message });
+    await koneksi.rollback();
+    koneksi.release();
+    console.error(`webhook ${kodeGateway} galat (rollback):`, error);
+    return res
+      .status(500)
+      .json({ success: false, message: 'Gagal memproses webhook', error: error.message });
   }
+
+  /* Pengisian di luar transaksi DB — panggilan ke agregator bisa lambat dan
+     tidak boleh menahan row lock. Callback dibalas cepat supaya gateway
+     tidak menganggapnya timeout lalu mengulang. */
+  if (idUntukDiisi) {
+    prosesPengisian(idUntukDiisi).catch((e) =>
+      console.error(`pengisian ${referenceId} galat:`, e.message)
+    );
+  }
+
+  return res.json({ success: true, message: `Webhook ${kodeGateway} diproses (${status})` });
 };
 
-/**
- * 2. DIGIFLAZZ WEBHOOK CALLBACK HANDLER (Async Status & SN Update)
- * POST /api/webhook/digiflazz
- */
+/** Alias mundur untuk callback yang sudah terdaftar di dashboard Midtrans. */
+exports.handleMidtransWebhook = (req, res) => {
+  req.params.gateway = 'midtrans';
+  return exports.handlePaymentWebhook(req, res);
+};
+
+/* ==========================================================================
+   BAGIAN 3 · Webhook agregator produk (Digiflazz) — tidak berubah perannya
+   ========================================================================== */
+
 exports.handleDigiflazzWebhook = async (req, res) => {
   const payload = req.body.data || req.body;
   const refId = payload.ref_id;
-  const status = payload.status; // 'Sukses', 'Gagal', 'Pending'
-  const sn = (payload.sn && payload.sn.trim() !== '') ? payload.sn : null;
+  const status = payload.status;
+  const sn = payload.sn && payload.sn.trim() !== '' ? payload.sn : null;
   const rc = payload.rc;
 
-  console.log(`📩 Digiflazz Webhook Received: Ref ${refId} - Status: ${status}, SN: ${sn}`);
+  console.log(`webhook digiflazz: ${refId} -> ${status}, SN ${sn}`);
 
   if (!refId) {
     return res.status(400).json({ success: false, message: 'ref_id wajib diisi' });
   }
 
-  const connection = await db.getConnection();
+  const koneksi = await db.getConnection();
+  let perluRefund = null;
+  let trxSukses = null;
 
   try {
-    await connection.beginTransaction();
+    await koneksi.beginTransaction();
 
-    const [transactions] = await connection.query(
+    const [rows] = await koneksi.query(
       'SELECT * FROM transactions WHERE reference_id = ? FOR UPDATE',
       [refId]
     );
 
-    if (transactions.length === 0) {
-      await connection.rollback();
-      connection.release();
+    if (rows.length === 0) {
+      await koneksi.rollback();
+      koneksi.release();
       return res.status(404).json({ success: false, message: 'Transaksi tidak ditemukan' });
     }
 
-    const trx = transactions[0];
+    const trx = rows[0];
 
-    // Status Regression Guard: Jika transaksi sudah SUCCESS, abaikan callback lanjutan (Idempotent)
     if (trx.ppob_status === 'SUCCESS') {
-      await connection.rollback();
-      connection.release();
-      console.log(`ℹ️ Digiflazz Webhook Ignored: Reference ${refId} sudah berstatus SUCCESS.`);
-      return res.json({ success: true, message: 'Transaksi sudah berstatus SUCCESS (Idempotent)' });
+      await koneksi.rollback();
+      koneksi.release();
+      return res.json({ success: true, message: 'Transaksi sudah SUCCESS (idempotent)' });
     }
 
     let ppobStatus = 'PENDING';
-    // HANYA menjadi SUCCESS jika status Sukses DAN Memiliki Serial Number (sn) Asli yang tidak kosong!
-    if ((status === 'Sukses' || rc === '00') && sn && sn.trim() !== '') {
-      ppobStatus = 'SUCCESS';
-    } else if (status === 'Gagal') {
-      ppobStatus = 'FAILED';
-    } else {
-      ppobStatus = 'PENDING';
-    }
+    if ((status === 'Sukses' || rc === '00') && sn) ppobStatus = 'SUCCESS';
+    else if (status === 'Gagal') ppobStatus = 'FAILED';
 
-    const validSn = (ppobStatus === 'SUCCESS') ? sn : null;
+    const snSah = ppobStatus === 'SUCCESS' ? sn : null;
 
-    await connection.query(
-      'UPDATE transactions SET ppob_status = ?, sn_code = ? WHERE id = ?',
-      [ppobStatus, validSn, trx.id]
-    );
+    await koneksi.query('UPDATE transactions SET ppob_status = ?, sn_code = ? WHERE id = ?', [
+      ppobStatus,
+      snSah,
+      trx.id,
+    ]);
 
-
-    await connection.query(
+    await koneksi.query(
       `INSERT INTO api_logs (transaction_id, provider, endpoint, request_payload, response_payload)
        VALUES (?, 'DIGIFLAZZ', '/v1/webhook', ?, ?)`,
       [trx.id, JSON.stringify({ refId }), JSON.stringify(payload)]
     );
 
-    await connection.commit();
-    connection.release();
+    await koneksi.commit();
+    koneksi.release();
 
-    // Auto-refund jika status Gagal
-    if (ppobStatus === 'FAILED') {
-      console.log(`⚠️ Digiflazz Webhook Status Gagal. Memproses Auto-Refund Rp ${trx.amount} ke User ${trx.user_id}`);
-      try {
-        await axios.post(`${AUTH_API_URL}/api/wallets/credit`, {
-          userId: trx.user_id,
-          amount: trx.amount,
-          referenceId: trx.reference_id
-        });
-      } catch (refundErr) {
-        console.error('❌ Auto-Refund HTTP Call Failed:', refundErr.message);
-      }
-    }
-
-    // Trigger BullMQ Email Worker if SUCCESS (Dinamis dari db_users)
-    if (ppobStatus === 'SUCCESS') {
-      try {
-        const [userRows] = await db.query(
-          'SELECT email FROM users.users WHERE id = ?',
-          [trx.user_id]
-        );
-        const userEmail = (userRows.length > 0 && userRows[0].email) ? userRows[0].email : null;
-
-        if (userEmail) {
-          const { Queue } = require('bullmq');
-          const redisConnection = { host: process.env.REDIS_HOST || '127.0.0.1', port: parseInt(process.env.REDIS_PORT || '6379') };
-          const emailQueue = new Queue('email-notification', { connection: redisConnection });
-          await emailQueue.add('send-receipt', {
-            email: userEmail,
-            referenceId: trx.reference_id,
-            amount: trx.amount,
-            productName: trx.product_code,
-            targetNumber: trx.target_number,
-            snCode: sn
-          });
-          await emailQueue.close();
-          console.log(`[Digiflazz Webhook] 📧 Job email receipt enqueued to BullMQ for ${userEmail}`);
-        } else {
-          console.warn(`[Digiflazz Webhook] ⚠️ User email tidak ditemukan untuk user_id ${trx.user_id}`);
-        }
-      } catch (qErr) {
-        console.error('Queue trigger error:', qErr.message);
-      }
-    }
-
-    return res.json({ success: true, message: 'Digiflazz Webhook diproses' });
-
+    if (ppobStatus === 'FAILED') perluRefund = trx;
+    if (ppobStatus === 'SUCCESS') trxSukses = trx;
   } catch (error) {
-    await connection.rollback();
-    connection.release();
-    console.error('Digiflazz Webhook Error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal memproses webhook Digiflazz', error: error.message });
+    await koneksi.rollback();
+    koneksi.release();
+    console.error('webhook digiflazz galat:', error);
+    return res
+      .status(500)
+      .json({ success: false, message: 'Gagal memproses webhook Digiflazz', error: error.message });
   }
+
+  if (perluRefund) {
+    try {
+      await ubahSaldo({
+        userId: perluRefund.user_id,
+        amount: parseFloat(perluRefund.amount),
+        referenceId: `REFUND-${perluRefund.reference_id}`,
+        description: `Refund pengisian gagal ${perluRefund.reference_id}`,
+      });
+      await db.query("UPDATE transactions SET refund_status = 'SUCCESS' WHERE id = ?", [
+        perluRefund.id,
+      ]);
+    } catch (e) {
+      console.error('refund otomatis gagal:', e.message);
+      await db.query("UPDATE transactions SET refund_status = 'FAILED' WHERE id = ?", [
+        perluRefund.id,
+      ]);
+    }
+  }
+
+  if (trxSukses) await antreEmailStruk(trxSukses, sn, 'webhook digiflazz');
+
+  return res.json({ success: true, message: 'Webhook Digiflazz diproses' });
 };
 
-
+exports.prosesPengisian = prosesPengisian;

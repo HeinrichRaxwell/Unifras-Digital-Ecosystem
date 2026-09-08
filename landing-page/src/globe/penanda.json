@@ -1,0 +1,156 @@
+{
+  "dibuat": "2026-09-08T09:23:02.038Z",
+  "ambang": 5,
+  "totalSumberKatalog": 590,
+  "negaraDigambar": 16,
+  "penanda": [
+    {
+      "lat": -6.2,
+      "lng": 106.8,
+      "label": "Jakarta",
+      "jenis": "layanan"
+    },
+    {
+      "lat": -7.25,
+      "lng": 112.75,
+      "label": "Surabaya",
+      "jenis": "layanan"
+    },
+    {
+      "lat": -6.9,
+      "lng": 107.6,
+      "label": "Bandung",
+      "jenis": "layanan"
+    },
+    {
+      "lat": 3.59,
+      "lng": 98.67,
+      "label": "Medan",
+      "jenis": "layanan"
+    },
+    {
+      "lat": -5.13,
+      "lng": 119.41,
+      "label": "Makassar",
+      "jenis": "layanan"
+    },
+    {
+      "lat": 1.29,
+      "lng": 103.85,
+      "label": "Singapura",
+      "jenis": "layanan"
+    },
+    {
+      "lat": 37.1,
+      "lng": -95.7,
+      "label": "United States",
+      "jenis": "sumber",
+      "n": 234
+    },
+    {
+      "lat": 56.1,
+      "lng": -106.3,
+      "label": "Canada",
+      "jenis": "sumber",
+      "n": 44
+    },
+    {
+      "lat": 55.4,
+      "lng": -3.4,
+      "label": "United Kingdom",
+      "jenis": "sumber",
+      "n": 21
+    },
+    {
+      "lat": 35.9,
+      "lng": 104.2,
+      "label": "China",
+      "jenis": "sumber",
+      "n": 14
+    },
+    {
+      "lat": 50.8,
+      "lng": 4.4,
+      "label": "European Union",
+      "jenis": "sumber",
+      "n": 14
+    },
+    {
+      "lat": 20.6,
+      "lng": 79,
+      "label": "India",
+      "jenis": "sumber",
+      "n": 13
+    },
+    {
+      "lat": 51.2,
+      "lng": 10.5,
+      "label": "Germany",
+      "jenis": "sumber",
+      "n": 12
+    },
+    {
+      "lat": 51.9,
+      "lng": 19.1,
+      "label": "Poland",
+      "jenis": "sumber",
+      "n": 10
+    },
+    {
+      "lat": 39.1,
+      "lng": 21.8,
+      "label": "Greece",
+      "jenis": "sumber",
+      "n": 9
+    },
+    {
+      "lat": 47.2,
+      "lng": 19.5,
+      "label": "Hungary",
+      "jenis": "sumber",
+      "n": 7
+    },
+    {
+      "lat": 52.1,
+      "lng": 5.3,
+      "label": "Netherlands",
+      "jenis": "sumber",
+      "n": 7
+    },
+    {
+      "lat": 61.5,
+      "lng": 105.3,
+      "label": "Russia",
+      "jenis": "sumber",
+      "n": 7
+    },
+    {
+      "lat": 48.4,
+      "lng": 31.2,
+      "label": "Ukraine",
+      "jenis": "sumber",
+      "n": 7
+    },
+    {
+      "lat": -25.3,
+      "lng": 133.8,
+      "label": "Australia",
+      "jenis": "sumber",
+      "n": 6
+    },
+    {
+      "lat": 9.1,
+      "lng": 8.7,
+      "label": "Nigeria",
+      "jenis": "sumber",
+      "n": 6
+    },
+    {
+      "lat": 46.2,
+      "lng": 2.2,
+      "label": "France",
+      "jenis": "sumber",
+      "n": 6
+    }
+  ]
+}

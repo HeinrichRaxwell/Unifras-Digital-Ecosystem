@@ -4,6 +4,29 @@ const { v4: uuidv4 } = require('uuid');
 const db = require('../config/database');
 
 /**
+ * Opsi kuki sesi SSO — SATU sumber kebenaran.
+ *
+ * Kenapa ada: `domain: '.domainlokal.test'` membuat peramban MENOLAK kuki saat
+ * situs diakses lewat `localhost`, sehingga login "berhasil" (200) tapi sesi
+ * tidak pernah tersimpan dan UnifrasCell selalu mengira pengguna belum masuk.
+ * Atribut `domain` sekarang hanya dikirim kalau COOKIE_DOMAIN memang diset dan
+ * BUKAN varian localhost — untuk host tunggal, kuki tanpa `domain` justru benar.
+ */
+function opsiKuki(tambahan = {}) {
+  const domain = (process.env.COOKIE_DOMAIN || '').trim();
+  const layakDomain = domain && !/localhost|127\.0\.0\.1/.test(domain) && domain.includes('.');
+
+  return {
+    httpOnly: true,                                  // Proteksi XSS
+    secure: process.env.NODE_ENV === 'production',   // HTTPS di production
+    sameSite: 'lax',                                 // Proteksi CSRF
+    path: '/',
+    ...(layakDomain ? { domain } : {}),
+    ...tambahan,
+  };
+}
+
+/**
  * 1. REGISTER (Pendaftaran Akun Baru & Auto-Create Wallet - ACID Transactional)
  * POST /api/auth/register
  */
@@ -135,16 +158,10 @@ exports.login = async (req, res) => {
 
     const token = jwt.sign(tokenPayload, process.env.JWT_SECRET, { expiresIn: '7d' });
 
-    // 4. Injeksi Kuki Global SSO (.domainanda.com / .domainlokal.test)
-    const cookieDomain = process.env.COOKIE_DOMAIN || '.domainlokal.test';
-    
-    res.cookie('auth_token', token, {
-      httpOnly: true,                                  // Proteksi XSS
-      secure: process.env.NODE_ENV === 'production',   // HTTPS di production
-      sameSite: 'lax',                                 // Proteksi CSRF
-      domain: cookieDomain,                            // Shared Cookie Lintas Subdomain
+    // 4. Injeksi Kuki Global SSO lintas subdomain.
+    res.cookie('auth_token', token, opsiKuki({
       maxAge: 7 * 24 * 60 * 60 * 1000                  // 7 Hari
-    });
+    }));
 
     return res.json({
       success: true,
@@ -196,13 +213,9 @@ exports.verify = async (req, res) => {
  * POST /api/auth/logout
  */
 exports.logout = async (req, res) => {
-  const cookieDomain = process.env.COOKIE_DOMAIN || '.domainlokal.test';
-
-  res.clearCookie('auth_token', {
-    domain: cookieDomain,
-    httpOnly: true,
-    sameSite: 'lax'
-  });
+  /* Atribut kuki saat menghapus HARUS sama dengan saat menulis, kalau tidak
+     peramban menyimpan kuki lamanya dan pengguna tidak benar-benar keluar. */
+  res.clearCookie('auth_token', opsiKuki());
 
   return res.json({ success: true, message: 'Logout SSO berhasil' });
 };
@@ -240,76 +253,159 @@ exports.getProfile = async (req, res) => {
 };
 
 /**
- * 6. CREDIT WALLET (Auto-Refund internal dari PPOB Service saat Digiflazz Gagal)
- * POST /api/wallets/credit
+ * 6. MUTASI SALDO (dipakai internal oleh PPOB Service)
+ * POST /api/auth/wallets/credit
+ *
+ * Dulu hanya untuk auto-refund, jadi menolak nominal <= 0. Sejak lapisan
+ * pembayaran universal, endpoint yang sama dipakai untuk TIGA arah:
+ *
+ *   amount > 0  + type TOPUP   -> top-up mutasi bank berhasil dicocokkan
+ *   amount > 0  + type REFUND  -> auto-refund saat agregator gagal (perilaku lama)
+ *   amount < 0  + type PAYMENT -> bayar produk dari saldo (founder: "pake duit top up")
+ *
+ * `type` opsional supaya pemanggil lama tidak pecah: kalau tidak dikirim,
+ * nominal positif dianggap REFUND (persis perilaku sebelumnya) dan nominal
+ * negatif dianggap PAYMENT.
+ *
+ * Idempotensi tetap dijaga oleh reference_id UNIQUE di users.wallet_transactions:
+ * satu reference_id = satu mutasi, apa pun arahnya.
  */
 exports.creditWallet = async (req, res) => {
-  const { userId, amount, referenceId } = req.body;
+  const { userId, amount, referenceId, description } = req.body;
   const numAmount = parseFloat(amount);
 
-  if (!userId || isNaN(numAmount) || numAmount <= 0 || !isFinite(numAmount) || !referenceId) {
-    return res.status(400).json({ success: false, message: 'userId, amount (nominal angka > 0), dan referenceId wajib diisi' });
+  if (!userId || isNaN(numAmount) || numAmount === 0 || !isFinite(numAmount) || !referenceId) {
+    return res.status(400).json({
+      success: false,
+      message: 'userId, amount (angka bukan nol), dan referenceId wajib diisi',
+    });
+  }
+
+  const debit = numAmount < 0;
+  const besar = Math.abs(numAmount);
+
+  /* Jenis mutasi. Divalidasi terhadap enum users.wallet_trx_type supaya
+     nilai asing tidak menabrak constraint di tengah transaksi. */
+  const DIIZINKAN = ['TOPUP', 'PAYMENT', 'REFUND'];
+  let jenis = (req.body.type || '').toUpperCase();
+  if (!jenis) jenis = debit ? 'PAYMENT' : 'REFUND';
+  if (!DIIZINKAN.includes(jenis)) {
+    return res.status(400).json({
+      success: false,
+      message: `type harus salah satu dari ${DIIZINKAN.join(', ')}`,
+    });
+  }
+  if (debit && jenis !== 'PAYMENT') {
+    return res
+      .status(400)
+      .json({ success: false, message: 'nominal negatif hanya boleh dengan type PAYMENT' });
   }
 
   const connection = await db.getConnection();
 
-
   try {
     await connection.beginTransaction();
 
-    // 1. CEK IDEMPOTENCY: Apakah referenceId ini sudah pernah di-refund?
+    /* 1. IDEMPOTENSI: satu reference_id hanya boleh sekali, apa pun jenisnya.
+          Dulu filter ini mengikat type='REFUND' sehingga reference yang sama
+          bisa lolos dua kali dengan jenis berbeda — celah itu ditutup. */
     const [existing] = await connection.query(
-      "SELECT id FROM wallet_transactions WHERE reference_id = ? AND type = 'REFUND'",
+      'SELECT id, amount, type FROM wallet_transactions WHERE reference_id = ?',
       [referenceId]
     );
 
     if (existing.length > 0) {
       await connection.rollback();
       connection.release();
-      console.warn(`⚠️ Idempotency Triggered: Reference ${referenceId} sudah pernah di-refund sebelumnya.`);
-      return res.json({ 
-        success: true, 
-        message: 'Refund sudah pernah diproses sebelumnya (Idempotent Guard Active)',
-        isDuplicate: true 
+      console.warn(`⚠️ Idempotency: reference ${referenceId} sudah pernah dimutasi.`);
+      return res.json({
+        success: true,
+        message: 'Mutasi saldo sudah pernah diproses sebelumnya (Idempotent Guard Active)',
+        isDuplicate: true,
       });
     }
 
-    // 2. TAMBAH SALDO WALLET USER
-    await connection.query(
-      'UPDATE wallets SET balance = balance + ? WHERE user_id = ?',
-      [amount, userId]
-    );
+    /* 2. Untuk DEBIT: kunci baris wallet lalu pastikan saldo cukup.
+          SELECT ... FOR UPDATE mencegah dua checkout bersamaan menembus saldo. */
+    if (debit) {
+      const [saldoRows] = await connection.query(
+        'SELECT balance FROM wallets WHERE user_id = ? FOR UPDATE',
+        [userId]
+      );
 
-    // 3. CATAT AUDIT TRANSAKSI WALLET (Unique constraint reference_id mencegah double refund!)
+      if (saldoRows.length === 0) {
+        await connection.rollback();
+        connection.release();
+        return res.status(404).json({ success: false, message: 'Wallet pengguna tidak ditemukan' });
+      }
+
+      const saldo = parseFloat(saldoRows[0].balance);
+      if (saldo < besar) {
+        await connection.rollback();
+        connection.release();
+        return res.status(402).json({
+          success: false,
+          message: 'Saldo tidak cukup',
+          code: 'SALDO_KURANG',
+          balance: saldo,
+          required: besar,
+        });
+      }
+    }
+
+    /* 3. Terapkan mutasi. numAmount sudah bertanda, jadi satu query cukup
+          untuk kedua arah. */
+    await connection.query('UPDATE wallets SET balance = balance + ? WHERE user_id = ?', [
+      numAmount,
+      userId,
+    ]);
+
+    /* 4. Catat audit. amount disimpan bertanda supaya arah mutasi terbaca
+          langsung dari baris, tanpa menyimpulkan dari type. */
     const walletTxId = uuidv4();
     await connection.query(
-      `INSERT INTO wallet_transactions (id, user_id, reference_id, amount, type, description) 
-       VALUES (?, ?, ?, ?, 'REFUND', ?)`,
-      [walletTxId, userId, referenceId, amount, `Auto-refund transaksi PPOB ${referenceId}`]
+      `INSERT INTO wallet_transactions (id, user_id, reference_id, amount, type, description)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [
+        walletTxId,
+        userId,
+        referenceId,
+        numAmount,
+        jenis,
+        description || `${jenis} ${referenceId}`,
+      ]
     );
 
     await connection.commit();
     connection.release();
 
-    console.log(`✅ Auto-Refund Berhasil (Idempotent Guard Active): Rp ${amount} ke User ${userId} (Ref: ${referenceId})`);
-    return res.json({ success: true, message: `Saldo Rp ${amount} berhasil di-refund ke wallet user` });
-
+    console.log(
+      `✅ Mutasi saldo ${jenis} ${numAmount > 0 ? '+' : ''}${numAmount} untuk user ${userId} (Ref: ${referenceId})`
+    );
+    return res.json({
+      success: true,
+      message: `Saldo ${debit ? 'terdebit' : 'terkredit'} Rp ${besar}`,
+      type: jenis,
+      amount: numAmount,
+    });
   } catch (error) {
     await connection.rollback();
     connection.release();
 
-    // Catch duplicate entry error jika race condition concurrent request terjadi
+    // Race condition: dua permintaan dengan reference_id sama masuk bersamaan.
     if (error.code === 'ER_DUP_ENTRY') {
-      console.warn(`⚠️ Race Condition Caught (ER_DUP_ENTRY): Reference ${referenceId} sudah diproses.`);
-      return res.json({ 
-        success: true, 
-        message: 'Refund sudah pernah diproses sebelumnya (Race Condition Blocked)',
-        isDuplicate: true 
+      console.warn(`⚠️ Race condition (ER_DUP_ENTRY): reference ${referenceId} sudah diproses.`);
+      return res.json({
+        success: true,
+        message: 'Mutasi saldo sudah pernah diproses sebelumnya (Race Condition Blocked)',
+        isDuplicate: true,
       });
     }
 
-    console.error('Credit Wallet Error:', error);
-    return res.status(500).json({ success: false, message: 'Gagal melakukan refund wallet', error: error.message });
+    console.error('Wallet Mutation Error:', error);
+    return res
+      .status(500)
+      .json({ success: false, message: 'Gagal memutasi saldo wallet', error: error.message });
   }
 };
 

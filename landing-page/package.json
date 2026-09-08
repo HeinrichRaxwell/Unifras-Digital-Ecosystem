@@ -7,15 +7,17 @@
   "scripts": {
     "css": "tailwindcss -i ./src/styles.css -o ./public/css/app.css",
     "css:watch": "tailwindcss -i ./src/styles.css -o ./public/css/app.css --watch",
-    "build": "npm run peta && npm run globe && npm run katalog && npm run legal && npm run head && npm run seo && npm run css -- --minify",
+    "build": "npm run peta && npm run penanda && npm run globe && npm run katalog && npm run legal && npm run brief && npm run head && npm run seo && npm run css -- --minify",
     "start": "node server.js",
     "dev": "concurrently -k -n css,srv -c cyan,green \"npm:css:watch\" \"nodemon server.js\"",
     "legal": "node scripts/build-legal.mjs",
+    "brief": "node scripts/build-brief.mjs",
     "head": "node scripts/build-head.mjs",
     "aset": "node scripts/build-aset.mjs",
     "seo": "node scripts/build-seo.mjs",
     "peta": "node scripts/build-peta.mjs",
     "globe": "node scripts/build-globe.mjs",
+    "penanda": "node scripts/build-penanda.mjs",
     "katalog": "node scripts/build-katalog.mjs",
     "probe:sumber": "node scripts/_probe-sumber.mjs"
   },

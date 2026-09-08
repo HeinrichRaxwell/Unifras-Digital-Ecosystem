@@ -41,6 +41,12 @@ app.use(cors({
 // Main Auth Routes
 app.use('/api/auth', authRoutes);
 
+/* Statistik publik agregat. Sengaja DI LUAR /api/auth: tidak butuh token,
+   tidak menyentuh data pribadi, dan dipanggil landing-page lewat proksi.
+   Sebelum ada ini, /api/stats di landing-page selalu available:false. */
+const { publicStats } = require('./src/controllers/statsController');
+app.get('/api/public/stats', publicStats);
+
 // Health Check Endpoint
 app.get('/health', (req, res) => {
   res.json({

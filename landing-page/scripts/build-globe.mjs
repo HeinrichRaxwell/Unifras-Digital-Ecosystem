@@ -18,6 +18,10 @@ const hasil = await build({
   format: 'esm',
   target: ['es2020'],
   minify: true,
+  // Source map eksternal: satu-satunya audit Lighthouse yang masih gagal
+  // adalah valid-source-maps untuk globe.js (542 KB minified). Tanpa map,
+  // stack trace error three.js di produksi tidak bisa dibaca sama sekali.
+  sourcemap: true,
   legalComments: 'none',
   logLevel: 'warning',
   metafile: true,

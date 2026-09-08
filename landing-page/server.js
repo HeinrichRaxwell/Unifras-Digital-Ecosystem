@@ -116,6 +116,9 @@ app.get('/api/config', (_req, res) => {
       news: process.env.URL_NEWS || 'https://news.unifras.com',
       market: process.env.URL_MARKET || 'https://market.unifras.com',
       app1: process.env.URL_APP1 || 'https://app1.unifras.com',
+      // Default memakai alamat kanonikal, sesuai ALIAS_KANONIKAL di atas.
+      // Sebelumnya default '/about' tapi .env menimpanya dengan '/tentang',
+      // sehingga tiap tautan header/footer kena redirect 301 lebih dulu.
       about: process.env.URL_ABOUT || '/about',
       login: process.env.URL_LOGIN || '/login',
       register: process.env.URL_REGISTER || '/register',
@@ -399,41 +402,72 @@ app.get('/api/pulsa', async (_req, res) => {
 });
 
 /* Probe HTTP nyata per service (ADR D5).
-   online = 2xx · development = tidak menjawab/non-2xx · not_configured = URL kosong. */
+
+   PENTING — kenapa ada DUA path per service. Versi lama hanya mem-probe endpoint
+   API (mis. `:3000/api/products`). API-nya hidup, jadi service ditandai
+   `online`, jadi app.js menulis semua tombol "Buka UnifrasCell" ke
+   `http://localhost:3000` — dan di sana TIDAK ADA halaman. Pengunjung yang
+   menekan tombol utama halaman ini dapat 404. Terukur: 7 tombol menuju 404.
+   ppob-service memang API-only (nol berkas view; rute yang ada cuma /api/*,
+   /health, /webhook/*), jadi "API hidup" tidak sama dengan "bisa dibuka orang".
+
+   Sekarang: `api` membuktikan datanya nyata, `ui` membuktikan ada permukaan yang
+   bisa dibuka manusia. Tombol hanya diaktifkan kalau `ui` menjawab HTML. */
 const SERVICE_PROBES = [
-  { key: 'cell', env: 'URL_PPOB', path: '/api/products' },
-  { key: 'news', env: 'URL_NEWS', path: '/healthz' },
-  { key: 'market', env: 'URL_MARKET', path: '/' },
-  { key: 'app1', env: 'URL_APP1', path: '/healthz' },
+  { key: 'cell', env: 'URL_PPOB', api: '/api/products', ui: '/' },
+  { key: 'news', env: 'URL_NEWS', api: '/healthz', ui: '/' },
+  { key: 'market', env: 'URL_MARKET', api: '/health', ui: '/' },
+  { key: 'app1', env: 'URL_APP1', api: '/healthz', ui: '/' },
 ];
 
 const SERVICES_TTL_MS = 30_000;
 let servicesCache = { at: 0, body: null };
 
-async function probe({ key, env, path: probePath }) {
-  const base = process.env[env];
-  if (!base) return { key, status: 'not_configured' };
-
+async function ambil(url, terima) {
   const started = Date.now();
   try {
     const ctrl = new AbortController();
     // Next.js cold start bisa lambat; jangan buru-buru dianggap mati.
     const timer = setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch(base.replace(/\/$/, '') + probePath, {
-      signal: ctrl.signal,
-      headers: { Accept: 'application/json' },
-    });
+    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: terima } });
     clearTimeout(timer);
     return {
-      key,
-      status: res.ok ? 'online' : 'development',
+      ok: res.ok,
       http: res.status,
+      type: (res.headers.get('content-type') || '').split(';')[0],
       latency_ms: Date.now() - started,
     };
   } catch (err) {
-    // Tidak menjawab = belum jalan.
-    return { key, status: 'development', error: err.name || 'unreachable' };
+    return { ok: false, error: err.name || 'unreachable' };
   }
+}
+
+async function probe({ key, env, api, ui }) {
+  const base = process.env[env];
+  if (!base) return { key, status: 'not_configured' };
+  const akar = base.replace(/\/$/, '');
+
+  const [rApi, rUi] = await Promise.all([
+    ambil(akar + api, 'application/json'),
+    ambil(akar + ui, 'text/html'),
+  ]);
+
+  // Permukaan manusia dianggap ada hanya kalau menjawab 2xx DAN berupa HTML.
+  const uiSiap = rUi.ok && (rUi.type || '').includes('text/html');
+
+  let status;
+  if (!rApi.ok) status = 'development';
+  else if (uiSiap) status = 'online';
+  else status = 'api_only';
+
+  return {
+    key,
+    status,
+    http: rApi.http,
+    latency_ms: rApi.latency_ms,
+    error: rApi.error,
+    ui: { http: rUi.http, type: rUi.type, error: rUi.error, siap: uiSiap },
+  };
 }
 
 app.get('/api/services', async (_req, res) => {
@@ -476,6 +510,14 @@ app.get('/sitemap.xml', (_req, res) => {
 const LEGAL_SLUGS = ['kebijakan-privasi', 'syarat-ketentuan', 'kebijakan-refund', 'contact'];
 app.get(`/:slug(${LEGAL_SLUGS.join('|')})`, (req, res) =>
   res.sendFile(path.join(PUBLIC_DIR, `${req.params.slug}.html`))
+);
+
+/* Product brief untuk produk berstatus "Dalam perencanaan".
+   Kartu di beranda menunjuk ke sini, bukan ke halaman kosong. Daftarnya
+   ditutup (bukan slug bebas) supaya /produk/apa-saja tidak jadi lubang 200. */
+const BRIEF_SLUGS = ['berita', 'market', 'saas'];
+app.get(`/produk/:slug(${BRIEF_SLUGS.join('|')})`, (req, res) =>
+  res.sendFile(path.join(PUBLIC_DIR, `produk-${req.params.slug}.html`))
 );
 
 /* Login & daftar: halaman disajikan di sini, submit-nya diteruskan ke SSO

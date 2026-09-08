@@ -22,14 +22,23 @@
   }
 
   ::selection {
-    background-color: rgba(30, 144, 255, 0.28);
+    background-color: #3b4574;
     color: #ffffff;
   }
 
   :focus-visible {
-    outline: 2px solid #1e90ff;
+    outline: 2px solid #96a0c6;
     outline-offset: 3px;
     border-radius: 4px;
+  }
+
+  /* Fokus ring di atas LATAR TERANG. brand-300 hanya 2.58:1 di putih — sebagai
+     indikator non-teks itu di bawah ambang 3:1 WCAG 1.4.11, jadi praktis tak
+     terlihat. Di section terang ring dipindah ke brand-600 (8.70:1). */
+  .section-light :focus-visible,
+  .section-light-muted :focus-visible,
+  .on-light :focus-visible {
+    outline-color: #3b4574;
   }
 
   .tabular {
@@ -53,26 +62,27 @@
     mix-blend-mode: overlay;
   }
 
-  /* ---------- Top Scroll Progress Bar ---------- */
+  /* ---------- Top Scroll Progress Bar ----------
+     Satu warna aksi, tanpa gradient dan tanpa glow. Bar ini indikator posisi,
+     bukan dekorasi — jadi tidak perlu menarik perhatian ke dirinya sendiri. */
   #scroll-progress-bar {
     position: fixed;
     top: 0;
     left: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #1e90ff 0%, #7dc0ff 50%, #ffbf00 100%);
+    height: 2px;
+    background-color: #96a0c6;
     z-index: 100;
     transition: width 0.08s ease-out;
-    box-shadow: 0 0 10px rgba(30, 144, 255, 0.8);
   }
 
   /* ---------- Surfaces (Tonal Layering, designMd "Elevation & Depth") ---------- */
   .bg-level-1 {
-    background-color: #15203b;
-    border: 1px solid #1e293b;
+    background-color: #141c38;
+    border: 1px solid #1e2749;
     box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06), 0 12px 40px -12px rgba(0, 0, 0, 0.55);
   }
   .bg-level-2 {
-    background-color: #1e293b;
+    background-color: #1e2749;
   }
   .soft-shadow {
     box-shadow: 0 12px 40px -12px rgba(0, 0, 0, 0.55);
@@ -81,18 +91,22 @@
   /* ---------- Buttons (designMd "Components") ---------- */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 font-semibold;
-    /* #1E90FF hanya memberi rasio 3.24 untuk teks putih — di bawah ambang AA
-       4.5. Biru digelapkan ke #1873CC (rasio 4.81) khusus untuk permukaan yang
-       memuat teks; #1E90FF tetap dipakai sebagai warna aksen non-teks. */
-    background-color: #1873cc;
+    /* brand-600 #3B4574 memberi 9.17:1 untuk teks putih, jadi satu warna ini
+       cukup untuk DUA peran sekaligus: latar tombol dan teks aksi di latar terang.
+       Tidak ada lagi dua varian biru yang harus disinkronkan. */
+    background-color: #3b4574;
     color: #ffffff;
     border-radius: 12px;
+    /* Target sentuh: tombol utama & ghost sebelumnya 40px karena `py-2.5` di
+       markup. Diperbaiki di kelasnya supaya tidak perlu diakali per-halaman. */
+    min-height: 44px;
+    padding-inline: 1.25rem;
     transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s,
       filter 0.15s;
   }
   .btn-primary:hover {
-    filter: brightness(1.12);
-    box-shadow: 0 0 32px rgba(30, 144, 255, 0.32);
+    background-color: #2a3358;
+    box-shadow: 0 10px 24px -12px rgba(10, 17, 40, 0.45);
   }
   .btn-primary:active {
     transform: scale(0.98);
@@ -127,30 +141,49 @@
   .btn-ghost {
     @apply inline-flex items-center justify-center gap-2 font-medium text-brand-slate;
     background-color: transparent;
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid #c2c9df;
     border-radius: 12px;
+    min-height: 44px;
+    padding-inline: 1.25rem;
     transition: border-color 0.2s, color 0.2s, transform 0.15s;
   }
   .btn-ghost:hover {
-    border-color: #1e90ff;
+    border-color: #96a0c6;
     color: #ffffff;
   }
   .btn-ghost:active {
     transform: scale(0.98);
   }
+  /* Ghost lahir untuk latar gelap (teks #C2C9DF). Di dalam section terang teks
+     itu 1.65:1 dan hover-nya malah jadi putih-di-putih. Remap: teks brand-600
+     (9.17:1 di putih), garis brand-300 supaya batas tombol tetap terlihat. */
+  .section-light .btn-ghost,
+  .section-light-muted .btn-ghost {
+    color: #3b4574;
+    border-color: #96a0c6;
+  }
+  .section-light .btn-ghost:hover,
+  .section-light-muted .btn-ghost:hover {
+    color: #0a1128;
+    border-color: #3b4574;
+    background-color: rgb(59 69 116 / 0.06);
+  }
 
   /* ---------- Inputs ---------- */
   .input-dark {
-    background-color: #070d1f;
-    border: 1px solid #1e293b;
+    background-color: #070c1c;
+    border: 1px solid #1e2749;
     border-radius: 8px;
+    /* min-height 44px: kontrol form wajib memenuhi target sentuh WCAG 2.5.8.
+       Diukur di browser — input/select/tombol hero sebelumnya 41–42px. */
+    min-height: 44px;
     @apply text-on-surface placeholder:text-on-surface-variant/85 w-full px-4 py-3;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .input-dark:focus {
     outline: none;
-    border: 2px solid #1e90ff;
-    box-shadow: 0 0 0 4px rgba(30, 144, 255, 0.12);
+    border: 2px solid #96a0c6;
+    box-shadow: 0 0 0 4px rgba(150, 160, 198, 0.18);
   }
   /* Field yang gagal validasi ditandai warna, bukan cuma pesan teks. */
   .input-dark[aria-invalid='true'] {
@@ -165,14 +198,14 @@
   .pwd-meter-track {
     height: 4px;
     border-radius: 999px;
-    background-color: #16203a;
+    background-color: #1e2749;
     overflow: hidden;
   }
   .pwd-meter-bar {
     height: 100%;
     width: 0;
     border-radius: 999px;
-    background-color: #64748b;
+    background-color: #6d79a8;
     transition: width 0.25s ease, background-color 0.25s ease;
   }
   .pwd-meter[data-level='lemah'] .pwd-meter-bar {
@@ -211,9 +244,9 @@
   }
   .card-hover:hover {
     transform: translateY(-4px);
-    border-color: rgba(30, 144, 255, 0.55);
+    border-color: rgba(150, 160, 198, 0.55);
     box-shadow: 0 18px 48px -14px rgba(0, 0, 0, 0.65),
-      inset 0 0 0 1px rgba(30, 144, 255, 0.1);
+      inset 0 0 0 1px rgba(150, 160, 198, 0.12);
   }
 
   /* ---------- Chips / Badges ---------- */
@@ -221,9 +254,9 @@
     @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-label-sm uppercase;
   }
   .chip-live {
-    background-color: rgba(30, 144, 255, 0.12);
-    color: #7dc0ff;
-    border: 1px solid rgba(30, 144, 255, 0.3);
+    background-color: rgba(150, 160, 198, 0.14);
+    color: #96a0c6;
+    border: 1px solid rgba(150, 160, 198, 0.32);
   }
   .chip-ok {
     background-color: #0d2a1f;
@@ -235,11 +268,236 @@
     color: #ffbf00;
     border: 1px solid rgba(255, 191, 0, 0.3);
   }
+  /* Amber murni di latar TERANG = 1.65:1. Chip yang sama dipakai di #bisnis
+     ("Paling Diminati") yang latarnya putih, jadi di dalam section terang
+     chip ini pindah ke nada tanah: #B45309 on #FFF6E6 = 4.68:1. */
+  .section-light .chip-amber,
+  .section-light-muted .chip-amber {
+    background-color: #fff6e6;
+    color: #b45309;
+    border-color: rgb(180 83 9 / 0.28);
+  }
 
   /* ---------- Section rhythm (designMd 8px scale) ---------- */
   .section {
     @apply px-margin-mobile md:px-margin-desktop py-16 md:py-24;
   }
+
+  /* ---------- Lapisan terang (rebalancing) ----------
+     Hero & footer tetap navy sebagai otoritas; badan halaman pindah ke terang
+     supaya isinya terbaca jelas dan halaman berhenti terlihat seperti terminal
+     kripto. Kelas ini dipakai pada <section>, dan turunannya memakai
+     .card-light / .text-* di bawah — bukan token gelap. */
+  .section-light {
+    background-color: #f7f9fc;
+    color: #334155;
+    /* Batas tegas 1px menggantikan gradasi memudar. */
+    border-top: 1px solid #d8e1ec;
+  }
+  .section-light-muted {
+    background-color: #eef3f8;
+    color: #334155;
+    border-top: 1px solid #d8e1ec;
+  }
+  /* Section terang yang datang langsung setelah section GELAP: garis terang 1px
+     di atas latar navy terlihat seperti retakan, bukan pemisah. Dulu aturan ini
+     di-hardcode ke #hero saja, jadi #bisnis setelah #worldmap masih retak.
+     Sekarang berbasis sifat: "section gelap" = .section tanpa kelas terang.
+     #hero ditulis terpisah karena dia tidak memakai kelas .section. */
+  #hero + .section-light,
+  #hero + .section-light-muted,
+  .section:not(.section-light):not(.section-light-muted) + .section-light,
+  .section:not(.section-light):not(.section-light-muted) + .section-light-muted {
+    border-top: 0;
+  }
+  .section-light h1,
+  .section-light h2,
+  .section-light h3,
+  .section-light-muted h1,
+  .section-light-muted h2,
+  .section-light-muted h3 {
+    color: #0a1128;
+  }
+  .section-light .eyebrow,
+  .section-light-muted .eyebrow {
+    color: #3b4574;
+  }
+
+  .card-light {
+    background-color: #ffffff;
+    border: 1px solid #d8e1ec;
+    border-radius: 0.75rem;
+    @apply p-gutter;
+    box-shadow: 0 1px 2px rgb(10 17 40 / 0.04), 0 8px 24px -16px rgb(10 17 40 / 0.18);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .card-light-hover:hover {
+    transform: translateY(-3px);
+    border-color: #3b4574;
+    box-shadow: 0 12px 32px -14px rgb(10 17 40 / 0.28);
+  }
+
+  /* Kartu produk yang belum dibuka: netral, BUKAN amber penuh — amber penuh
+     terbaca sebagai peringatan/gagal, padahal produknya cuma belum jalan. */
+  .card-plan {
+    background-color: #eef3f8;
+    border: 1px solid #d8e1ec;
+    border-radius: 0.75rem;
+    @apply p-gutter;
+  }
+
+  .icon-tile-light {
+    @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-lg;
+    background-color: rgb(59 69 116 / 0.08);
+    color: #3b4574;
+    border: 1px solid rgb(59 69 116 / 0.18);
+  }
+
+  .link-action {
+    color: #3b4574;
+    font-weight: 600;
+    text-decoration-color: rgb(59 69 116 / 0.35);
+  }
+  .link-action:hover {
+    color: #0a1128;
+  }
+
+  /* ---------- Lencana status produk ----------
+     Tiga status, tiga arti tetap. Jangan dipakai bergantian:
+     .badge-active   = ada alur yang bisa dipakai sekarang
+     .badge-building = fokus pengembangan aktif
+     .badge-planned  = arah jangka panjang, belum menjanjikan tanggal */
+  .badge-status {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-label-sm;
+    text-transform: none;
+    letter-spacing: 0.01em;
+  }
+  .badge-active {
+    background-color: #eaf7ee;
+    color: #15803d;
+    border: 1px solid rgb(21 128 61 / 0.24);
+  }
+  .badge-building {
+    background-color: #fff6e6;
+    color: #b45309;
+    border: 1px solid rgb(180 83 9 / 0.22);
+  }
+  .badge-planned {
+    background-color: #eef3f8;
+    color: #5a6180;
+    border: 1px solid #d8e1ec;
+  }
+
+  /* ---------- Kotak angka bukti (katalog UnifrasCell) ----------
+     Dibuat sebagai kelas, bukan style="" inline: CSP halaman ini memakai
+     `style-src 'self'` tanpa 'unsafe-inline', jadi setiap atribut style
+     ditolak browser dan muncul sebagai console error di Lighthouse. */
+  .stat-box {
+    background-color: #eef3f8;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .stat-box dt {
+    color: #5a6180;
+  }
+  .stat-box dd {
+    color: #0a1128;
+  }
+
+  /* Banner tahap: dipakai .stage-note (kelas), bukan style inline — CSP
+     halaman ini menolak atribut style. */
+  .stage-note {
+    background-color: #fff6e6;
+    border-color: rgb(180 83 9 / 0.22);
+  }
+  .stage-note .stage-note-text,
+  .stage-note .stage-note-icon {
+    color: #b45309;
+  }
+
+  /* Paragraf isi di dalam kartu terang. Menggantikan style="color:#334155". */
+  .body-on-light {
+    color: #334155;
+  }
+  .head-on-light {
+    color: #0a1128;
+  }
+
+  /* Ikon centang di daftar rencana produk. Warna dari brand-600. */
+  .icon-action {
+    color: #3b4574;
+  }
+  /* Kotak pengakuan "belum dibuka untuk publik" di halaman product brief. */
+  .note-warning {
+    background-color: #fff6e6;
+    border: 1px solid rgb(180 83 9 / 0.22);
+  }
+  .note-warning p {
+    color: #b45309;
+  }
+
+  /* ---------- Pemetaan ulang token gelap di dalam section terang ----------
+     Badan halaman dipindah ke terang tanpa menulis ulang ratusan baris markup:
+     kelas utilitas gelap yang sudah terpasang (text-white, text-on-surface-*,
+     .card, .icon-tile, border-level-2, bg-brand-navy/*) dipetakan ke padanan
+     terangnya HANYA di dalam .section-light / .section-light-muted.
+     Ini disengaja: satu tempat untuk diperiksa, dan kalau sebuah section
+     dikembalikan ke gelap cukup lepas satu kelas di <section>. */
+  .section-light .text-white,
+  .section-light-muted .text-white {
+    color: #0a1128;
+  }
+  .section-light [class*='text-on-surface'],
+  .section-light-muted [class*='text-on-surface'] {
+    color: #334155;
+  }
+  .section-light .text-brand-blue,
+  .section-light-muted .text-brand-blue {
+    color: #3b4574;
+  }
+  .section-light .text-brand-amber,
+  .section-light-muted .text-brand-amber {
+    /* Amber murni di atas latar terang gagal kontras; dipakai nada tanahnya. */
+    color: #b45309;
+  }
+  .section-light .card,
+  .section-light-muted .card {
+    background-color: #ffffff;
+    border: 1px solid #d8e1ec;
+    box-shadow: 0 1px 2px rgb(10 17 40 / 0.04), 0 8px 24px -16px rgb(10 17 40 / 0.18);
+  }
+  .section-light .card-hover:hover,
+  .section-light-muted .card-hover:hover {
+    border-color: #3b4574;
+    box-shadow: 0 12px 32px -14px rgb(10 17 40 / 0.28);
+  }
+  .section-light .icon-tile,
+  .section-light-muted .icon-tile {
+    background-color: rgb(59 69 116 / 0.08);
+    color: #3b4574;
+    border: 1px solid rgb(59 69 116 / 0.18);
+  }
+  .section-light [class*='border-level-'],
+  .section-light-muted [class*='border-level-'],
+  .section-light [class*='border-outline'],
+  .section-light-muted [class*='border-outline'] {
+    border-color: #d8e1ec;
+  }
+  .section-light [class*='bg-brand-navy'],
+  .section-light [class*='bg-level-'],
+  .section-light-muted [class*='bg-brand-navy'],
+  .section-light-muted [class*='bg-level-'] {
+    background-color: #eef3f8;
+  }
+  /* Gradasi peredam antar-section gelap tidak berlaku di lapisan terang. */
+  .section-light.section-soft,
+  .section-light.section-soft-tight,
+  .section-light-muted.section-soft,
+  .section-light-muted.section-soft-tight {
+    background-image: none;
+  }
+
   .container-max {
     @apply mx-auto w-full max-w-container-max;
   }
@@ -270,7 +528,13 @@
     color: transparent;
   }
   .fonts-ready .material-symbols-outlined {
-    color: inherit;
+    /* `color: inherit` DIHAPUS di sini. Aturan peredam di atas memakai
+       `:not(.fonts-ready)`, jadi begitu kelas itu terpasang aturannya berhenti
+       cocok dengan sendirinya — reset warna tidak perlu. Selama masih ada, ia
+       menimpa SETIAP warna ikon eksplisit (`.stage-note .stage-note-icon`,
+       `.icon-action`, remap `.section-light .icon-tile`) karena spesifikasinya
+       sama (0,2,0) tapi urutannya belakangan. Itu yang membuat ikon
+       `build_circle` di banner tahap terbaca #E1E5F0 di atas #FFF6E6 = 1.17:1. */
     max-width: none;
   }
   /* Ikon di dalam kontrol tidak boleh dipatok lebarnya: pematokan itu sempat
@@ -282,9 +546,9 @@
   }
   .icon-tile {
     @apply flex h-12 w-12 shrink-0 items-center justify-center rounded-lg;
-    background-color: rgba(30, 144, 255, 0.1);
-    color: #1e90ff;
-    border: 1px solid rgba(30, 144, 255, 0.2);
+    background-color: rgba(150, 160, 198, 0.12);
+    color: #96a0c6;
+    border: 1px solid rgba(150, 160, 198, 0.22);
   }
 
   /* ---------- Nav link underline slide ---------- */
@@ -298,7 +562,7 @@
     bottom: -6px;
     height: 2px;
     width: 100%;
-    background-color: #1e90ff;
+    background-color: #96a0c6;
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
@@ -341,7 +605,7 @@
     width: 100%;
   }
   .rail-track {
-    stroke: #22304d;
+    stroke: #1e2749;
     stroke-width: 2;
     fill: none;
   }
@@ -354,8 +618,8 @@
   }
   /* Titik kepala yang meluncur di ujung garis terang */
   .rail-head {
-    fill: #cfe6ff;
-    filter: drop-shadow(0 0 6px rgb(125 192 255 / 0.95));
+    fill: #c2c9df;
+    filter: drop-shadow(0 0 6px rgb(194 201 223 / 0.95));
     transition: all 0.18s linear;
   }
   @media (max-width: 1279px) {
@@ -394,8 +658,8 @@
     right: 0;
     z-index: 30;
     border-radius: 0.75rem;
-    border: 1px solid #1e293b;
-    background-color: #111a30;
+    border: 1px solid #1e2749;
+    background-color: #141c38;
     box-shadow: 0 18px 44px -12px rgb(0 0 0 / 0.75);
     transform-origin: top center;
     animation: pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -415,27 +679,15 @@
   }
 
   /* ---------- Transisi antar-section ----------
-     Latar section selang-seling tidak dipisah garis tegas, tapi memudar masuk
-     dan keluar. Gradasi dipasang sebagai background section itu sendiri (bukan
-     overlay) supaya tidak meredupkan teks di atasnya. */
-  .section-soft {
-    background-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      rgb(21 32 59 / 0.55) 140px,
-      rgb(21 32 59 / 0.55) calc(100% - 140px),
-      transparent 100%
-    );
-  }
-  /* Untuk section pendek, titik tengahnya tidak cukup ruang: pakai kurva
-     simetris yang tetap mulus tanpa bidang rata. */
+     Section terang dan gelap dipisah garis 1px, bukan gradasi memudar. Alasan:
+     gradasi antar-section itu yang bikin halaman terasa "di-generate" — batas
+     jadi kabur dan mata kehilangan patokan di mana satu ide berakhir.
+     Batas tegas justru membantu: satu section = satu gagasan.
+     Kelas ini disisakan (dipakai di banyak <section>) tapi sekarang tidak
+     menggambar apa pun; batas diurus .section-light/.section-light-muted. */
+  .section-soft,
   .section-soft-tight {
-    background-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      rgb(21 32 59 / 0.55) 50%,
-      transparent 100%
-    );
+    background-image: none;
   }
 
   /* ---------- FAQ ---------- */
@@ -446,7 +698,7 @@
     list-style: none;
   }
   .faq-item summary:focus-visible {
-    outline: 2px solid #1e90ff;
+    outline: 2px solid #3b4574;
     outline-offset: 4px;
     border-radius: 0.5rem;
   }
@@ -473,6 +725,38 @@
   .wordmark-nav {
     height: 26px;
   }
+
+  /* Di 360px baris nav /about hanya punya 328px, sementara isinya 349px
+     (logo 199 + tautan 150). Kelebihan 21px itu diserap oleh tombol "Masuk
+     Akun" — ia menyempit jadi 53px dan teksnya membungkus vertikal sampai
+     196px tinggi, menembus nav yang cuma 80px. Wordmark dikecilkan supaya
+     baris muat, dan tombol nav dilarang menyempit sama sekali. */
+  @media (max-width: 480px) {
+    .wordmark-nav {
+      height: 20px;
+    }
+    /* flex-shrink HANYA untuk nav tanpa drawer (halaman statis). Versi
+       pertama aturan ini tanpa :not() dan langsung merusak beranda: CTA
+       navbar berhenti menyempit (163px di dalam wadah 121px), lalu
+       #nav-toggle terdorong ke right=421 — tombol menu mobile keluar layar
+       360px. Beranda punya drawer, jadi CTA-nya memang harus boleh
+       menyempit. */
+    nav:not(:has(#nav-toggle)) a.btn-primary,
+    nav:not(:has(#nav-toggle)) a.btn-ghost {
+      flex-shrink: 0;
+    }
+
+    /* Nav /about di 360px masih 55px kelebihan: logo 162 + "Beranda" 81 +
+       tombol 124 > 328px yang tersedia, dan tombol "Masuk Akun" terdorong
+       sampai R415 (keluar layar). Tautan balik "Beranda" itu duplikat —
+       href-nya sama dengan logo di sebelahnya. Jadi ia disembunyikan penuh
+       (display:none, bukan sr-only) supaya pembaca layar juga tidak
+       mengumumkan dua tautan ke tujuan yang sama. Hanya berlaku kalau nav
+       memang punya tombol: di /contact tautan itu satu-satunya navigasi. */
+    nav:has(a.btn-primary) a[href='/']:has(> .material-symbols-outlined) {
+      display: none;
+    }
+  }
   .wordmark-footer {
     height: 22px;
   }
@@ -480,7 +764,7 @@
     fill: #fff;
   }
   .wm-hl {
-    fill: #1e90ff;
+    fill: #96a0c6;
     transition: fill 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .wm-dot {
@@ -488,7 +772,7 @@
   }
   /* Aksen menyala bergantian saat hover, tidak serentak. */
   a:hover .wm-hl {
-    fill: #7dc0ff;
+    fill: #c2c9df;
   }
   a:hover .wm-hl:nth-of-type(2) {
     transition-delay: 0.07s;
@@ -497,33 +781,15 @@
     transition-delay: 0.14s;
   }
 
-  /* ---------- Sweep sekali jalan pada frasa kunci headline ---------- */
+  /* ---------- Frasa kunci headline ----------
+     Dulu ini gradient text tiga-warna yang bergerak sekali (.sweep). Dibuang:
+     teks brand tidak boleh jadi objek dekorasi, dan gradient text bikin
+     kontras tak terhitung. Sekarang penekanannya struktural — garis amber
+     tipis di bawah frasa. Amber = penanda, bukan warna teks. */
   .sweep {
     position: relative;
-    background-image: linear-gradient(
-      100deg,
-      #1e90ff 0%,
-      #1e90ff 38%,
-      #cfe6ff 48%,
-      #ffffff 52%,
-      #cfe6ff 56%,
-      #1e90ff 66%,
-      #1e90ff 100%
-    );
-    background-size: 260% 100%;
-    background-position: 100% 0;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-  }
-  .sweep.is-swept {
-    animation: sweep-once 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.55s 1 forwards;
-  }
-  @keyframes sweep-once {
-    to {
-      background-position: 0 0;
-    }
+    color: #ffffff;
+    box-shadow: inset 0 -0.14em 0 0 rgb(255 191 0 / 0.9);
   }
 
   /* ---------- Tick angka pasar saat nilainya berubah ---------- */
@@ -542,27 +808,14 @@
     100% { transform: none; opacity: 1; }
   }
 
-  /* ---------- Border gradasi halus untuk kartu unggulan ---------- */
+  /* ---------- Tepi kartu unggulan ----------
+     Dulu gradient border blue→amber (.edge-glow). Amber di tepi kartu kebaca
+     warning, dan glow biru di banyak border itu ciri template fintech AI.
+     Sekarang: satu garis aksi tipis di sisi kiri sebagai penanda "ini yang
+     utama". Struktural, tidak berpendar. */
   .edge-glow {
     position: relative;
-  }
-  .edge-glow::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(
-      140deg,
-      rgba(30, 144, 255, 0.55),
-      rgba(30, 144, 255, 0) 42%,
-      rgba(255, 191, 0, 0.28)
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    mask-composite: exclude;
-    pointer-events: none;
+    box-shadow: inset 2px 0 0 0 #96a0c6;
   }
 
 /* Texture noise: lapisan tetap di atas latar, menahan gradient supaya tidak
@@ -572,7 +825,9 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.055;
+    /* Turun dari 0.055: badan halaman sekarang terang, noise yang sama terlihat
+       jauh lebih kotor di atas #F7F9FC daripada di atas navy. */
+    opacity: 0.03;
     background-image: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.82%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3C/filter%3E%3Crect width=%27180%27 height=%27180%27 filter=%27url(%23n)%27/%3E%3C/svg%3E");
     background-size: 180px 180px;
   }
@@ -639,32 +894,53 @@
     transform: none;
     will-change: auto;
   }
+  /* Fokus keyboard tidak boleh mendarat di elemen yang belum tampil.
+     Tab TIDAK memicu IntersectionObserver kalau elemennya sudah di dalam
+     viewport secara teknis namun belum tersorot — hasilnya fokus pindah ke
+     kartu ber-opacity 0 dan pengguna keyboard kehilangan jejak. `:focus-within`
+     memaksa reveal selesai seketika begitu ada yang menerima fokus. Terbukti
+     dari .audit/fokus.md: Tab #21-22 mendarat di kartu .reveal opacity 0. */
+  .reveal:focus-within,
+  .reveal:has(:focus-visible) {
+    opacity: 1;
+    transform: none;
+    /* Instan, bukan 0.6s. Menunda reveal sampai animasi selesai berarti
+       indikator fokus tak terlihat ~600ms — cukup lama untuk membuat pengguna
+       keyboard kehilangan jejak. Untuk keadaan fokus, muncul seketika lebih
+       jujur daripada halus. */
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
   /* stagger helpers — reserve space so CLS stays 0 */
   .reveal-d1 { transition-delay: 60ms; }
   .reveal-d2 { transition-delay: 120ms; }
   .reveal-d3 { transition-delay: 180ms; }
   .reveal-d4 { transition-delay: 240ms; }
 
-  /* ---------- Hero mockup tilt ---------- */
+  /* ---------- Panel hero ----------
+     Tilt 3D mengikuti kursor dihapus. Panel ini berisi form transaksi nyata;
+     benda yang miring saat mouse bergerak membuat target klik terasa tidak
+     stabil, dan efek ini murni dekoratif. Yang tersisa: transisi shadow halus
+     saat hover, cukup untuk menandakan "ini interaktif". */
   .tilt {
-    transform-style: preserve-3d;
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* ---------- Reveal per-kata untuk headline ---------- */
+  /* ---------- Reveal per-kata untuk headline ----------
+     `filter: blur()` dilepas. Dua alasan: (1) blur-to-sharp pada teks besar itu
+     salah satu gerakan paling khas "AI landing page"; (2) mem-blur teks memaksa
+     rasterisasi ulang tiap frame — mahal, dan di layar low-DPI hurufnya sempat
+     terlihat rusak. Sisa gerakannya cuma naik pelan + muncul. */
   .word {
     display: inline-block;
     opacity: 0;
-    transform: translateY(0.5em);
-    filter: blur(6px);
-    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(0.32em);
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .word.is-in {
     opacity: 1;
     transform: none;
-    filter: blur(0);
   }
 
   /* ---------- Marquee (social proof) ---------- */
@@ -743,18 +1019,14 @@
   bottom: 4.5px;
   width: 1px;
   transform: translateX(-50%);
-  background: linear-gradient(
-    to bottom,
-    rgba(203, 213, 225, 0.05),
-    rgba(203, 213, 225, 0.18) 15%,
-    rgba(203, 213, 225, 0.18) 85%,
-    rgba(203, 213, 225, 0.05)
-  );
+  background-color: rgb(194 201 223 / 0.18);
 }
 
 /* Garis progres: tingginya ditulis JS dalam piksel (--rail-head), diukur dari
    pusat dot sungguhan, jadi ujungnya selalu mendarat tepat di dot aktif.
-   --rail (0..1) dipertahankan sebagai cadangan bila JS belum sempat jalan. */
+   --rail (0..1) dipertahankan sebagai cadangan bila JS belum sempat jalan.
+   Warna: satu warna aksi. Gradient blue→cyan→amber dibuang — rail progres
+   bukan tempat memamerkan palet. */
 .scroll-dots::after {
   content: '';
   position: absolute;
@@ -764,8 +1036,7 @@
   height: var(--rail-head, calc((100% - 9px) * var(--rail, 0)));
   transform: translateX(-50%);
   border-radius: 2px;
-  background: linear-gradient(to bottom, #1e90ff, #7dc0ff 70%, #ffbf00);
-  box-shadow: 0 0 10px rgba(30, 144, 255, 0.5);
+  background-color: #96a0c6;
   transition: height 0.12s linear;
 }
 
@@ -780,7 +1051,7 @@
   box-sizing: border-box;
   width: 9px;
   height: 9px;
-  border: 1px solid rgba(203, 213, 225, 0.38);
+  border: 1px solid rgba(194, 201, 223, 0.42);
   background: #0a1128;
   transform: rotate(45deg);
   cursor: pointer;
@@ -798,21 +1069,21 @@
 }
 
 .dot:focus-visible {
-  outline: 2px solid #7dc0ff;
+  outline: 2px solid #c2c9df;
   outline-offset: 4px;
 }
 
 /* Section yang sudah dilewati: terisi tapi tidak menonjol. */
 .dot.is-past {
-  border-color: rgba(30, 144, 255, 0.75);
-  background: rgba(30, 144, 255, 0.55);
+  border-color: rgba(150, 160, 198, 0.8);
+  background: rgba(150, 160, 198, 0.6);
 }
 
 /* Section aktif: cincin tipis di luar diamond. */
 .dot.active {
-  border-color: #7dc0ff;
-  background: #1e90ff;
-  box-shadow: 0 0 14px rgba(30, 144, 255, 0.7);
+  border-color: #c2c9df;
+  background: #96a0c6;
+  box-shadow: 0 0 0 4px rgba(150, 160, 198, 0.28);
   scale: 1.25;
 }
 
@@ -820,7 +1091,7 @@
   content: '';
   position: absolute;
   inset: -5px;
-  border: 1px solid rgba(125, 192, 255, 0.5);
+  border: 1px solid rgba(194, 201, 223, 0.5);
   border-radius: 1px;
   animation: dot-ring 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -841,9 +1112,9 @@
   font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #cbd5e1;
+  color: #c2c9df;
   background: rgba(10, 17, 40, 0.92);
-  border: 1px solid rgba(203, 213, 225, 0.16);
+  border: 1px solid rgba(194, 201, 223, 0.18);
   border-radius: 6px;
   padding: 3px 8px;
   opacity: 0;
@@ -883,8 +1154,8 @@
   }
   .sweep {
     background-image: none !important;
-    color: #1e90ff !important;
-    -webkit-text-fill-color: #1e90ff !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
   }
   .sweep.is-swept { animation: none !important; }
   .tick-up, .tick-down { animation: none !important; }
@@ -956,6 +1227,20 @@ main {
     align-items: center;
     gap: 0.375rem;
     white-space: nowrap;
+  }
+
+  /* ...tapi `nowrap` di layar 360px membuat tombol panjang menjulur keluar
+     viewport (terbukti: _probe-360.mjs → a.btn-primary right=371 > 360).
+     Pembungkusan HANYA untuk tombol (btn-primary/btn-ghost) — bukan semua
+     tautan ber-ikon. Versi pertama aturan ini tanpa pembatas kelas, dan
+     hasilnya nav /about rusak persis seperti bug lama: "arrow_back Beranda"
+     jadi 20px lebar × 104px tinggi karena ikut membungkus. */
+  @media (max-width: 480px) {
+    a.btn-primary:has(> .material-symbols-outlined),
+    a.btn-ghost:has(> .material-symbols-outlined) {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
   }
 
   /* Kotak centang persetujuan terukur 16x16, terlalu kecil untuk disentuh. */
@@ -1158,4 +1443,139 @@ footer .text-label-sm {
 
 .globe-note {
   text-align: center;
+
+  /* ============================================================
+     ScrollExpand Component (Brand Showcase — React-Bits Port)
+     ============================================================ */
+  .scroll-expand-root {
+    position: relative;
+    width: 100%;
+    background-color: #0a1128;
+  }
+  .scroll-expand-track {
+    position: relative;
+    width: 100%;
+  }
+  .scroll-expand-stage {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #0a1128;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scroll-expand-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    will-change: clip-path;
+    background-color: #0a1128;
+    border: 1px solid rgba(59, 69, 116, 0.45);
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+  }
+  .scroll-expand-media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+    transform-origin: center center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #0a1128;
+  }
+  .scroll-expand-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      rgba(10, 17, 40, 0.94) 0%,
+      rgba(10, 17, 40, 0.4) 45%,
+      rgba(10, 17, 40, 0.75) 100%
+    );
+    opacity: 0;
+  }
+  .scroll-expand-title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(1.75rem, 4.5vw, 3.75rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+    pointer-events: none;
+    padding: 0 1.5rem;
+    will-change: opacity, transform;
+  }
+  .scroll-expand-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2.5rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(225, 229, 240, 0.75);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    will-change: opacity, transform;
+  }
+  .scroll-expand-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-expand-frame {
+      clip-path: none !important;
+    }
+    .scroll-expand-media {
+      transform: none !important;
+    }
+    .scroll-expand-scrim {
+      opacity: 0.6 !important;
+    }
+    .scroll-expand-title {
+      display: none !important;
+    }
+    .scroll-expand-hint {
+      display: none !important;
+    }
+    .scroll-expand-overlay {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      transform: none !important;
+    }
+    .scroll-expand-track {
+      height: auto !important;
+    }
+    .scroll-expand-stage {
+      position: relative !important;
+      height: 75vh !important;
+    }
+  }
+
 }

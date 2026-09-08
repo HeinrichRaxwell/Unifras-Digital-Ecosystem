@@ -2,7 +2,7 @@
 
 > UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem, menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu.
 
-Diperbarui 2026-09-01.
+Diperbarui 2026-09-08.
 
 ## Identitas
 

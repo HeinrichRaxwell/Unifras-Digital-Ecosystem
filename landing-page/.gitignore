@@ -12,6 +12,8 @@ tmp-*.png
 public/data/ne_50m_land.json
 public/data/land.json
 public/js/globe.js
+# Source map globe (2.9 MB) — hasil build, jangan masuk repo.
+public/js/globe.js.map
 
 # Katalog sumber map: hasil build dari data/katalog-sumber.tsv + data/probe-sumber.json.
 # probe-sumber.json = hasil uji jaringan (memakan ~1 jam), jadi ia DIIKUTKAN repo
@@ -19,3 +21,6 @@ public/js/globe.js
 public/data/sumber-map.json
 data/_cal.json
 data/_t.json
+
+.audit/
+.lhtmp/
