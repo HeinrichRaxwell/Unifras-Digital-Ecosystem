@@ -1748,3 +1748,126 @@ footer .text-label-sm {
     box-shadow: none !important;
     color: #ffffff !important;
   }
+  
+  /* ============================================================
+     Cinematic Dark Theme & Pill System (Travelynx / Route Radar)
+     ============================================================ */
+  .hero-cinematic-bg {
+    background-color: #070c14;
+    background-image: url("/assets/hero-cinematic.svg");
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+  }
+
+  .btn-pill-white {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    padding: 0.65rem 1.4rem;
+    min-height: 44px;
+    background-color: #ffffff !important;
+    color: #070c14 !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-pill-white:hover {
+    background-color: #f1f5f9 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(255, 255, 255, 0.25);
+  }
+
+  .btn-pill-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    padding: 0.65rem 1.4rem;
+    min-height: 44px;
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-pill-dark:hover {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .btn-pill-blue {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    padding: 0.65rem 1.4rem;
+    min-height: 44px;
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-pill-blue:hover {
+    background-color: #1d4ed8 !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 22px rgba(37, 99, 235, 0.5);
+  }
+
+  .bento-card-cinematic {
+    background-color: rgba(13, 22, 35, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 1.5rem;
+    padding: 1.75rem;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.6);
+  }
+  @media (min-width: 768px) {
+    .bento-card-cinematic {
+      border-radius: 2rem;
+      padding: 2.25rem;
+    }
+  }
+  .bento-card-cinematic:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+    background-color: rgba(16, 28, 45, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.85);
+  }
+
+  .pill-badge-green {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 0.25rem 0.75rem;
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    white-space: nowrap;
+  }
