@@ -12,7 +12,7 @@
   html {
     scroll-behavior: smooth;
     /* offset untuk sticky navbar h-20 */
-    scroll-padding-top: 96px;
+    scroll-padding-top: 120px;
   }
 
   body {
@@ -91,22 +91,18 @@
   /* ---------- Buttons (designMd "Components") ---------- */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 font-semibold;
-    /* brand-600 #3B4574 memberi 9.17:1 untuk teks putih, jadi satu warna ini
-       cukup untuk DUA peran sekaligus: latar tombol dan teks aksi di latar terang.
-       Tidak ada lagi dua varian biru yang harus disinkronkan. */
-    background-color: #3b4574;
-    color: #ffffff;
-    border-radius: 12px;
-    /* Target sentuh: tombol utama & ghost sebelumnya 40px karena `py-2.5` di
-       markup. Diperbaiki di kelasnya supaya tidak perlu diakali per-halaman. */
+    background-color: #2563eb;
+    color: #ffffff !important;
+    border-radius: 9999px;
     min-height: 44px;
-    padding-inline: 1.25rem;
-    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s,
-      filter 0.15s;
+    padding-inline: 1.5rem;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .btn-primary:hover {
-    background-color: #2a3358;
-    box-shadow: 0 10px 24px -12px rgba(10, 17, 40, 0.45);
+    background-color: #1d4ed8;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    transform: translateY(-1px);
   }
   .btn-primary:active {
     transform: scale(0.98);
@@ -996,18 +992,7 @@
 
 
 /* Indikator scroll: garis progres + dots diamond. */
-.scroll-dots {
-  position: fixed;
-  right: 2rem;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.35rem;
-  pointer-events: auto;
-}
+.scroll-dots { display: none !important; }
 
 /* Garis latar: membentang tepat dari pusat dot pertama ke pusat dot terakhir.
    Dot tingginya 9px, jadi inset 4.5px di kedua ujung. */
@@ -1642,13 +1627,14 @@ footer .text-label-sm {
     transform: translateY(-1px);
   }
   .btn-pill-brand {
-    background-color: #3b4574;
+    background-color: #2563eb;
     color: #ffffff !important;
-    border: 1px solid rgba(150, 160, 198, 0.3);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
   }
   .btn-pill-brand:hover {
-    background-color: #2a3358;
-    border-color: #96a0c6;
+    background-color: #1d4ed8;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+    transform: translateY(-1px);
   }
   .btn-pill-ghost {
     background-color: rgba(255, 255, 255, 0.05);
@@ -1750,3 +1736,15 @@ footer .text-label-sm {
   }
 
 }
+
+  button:disabled.btn-primary,
+  button:disabled.btn-pill,
+  .btn-primary:disabled,
+  .btn-pill:disabled {
+    background-color: #3b82f6 !important;
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+  }
