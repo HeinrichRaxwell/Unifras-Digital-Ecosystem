@@ -34,16 +34,16 @@ const HALAMAN = [
   {
     berkas: 'produk-saas.html',
     slug: 'saas',
-    judul: 'UNIFRAS Bisnis',
+    judul: 'UNIFRAS Bisnis (SaaS)',
     ringkas:
-      'Sistem pengelolaan usaha terpusat untuk pelaku UMKM dan merchant: kasir digital, pembukuan otomatis, dan manajemen inventaris.',
+      'Perangkat lunak solusi bisnis berbasis langganan (SaaS) untuk pemilik usaha, UMKM, dan reseller terintegrasi dalam ekosistem terpadu.',
     deskripsiMeta:
-      'Arah pengembangan UNIFRAS Bisnis: sistem manajemen operasional usaha terintegrasi. Sedang dalam tahap pengembangan aktif.',
+      'Arah pengembangan UNIFRAS Bisnis (SaaS App1): perangkat lunak solusi bisnis berbasis langganan. Sedang dalam tahap pengembangan aktif.',
     rancangan: [
-      'Aplikasi kasir digital (Point of Sale) yang ringan dan dapat diakses dari smartphone, tablet, maupun komputer',
-      'Pencatatan pembukuan otomatis yang langsung tersinkronisasi dengan penerimaan pembayaran QRIS dan transfer',
-      'Manajemen stok barang dan persediaan multi-outlet dengan laporan berkala',
-      'Laporan keuangan terstandar untuk memantau arus kas dan margin laba usaha secara transparan',
+      'Perangkat lunak B2B berbasis langganan berjenjang (Free, Starter, Pro) untuk operasional usaha',
+      'Otomatisasi pencatatan bisnis dan efisiensi alur kerja pemilik usaha',
+      'Sistem laporan berkala dan pemantauan aktivitas usaha yang terstruktur',
+      'Terhubung langsung dengan Single Sign-On (SSO) dan dompet ekosistem UNIFRAS',
     ],
   },
 

@@ -33,19 +33,209 @@
       "@type": "Organization",
       "@id": "https://unifras.com/#organization",
       "name": "PT Unifras Digital Ekosistem",
-      "alternateName": ["UNIFRAS", "Unifras Digital"],
-      "url": "https://unifras.com/",
-      "logo": "https://unifras.com/assets/og-image.png",
-      "email": "support@unifras.com",
+      "alternateName": [
+        "Unifras",
+        "PT Unifras Digital Ekosistem",
+        "Unifras Digital Ecosystem",
+        "UnifrasCell"
+      ],
+      "url": "https://unifras.com",
+      "description": "UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem, menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu.",
       "foundingDate": "2026",
-      "description": "Perusahaan teknologi Indonesia pengembang platform ekosistem digital terpadu untuk transaksi harian, operasional usaha, dan keterbukaan informasi."
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://unifras.com/assets/icon-512.png",
+        "width": 512,
+        "height": 512
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Jakarta Selatan",
+        "addressRegion": "DKI Jakarta",
+        "addressCountry": "ID"
+      },
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "support@unifras.com",
+          "availableLanguage": [
+            "id",
+            "en"
+          ]
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "partnerships",
+          "email": "partnership@unifras.com",
+          "availableLanguage": [
+            "id",
+            "en"
+          ]
+        }
+      ],
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      }
     },
     {
       "@type": "WebSite",
       "@id": "https://unifras.com/#website",
-      "url": "https://unifras.com/",
+      "url": "https://unifras.com",
       "name": "UNIFRAS",
-      "publisher": { "@id": "https://unifras.com/#organization" }
+      "description": "UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem, menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu.",
+      "publisher": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "inLanguage": "id-ID"
+    },
+    {
+      "@type": "DefinedTermSet",
+      "@id": "https://unifras.com/#glossary",
+      "name": "Istilah UNIFRAS",
+      "hasDefinedTerm": [
+        {
+          "@type": "DefinedTerm",
+          "@id": "https://unifras.com/#term-unifras",
+          "name": "UNIFRAS",
+          "description": "UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem, menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu.",
+          "inDefinedTermSet": {
+            "@id": "https://unifras.com/#glossary"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "@id": "https://unifras.com/#term-cell",
+          "name": "UnifrasCell",
+          "description": "Pembelian pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga tampil transparan sebelum pembayaran, dan dana kembali otomatis ke saldo jika pengisian gagal.",
+          "inDefinedTermSet": {
+            "@id": "https://unifras.com/#glossary"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "@id": "https://unifras.com/#term-market",
+          "name": "UNIFRAS Market",
+          "description": "Pemantauan pasar dan data ekonomi: indeks IHSG, kurs mata uang, serta lapisan data global dari sumber resmi.",
+          "inDefinedTermSet": {
+            "@id": "https://unifras.com/#glossary"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "@id": "https://unifras.com/#term-business",
+          "name": "UNIFRAS Business",
+          "description": "Solusi berlangganan untuk usaha: pengelolaan transaksi terpusat, laporan terjadwal, dan program kemitraan agen.",
+          "inDefinedTermSet": {
+            "@id": "https://unifras.com/#glossary"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://unifras.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Apa itu UNIFRAS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan oleh PT Unifras Digital Ekosistem. UNIFRAS menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu, sehingga pengguna tidak perlu berpindah aplikasi untuk kebutuhan yang berbeda."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Siapa yang mengelola UNIFRAS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UNIFRAS dikelola oleh PT Unifras Digital Ekosistem, badan usaha yang terdaftar di Indonesia. Pendaftaran layanan elektroniknya sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi dan Digital sedang diproses, dan nomor tanda daftar akan dicantumkan setelah diterbitkan. Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apa itu UnifrasCell?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UnifrasCell adalah layanan pembayaran dan produk digital milik UNIFRAS di cell.unifras.com. Melalui UnifrasCell pengguna dapat membeli pulsa, paket data, token listrik PLN, voucher game, dan membayar tagihan. Harga akhir ditampilkan sebelum pembayaran dikonfirmasi, dan jika pengisian gagal dana dikembalikan otomatis ke saldo pengguna."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bagaimana cara membeli pulsa di UNIFRAS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Masukkan nomor ponsel pada kolom pengisian di halaman utama unifras.com atau di cell.unifras.com. Operator terdeteksi otomatis dari nomor tersebut, lalu pilih nominal yang tersedia beserta harga akhirnya. Setelah pembayaran melalui QRIS atau transfer bank dikonfirmasi, pulsa dikirim otomatis ke nomor tujuan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah harga di UNIFRAS transparan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ya. Harga akhir setiap produk digital ditampilkan sebelum pengguna menyelesaikan pembayaran, tanpa biaya tambahan yang muncul di tahap akhir. Harga dapat berubah mengikuti penyesuaian resmi dari operator, dan perubahan tersebut selalu tercermin pada harga yang ditampilkan saat transaksi dibuat."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bagaimana jika transaksi gagal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Jika pembayaran sudah berhasil tetapi pengisian produk digital dinyatakan gagal, seluruh dana dikembalikan otomatis ke saldo akun pengguna tanpa perlu pengajuan manual. Ketentuan lengkapnya tercantum pada Kebijakan Refund di unifras.com/kebijakan-refund."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah satu akun UNIFRAS bisa dipakai di semua layanan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ya. UNIFRAS memakai satu akun terpadu, sehingga pengguna yang mendaftar sekali dapat mengakses UnifrasCell, portal informasi, dan layanan berlangganan bisnis tanpa membuat akun baru di setiap layanan."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Service",
+      "@id": "https://unifras.com/#service-cell",
+      "name": "UnifrasCell",
+      "description": "Pembelian pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga tampil transparan sebelum pembayaran, dan dana kembali otomatis ke saldo jika pengisian gagal.",
+      "url": "https://cell.unifras.com",
+      "provider": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://unifras.com/#service-market",
+      "name": "UNIFRAS Market",
+      "description": "Pemantauan pasar dan data ekonomi: indeks IHSG, kurs mata uang, serta lapisan data global dari sumber resmi.",
+      "url": "https://market.unifras.com",
+      "provider": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://unifras.com/#service-business",
+      "name": "UNIFRAS Business",
+      "description": "Solusi berlangganan untuk usaha: pengelolaan transaksi terpusat, laporan terjadwal, dan program kemitraan agen.",
+      "url": "https://unifras.com/#bisnis",
+      "provider": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      }
     }
   ]
 }
@@ -164,7 +354,7 @@
 
             <!-- Subheadline Kontras Tinggi -->
             <p class="text-slate-100 text-base sm:text-lg max-w-lg leading-relaxed mb-6 font-normal drop-shadow">
-              Pusat transaksi pulsa, kuota data, token listrik PLN, kasir UMKM, dan pemantauan data pasar Indonesia dalam satu platform terpadu yang aman dan transparan.
+              Pusat transaksi pulsa, kuota data, token listrik PLN, solusi bisnis digital, dan pemantauan data pasar Indonesia dalam satu platform terpadu yang aman dan transparan.
             </p>
 
             <!-- CTA Action Buttons -->
@@ -420,14 +610,14 @@
 
         <!-- 2 Bento Cards Pendukung: Unifras Bisnis & Unifras Market -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-          <!-- Card 2: Unifras Bisnis (POS) -->
+          <!-- Card 2: UNIFRAS Bisnis (SaaS) -->
           <div class="bento-card-cinematic">
             <div class="flex items-center justify-between mb-3">
               <span class="pill-tag pill-tag-dev text-[10px]">SEDANG DIBANGUN</span>
             </div>
-            <h4 class="text-[20px] font-bold text-white mb-2">Unifras Bisnis (POS)</h4>
+            <h4 class="text-[20px] font-bold text-white mb-2">UNIFRAS Bisnis (SaaS)</h4>
             <p class="text-slate-200 text-[13px] leading-relaxed mb-4">
-              Solusi manajemen usaha mikro dan UMKM: aplikasi kasir digital (POS), mutasi pembayaran QRIS otomatis, dan pencatatan buku kas harian.
+              Perangkat lunak solusi bisnis dan efisiensi operasional berbasis langganan (SaaS) untuk pelaku usaha, UMKM, dan reseller.
             </p>
             <a href="/produk/saas" class="text-[13px] font-bold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1">
               <span>Pelajari Progres</span> <span>↗</span>
@@ -714,7 +904,7 @@
         <div class="md:col-span-3 flex flex-col gap-2">
           <span class="font-bold uppercase text-[11px] tracking-wider text-white mb-1">Ekosistem Layanan</span>
           <a href="#hero" onclick="document.getElementById('cell-phone').focus();" class="hover:text-white transition-colors">UnifrasCell (Pulsa &amp; PPOB)</a>
-          <a href="/produk/saas" class="hover:text-white transition-colors">Unifras Bisnis (POS UMKM)</a>
+          <a href="/produk/saas" class="hover:text-white transition-colors">UNIFRAS Bisnis (SaaS)</a>
           <a href="/produk/berita" class="hover:text-white transition-colors">Unifras News (Riset &amp; Berita)</a>
           <a href="/produk/market" class="hover:text-white transition-colors">Unifras Market (Intelijen IDX)</a>
         </div>

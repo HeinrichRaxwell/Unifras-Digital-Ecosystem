@@ -183,7 +183,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
             <!-- Subheadline Kontras Tinggi -->
             <p class="text-slate-100 text-base sm:text-lg max-w-lg leading-relaxed mb-6 font-normal drop-shadow">
-              Pusat transaksi pulsa, kuota data, token listrik PLN, kasir UMKM, dan pemantauan data pasar Indonesia dalam satu platform terpadu yang aman dan transparan.
+              Pusat transaksi pulsa, kuota data, token listrik PLN, solusi bisnis digital, dan pemantauan data pasar Indonesia dalam satu platform terpadu yang aman dan transparan.
             </p>
 
             <!-- CTA Action Buttons -->
@@ -439,14 +439,14 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
         <!-- 2 Bento Cards Pendukung: Unifras Bisnis & Unifras Market -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-          <!-- Card 2: Unifras Bisnis (POS) -->
+          <!-- Card 2: UNIFRAS Bisnis (SaaS) -->
           <div class="bento-card-cinematic">
             <div class="flex items-center justify-between mb-3">
               <span class="pill-tag pill-tag-dev text-[10px]">SEDANG DIBANGUN</span>
             </div>
-            <h4 class="text-[20px] font-bold text-white mb-2">Unifras Bisnis (POS)</h4>
+            <h4 class="text-[20px] font-bold text-white mb-2">UNIFRAS Bisnis (SaaS)</h4>
             <p class="text-slate-200 text-[13px] leading-relaxed mb-4">
-              Solusi manajemen usaha mikro dan UMKM: aplikasi kasir digital (POS), mutasi pembayaran QRIS otomatis, dan pencatatan buku kas harian.
+              Perangkat lunak solusi bisnis dan efisiensi operasional berbasis langganan (SaaS) untuk pelaku usaha, UMKM, dan reseller.
             </p>
             <a href="/produk/saas" class="text-[13px] font-bold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1">
               <span>Pelajari Progres</span> <span>↗</span>
@@ -733,7 +733,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
         <div class="md:col-span-3 flex flex-col gap-2">
           <span class="font-bold uppercase text-[11px] tracking-wider text-white mb-1">Ekosistem Layanan</span>
           <a href="#hero" onclick="document.getElementById('cell-phone').focus();" class="hover:text-white transition-colors">UnifrasCell (Pulsa &amp; PPOB)</a>
-          <a href="/produk/saas" class="hover:text-white transition-colors">Unifras Bisnis (POS UMKM)</a>
+          <a href="/produk/saas" class="hover:text-white transition-colors">UNIFRAS Bisnis (SaaS)</a>
           <a href="/produk/berita" class="hover:text-white transition-colors">Unifras News (Riset &amp; Berita)</a>
           <a href="/produk/market" class="hover:text-white transition-colors">Unifras Market (Intelijen IDX)</a>
         </div>
