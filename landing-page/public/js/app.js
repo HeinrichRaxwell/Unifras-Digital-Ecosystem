@@ -984,6 +984,19 @@
       nominal.disabled = false;
     };
 
+    const updatePricePreview = () => {
+      const pricePreview = document.getElementById('cell-price-preview');
+      if (!pricePreview) return;
+      const selected = nominal.options[nominal.selectedIndex];
+      if (selected && selected.dataset && selected.dataset.price) {
+        pricePreview.textContent = `Rp ${Number(selected.dataset.price).toLocaleString('id-ID')}`;
+        pricePreview.className = 'text-[16px] font-black text-amber-300 tabular-nums';
+      } else {
+        pricePreview.textContent = 'Rp —';
+        pricePreview.className = 'text-[16px] font-black text-slate-400 tabular-nums';
+      }
+    };
+
     phone.addEventListener('input', () => {
       const digits = phone.value.replace(/\D/g, '');
       const brand = digits.length >= 4 ? detectBrand(digits) : null;
@@ -1003,6 +1016,7 @@
         );
         nominal.disabled = true;
       }
+      updatePricePreview();
       submit.disabled = !bisaCheckout || !(brand && nominal.value);
       msg.textContent = bisaCheckout
         ? ''
@@ -1010,7 +1024,22 @@
     });
 
     nominal.addEventListener('change', () => {
+      updatePricePreview();
       submit.disabled = !bisaCheckout || !nominal.value;
+    });
+
+    const quickChips = form.querySelectorAll('[data-quick-nominal]');
+    quickChips.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.quickNominal;
+        for (let i = 0; i < nominal.options.length; i++) {
+          if (nominal.options[i].text.startsWith(val)) {
+            nominal.selectedIndex = i;
+            nominal.dispatchEvent(new Event('change'));
+            break;
+          }
+        }
+      });
     });
 
     form.addEventListener('submit', (e) => {
