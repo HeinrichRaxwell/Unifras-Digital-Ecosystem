@@ -899,42 +899,25 @@
     if (!form) return;
 
     const phone = document.getElementById('cell-phone');
-    const nominal = document.getElementById('cell-nominal');
-    const submit = document.getElementById('cell-submit');
+    const nominal = document.getElementById('cell-nominal') || document.getElementById('cell-product');
+    const submit = document.getElementById('cell-submit') || document.getElementById('cell-submit-btn');
     const badge = document.getElementById('cell-badge');
-    const opLabel = document.getElementById('cell-operator');
+    const opLabel = document.getElementById('cell-operator') || document.getElementById('cell-operator-badge');
     const msg = document.getElementById('cell-msg');
 
-    const ready = catalog && catalog.available;
+    if (!phone || !nominal) return;
 
-    /* Dua syarat berbeda, jangan dicampur:
-       1. katalog tersedia  -> harga yang ditampilkan nyata, boleh dijelajahi;
-       2. tujuan checkout bisa dibuka -> tombol kirim boleh aktif.
-       Sebelumnya hanya syarat 1 yang diperiksa, jadi tombol mengirim orang ke
-       `:3000/checkout` yang 404 (rute itu POST + butuh auth, bukan halaman).
-       Sekarang harga tetap tampil apa adanya, tapi tombolnya jujur. */
+    const ready = catalog && catalog.available;
     const bisaCheckout = Boolean(cellState && cellState.status === 'online');
     const statusCell = (cellState && cellState.status) || 'unknown';
 
-    badge.textContent = ready ? 'Katalog aktif' : 'Dalam pengembangan';
-    badge.className = `chip shrink-0 ${ready ? 'chip-ok' : 'chip-amber'}`;
+    if (badge) {
+      badge.textContent = ready ? 'Katalog aktif' : 'Dalam pengembangan';
+      badge.className = `chip shrink-0 ${ready ? 'chip-ok' : 'chip-amber'}`;
+    }
 
-    /* Pesan katalog-kosong dibedakan per sebab.
-
-       Versi sebelumnya selalu berbunyi "Layanan belum aktif. Katalog produk
-       belum bisa dimuat." — keliru untuk dua keadaan:
-       - status `api_only`: API-nya HIDUP dan menjawab, cuma permukaan
-         penggunanya belum ada. Bilang "layanan belum aktif" itu salah fakta.
-       - katalog kosong karena sumbernya memang belum diisi (reason dari
-         /api/pulsa), bukan karena layanannya mati.
-       `catalog.reason` berasal dari server (URL_PPOB belum diset / galat fetch /
-       katalog kosong), jadi sebabnya diambil dari data, bukan dikira-kira. */
     const pesanKatalogKosong = () => {
       if (statusCell === 'api_only') {
-        /* JANGAN tulis "layanan sudah berjalan" di sini. Itu klaim yang tidak
-           bisa diperiksa pengunjung — dan basis buktinya lemah (belum ada
-           transaksi yang tuntas). Cukup nyatakan apa yang terlihat: katalognya
-           sedang disiapkan, halaman transaksinya belum dibuka. */
         return 'Katalog produk sedang disiapkan. Halaman transaksinya belum dibuka.';
       }
       if (statusCell === 'not_configured') {
@@ -948,13 +931,15 @@
 
     if (!ready) {
       phone.disabled = true;
-      submit.disabled = true;
-      submit.setAttribute('aria-disabled', 'true');
-      msg.textContent = pesanKatalogKosong();
+      if (submit) {
+        submit.disabled = true;
+        submit.setAttribute('aria-disabled', 'true');
+      }
+      if (msg) msg.textContent = pesanKatalogKosong();
       return;
     }
 
-    if (!bisaCheckout) {
+    if (!bisaCheckout && submit && msg) {
       submit.disabled = true;
       submit.setAttribute('aria-disabled', 'true');
       msg.textContent =
@@ -967,7 +952,7 @@
 
       if (!items.length) {
         nominal.disabled = true;
-        submit.disabled = true;
+        if (submit) submit.disabled = true;
         nominal.append(new Option(`Belum ada produk ${brand}`, ''));
         return;
       }
@@ -985,15 +970,15 @@
     };
 
     const updatePricePreview = () => {
-      const pricePreview = document.getElementById('cell-price-preview');
+      const pricePreview = document.getElementById('cell-price-preview') || document.getElementById('cell-live-price');
       if (!pricePreview) return;
       const selected = nominal.options[nominal.selectedIndex];
       if (selected && selected.dataset && selected.dataset.price) {
         pricePreview.textContent = `Rp ${Number(selected.dataset.price).toLocaleString('id-ID')}`;
-        pricePreview.className = 'text-[16px] font-black text-amber-300 tabular-nums';
+        pricePreview.className = 'text-lg font-black font-mono text-white tracking-tight';
       } else {
         pricePreview.textContent = 'Rp —';
-        pricePreview.className = 'text-[16px] font-black text-slate-400 tabular-nums';
+        pricePreview.className = 'text-lg font-black font-mono text-slate-400 tracking-tight';
       }
     };
 
@@ -1002,11 +987,15 @@
       const brand = digits.length >= 4 ? detectBrand(digits) : null;
 
       if (brand) {
-        opLabel.textContent = brand;
-        opLabel.classList.remove('hidden');
+        if (opLabel) {
+          opLabel.textContent = brand;
+          opLabel.classList.remove('hidden');
+        }
         fillNominal(brand);
       } else {
-        opLabel.classList.add('hidden');
+        if (opLabel) {
+          opLabel.textContent = digits.length >= 4 ? 'Tidak Dikenal' : 'Otomatis Deteksi';
+        }
         nominal.innerHTML = '';
         nominal.append(
           new Option(
@@ -1017,25 +1006,26 @@
         nominal.disabled = true;
       }
       updatePricePreview();
-      submit.disabled = !bisaCheckout || !(brand && nominal.value);
-      msg.textContent = bisaCheckout
-        ? ''
-        : 'Harga katalog diperbarui riil. Halaman checkout sedang disiapkan.';
+      if (submit) submit.disabled = !(brand && nominal.value);
     });
 
     nominal.addEventListener('change', () => {
       updatePricePreview();
-      submit.disabled = !bisaCheckout || !nominal.value;
+      if (submit) submit.disabled = !nominal.value;
     });
 
-    const quickChips = form.querySelectorAll('[data-quick-nominal]');
+    const quickChips = form.querySelectorAll('[data-quick-nominal], .chip-nominal');
     quickChips.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const val = btn.dataset.quickNominal;
+        const val = btn.dataset.quickNominal || btn.dataset.nominal;
+        if (!val || !nominal.options.length) return;
         for (let i = 0; i < nominal.options.length; i++) {
-          if (nominal.options[i].text.startsWith(val)) {
+          const opt = nominal.options[i];
+          const optText = opt.text.replace(/\D/g, '');
+          if (opt.value.includes(val) || optText.startsWith(val)) {
             nominal.selectedIndex = i;
-            nominal.dispatchEvent(new Event('change'));
+            updatePricePreview();
+            if (submit) submit.disabled = !nominal.value;
             break;
           }
         }

@@ -1880,3 +1880,48 @@ footer .text-label-sm {
     border: 1px solid rgba(16, 185, 129, 0.35);
     white-space: nowrap;
   }
+
+  /* ────────────────────────────────────────────────────────
+     Agent Bento Grid Styles & Smooth Ambient Transitions
+     ──────────────────────────────────────────────────────── */
+  .section-ambient-glow {
+    background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(30, 58, 138, 0.22), transparent 70%),
+                linear-gradient(180deg, #070c14 0%, #0a1324 50%, #070c14 100%);
+  }
+  .section-radar-glow {
+    background: radial-gradient(ellipse 70% 40% at 50% 100%, rgba(14, 165, 233, 0.1), transparent 70%),
+                linear-gradient(180deg, #070c14 0%, #091222 50%, #070c14 100%);
+  }
+  .section-proof-glow {
+    background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(30, 58, 138, 0.15), transparent 70%),
+                linear-gradient(180deg, #070c14 0%, #0a1426 50%, #070c14 100%);
+  }
+
+  .bg-grid-dots {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  .bento-inner-box {
+    background-color: rgba(5, 9, 17, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1rem;
+    box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  @keyframes flowDash {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+  .animate-flow-dash {
+    stroke-dasharray: 6 6;
+    animation: flowDash 1.2s linear infinite;
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.4; transform: scale(0.98); }
+    50% { opacity: 0.9; transform: scale(1.02); }
+  }
+  .animate-pulse-glow {
+    animation: pulseGlow 2.5s ease-in-out infinite;
+  }
