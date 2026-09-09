@@ -668,33 +668,37 @@
       const changeEl = box.querySelector('[data-change]');
 
       if (!quote || !quote.available) {
-        priceEl.textContent = '—';
-        changeEl.textContent = 'Data belum tersedia';
-        changeEl.className =
-          'tabular text-label-sm normal-case tracking-normal text-on-surface-variant/60';
+        if (priceEl) priceEl.textContent = '—';
+        if (changeEl) {
+          changeEl.textContent = 'Data belum tersedia';
+          changeEl.className =
+            'tabular text-label-sm normal-case tracking-normal text-on-surface-variant/60';
+        }
         return;
       }
 
-      priceEl.textContent = fmtNum(quote.price, dec);
+      if (priceEl) priceEl.textContent = fmtNum(quote.price, dec);
 
       // Arah tick dibanding nilai render sebelumnya, bukan asumsi.
       const prev = lastPrice[key];
-      if (prev !== undefined && prev !== quote.price && !reduceMotion) {
+      if (priceEl && prev !== undefined && prev !== quote.price && !reduceMotion) {
         priceEl.classList.remove('tick-up', 'tick-down');
         void priceEl.offsetWidth;
         priceEl.classList.add(quote.price > prev ? 'tick-up' : 'tick-down');
       }
       lastPrice[key] = quote.price;
 
-      if (quote.change === null || quote.change_pct === null) {
-        changeEl.textContent = 'perubahan tidak tersedia';
-        return;
+      if (changeEl) {
+        if (quote.change === null || quote.change_pct === null) {
+          changeEl.textContent = 'perubahan tidak tersedia';
+          return;
+        }
+        const up = quote.change >= 0;
+        changeEl.textContent = `${up ? '+' : '−'}${fmtNum(Math.abs(quote.change_pct), 2)}%`;
+        changeEl.className = `tabular text-xs font-bold tracking-tight ${
+          up ? 'text-emerald-400' : 'text-rose-400'
+        }`;
       }
-      const up = quote.change >= 0;
-      changeEl.textContent = `${up ? '+' : '−'}${fmtNum(Math.abs(quote.change), dec)} (${up ? '+' : '−'}${fmtNum(Math.abs(quote.change_pct), 2)}%)`;
-      changeEl.className = `tabular text-label-sm normal-case tracking-normal ${
-        up ? 'text-[#4ade80]' : 'text-[#ffb4ab]'
-      }`;
     });
 
     const timeEl = document.getElementById('market-time');
