@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html class="dark" lang="id">
+<html class="scroll-smooth" lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UNIFRAS News — Arah Pengembangan | UNIFRAS</title>
 <meta name="description" content="Arah pengembangan UNIFRAS News: kanal informasi yang terhubung dengan layanan transaksi UNIFRAS. Belum dibuka untuk publik.">
-<meta name="theme-color" content="#0A1128">
+<meta name="theme-color" content="#070C14">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UNIFRAS">
@@ -23,99 +23,90 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=swap" rel="stylesheet">
 <link href="/css/app.css" rel="stylesheet">
 <noscript><style>.material-symbols-outlined{visibility:visible}</style></noscript>
 </head>
-<body class="bg-brand-navy min-h-screen text-on-surface font-sans antialiased">
-<div class="bg-noise" aria-hidden="true"></div>
-<!-- Top Navbar -->
-<nav class="sticky top-0 z-50 border-b border-outline-variant/60 bg-brand-navy/85 backdrop-blur-lg">
-  <div class="container-max flex h-20 items-center justify-between px-margin-mobile md:px-margin-desktop">
-    <a href="/" class="flex items-center gap-2.5" aria-label="UNIFRAS — beranda">
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
-        <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
-        <circle cx="22" cy="9" r="2.4" fill="#F59E0B"/>
-      </svg>
-      <svg class="wordmark wordmark-nav" viewBox="0 0 272 44" fill="none" role="img" aria-label="UNIFRAS">
-        <title>UNIFRAS</title>
-        <path class="wm-base" d="M2 11l9.6-9v25.6c0 4.7 3.2 7.5 8.1 7.5s8.1-2.8 8.1-7.5V2h9.6v25.9c0 9.2-6.9 15-17.7 15S2 37.1 2 27.9V11z"/>
-        <path class="wm-hl" d="M46 2h10.7l14.5 24.5V11l9.3-9v40H69.8L55.3 17.1V42H46V2z"/>
-        <path class="wm-base" d="M90 11l9.7-9v40H90V2z"/>
-        <path class="wm-hl" d="M109 11l9.6-9h18v8.5h-18v8.2h15.5V27h-15.5v15H109V2z"/>
-        <path class="wm-base" d="M146 2h17.9c8.9 0 14.6 5 14.6 12.8 0 5.4-2.8 9.3-7.5 11.2L182 42h-11.4l-8.3-14.6h-5.6V42H146V2zm9.7 8.3v9.7h7.4c3.5 0 5.7-1.8 5.7-4.9s-2.2-4.8-5.7-4.8h-7.4z"/>
-        <path class="wm-hl" d="M205.6 2h8.8L230 42h-9.7l-10.3-28.5L199.7 42H190L205.6 2z"/>
-        <path class="wm-base" d="M254.6 42.8c-9.3 0-15.5-4.9-15.9-12.7h9.8c.3 3.2 2.7 5 6.3 5 3.5 0 5.7-1.6 5.7-4 0-2.2-1.6-3.5-5.4-4.4l-5.3-1.2c-7-1.6-10.5-5.4-10.5-11.4 0-7.4 6-12.3 14.8-12.3 9 0 14.7 4.7 15.1 12.2h-9.6c-.3-2.8-2.4-4.5-5.6-4.5-3.2 0-5.2 1.5-5.2 3.8 0 2 1.5 3.3 5.1 4.1l5.4 1.3c7.3 1.7 10.8 5.5 10.8 11.5 0 7.7-6.1 12.6-15.5 12.6z"/>
-        <circle class="wm-dot" cx="266" cy="7" r="4.4"/>
-      </svg>
-    </a>
-    <div class="flex items-center gap-4">
-      <a class="text-label-md font-medium text-on-surface-variant transition-colors hover:text-white" href="/">
-        <span class="material-symbols-outlined text-[18px] align-text-bottom" aria-hidden="true">arrow_back</span>
-        Beranda
-      </a>
-      <a class="btn-primary px-5 py-2 text-label-md" data-link="login" href="/login">Masuk Akun</a>
-    </div>
-  </div>
-</nav>
-<main>
-  <!-- Hero brief: navy (otoritas), satu status, tanpa CTA transaksi. -->
-  <section class="section relative overflow-hidden">
-    <div class="container-max relative z-10 max-w-3xl">
-      <span class="badge-status badge-planned mb-5 inline-flex">Dalam perencanaan</span>
-      <h1 class="mb-5 text-headline-lg-mobile font-bold tracking-[-0.01em] text-white md:text-headline-xl">UNIFRAS News</h1>
-      <p class="text-body-md text-on-surface-variant md:text-body-lg">Kanal informasi yang menempatkan bacaan dan kebutuhan transaksi harian dalam satu alur.</p>
-    </div>
-  </section>
+<body class="bg-[#070C14] min-h-screen text-slate-100 font-sans antialiased flex flex-col justify-between selection:bg-blue-600 selection:text-white">
 
-  <!-- Badan halaman terang: isinya penjelasan, jadi harus mudah dibaca. -->
-  <section class="section section-light">
-    <div class="container-max max-w-3xl">
-      <h2 class="mb-6 text-headline-lg-mobile font-bold tracking-[-0.01em] md:text-headline-lg">Yang sedang kami rancang</h2>
-      <ul class="mb-10 flex flex-col gap-4">
-        <li class="card-light body-on-light flex items-start gap-3 text-body-md">
-          <span class="material-symbols-outlined icon-action shrink-0 text-[20px]" aria-hidden="true">check</span>
-          <span>Kanal artikel dengan struktur editorial yang jelas dan sumber yang dapat ditelusuri</span>
-        </li>
-        <li class="card-light body-on-light flex items-start gap-3 text-body-md">
-          <span class="material-symbols-outlined icon-action shrink-0 text-[20px]" aria-hidden="true">check</span>
-          <span>Keterhubungan dengan UnifrasCell, sehingga kebutuhan transaksi bisa diselesaikan tanpa berpindah tempat</span>
-        </li>
-        <li class="card-light body-on-light flex items-start gap-3 text-body-md">
-          <span class="material-symbols-outlined icon-action shrink-0 text-[20px]" aria-hidden="true">check</span>
-          <span>Penataan topik yang mengikuti kebutuhan pembaca Indonesia, bukan sekadar agregasi</span>
-        </li>
-      </ul>
+  <!-- Floating Pill Navbar -->
+  <header class="sticky top-0 z-50 w-full px-4 py-3 transition-all duration-300" id="header-nav">
+    <div class="container-max max-w-6xl mx-auto">
+      <nav id="navbar" aria-label="Navigasi utama" class="flex h-14 items-center justify-between rounded-full border border-white/20 bg-slate-950/80 px-5 backdrop-blur-xl shadow-2xl">
+        <!-- Logo Kiri -->
+        <a href="/" class="group flex items-center gap-2.5 text-white" aria-label="UNIFRAS — Beranda">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
+            <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="22" cy="9" r="2.4" fill="#F59E0B"/>
+          </svg>
+          <span class="font-black tracking-[-0.03em] text-[18px] text-white">UNIFRAS<span class="text-amber-400">.</span></span>
+        </a>
 
-      <!-- Pengakuan status. Tidak menjanjikan tanggal, karena komitmen
-           operasionalnya belum ada. -->
-      <div class="note-warning rounded-xl p-gutter">
-        <p class="text-body-md">
-          Saat ini layanan belum dibuka untuk publik. Kami akan mengumumkan akses ketika fondasi produk dan kualitas datanya sudah siap.
-        </p>
+        <div class="flex items-center gap-3">
+          <a class="inline-flex items-center gap-1.5 text-[13px] font-bold text-slate-200 hover:text-white px-3 py-1 rounded-full hover:bg-white/10 transition-colors" href="/">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            <span>Beranda</span>
+          </a>
+          <a class="btn-pill btn-pill-white text-[13px] py-1.5 px-4 font-bold shadow" href="/login">Masuk</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section px-4 py-12 flex-1">
+    <div class="container-max max-w-3xl mx-auto space-y-8">
+      
+      <!-- Card Hero Brief -->
+      <div class="rounded-3xl border border-white/15 bg-slate-950/80 backdrop-blur-xl p-8 sm:p-10 shadow-2xl">
+        <span class="pill-tag pill-tag-plan mb-4 inline-flex text-[11px] font-bold">Dalam perencanaan</span>
+        <h1 class="text-[32px] sm:text-[40px] font-black tracking-[-0.02em] text-white mb-4 leading-tight">UNIFRAS News</h1>
+        <p class="text-[15px] text-slate-200 leading-relaxed">Kanal informasi jurnalisme ekonomi independen yang menempatkan riset mendalam dan kebutuhan transaksi harian dalam satu alur.</p>
       </div>
 
-      <div class="mt-10 flex flex-wrap gap-4">
-        <a class="btn-primary px-6 py-3 text-label-md" href="/">Kembali ke UNIFRAS</a>
-        <a class="link-action inline-flex items-center gap-1.5 self-center text-label-md" href="/#ekosistem">Lihat produk yang sudah tersedia</a>
+      <!-- Card Yang Sedang Kami Rancang -->
+      <div class="rounded-3xl border border-white/15 bg-slate-950/80 backdrop-blur-xl p-8 sm:p-10 shadow-2xl">
+        <h2 class="text-[22px] font-bold text-white mb-6 tracking-tight">Yang Sedang Kami Rancang</h2>
+        <ul class="space-y-4 mb-8">
+          <li class="flex items-start gap-3 text-slate-200 text-[14px] leading-relaxed">
+            <span class="material-symbols-outlined text-sky-400 shrink-0 text-[20px] mt-0.5">check_circle</span>
+            <span>Kanal artikel dengan struktur editorial yang jelas dan sumber yang dapat ditelusuri</span>
+          </li>
+          <li class="flex items-start gap-3 text-slate-200 text-[14px] leading-relaxed">
+            <span class="material-symbols-outlined text-sky-400 shrink-0 text-[20px] mt-0.5">check_circle</span>
+            <span>Keterhubungan dengan UnifrasCell, sehingga kebutuhan transaksi bisa diselesaikan tanpa berpindah tempat</span>
+          </li>
+          <li class="flex items-start gap-3 text-slate-200 text-[14px] leading-relaxed">
+            <span class="material-symbols-outlined text-sky-400 shrink-0 text-[20px] mt-0.5">check_circle</span>
+            <span>Penataan topik yang mengikuti kebutuhan pembaca Indonesia tanpa clickbait</span>
+          </li>
+        </ul>
+
+        <!-- Pengakuan status jujur (Zero Dummy) -->
+        <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 mb-8 text-amber-200 text-[13px] leading-relaxed">
+          Saat ini layanan belum dibuka untuk publik umum. Kami mengumumkan akses bertahap ketika fondasi produk dan integrasi sistem sudah siap secara menyeluruh.
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-white/10">
+          <a class="btn-pill btn-pill-white text-[13px] py-2.5 px-6 font-bold shadow" href="/">Kembali ke Beranda</a>
+          <a class="text-[13px] font-bold text-sky-400 hover:text-sky-300 transition-colors inline-flex items-center gap-1" href="/#features">
+            <span>Lihat layanan yang sudah aktif</span>
+            <span>↗</span>
+          </a>
+        </div>
       </div>
+
     </div>
-  </section>
-</main>
-<footer class="border-t border-outline-variant/40 bg-surface-container-lowest">
-  <div class="container-max flex flex-col gap-4 px-margin-mobile py-10 md:flex-row md:items-center md:justify-between md:px-margin-desktop">
-    <p class="text-label-sm normal-case tracking-normal text-on-surface-variant/70">
-      © 2026 PT Unifras Digital Ekosistem. Seluruh hak cipta dilindungi undang-undang.
-    </p>
-    <div class="flex gap-4 text-label-md">
-      <a class="text-brand-blue hover:text-white" href="/kebijakan-privasi">Kebijakan Privasi</a>
-      <a class="text-brand-blue hover:text-white" href="/syarat-ketentuan">Syarat &amp; Ketentuan</a>
-      <a class="text-brand-blue hover:text-white" href="/contact">Kontak</a>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/15 bg-[#04070D] px-4 py-8 text-slate-400 text-[12px]">
+    <div class="container-max max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p>© 2026 PT Unifras Digital Ekosistem. Seluruh hak cipta dilindungi undang-undang.</p>
+      <a class="text-slate-300 hover:text-white font-medium" href="/">Kembali ke beranda ↑</a>
     </div>
-  </div>
-</footer>
-<script src="/js/app.js" defer></script>
+  </footer>
+
+  <script src="/js/app.js" defer></script>
 </body>
 </html>

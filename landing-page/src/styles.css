@@ -1695,15 +1695,16 @@ footer .text-label-sm {
 
   /* Bento FAQ Item */
   .bento-faq-item {
-    background-color: rgba(16, 26, 52, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.07);
+    background-color: rgba(13, 22, 35, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 1.25rem;
     padding: 1.25rem 1.5rem;
     transition: all 0.25s ease;
+    backdrop-filter: blur(16px);
   }
   .bento-faq-item:hover, .bento-faq-item[open] {
-    background-color: rgba(22, 34, 68, 0.9);
-    border-color: rgba(150, 160, 198, 0.35);
+    background-color: rgba(18, 30, 48, 0.95);
+    border-color: rgba(56, 189, 248, 0.4);
   }
   .bento-faq-item summary {
     list-style: none;
@@ -1720,18 +1721,18 @@ footer .text-label-sm {
     width: 2rem;
     height: 2rem;
     border-radius: 9999px;
-    background-color: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     transition: all 0.25s ease;
-    color: #e1e5f0;
+    color: #ffffff;
   }
   .bento-faq-item[open] .bento-faq-toggle {
     background-color: #ffffff;
-    color: #0a1128;
+    color: #070c14;
     transform: rotate(45deg);
   }
 
@@ -1760,6 +1761,12 @@ footer .text-label-sm {
     background-size: cover;
     background-position: center 25%;
     background-repeat: no-repeat;
+  }
+
+  .cta-banner-bg {
+    background-image: linear-gradient(rgba(7, 12, 20, 0.72), rgba(7, 12, 20, 0.88)), url('/assets/cta-bg.jpg');
+    background-size: cover;
+    background-position: center;
   }
 
   .btn-pill-white {
