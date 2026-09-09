@@ -760,15 +760,15 @@
     fill: #fff;
   }
   .wm-hl {
-    fill: #96a0c6;
-    transition: fill 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    fill: #38bdf8;
+    transition: fill 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .wm-dot {
-    fill: #ffbf00;
+    fill: #f59e0b;
   }
   /* Aksen menyala bergantian saat hover, tidak serentak. */
   a:hover .wm-hl {
-    fill: #c2c9df;
+    fill: #7dd3fc;
   }
   a:hover .wm-hl:nth-of-type(2) {
     transition-delay: 0.07s;

@@ -123,8 +123,8 @@ module.exports = {
            2.04:1. Terdeteksi oleh scripts/_audit-layout.mjs, bukan oleh mata.
            --------------------------------------------------------------- */
         'brand-navy': '#0A1128',
-        'brand-blue': '#96A0C6',
-        'brand-blue-ink': '#3B4574', // versi GELAP untuk latar terang (9.17:1)
+        'brand-blue': '#38BDF8',
+        'brand-blue-ink': '#2563EB', // versi GELAP untuk latar terang (9.17:1)
         'brand-amber': '#FFBF00',
         'brand-slate': '#C2C9DF',
         'level-1': '#141C38',
@@ -161,15 +161,15 @@ module.exports = {
       },
       fontFamily: {
         serif: ['Newsreader', 'Playfair Display', 'Georgia', 'serif'],
-        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-        'headline-xl': ['Inter'],
-        'headline-lg': ['Inter'],
-        'headline-lg-mobile': ['Inter'],
-        'title-md': ['Inter'],
-        'body-lg': ['Inter'],
-        'body-md': ['Inter'],
-        'label-md': ['Inter'],
-        'label-sm': ['Inter'],
+        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        'headline-xl': ['Plus Jakarta Sans', 'Inter'],
+        'headline-lg': ['Plus Jakarta Sans', 'Inter'],
+        'headline-lg-mobile': ['Plus Jakarta Sans', 'Inter'],
+        'title-md': ['Plus Jakarta Sans', 'Inter'],
+        'body-lg': ['Plus Jakarta Sans', 'Inter'],
+        'body-md': ['Plus Jakarta Sans', 'Inter'],
+        'label-md': ['Plus Jakarta Sans', 'Inter'],
+        'label-sm': ['Plus Jakarta Sans', 'Inter'],
       },
       fontSize: {
         'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '-0.035em', fontWeight: '700' }],

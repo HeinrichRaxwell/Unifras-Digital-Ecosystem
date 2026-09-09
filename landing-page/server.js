@@ -396,7 +396,8 @@ app.get('/api/pulsa', async (_req, res) => {
     res.json(body);
   } catch (err) {
     const body = { available: false, reason: err.message };
-    pulsaCache = { at: now, body };
+    // Jangan cache kegagalan lama-lama agar segera pulih saat service hidup
+    pulsaCache = { at: now - PULSA_TTL_MS + 2000, body };
     res.json(body);
   }
 });
