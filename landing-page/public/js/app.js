@@ -954,7 +954,7 @@
       submit.disabled = true;
       submit.setAttribute('aria-disabled', 'true');
       msg.textContent =
-        'Harga di bawah ini nyata dan diperbarui dari katalog. Pembayaran belum dibuka — halaman checkout UnifrasCell masih dalam pengerjaan.';
+        'Harga katalog diperbarui riil. Halaman checkout sedang disiapkan.';
     }
 
     const fillNominal = (brand) => {
@@ -1002,7 +1002,7 @@
       submit.disabled = !bisaCheckout || !(brand && nominal.value);
       msg.textContent = bisaCheckout
         ? ''
-        : 'Harga di bawah ini nyata dan diperbarui dari katalog. Pembayaran belum dibuka — halaman checkout UnifrasCell masih dalam pengerjaan.';
+        : 'Harga katalog diperbarui riil. Halaman checkout sedang disiapkan.';
     });
 
     nominal.addEventListener('change', () => {
@@ -1204,21 +1204,26 @@
     return;
   }
 
-  /* Hero tidak lagi memuat /api/market, /api/daily-pick, /api/signal-history:
-     panelnya sudah dicabut dari index.html karena Market masih "Dalam
-     perencanaan". renderMarket/renderPick/renderHistory dibiarkan ada supaya
-     bisa dipakai ulang di market.unifras.com nanti — tapi tidak dipanggil dan
-     tidak ada lagi polling 60 detik ke pasar dari landing page. */
+  /* Hero memuat indikator pasar realtime USD/IDR & IHSG di widget pojok kiri bawah. */
   Promise.all([
     safeJson('/api/config'),
     safeJson('/api/stats'),
     safeJson('/api/services'),
     safeJson('/api/pulsa'),
-  ]).then(([cfg, stats, services, pulsa]) => {
+    safeJson('/api/market'),
+  ]).then(([cfg, stats, services, pulsa, market]) => {
     applyConfig(cfg, services && services.services);
     renderStageNote(services && services.services);
     renderStats(stats);
     renderServices(services);
     initCellWidget(pulsa, cfg && cfg.links, services && services.services && services.services.cell);
+    if (market) renderMarket(market);
   });
+
+  // Polling pasar realtime berkala setiap 60 detik
+  setInterval(() => {
+    safeJson('/api/market').then((market) => {
+      if (market) renderMarket(market);
+    });
+  }, 60000);
 })();
