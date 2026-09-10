@@ -658,59 +658,76 @@
   const renderMarket = (data) => {
     if (!data) return;
 
+    // 1. Update elemen data-quote (hero ticker & bento grid)
     [
       ['ihsg', data.ihsg, 2],
       ['usdidr', data.usdidr, 0],
     ].forEach(([key, quote, dec]) => {
-      const box = document.querySelector(`[data-quote="${key}"]`);
-      if (!box) return;
-      const priceEl = box.querySelector('[data-price]');
-      const changeEl = box.querySelector('[data-change]');
+      const boxes = document.querySelectorAll(`[data-quote="${key}"]`);
+      boxes.forEach((box) => {
+        const priceEl = box.querySelector('[data-price]');
+        const changeEl = box.querySelector('[data-change]');
 
-      if (!quote || !quote.available) {
-        if (priceEl) priceEl.textContent = '—';
-        if (changeEl) {
-          changeEl.textContent = 'Data belum tersedia';
-          changeEl.className =
-            'tabular text-label-sm normal-case tracking-normal text-on-surface-variant/60';
-        }
-        return;
-      }
-
-      if (priceEl) priceEl.textContent = fmtNum(quote.price, dec);
-
-      // Arah tick dibanding nilai render sebelumnya, bukan asumsi.
-      const prev = lastPrice[key];
-      if (priceEl && prev !== undefined && prev !== quote.price && !reduceMotion) {
-        priceEl.classList.remove('tick-up', 'tick-down');
-        void priceEl.offsetWidth;
-        priceEl.classList.add(quote.price > prev ? 'tick-up' : 'tick-down');
-      }
-      lastPrice[key] = quote.price;
-
-      if (changeEl) {
-        if (quote.change === null || quote.change_pct === null) {
-          changeEl.textContent = 'perubahan tidak tersedia';
+        if (!quote || !quote.available) {
+          if (priceEl) priceEl.textContent = 'Belum ada data';
+          if (changeEl) {
+            changeEl.textContent = 'Dalam sinkronisasi';
+            changeEl.className = 'text-[9px] text-slate-400 font-mono block notranslate';
+          }
           return;
         }
-        const up = quote.change >= 0;
-        changeEl.textContent = `${up ? '+' : '−'}${fmtNum(Math.abs(quote.change_pct), 2)}%`;
-        changeEl.className = `tabular text-xs font-bold tracking-tight ${
-          up ? 'text-emerald-400' : 'text-rose-400'
-        }`;
-      }
+
+        if (priceEl) {
+          const prefix = key === 'usdidr' ? 'Rp ' : '';
+          priceEl.textContent = `${prefix}${fmtNum(quote.price, dec)}`;
+        }
+
+        if (changeEl) {
+          if (quote.change === null || quote.change_pct === null) {
+            changeEl.textContent = '—';
+            return;
+          }
+          const up = quote.change >= 0;
+          changeEl.textContent = `${up ? '+' : '−'}${fmtNum(Math.abs(quote.change_pct), 2)}% ${up ? '▲' : '▼'}`;
+          changeEl.className = `tabular text-[9px] font-bold font-mono ${
+            up ? 'text-emerald-400' : 'text-rose-400'
+          } notranslate`;
+        }
+      });
     });
 
-    const timeEl = document.getElementById('market-time');
+    // 2. Update elemen ID spesifik hero ticker
+    if (data.usdidr && data.usdidr.available) {
+      const usdEl = document.getElementById('valas-usd-price');
+      if (usdEl) usdEl.textContent = `Rp ${fmtNum(data.usdidr.price, 0)}`;
+      const usdChg = document.getElementById('valas-usd-change');
+      if (usdChg && data.usdidr.change_pct !== null) {
+        const up = data.usdidr.change >= 0;
+        usdChg.textContent = `${up ? '+' : '−'}${fmtNum(Math.abs(data.usdidr.change_pct), 2)}% ${up ? '▲' : '▼'}`;
+        usdChg.className = `text-[9px] font-mono font-bold ${up ? 'text-emerald-400' : 'text-rose-400'} block notranslate`;
+      }
+    }
+
+    if (data.ihsg && data.ihsg.available) {
+      const ihsgEl = document.getElementById('ihsg-idx-price');
+      if (ihsgEl) ihsgEl.textContent = `${fmtNum(data.ihsg.price, 2)}`;
+      const ihsgChg = document.getElementById('ihsg-idx-change');
+      if (ihsgChg && data.ihsg.change_pct !== null) {
+        const up = data.ihsg.change >= 0;
+        ihsgChg.textContent = `${up ? '+' : '−'}${fmtNum(Math.abs(data.ihsg.change_pct), 2)}% ${up ? '▲' : '▼'}`;
+        ihsgChg.className = `text-[9px] font-mono font-bold ${up ? 'text-emerald-400' : 'text-rose-400'} block notranslate`;
+      }
+    }
+
+    // 3. Update stamp waktu pembaruan
+    const timeEl = document.getElementById('market-time') || document.getElementById('market-live-time');
     const stamp = data.ihsg?.market_time || data.usdidr?.market_time || data.fetched_at;
     if (timeEl && stamp) {
-      timeEl.textContent = new Date(stamp).toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
+      timeEl.textContent = `Pembaruan: ${new Date(stamp).toLocaleString('id-ID', {
         hour: '2-digit',
         minute: '2-digit',
         timeZone: 'Asia/Jakarta',
-      });
+      })} WIB`;
     }
   };
 
