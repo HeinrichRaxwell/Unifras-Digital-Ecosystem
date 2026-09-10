@@ -5,6 +5,7 @@
 require('dotenv').config();
 
 const path = require('path');
+const os = require('os');
 const express = require('express');
 const compression = require('compression');
 const helmet = require('helmet');
@@ -17,8 +18,23 @@ const { resolveViewer } = require('./src/viewer');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const HOST = process.env.HOST || '0.0.0.0';
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const PUBLIC_DIR = path.join(__dirname, 'public');
+
+function getLocalIp() {
+  try {
+    const nets = os.networkInterfaces();
+    for (const name of Object.keys(nets)) {
+      for (const net of nets[name]) {
+        if (net.family === 'IPv4' && !net.internal) {
+          return net.address;
+        }
+      }
+    }
+  } catch (_e) {}
+  return '127.0.0.1';
+}
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // di belakang Nginx reverse proxy
@@ -606,8 +622,11 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'internal_error' });
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`[landing-page] UNIFRAS listening on http://127.0.0.1:${PORT} (${NODE_ENV})`);
+const server = app.listen(PORT, HOST, () => {
+  const localIp = getLocalIp();
+  console.log(`[landing-page] UNIFRAS listening on:`);
+  console.log(`  > Local:   http://localhost:${PORT}`);
+  console.log(`  > Network: http://${localIp}:${PORT} (akses dari HP / device lain dalam 1 Wi-Fi)`);
 });
 
 for (const sig of ['SIGTERM', 'SIGINT']) {
