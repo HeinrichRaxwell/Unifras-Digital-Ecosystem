@@ -1,20 +1,15 @@
 /**
  * scripts/build-cinematic-bento.mjs
  *
- * UNIFRAS Landing Page Generator — Versi Agent Bento Grid & Smooth Atmosphere
- * 1. Navbar: Floating Pill Glassmorphism
- * 2. Hero: Caspar David Friedrich Wanderer + UnifrasCell Live Form + Live Ticker
- * 3. Agent Bento Grid (3 cards top, 2 cards bottom):
- *    - Card 1: UnifrasCell Pipeline (SVG Node Graph)
- *    - Card 2: UNIFRAS Market Monitor (Sparklines & Volume Bars)
- *    - Card 3: Kalender Ekonomi Realtime (Economic Events Feed)
- *    - Card 4 (PANJANG/BESAR): UNIFRAS News (Breaking News & Headline Utama)
- *    - Card 5: UNIFRAS Bisnis SaaS (System Modules & Tool Inspector)
- * 4. Route Radar & 3D Dot Globe WebGL (Tanpa duplikasi Katalog Ekosistem foto)
- * 5. Social Proof & Kepatuhan Tata Kelola
- * 6. FAQ Accordion (Card Container + / ×)
- * 7. Final CTA Banner
- * 8. Minimalist Footer
+ * UNIFRAS Landing Page Generator — Versi Sempurna Travelynx Fidelity & Anti-Translate Break:
+ * 1. Navbar: Floating Pill Glassmorphism, aksi kanan hanya "Masuk" & "Daftar".
+ * 2. Hero: Caspar David Friedrich Wanderer; tanpa badge tag; kotak UnifrasCell lebih compact & ml-auto;
+ *    widget bawah HANYA satu di kiri (Pasar & Valas Realtime), widget operator kanan dihapus total.
+ * 3. Agent Bento Grid (3 atas, 2 bawah): UnifrasCell Pipeline, Market, Kalender Ekonomi, News (Besar), SaaS.
+ * 4. Route Radar & 3D Dot Globe WebGL Three.js.
+ * 5. Tata Kelola & Kepatuhan.
+ * 6. FAQ Accordion: Rata tengah bersih, kartu slate highlight dengan ikon + dan — murni SVG (100% aman Google Translate).
+ * 7. Seluruh ikon menggunakan Inline SVG (bebas text node, tidak pernah dirusak Google Translate).
  */
 
 import fs from 'fs';
@@ -38,13 +33,10 @@ const HTML_CONTENT = `<!DOCTYPE html>
   <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   
-  <!-- Font: Plus Jakarta Sans + Newsreader -->
+  <!-- Font: Plus Jakarta Sans + Newsreader (Editorial Accent) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  
-  <!-- Google Material Symbols Outlined -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
 
   <!-- Tailwind Compiled Styles -->
   <link rel="stylesheet" href="/css/app.css">
@@ -52,19 +44,19 @@ const HTML_CONTENT = `<!DOCTYPE html>
 <body class="bg-[#070c14] text-slate-100 font-sans antialiased selection:bg-sky-500 selection:text-white min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- ============================================================
-       1. FLOATING PILL NAVBAR
+       1. FLOATING PILL NAVBAR — Sleek, Masuk & Daftar Saja
        ============================================================ -->
   <header class="sticky top-0 z-50 w-full px-4 py-3 transition-all duration-300" id="header-nav">
     <div class="container-max max-w-6xl mx-auto">
       <nav id="navbar" aria-label="Navigasi utama" class="flex h-14 items-center justify-between rounded-full border border-white/20 bg-slate-950/80 px-5 backdrop-blur-xl shadow-2xl">
         <!-- Logo Kiri -->
         <a href="/" class="group flex items-center gap-2.5 text-white" aria-label="UNIFRAS — Beranda">
-          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0 notranslate" translate="no">
             <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
             <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
             <circle cx="22" cy="9" r="2.4" fill="#F59E0B"/>
           </svg>
-          <span class="font-black tracking-[-0.03em] text-[18px] text-white">UNIFRAS<span class="text-amber-400">.</span></span>
+          <span class="font-black tracking-[-0.03em] text-[18px] text-white notranslate" translate="no">UNIFRAS<span class="text-amber-400">.</span></span>
         </a>
 
         <!-- Desktop Menu Tengah -->
@@ -77,13 +69,10 @@ const HTML_CONTENT = `<!DOCTYPE html>
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/[0.10]" href="/contact">Kontak</a></li>
         </ul>
 
-        <!-- Action Buttons Kanan -->
-        <div class="hidden sm:flex items-center gap-3">
-          <a class="text-[13px] font-bold text-slate-200 hover:text-white transition-colors px-2.5 py-1 rounded-full hover:bg-white/10" href="/login">Masuk</a>
-          <a class="btn-pill btn-pill-white text-[13px] py-2 px-4 shadow-lg font-bold" href="#cell-widget">
-            <span>Buka Layanan</span>
-            <span class="text-[12px]">↗</span>
-          </a>
+        <!-- Action Buttons Kanan: Masuk & Daftar Saja -->
+        <div class="hidden sm:flex items-center gap-2">
+          <a class="text-[13px] font-bold text-slate-200 hover:text-white transition-colors px-3.5 py-1.5 rounded-full hover:bg-white/10" href="/login">Masuk</a>
+          <a class="btn-pill btn-pill-white text-[13px] py-1.5 px-5 shadow-lg font-bold" href="/register">Daftar</a>
         </div>
       </nav>
     </div>
@@ -92,22 +81,18 @@ const HTML_CONTENT = `<!DOCTYPE html>
   <main class="flex-1">
 
     <!-- ============================================================
-         2. HERO SECTION — Caspar David Friedrich Wanderer Atmospheric
+         2. HERO SECTION — Caspar David Friedrich Wanderer Atmosphere
+            - Badge tag dihapus
+            - Kotak UnifrasCell diperkecil & digeser rapat ke kanan
+            - Widget bawah HANYA satu di kiri (Pasar & Valas)
          ============================================================ -->
-    <section class="hero-cinematic-bg relative min-h-[85vh] sm:min-h-[90vh] flex flex-col justify-between pt-8 pb-10 px-4 overflow-hidden" id="hero">
+    <section class="hero-cinematic-bg relative min-h-[85vh] sm:min-h-[90vh] flex flex-col justify-between pt-10 pb-10 px-4 overflow-hidden" id="hero">
       
       <!-- Upper Stage -->
       <div class="container-max max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10">
         
-        <!-- Kolom Kiri: H1 & CTA Utama -->
-        <div class="lg:col-span-7 pt-4 sm:pt-8 text-left">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-400/30 bg-sky-950/60 backdrop-blur-md mb-6 shadow-sm">
-            <span class="size-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span class="text-[11px] font-bold text-sky-300 uppercase tracking-widest">
-              ✦ Infrastruktur Ekosistem Digital Terpadu
-            </span>
-          </div>
-
+        <!-- Kolom Kiri: H1 & CTA Utama (Luas & Bersih) -->
+        <div class="lg:col-span-7 xl:col-span-8 pt-4 sm:pt-10 text-left">
           <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.12] mb-6 drop-shadow-md">
             Satu Ekosistem<br>
             <span class="font-normal font-serif italic text-sky-300">Transaksi Digital</span> &amp; Pasar.
@@ -120,7 +105,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
           <div class="flex flex-wrap items-center gap-4">
             <a href="#cell-widget" class="btn-pill btn-pill-white font-bold text-sm shadow-xl">
               <span>Mulai Transaksi</span>
-              <span>↗</span>
+              <span class="notranslate" translate="no">↗</span>
             </a>
             <a href="#bento-agents" class="btn-pill btn-pill-dark font-medium text-sm">
               <span>• Jelajahi Ekosistem</span>
@@ -128,30 +113,33 @@ const HTML_CONTENT = `<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- Kolom Kanan: Interactive UnifrasCell Live Form Widget -->
-        <div class="lg:col-span-5 w-full pt-2 lg:pt-0" id="cell-widget">
-          <div class="rounded-3xl border border-white/25 bg-slate-950/80 backdrop-blur-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
-            <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
-              <div class="flex items-center gap-2.5">
-                <span class="flex size-8 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30">
-                  <span class="material-symbols-outlined text-[18px]">bolt</span>
+        <!-- Kolom Kanan: Interactive UnifrasCell Live Form (Ramping, Compact, Rapat ke Kanan) -->
+        <div class="lg:col-span-5 xl:col-span-4 w-full flex justify-end pt-2 lg:pt-0" id="cell-widget">
+          <div class="max-w-[340px] sm:max-w-[360px] w-full ml-auto rounded-3xl border border-white/20 bg-slate-950/85 backdrop-blur-2xl p-4 sm:p-5 shadow-2xl relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-3.5">
+              <div class="flex items-center gap-2">
+                <span class="flex size-7 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400 border border-sky-400/30">
+                  <!-- SVG Lightning Bolt (Anti-Translate Break) -->
+                  <svg class="size-4 notranslate" translate="no" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+                  </svg>
                 </span>
                 <div>
-                  <h2 class="text-sm font-bold text-white tracking-wide">UnifrasCell Gateway</h2>
-                  <p class="text-[11px] text-slate-300 font-medium">Isi Pulsa &amp; Data 24 Jam Nonstop</p>
+                  <h2 class="text-xs font-bold text-white tracking-wide">UnifrasCell Gateway</h2>
+                  <p class="text-[10px] text-slate-300 font-medium">Pulsa &amp; Data 24 Jam Nonstop</p>
                 </div>
               </div>
-              <span class="pill-badge-green text-[10px]">
+              <span class="pill-badge-green text-[9px] py-0.5 px-2">
                 <span class="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                 ONLINE
               </span>
             </div>
 
-            <form id="hero-quick-form" class="flex flex-col gap-3.5" onsubmit="event.preventDefault();">
+            <form id="hero-quick-form" class="flex flex-col gap-3" onsubmit="event.preventDefault();">
               <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label for="cell-phone" class="text-[11px] font-bold text-slate-100 uppercase tracking-wider">Nomor Handphone</label>
-                  <span id="cell-operator-badge" class="text-[10px] font-bold text-sky-300 px-2 py-0.5 rounded-md bg-sky-950/70 border border-sky-500/30">Otomatis Deteksi</span>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="cell-phone" class="text-[10px] font-bold text-slate-200 uppercase tracking-wider">Nomor Handphone</label>
+                  <span id="cell-operator-badge" class="text-[9px] font-bold text-sky-300 px-2 py-0.5 rounded bg-sky-950/70 border border-sky-500/30">Otomatis Deteksi</span>
                 </div>
                 <div class="relative">
                   <input
@@ -159,49 +147,61 @@ const HTML_CONTENT = `<!DOCTYPE html>
                     id="cell-phone"
                     name="phone"
                     placeholder="Contoh: 081234567890"
-                    class="w-full rounded-xl border border-white/20 bg-black/40 px-3.5 py-2.5 text-sm font-mono text-white placeholder:text-slate-400 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 transition-all shadow-inner"
+                    class="w-full rounded-xl border border-white/20 bg-black/40 px-3 py-2 text-xs font-mono text-white placeholder:text-slate-400 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 transition-all shadow-inner"
                     autocomplete="tel"
                     maxlength="14"
                   />
-                  <span class="absolute right-3 top-2.5 text-slate-400 material-symbols-outlined text-[18px]">dialpad</span>
+                  <!-- SVG Keypad Icon -->
+                  <svg class="absolute right-3 top-2.5 size-4 text-slate-400 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <circle cx="8" cy="8" r="1" fill="currentColor" />
+                    <circle cx="12" cy="8" r="1" fill="currentColor" />
+                    <circle cx="16" cy="8" r="1" fill="currentColor" />
+                    <circle cx="8" cy="12" r="1" fill="currentColor" />
+                    <circle cx="12" cy="12" r="1" fill="currentColor" />
+                    <circle cx="16" cy="12" r="1" fill="currentColor" />
+                    <circle cx="8" cy="16" r="1" fill="currentColor" />
+                    <circle cx="12" cy="16" r="1" fill="currentColor" />
+                    <circle cx="16" cy="16" r="1" fill="currentColor" />
+                  </svg>
                 </div>
               </div>
 
               <div>
-                <label for="cell-product" class="text-[11px] font-bold text-slate-100 uppercase tracking-wider block mb-1.5">Pilih Nominal / Paket</label>
+                <label for="cell-product" class="text-[10px] font-bold text-slate-200 uppercase tracking-wider block mb-1">Pilih Nominal / Paket</label>
                 <select
                   id="cell-product"
                   name="product"
-                  class="w-full rounded-xl border border-white/20 bg-slate-900 px-3.5 py-2.5 text-xs text-white focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 transition-all cursor-pointer"
+                  class="w-full rounded-xl border border-white/20 bg-slate-900 px-3 py-2 text-xs text-white focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400 transition-all cursor-pointer"
                 >
                   <option value="">Masukkan nomor untuk memuat produk...</option>
                 </select>
               </div>
 
-              <div class="grid grid-cols-4 gap-1.5 pt-1">
-                <button type="button" class="chip-nominal rounded-lg border border-white/15 bg-white/5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-sky-500/20 hover:border-sky-400 hover:text-white transition-all text-center" data-nominal="5000">5k</button>
-                <button type="button" class="chip-nominal rounded-lg border border-white/15 bg-white/5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-sky-500/20 hover:border-sky-400 hover:text-white transition-all text-center" data-nominal="10000">10k</button>
-                <button type="button" class="chip-nominal rounded-lg border border-white/15 bg-white/5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-sky-500/20 hover:border-sky-400 hover:text-white transition-all text-center" data-nominal="25000">25k</button>
-                <button type="button" class="chip-nominal rounded-lg border border-white/15 bg-white/5 py-1.5 text-[11px] font-bold text-slate-200 hover:bg-sky-500/20 hover:border-sky-400 hover:text-white transition-all text-center" data-nominal="50000">50k</button>
+              <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                <button type="button" class="chip-nominal rounded-lg border border-white/15 bg-white/5 py-1 text-[11px] font-bold text-slate-200 hover:bg-sky-500/20 hover:border-sky-400 hover:text-white transition-all text-center" data-nominal="5000">5k</button>
+                <button type="button" class="chip-nominal rounded-lg border border-white/15 bg-white/5 py-1 text-[11px] font-bold text-slate-200 hover:bg-sky-500/20 hover:border-sky-400 hover:text-white transition-all text-center" data-nominal="10000">10k</button>
+                <button type="button" class="chip-nominal rounded-lg border border-white/15 bg-white/5 py-1 text-[11px] font-bold text-slate-200 hover:bg-sky-500/20 hover:border-sky-400 hover:text-white transition-all text-center" data-nominal="25000">25k</button>
+                <button type="button" class="chip-nominal rounded-lg border border-white/15 bg-white/5 py-1 text-[11px] font-bold text-slate-200 hover:bg-sky-500/20 hover:border-sky-400 hover:text-white transition-all text-center" data-nominal="50000">50k</button>
               </div>
 
-              <div class="rounded-xl border border-white/10 bg-black/40 p-3 flex items-center justify-between">
+              <div class="rounded-xl border border-white/10 bg-black/40 p-2.5 flex items-center justify-between">
                 <div>
-                  <span class="text-[10px] uppercase font-bold text-slate-300 block">Total Pembayaran</span>
-                  <span class="text-[11px] text-emerald-400 font-medium">Harga Grosir Resmi</span>
+                  <span class="text-[9px] uppercase font-bold text-slate-300 block">Total Pembayaran</span>
+                  <span class="text-[10px] text-emerald-400 font-medium">Harga Grosir Resmi</span>
                 </div>
                 <div class="text-right">
-                  <span id="cell-live-price" class="text-lg font-black font-mono text-white tracking-tight">Rp —</span>
+                  <span id="cell-live-price" class="text-base font-black font-mono text-white tracking-tight notranslate" translate="no">Rp —</span>
                 </div>
               </div>
 
               <button
                 type="submit"
                 id="cell-submit-btn"
-                class="btn-pill btn-pill-blue w-full justify-center py-2.5 text-sm font-bold shadow-lg"
+                class="btn-pill btn-pill-blue w-full justify-center py-2 text-xs font-bold shadow-lg"
               >
                 <span>Lanjutkan Transaksi</span>
-                <span>↗</span>
+                <span class="notranslate" translate="no">↗</span>
               </button>
             </form>
           </div>
@@ -209,50 +209,34 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
       </div>
 
-      <!-- Lower Stage: 2 Widget Kiri & Kanan -->
-      <div class="container-max max-w-6xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 gap-4 mt-8 relative z-10">
-        <!-- Widget Kiri: Realtime Kurs & Pasar Modal -->
-        <div class="rounded-2xl border border-white/20 bg-slate-950/80 backdrop-blur-xl p-4 flex items-center justify-between shadow-xl">
+      <!-- Lower Stage: HANYA SATU Widget di Kiri Bawah (Pasar & Valas Realtime), Area Tengah & Kanan Terbuka Megah -->
+      <div class="container-max max-w-6xl mx-auto w-full flex items-center justify-start mt-8 relative z-10">
+        <div class="rounded-2xl border border-white/20 bg-slate-950/80 backdrop-blur-xl p-3 sm:p-4 flex items-center justify-between gap-4 sm:gap-6 shadow-xl max-w-md w-full sm:w-auto">
           <div class="flex items-center gap-3">
-            <span class="flex size-9 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30">
-              <span class="material-symbols-outlined text-[20px]">monitoring</span>
+            <span class="flex size-8 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-400/30">
+              <!-- SVG Monitoring Line Chart -->
+              <svg class="size-4 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18" stroke-linecap="round"/>
+                <path d="M18 9l-5 5-4-4-4 4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
             </span>
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5">
                 <span class="text-xs font-bold text-white tracking-wide">Pasar &amp; Valas Realtime</span>
                 <span class="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               </div>
-              <p class="text-[11px] text-slate-300">Kuotasi Kurs Bank Indonesia &amp; Indeks Bursa</p>
+              <p class="text-[10px] text-slate-300">Bank Indonesia &amp; Indeks Bursa</p>
             </div>
           </div>
-          <div class="flex items-center gap-4 text-right">
+          <div class="flex items-center gap-3.5 text-right pl-2 border-l border-white/15">
             <div>
-              <span class="text-[10px] text-slate-400 font-mono block">USD / IDR</span>
-              <span id="valas-usd-price" class="text-xs font-bold font-mono text-white">Rp 15.420</span>
+              <span class="text-[9px] text-slate-400 font-mono block notranslate" translate="no">USD / IDR</span>
+              <span id="valas-usd-price" class="text-xs font-bold font-mono text-white notranslate" translate="no">Rp 15.420</span>
             </div>
-            <div class="border-l border-white/15 pl-4">
-              <span class="text-[10px] text-slate-400 font-mono block">IHSG (IDX)</span>
-              <span id="ihsg-idx-price" class="text-xs font-bold font-mono text-emerald-400">7.760,4 ▲</span>
+            <div class="border-l border-white/15 pl-3.5">
+              <span class="text-[9px] text-slate-400 font-mono block notranslate" translate="no">IHSG (IDX)</span>
+              <span id="ihsg-idx-price" class="text-xs font-bold font-mono text-emerald-400 notranslate" translate="no">7.760,4 ▲</span>
             </div>
-          </div>
-        </div>
-
-        <!-- Widget Kanan: Kredibilitas Jangkauan Layanan -->
-        <div class="rounded-2xl border border-white/20 bg-slate-950/80 backdrop-blur-xl p-4 flex items-center justify-between shadow-xl">
-          <div class="flex items-center gap-3">
-            <span class="flex size-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-400/30">
-              <span class="material-symbols-outlined text-[20px]">verified</span>
-            </span>
-            <div>
-              <span class="text-xs font-bold text-white tracking-wide">Jangkauan Nasional</span>
-              <p class="text-[11px] text-slate-300">Mendukung 6 Operator &amp; Pembayaran Resmi</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 text-white font-medium border border-white/10">Telkomsel</span>
-            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 text-white font-medium border border-white/10">Indosat</span>
-            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 text-white font-medium border border-white/10">XL</span>
-            <span class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 text-white font-medium border border-white/10">PLN</span>
           </div>
         </div>
       </div>
@@ -261,9 +245,8 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
     <!-- ============================================================
          3. AGENT BENTO GRID (Multi-Agent & Ecosystem Workspace)
-            Seksi 2: Tanpa foto, grid presisi & interaktif.
-            - Baris Atas (3 Cards): UnifrasCell Pipeline, UNIFRAS Market, Kalender Ekonomi
-            - Baris Bawah (2 Cards): UNIFRAS News (Besar / Headline Utama) & UNIFRAS Bisnis (SaaS Modules)
+            - 3 Kartu Baris Atas: UnifrasCell Pipeline, UNIFRAS Market, Kalender Ekonomi
+            - 2 Kartu Baris Bawah: UNIFRAS News (Besar / Headline Utama) & UNIFRAS Bisnis (SaaS Modules)
          ============================================================ -->
     <section class="section-ambient-glow py-16 px-4 relative transition-colors duration-500" id="bento-agents">
       <div class="container-max max-w-6xl mx-auto">
@@ -299,7 +282,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
             <!-- Visual Node Graph Container -->
             <div class="relative mt-2 flex-1 w-full rounded-[16px] overflow-hidden border border-white/[0.08] bg-[#050912]/90 p-3 min-h-[220px] flex items-center justify-center bg-grid-dots">
-              <svg viewBox="0 0 320 180" class="w-full h-full" fill="none" aria-hidden="true">
+              <svg viewBox="0 0 320 180" class="w-full h-full notranslate" translate="no" fill="none" aria-hidden="true">
                 <!-- Connector Lines -->
                 <path d="M 65 90 L 125 90" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" />
                 <path d="M 155 90 L 210 90" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" />
@@ -351,7 +334,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
             
             <div class="flex items-center justify-between pt-3 text-[11px] text-slate-400 font-mono">
               <span class="flex items-center gap-1.5"><span class="size-1.5 rounded-full bg-emerald-400"></span>Latensi &lt; 400ms</span>
-              <span class="text-sky-400">Multi-Operator ↗</span>
+              <span class="text-sky-400 notranslate" translate="no">Multi-Operator ↗</span>
             </div>
           </div>
 
@@ -360,7 +343,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
             <div class="mb-2">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="text-[10px] font-mono font-bold tracking-widest text-emerald-400 uppercase">✦ Indikator Realtime</span>
-                <span class="text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">+0.82%</span>
+                <span class="text-[10px] font-bold font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 notranslate" translate="no">+0.82%</span>
               </div>
               <h3 class="text-base font-bold text-white tracking-tight">UNIFRAS Market</h3>
               <p class="text-xs text-slate-300 leading-relaxed">Pergerakan IHSG, kurs valas, &amp; likuiditas harian bursa.</p>
@@ -371,18 +354,18 @@ const HTML_CONTENT = `<!DOCTYPE html>
               <!-- Mini Metric Cards -->
               <div class="grid grid-cols-2 gap-2">
                 <div class="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                  <span class="text-[9px] font-mono text-slate-400 uppercase block">IHSG (IDX)</span>
-                  <span class="text-sm font-bold font-mono text-white block mt-0.5">7.760,4</span>
-                  <span class="text-[8px] font-mono text-emerald-400 font-semibold">+63,2 poin</span>
+                  <span class="text-[9px] font-mono text-slate-400 uppercase block notranslate" translate="no">IHSG (IDX)</span>
+                  <span class="text-sm font-bold font-mono text-white block mt-0.5 notranslate" translate="no">7.760,4</span>
+                  <span class="text-[8px] font-mono text-emerald-400 font-semibold notranslate" translate="no">+63,2 poin</span>
                 </div>
                 <div class="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-                  <span class="text-[9px] font-mono text-slate-400 uppercase block">USD / IDR</span>
-                  <span class="text-sm font-bold font-mono text-white block mt-0.5">15.420</span>
+                  <span class="text-[9px] font-mono text-slate-400 uppercase block notranslate" translate="no">USD / IDR</span>
+                  <span class="text-sm font-bold font-mono text-white block mt-0.5 notranslate" translate="no">15.420</span>
                   <span class="text-[8px] font-mono text-sky-400 font-semibold">Stabil (BI-Rate)</span>
                 </div>
               </div>
 
-              <!-- Animated Stylized Volume Bars (7 Hari) -->
+              <!-- Stylized Volume Bars (7 Hari) -->
               <div class="pt-2">
                 <div class="flex items-end justify-between gap-1.5 h-16 px-1">
                   <div class="flex-1 bg-sky-500/30 rounded-t-md border-t border-sky-400 h-[45%]"></div>
@@ -393,7 +376,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
                   <div class="flex-1 bg-sky-500/30 rounded-t-md border-t border-sky-400 h-[35%]"></div>
                   <div class="flex-1 bg-sky-500/50 rounded-t-md border-t border-sky-400 h-[60%]"></div>
                 </div>
-                <div class="flex justify-between text-[8px] font-mono text-slate-400 pt-1.5 px-1">
+                <div class="flex justify-between text-[8px] font-mono text-slate-400 pt-1.5 px-1 notranslate" translate="no">
                   <span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span>MIN</span>
                 </div>
               </div>
@@ -401,7 +384,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
             <div class="flex items-center justify-between pt-3 text-[11px] text-slate-400 font-mono">
               <span>Kuotasi Otomatis</span>
-              <a href="/produk/market" class="text-emerald-400 hover:underline">Pantau Saham ↗</a>
+              <a href="/produk/market" class="text-emerald-400 hover:underline">Pantau Saham <span class="notranslate" translate="no">↗</span></a>
             </div>
           </div>
 
@@ -422,9 +405,9 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 <!-- Item 1 -->
                 <div class="rounded-xl border border-white/10 bg-white/[0.03] p-2 flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="size-6 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-[10px] font-bold shrink-0">✓</span>
+                    <span class="size-6 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-[10px] font-bold shrink-0 notranslate" translate="no">✓</span>
                     <div class="min-w-0">
-                      <span class="text-[11px] font-bold text-white block truncate">BI-Rate 6,00%</span>
+                      <span class="text-[11px] font-bold text-white block truncate notranslate" translate="no">BI-Rate 6,00%</span>
                       <span class="text-[9px] text-slate-400 font-mono block truncate">Rapat Dewan Gubernur</span>
                     </div>
                   </div>
@@ -434,10 +417,10 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 <!-- Item 2 -->
                 <div class="rounded-xl border border-sky-400/30 bg-sky-950/30 p-2 flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="size-6 rounded-md bg-sky-500/20 text-sky-400 border border-sky-500/40 flex items-center justify-center text-[10px] font-bold shrink-0 animate-pulse">●</span>
+                    <span class="size-6 rounded-md bg-sky-500/20 text-sky-400 border border-sky-500/40 flex items-center justify-center text-[10px] font-bold shrink-0 animate-pulse notranslate" translate="no">●</span>
                     <div class="min-w-0">
                       <span class="text-[11px] font-bold text-white block truncate">Cadangan Devisa</span>
-                      <span class="text-[9px] text-sky-300 font-mono block truncate">US$ 150,2 Miliar</span>
+                      <span class="text-[9px] text-sky-300 font-mono block truncate notranslate" translate="no">US$ 150,2 Miliar</span>
                     </div>
                   </div>
                   <span class="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 shrink-0 font-bold">Aktif</span>
@@ -446,19 +429,19 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 <!-- Item 3 -->
                 <div class="rounded-xl border border-white/5 bg-white/[0.02] p-2 flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span class="size-6 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center text-[10px] font-bold shrink-0">⏱</span>
+                    <span class="size-6 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center text-[10px] font-bold shrink-0 notranslate" translate="no">⏱</span>
                     <div class="min-w-0">
                       <span class="text-[11px] font-semibold text-slate-200 block truncate">Survei Konsumen</span>
                       <span class="text-[9px] text-slate-400 font-mono block truncate">Indeks Keyakinan Konsumen</span>
                     </div>
                   </div>
-                  <span class="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 shrink-0">14:00</span>
+                  <span class="text-[8px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 shrink-0 notranslate" translate="no">14:00</span>
                 </div>
               </div>
 
               <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-mono">
                 <span>Sumber: Bank Indonesia &amp; BPS</span>
-                <span class="text-amber-400">Jadwal Lengkap ↗</span>
+                <span class="text-amber-400">Jadwal Lengkap <span class="notranslate" translate="no">↗</span></span>
               </div>
             </div>
 
@@ -501,12 +484,12 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-white/10">
                   <div class="rounded-lg bg-white/[0.03] border border-white/5 p-2.5">
                     <span class="text-[9px] font-mono uppercase text-slate-400 block">Cadangan Devisa</span>
-                    <span class="text-xs font-bold font-mono text-white block mt-0.5">US$ 150,2 Miliar</span>
+                    <span class="text-xs font-bold font-mono text-white block mt-0.5 notranslate" translate="no">US$ 150,2 Miliar</span>
                     <span class="text-[8px] text-emerald-400 font-mono">Setara 6,5 bln impor</span>
                   </div>
                   <div class="rounded-lg bg-white/[0.03] border border-white/5 p-2.5">
                     <span class="text-[9px] font-mono uppercase text-slate-400 block">Arus Modal Masuk</span>
-                    <span class="text-xs font-bold font-mono text-white block mt-0.5">+Rp 12,4 Triliun</span>
+                    <span class="text-xs font-bold font-mono text-white block mt-0.5 notranslate" translate="no">+Rp 12,4 Triliun</span>
                     <span class="text-[8px] text-sky-400 font-mono">Net inflow SBN &amp; SRBI</span>
                   </div>
                   <div class="rounded-lg bg-white/[0.03] border border-white/5 p-2.5">
@@ -521,14 +504,14 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 <span class="text-slate-400 font-mono text-[11px]">Kanal Berita: <strong class="text-white">Makroekonomi &amp; Kebijakan</strong></span>
                 <a href="/produk/berita" class="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300 font-bold">
                   <span>Baca Analisis Lengkap</span>
-                  <span>↗</span>
+                  <span class="notranslate" translate="no">↗</span>
                 </a>
               </div>
             </div>
 
             <div class="flex items-center justify-between pt-3 text-[11px] text-slate-400 font-mono">
               <span>Status: Dalam Perencanaan (Pasca-2027)</span>
-              <span class="text-sky-400 font-semibold">Portal Riset Ekonomi ↗</span>
+              <span class="text-sky-400 font-semibold">Portal Riset Ekonomi <span class="notranslate" translate="no">↗</span></span>
             </div>
           </div>
 
@@ -549,20 +532,20 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 <!-- Modul 1 -->
                 <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
                   <div class="flex items-center justify-between mb-1">
-                    <span class="text-[10px] font-bold text-white">Billing API</span>
-                    <span class="text-[8px] font-mono text-emerald-400">28ms</span>
+                    <span class="text-[10px] font-bold text-white notranslate" translate="no">Billing API</span>
+                    <span class="text-[8px] font-mono text-emerald-400 notranslate" translate="no">28ms</span>
                   </div>
                   <div class="w-full bg-white/10 h-1 rounded-full overflow-hidden">
                     <div class="bg-sky-400 h-full w-[85%]"></div>
                   </div>
-                  <span class="text-[8px] font-mono text-slate-400 mt-1 block">340 req/min</span>
+                  <span class="text-[8px] font-mono text-slate-400 mt-1 block notranslate" translate="no">340 req/min</span>
                 </div>
 
                 <!-- Modul 2 -->
                 <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
                   <div class="flex items-center justify-between mb-1">
                     <span class="text-[10px] font-bold text-white">Mutasi Bank</span>
-                    <span class="text-[8px] font-mono text-emerald-400">1.1s</span>
+                    <span class="text-[8px] font-mono text-emerald-400 notranslate" translate="no">1.1s</span>
                   </div>
                   <div class="w-full bg-white/10 h-1 rounded-full overflow-hidden">
                     <div class="bg-violet-400 h-full w-[65%]"></div>
@@ -574,19 +557,19 @@ const HTML_CONTENT = `<!DOCTYPE html>
                 <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
                   <div class="flex items-center justify-between mb-1">
                     <span class="text-[10px] font-bold text-white">Alert Notifikasi</span>
-                    <span class="text-[8px] font-mono text-emerald-400">420ms</span>
+                    <span class="text-[8px] font-mono text-emerald-400 notranslate" translate="no">420ms</span>
                   </div>
                   <div class="w-full bg-white/10 h-1 rounded-full overflow-hidden">
                     <div class="bg-emerald-400 h-full w-[90%]"></div>
                   </div>
-                  <span class="text-[8px] font-mono text-slate-400 mt-1 block">WhatsApp Gateway</span>
+                  <span class="text-[8px] font-mono text-slate-400 mt-1 block notranslate" translate="no">WhatsApp Gateway</span>
                 </div>
 
                 <!-- Modul 4 -->
                 <div class="rounded-xl border border-white/10 bg-white/[0.02] p-2.5">
                   <div class="flex items-center justify-between mb-1">
-                    <span class="text-[10px] font-bold text-white">Ledger &amp; Saldo</span>
-                    <span class="text-[8px] font-mono text-emerald-400">14ms</span>
+                    <span class="text-[10px] font-bold text-white">Ledger Saldo</span>
+                    <span class="text-[8px] font-mono text-emerald-400 notranslate" translate="no">14ms</span>
                   </div>
                   <div class="w-full bg-white/10 h-1 rounded-full overflow-hidden">
                     <div class="bg-amber-400 h-full w-[95%]"></div>
@@ -596,14 +579,14 @@ const HTML_CONTENT = `<!DOCTYPE html>
               </div>
 
               <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-400 font-mono">
-                <span>Model: Free · Starter · Pro</span>
-                <a href="/produk/saas" class="text-violet-400 hover:underline">Pelajari Arah ↗</a>
+                <span class="notranslate" translate="no">Model: Free · Starter · Pro</span>
+                <a href="/produk/saas" class="text-violet-400 hover:underline">Pelajari Arah <span class="notranslate" translate="no">↗</span></a>
               </div>
             </div>
 
             <div class="flex items-center justify-between pt-3 text-[11px] text-slate-400 font-mono">
-              <span>Paket Mulai Rp 49k/bln</span>
-              <span class="text-slate-300">Solusi Bisnis ↗</span>
+              <span class="notranslate" translate="no">Paket Mulai Rp 49k/bln</span>
+              <span class="text-slate-300">Solusi Bisnis <span class="notranslate" translate="no">↗</span></span>
             </div>
           </div>
 
@@ -613,7 +596,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         4. ROUTE RADAR & 3D DOT GLOBE (Persis Screenshot 1)
+         4. ROUTE RADAR & 3D DOT GLOBE
          ============================================================ -->
     <section class="section-radar-glow py-16 px-4 relative transition-colors duration-500" id="radar">
       <div class="container-max max-w-6xl mx-auto">
@@ -665,13 +648,13 @@ const HTML_CONTENT = `<!DOCTYPE html>
               <div class="pt-6 border-t border-white/10 flex items-center justify-between mb-6">
                 <a href="/produk/market" class="btn-pill btn-pill-white text-xs py-2 px-5 font-bold shadow-lg">
                   <span>Eksplorasi Data</span>
-                  <span>↗</span>
+                  <span class="notranslate" translate="no">↗</span>
                 </a>
                 <span class="text-xs text-slate-300 font-mono">Node 1 dari 4 Aktif</span>
               </div>
 
               <!-- Pagination Stepper Dots -->
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 notranslate" translate="no">
                 <span class="size-2 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"></span>
                 <span class="size-2 rounded-full bg-white/20"></span>
                 <span class="size-2 rounded-full bg-white/20"></span>
@@ -684,7 +667,11 @@ const HTML_CONTENT = `<!DOCTYPE html>
           <div class="lg:col-span-7 bento-card-cinematic flex flex-col justify-between overflow-hidden relative min-h-[420px]">
             <div class="flex items-center justify-between z-10 relative mb-4">
               <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-sky-400 text-[18px]">public</span>
+                <!-- SVG Globe Icon (Anti-Translate Break) -->
+                <svg class="size-4 text-sky-400 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
                 <span class="text-[13px] font-bold text-white tracking-wide">World Intelligence Map</span>
               </div>
               <span class="text-[11px] px-2.5 py-1 rounded-full bg-sky-950/80 border border-sky-400/30 text-sky-300 font-mono font-bold">
@@ -714,7 +701,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         5. SOCIAL PROOF & KEPATUHAN TATA KELOLA (Persis Screenshot 4)
+         5. SOCIAL PROOF & KEPATUHAN TATA KELOLA
          ============================================================ -->
     <section class="section-proof-glow py-16 px-4 relative transition-colors duration-500" id="kredibilitas">
       <div class="container-max max-w-6xl mx-auto">
@@ -744,7 +731,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
             <div class="bento-card-cinematic p-6 flex flex-col justify-between">
               <div>
                 <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400 block mb-2 font-mono">Konektivitas Resmi</span>
-                <h3 class="text-[17px] font-bold text-white mb-2">6 Operator Nasional &amp; Bank Utama</h3>
+                <h3 class="text-[17px] font-bold text-white mb-2">6 Operator Seluler &amp; Bank Utama</h3>
                 <p class="text-[12px] text-slate-200 leading-relaxed">
                   Integrasi jalur distribusi pulsa seluruh operator seluler dan dukungan pembayaran QRIS serta transfer bank otomatis.
                 </p>
@@ -781,15 +768,15 @@ const HTML_CONTENT = `<!DOCTYPE html>
               </p>
               <ul class="space-y-2.5 text-[12px] text-slate-200">
                 <li class="flex items-center gap-2">
-                  <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                  <span class="size-1.5 rounded-full bg-emerald-400 notranslate" translate="no"></span>
                   <span>Harga grosir terbuka tanpa biaya tersembunyi</span>
                 </li>
                 <li class="flex items-center gap-2">
-                  <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                  <span class="size-1.5 rounded-full bg-emerald-400 notranslate" translate="no"></span>
                   <span>Jaminan saldo &amp; refund otomatis jika transaksi gagal</span>
                 </li>
                 <li class="flex items-center gap-2">
-                  <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                  <span class="size-1.5 rounded-full bg-emerald-400 notranslate" translate="no"></span>
                   <span>Pemisahan data sensitif antar layanan</span>
                 </li>
               </ul>
@@ -798,7 +785,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
             <div class="pt-6 border-t border-white/10 mt-6">
               <a href="/syarat-ketentuan" class="btn-pill btn-pill-dark text-xs py-2 px-4 w-full justify-center">
                 <span>• Pelajari Legalitas</span>
-                <span>↗</span>
+                <span class="notranslate" translate="no">↗</span>
               </a>
             </div>
           </div>
@@ -815,7 +802,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
               <div class="space-y-3">
                 <div class="rounded-xl border border-white/10 bg-black/30 p-3">
                   <span class="text-[10px] text-slate-400 font-mono block">NAMA BADAN HUKUM</span>
-                  <span class="text-xs font-bold text-white">PT UNIFRAS DIGITAL EKOSISTEM</span>
+                  <span class="text-xs font-bold text-white notranslate" translate="no">PT UNIFRAS DIGITAL EKOSISTEM</span>
                 </div>
                 <div class="rounded-xl border border-white/10 bg-black/30 p-3">
                   <span class="text-[10px] text-slate-400 font-mono block">BIDANG USAHA</span>
@@ -830,13 +817,13 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
             <div class="pt-6 border-t border-white/10 mt-6 flex items-center justify-between">
               <!-- Carousel Dots -->
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 notranslate" translate="no">
                 <span class="size-2 rounded-full bg-sky-400"></span>
                 <span class="size-2 rounded-full bg-white/20"></span>
                 <span class="size-2 rounded-full bg-white/20"></span>
                 <span class="size-2 rounded-full bg-white/20"></span>
               </div>
-              <a href="/about" class="text-xs text-sky-300 font-bold hover:underline">Profil Perusahaan ↗</a>
+              <a href="/about" class="text-xs text-sky-300 font-bold hover:underline">Profil Perusahaan <span class="notranslate" translate="no">↗</span></a>
             </div>
           </div>
 
@@ -846,41 +833,61 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         6. FAQ ACCORDION (Persis Screenshot 3)
+         6. FAQ ACCORDION — Persis Acuan Travelynx Minimalist Accordion
+            - Rata tengah bersih, tanpa pill tag murahan di atas
+            - Item #2 terbuka secara default dengan highlight slate solid
+            - Ikon + dan — murni SVG (100% aman dari Google Translate)
          ============================================================ -->
     <section class="py-16 px-4 relative" id="faq">
       <div class="container-max max-w-3xl mx-auto">
         
         <div class="text-center mb-10">
-          <span class="pill-tag pill-tag-plan text-[11px] text-sky-300 border-sky-500/30 mb-2 inline-block font-bold">BANTUAN &amp; JAWABAN</span>
           <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-3">
             Pertanyaan yang Sering <em class="font-serif italic font-normal text-sky-300">Diajukan</em>.
           </h2>
-          <p class="text-slate-200 text-sm max-w-lg mx-auto">
-            Semua yang perlu Anda ketahui mengenai operasional ekosistem, transaksi pulsa grosir, dan keamanan akun.
+          <p class="text-slate-300 text-sm max-w-lg mx-auto">
+            Semua yang perlu Anda ketahui mengenai operasional ekosistem, transaksi pulsa grosir, dan perlindungan privasi.
           </p>
         </div>
 
-        <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-3.5">
           <!-- FAQ 1 -->
           <details class="bento-faq-item group">
             <summary>
               <h3 class="text-sm sm:text-base font-bold text-white">Apa itu PT Unifras Digital Ekosistem?</h3>
-              <span class="bento-faq-toggle text-sm">+</span>
+              <div class="shrink-0">
+                <!-- SVG Plus -->
+                <svg class="faq-plus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                </svg>
+                <!-- SVG Minus -->
+                <svg class="faq-minus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14" stroke-linecap="round"/>
+                </svg>
+              </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-white/10 text-slate-200 text-xs sm:text-sm leading-relaxed">
-              PT Unifras Digital Ekosistem adalah perusahaan teknologi digital Indonesia yang menyatukan infrastruktur transaksi produk telekomunikasi (UnifrasCell), perangkat lunak manajemen usaha berbasis langganan (SaaS), dan kanal informasi pasar finansial dalam satu ekosistem terpadu.
+              PT Unifras Digital Ekosistem adalah entitas teknologi digital Indonesia yang menyatukan infrastruktur transaksi produk telekomunikasi (UnifrasCell), perangkat lunak manajemen operasional usaha (SaaS), dan kanal informasi pasar finansial dalam satu ekosistem terpadu.
             </div>
           </details>
 
-          <!-- FAQ 2 -->
-          <details class="bento-faq-item group">
+          <!-- FAQ 2 (Default OPEN persis referensi) -->
+          <details class="bento-faq-item group" open>
             <summary>
               <h3 class="text-sm sm:text-base font-bold text-white">Bagaimana cara membeli pulsa atau token listrik di UnifrasCell?</h3>
-              <span class="bento-faq-toggle text-sm">+</span>
+              <div class="shrink-0">
+                <!-- SVG Plus -->
+                <svg class="faq-plus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                </svg>
+                <!-- SVG Minus -->
+                <svg class="faq-minus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14" stroke-linecap="round"/>
+                </svg>
+              </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-white/10 text-slate-200 text-xs sm:text-sm leading-relaxed">
-              Cukup masukkan nomor ponsel atau ID pelanggan pada formulir UnifrasCell di halaman utama. Sistem akan otomatis mendeteksi operator Anda, menampilkan pilihan nominal beserta harga grosir terkini, dan menyediakan opsi pembayaran instan menggunakan QRIS maupun transfer bank.
+              Cukup masukkan nomor ponsel pada formulir UnifrasCell di beranda. Sistem akan otomatis mendeteksi operator Anda, menampilkan pilihan nominal beserta harga grosir terkini, dan menyediakan opsi pembayaran instan menggunakan QRIS maupun transfer bank dengan konfirmasi instan detik ini juga.
             </div>
           </details>
 
@@ -888,7 +895,16 @@ const HTML_CONTENT = `<!DOCTYPE html>
           <details class="bento-faq-item group">
             <summary>
               <h3 class="text-sm sm:text-base font-bold text-white">Bagaimana jika transaksi pulsa saya gagal atau mengalami kendala?</h3>
-              <span class="bento-faq-toggle text-sm">+</span>
+              <div class="shrink-0">
+                <!-- SVG Plus -->
+                <svg class="faq-plus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                </svg>
+                <!-- SVG Minus -->
+                <svg class="faq-minus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14" stroke-linecap="round"/>
+                </svg>
+              </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-white/10 text-slate-200 text-xs sm:text-sm leading-relaxed">
               Seluruh transaksi dipantau otomatis. Apabila jalur operator tujuan mengalami gangguan teknis dari pusat sehingga transaksi tidak berhasil, saldo Anda akan dikembalikan secara utuh (refund 100%) ke akun atau rekening asal sesuai dengan Kebijakan Pengembalian Dana kami.
@@ -899,10 +915,19 @@ const HTML_CONTENT = `<!DOCTYPE html>
           <details class="bento-faq-item group">
             <summary>
               <h3 class="text-sm sm:text-base font-bold text-white">Kapan layanan UNIFRAS Bisnis (SaaS) dan UNIFRAS News mulai tersedia?</h3>
-              <span class="bento-faq-toggle text-sm">+</span>
+              <div class="shrink-0">
+                <!-- SVG Plus -->
+                <svg class="faq-plus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                </svg>
+                <!-- SVG Minus -->
+                <svg class="faq-minus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14" stroke-linecap="round"/>
+                </svg>
+              </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-white/10 text-slate-200 text-xs sm:text-sm leading-relaxed">
-              Saat ini layanan yang aktif dan beroperasi penuh untuk publik adalah UnifrasCell Gateway. Modul perangkat lunak UNIFRAS Bisnis (SaaS) sedang dalam tahap pengembangan intensif, sedangkan kanal UNIFRAS News dan Market direncanakan untuk tahap ekspansi berikutnya sesuai peta jalan perusahaan.
+              Saat ini layanan yang beroperasi penuh untuk publik adalah UnifrasCell Gateway. Modul perangkat lunak UNIFRAS Bisnis (SaaS) sedang dalam tahap pembangunan intensif, sedangkan kanal riset UNIFRAS News dan Market direncanakan untuk tahap berikutnya sesuai peta jalan perusahaan.
             </div>
           </details>
 
@@ -910,7 +935,16 @@ const HTML_CONTENT = `<!DOCTYPE html>
           <details class="bento-faq-item group">
             <summary>
               <h3 class="text-sm sm:text-base font-bold text-white">Apakah data pribadi dan privasi akun saya aman di UNIFRAS?</h3>
-              <span class="bento-faq-toggle text-sm">+</span>
+              <div class="shrink-0">
+                <!-- SVG Plus -->
+                <svg class="faq-plus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+                </svg>
+                <!-- SVG Minus -->
+                <svg class="faq-minus notranslate size-5" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M5 12h14" stroke-linecap="round"/>
+                </svg>
+              </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-white/10 text-slate-200 text-xs sm:text-sm leading-relaxed">
               Sangat aman. Kami menerapkan enkripsi kata sandi berstandar industri, komunikasi jaringan terenkripsi SSL/TLS 256-bit, dan arsitektur database terisolasi untuk memastikan privasi serta informasi transaksi Anda tidak disalahgunakan atau diperjualbelikan kepada pihak ketiga.
@@ -922,7 +956,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         7. FINAL CTA BANNER (Persis Bawah Screenshot 3)
+         7. FINAL CTA BANNER
          ============================================================ -->
     <section class="py-16 px-4 relative" id="cta">
       <div class="container-max max-w-5xl mx-auto">
@@ -940,7 +974,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
             <div class="flex flex-wrap items-center justify-center gap-4">
               <a href="#cell-widget" class="btn-pill btn-pill-white font-bold text-sm shadow-2xl">
                 <span>Buka UnifrasCell</span>
-                <span>↗</span>
+                <span class="notranslate" translate="no">↗</span>
               </a>
               <a href="/register" class="btn-pill btn-pill-dark font-medium text-sm">
                 <span>• Buat Akun Gratis</span>
@@ -962,12 +996,12 @@ const HTML_CONTENT = `<!DOCTYPE html>
       <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
         <div class="md:col-span-5">
           <div class="flex items-center gap-2.5 mb-3">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0 notranslate" translate="no">
               <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
               <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
               <circle cx="22" cy="9" r="2.4" fill="#F59E0B"/>
             </svg>
-            <span class="font-black tracking-[-0.03em] text-[17px] text-white">UNIFRAS<span class="text-amber-400">.</span></span>
+            <span class="font-black tracking-[-0.03em] text-[17px] text-white notranslate" translate="no">UNIFRAS<span class="text-amber-400">.</span></span>
           </div>
           <p class="text-slate-300 text-xs leading-relaxed max-w-sm mb-4">
             PT Unifras Digital Ekosistem — Membangun infrastruktur transaksi digital, perangkat lunak solusi bisnis, dan agregator data pasar finansial yang transparan dan terpercaya.
@@ -1004,7 +1038,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
         <div class="flex items-center gap-4 font-medium">
           <span>Jakarta, Indonesia</span>
           <span>•</span>
-          <a href="#hero" class="hover:text-white">Kembali ke Atas ↑</a>
+          <a href="#hero" class="hover:text-white">Kembali ke Atas <span class="notranslate" translate="no">↑</span></a>
         </div>
       </div>
 
@@ -1018,4 +1052,4 @@ const HTML_CONTENT = `<!DOCTYPE html>
 </html>`;
 
 fs.writeFileSync(INDEX_PATH, HTML_CONTENT, 'utf8');
-console.log('Berhasil menulis public/index.html dengan Agent Bento Grid, smooth ambient transitions, dan katalog ekosistem terhapus!');
+console.log('Berhasil menulis public/index.html dengan navbar Masuk/Daftar, Hero compact & ml-auto, widget tunggal, FAQ Travelynx highlight, dan anti-translate SVG!');

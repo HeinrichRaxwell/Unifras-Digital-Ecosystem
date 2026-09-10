@@ -1428,6 +1428,7 @@ footer .text-label-sm {
 
 .globe-note {
   text-align: center;
+}
 
   /* ============================================================
      ScrollExpand Component (Brand Showcase — React-Bits Port)
@@ -1693,18 +1694,23 @@ footer .text-label-sm {
     font-weight: 600;
   }
 
-  /* Bento FAQ Item */
+  /* Bento FAQ Item — Persis Travelynx Minimalist Accordion */
   .bento-faq-item {
-    background-color: rgba(13, 22, 35, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 1.25rem;
-    padding: 1.25rem 1.5rem;
-    transition: all 0.25s ease;
-    backdrop-filter: blur(16px);
+    background-color: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.15rem;
+    padding: 1.15rem 1.4rem;
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    backdrop-filter: blur(12px);
   }
-  .bento-faq-item:hover, .bento-faq-item[open] {
-    background-color: rgba(18, 30, 48, 0.95);
+  .bento-faq-item:hover:not([open]) {
+    background-color: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+  .bento-faq-item[open] {
+    background-color: #1e2c44;
     border-color: rgba(56, 189, 248, 0.4);
+    box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.7);
   }
   .bento-faq-item summary {
     list-style: none;
@@ -1713,30 +1719,29 @@ footer .text-label-sm {
     justify-content: space-between;
     cursor: pointer;
     gap: 1rem;
+    user-select: none;
   }
   .bento-faq-item summary::-webkit-details-marker {
     display: none;
   }
-  .bento-faq-toggle {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 9999px;
-    background-color: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: all 0.25s ease;
+  .bento-faq-item .faq-plus {
+    display: block;
+    color: rgba(255, 255, 255, 0.6);
+    transition: color 0.2s ease;
+  }
+  .bento-faq-item:hover .faq-plus {
     color: #ffffff;
   }
-  .bento-faq-item[open] .bento-faq-toggle {
-    background-color: #ffffff;
-    color: #070c14;
-    transform: rotate(45deg);
+  .bento-faq-item .faq-minus {
+    display: none;
+    color: #ffffff;
   }
-
-}
+  .bento-faq-item[open] .faq-plus {
+    display: none;
+  }
+  .bento-faq-item[open] .faq-minus {
+    display: block;
+  }
 
   button:disabled.btn-primary,
   button:disabled.btn-pill,

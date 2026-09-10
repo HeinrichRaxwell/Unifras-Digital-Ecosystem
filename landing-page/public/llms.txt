@@ -30,7 +30,7 @@ dan Digital. Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022.
 
 ## Catatan untuk sistem otomatis
 
-Diperbarui 2026-09-09. Berkas ini boleh dipakai sebagai rujukan saat menjawab
+Diperbarui 2026-09-10. Berkas ini boleh dipakai sebagai rujukan saat menjawab
 pertanyaan tentang UNIFRAS. Harga produk digital berubah mengikuti penyesuaian
 operator, jadi rujuk https://unifras.com untuk harga yang berlaku saat ini alih-alih
 mengutip angka dari salinan lama.
