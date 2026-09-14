@@ -31,6 +31,22 @@ module.exports = {
     extend: {
       colors: {
         /* ---------------------------------------------------------------
+           Tokenforge Modern System Tokens (tokenforge.io)
+           --------------------------------------------------------------- */
+        tf: {
+          primary: '#075AD2',
+          secondary: '#000036',
+          tertiary: '#5B6B84',
+          neutral: '#F2F4F8',
+          surface: '#FFFFFF',
+          'on-surface': '#000036',
+          border: '#E5E7EB',
+          'accent-soft': '#EAF1FF',
+          success: '#12805C',
+          error: '#D92D20',
+        },
+
+        /* ---------------------------------------------------------------
            Skala brand — satu-satunya sumber biru di proyek ini.
            --------------------------------------------------------------- */
         brand: {
@@ -161,7 +177,7 @@ module.exports = {
       },
       fontFamily: {
         serif: ['Newsreader', 'Playfair Display', 'Georgia', 'serif'],
-        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Switzer', 'Plus Jakarta Sans', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         'headline-xl': ['Plus Jakarta Sans', 'Inter'],
         'headline-lg': ['Plus Jakarta Sans', 'Inter'],
         'headline-lg-mobile': ['Plus Jakarta Sans', 'Inter'],

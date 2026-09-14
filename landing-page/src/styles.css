@@ -3,6 +3,38 @@
 @tailwind utilities;
 
 /* ============================================================
+   Switzer Web Fonts (Self-Hosted for Tokenforge Modern System)
+   ============================================================ */
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/switzer/switzer-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/switzer/switzer-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/switzer/switzer-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/switzer/switzer-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  font-style: normal;
+}
+
+/* ============================================================
    UNIFRAS Landing Page — component layer
    Semua nilai warna/radius mengacu ke Stitch designMd.
    Motion mengikuti LANDING_PAGE_DESIGN_PLAYBOOK §4 (transform+opacity only).
@@ -1165,7 +1197,6 @@
    mengenal `clip`. */
 html,
 body {
-  overflow-x: hidden;
   overflow-x: clip;
   max-width: 100%;
 }
@@ -1175,6 +1206,12 @@ header,
 footer,
 main {
   overflow-x: clip;
+}
+
+#ekosistem,
+main:has(#ekosistem) {
+  overflow-x: visible !important;
+  overflow: visible !important;
 }
 
 /* Bentuk dekoratif tidak boleh ikut mengukur lebar halaman. */
@@ -1893,6 +1930,17 @@ footer .text-label-sm {
     color: #34d399;
     border: 1px solid rgba(16, 185, 129, 0.35);
     white-space: nowrap;
+  }
+
+  .scroll-showcase-container {
+    min-height: 260vh;
+  }
+
+  .tf-step-bar-active {
+    background-color: #075AD2 !important;
+  }
+  .tf-step-bar-idle {
+    background-color: #E5E7EB !important;
   }
 
   /* ────────────────────────────────────────────────────────

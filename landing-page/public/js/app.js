@@ -1229,10 +1229,84 @@
     window.addEventListener("resize", onResize, { passive: true });
   };
 
+  /* ---------- Sticky-Scroll Feature Lock (Tokenforge Modern System) ---------- */
+  const initStickyScroll = () => {
+    const container = document.getElementById('ekosistem');
+    if (!container) return;
+
+    const tabs = container.querySelectorAll('.tf-step-tab');
+    const panels = container.querySelectorAll('.tf-step-panel');
+    if (!tabs.length || !panels.length) return;
+
+    const setActive = (idx) => {
+      tabs.forEach((tab, i) => {
+        const isCurrent = i === idx;
+        tab.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        tab.classList.toggle('is-active', isCurrent);
+        const bar = tab.querySelector('.tf-step-bar');
+        if (bar) {
+          bar.classList.toggle('tf-step-bar-active', isCurrent);
+          bar.classList.toggle('tf-step-bar-idle', !isCurrent);
+        }
+        const textH = tab.querySelector('h3');
+        if (textH) {
+          textH.className = `text-sm font-semibold transition-colors duration-200 ${
+            isCurrent ? 'text-[#000036]' : 'text-[#5B6B84]'
+          }`;
+        }
+      });
+
+      panels.forEach((p, i) => {
+        if (i === idx) {
+          p.classList.remove('hidden');
+          p.classList.add('flex');
+        } else {
+          p.classList.add('hidden');
+          p.classList.remove('flex');
+        }
+      });
+    };
+
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const rect = container.getBoundingClientRect();
+          const total = container.offsetHeight - window.innerHeight;
+          const current = -rect.top;
+          if (total > 0) {
+            const progress = Math.max(0, Math.min(1, current / total));
+            let idx = 0;
+            if (progress >= 0.66) idx = 2;
+            else if (progress >= 0.33) idx = 1;
+            setActive(idx);
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        setActive(i);
+        const cTop = container.getBoundingClientRect().top + window.pageYOffset;
+        const total = container.offsetHeight - window.innerHeight;
+        const targetScroll = cTop + (total * (i / (tabs.length - 1))) + 10;
+        window.scrollTo({ top: targetScroll, behavior: 'smooth' });
+      });
+    });
+
+    setActive(0);
+  };
+
   initScrollExpand();
   splitWords();
   initSmoothScroll();
   initScrollSpy();
+  initStickyScroll();
 
   /* Halaman sekunder (mis. /tentang) hanya butuh wordmark, reveal, dan
      penulisan ulang tautan. Fetch data pasar dilewati supaya tidak ada
