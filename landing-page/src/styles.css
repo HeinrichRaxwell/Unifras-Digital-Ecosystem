@@ -1933,14 +1933,53 @@ footer .text-label-sm {
   }
 
   .scroll-showcase-container {
-    min-height: 260vh;
+    min-height: 280vh;
   }
 
+  .tf-step-bar {
+    width: 4px;
+    border-radius: 9999px;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
   .tf-step-bar-active {
     background-color: #075AD2 !important;
+    transform: scaleY(1);
   }
   .tf-step-bar-idle {
     background-color: #E5E7EB !important;
+    transform: scaleY(0.7);
+  }
+
+  /* Smooth crossfade for showcase panels */
+  .tf-showcase-panel {
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tf-showcase-panel.is-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    position: relative;
+    z-index: 10;
+  }
+  .tf-showcase-panel.is-inactive {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  /* Atmospheric Hero-to-Canvas Fog Blend */
+  .hero-fog-blend {
+    background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(7, 12, 20, 0.25) 30%,
+      rgba(7, 12, 20, 0.6) 60%,
+      rgba(242, 244, 248, 0.7) 85%,
+      #F2F4F8 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
 
   /* ────────────────────────────────────────────────────────

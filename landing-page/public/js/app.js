@@ -1235,7 +1235,7 @@
     if (!container) return;
 
     const tabs = container.querySelectorAll('.tf-step-tab');
-    const panels = container.querySelectorAll('.tf-step-panel');
+    const panels = container.querySelectorAll('.tf-showcase-panel');
     if (!tabs.length || !panels.length) return;
 
     const setActive = (idx) => {
@@ -1243,6 +1243,12 @@
         const isCurrent = i === idx;
         tab.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
         tab.classList.toggle('is-active', isCurrent);
+        tab.classList.toggle('bg-white', isCurrent);
+        tab.classList.toggle('border-[#E5E7EB]', isCurrent);
+        tab.classList.toggle('shadow-sm', isCurrent);
+        tab.classList.toggle('bg-transparent', !isCurrent);
+        tab.classList.toggle('border-transparent', !isCurrent);
+
         const bar = tab.querySelector('.tf-step-bar');
         if (bar) {
           bar.classList.toggle('tf-step-bar-active', isCurrent);
@@ -1257,18 +1263,18 @@
       });
 
       panels.forEach((p, i) => {
-        if (i === idx) {
-          p.classList.remove('hidden');
-          p.classList.add('flex');
-        } else {
-          p.classList.add('hidden');
-          p.classList.remove('flex');
-        }
+        const isCurrent = i === idx;
+        p.classList.toggle('is-active', isCurrent);
+        p.classList.toggle('is-inactive', !isCurrent);
       });
     };
 
+    let isClickScrolling = false;
+    let clickTimeout = null;
+
     let ticking = false;
     const onScroll = () => {
+      if (isClickScrolling) return;
       if (!ticking) {
         window.requestAnimationFrame(() => {
           const rect = container.getBoundingClientRect();
@@ -1277,8 +1283,8 @@
           if (total > 0) {
             const progress = Math.max(0, Math.min(1, current / total));
             let idx = 0;
-            if (progress >= 0.66) idx = 2;
-            else if (progress >= 0.33) idx = 1;
+            if (progress >= 0.65) idx = 2;
+            else if (progress >= 0.32) idx = 1;
             setActive(idx);
           }
           ticking = false;
@@ -1289,12 +1295,20 @@
 
     window.addEventListener('scroll', onScroll, { passive: true });
 
+    const stepOffsets = [0.05, 0.48, 0.88];
+
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => {
         setActive(i);
+        isClickScrolling = true;
+        clearTimeout(clickTimeout);
+        clickTimeout = setTimeout(() => {
+          isClickScrolling = false;
+        }, 900);
+
         const cTop = container.getBoundingClientRect().top + window.pageYOffset;
         const total = container.offsetHeight - window.innerHeight;
-        const targetScroll = cTop + (total * (i / (tabs.length - 1))) + 10;
+        const targetScroll = cTop + (total * (stepOffsets[i] ?? (i / 2)));
         window.scrollTo({ top: targetScroll, behavior: 'smooth' });
       });
     });
