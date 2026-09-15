@@ -19,6 +19,7 @@
     selectedProduct: null,
     paymentMethods: [],
     selectedPaymentMethod: 'qris',
+    uniqueCode: Math.floor(100 + Math.random() * 899),
     targetNumber: '',
     targetExtra: '' // e.g. Zone ID for MLBB, Server for Genshin
   };
@@ -53,6 +54,11 @@
     summaryPrice: document.getElementById('summary-price'),
     summaryTotal: document.getElementById('summary-total'),
     paymentMethodsList: document.getElementById('payment-methods-list'),
+    bankTransferBox: document.getElementById('bank-transfer-box'),
+    bankAccountNumber: document.getElementById('bank-account-number'),
+    bankTransferAmount: document.getElementById('bank-transfer-amount'),
+    btnCopyAccount: document.getElementById('btn-copy-account'),
+    btnCopyTransferAmount: document.getElementById('btn-copy-transfer-amount'),
     btnPay: document.getElementById('btn-pay'),
     checkoutError: document.getElementById('checkout-error'),
     // Receipt Modal
@@ -73,7 +79,12 @@
     statusClose: document.getElementById('status-close'),
     statusInputRef: document.getElementById('status-input-ref'),
     btnCheckStatus: document.getElementById('btn-check-status'),
-    statusResultBox: document.getElementById('status-result-box')
+    statusResultBox: document.getElementById('status-result-box'),
+    // History Modal
+    btnOpenHistory: document.getElementById('btn-open-history'),
+    historyModal: document.getElementById('history-modal'),
+    historyClose: document.getElementById('history-close'),
+    historyModalBody: document.getElementById('history-modal-body')
   };
 
   // Init Application
@@ -83,6 +94,25 @@
     await loadProviders();
     await loadPaymentMethods();
     selectCategory('pulsa');
+
+    // Parse URL query params from Landing Page or Direct Links
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramPhone = urlParams.get('phone');
+    const paramProduct = urlParams.get('product');
+
+    if (paramPhone) {
+      el.targetInput.value = paramPhone;
+      handlePhoneInput();
+    }
+
+    if (paramProduct) {
+      setTimeout(() => {
+        const targetCard = state.products.find(p => p.product_code === paramProduct);
+        if (targetCard) {
+          selectProduct(targetCard);
+        }
+      }, 500);
+    }
   }
 
   // 1. Check Auth & User Wallet
@@ -117,13 +147,18 @@
       : 'Rp 0';
     el.walletAmount.textContent = balanceStr;
     el.walletDisplay.href = '#riwayat';
+    el.walletDisplay.onclick = (e) => {
+      e.preventDefault();
+      openHistoryModal();
+    };
   }
 
   function renderGuestAuth() {
     if (!el.walletDisplay) return;
     el.userGreeting.textContent = 'Akun Tamu';
-    el.walletAmount.textContent = 'Masuk Akun';
+    el.walletAmount.textContent = 'Masuk';
     el.walletDisplay.href = 'http://localhost:3001/login?redirect=' + encodeURIComponent(window.location.href);
+    el.walletDisplay.onclick = null;
   }
 
   // 2. Load Providers
@@ -144,8 +179,12 @@
     try {
       const res = await fetch('/api/payment-methods');
       const data = await res.json();
-      if (data.success && data.metode) {
-        state.paymentMethods = data.metode;
+      const methods = data.methods || data.metode || [];
+      if (data.success && Array.isArray(methods)) {
+        state.paymentMethods = methods;
+        if (methods.length > 0 && !methods.some(m => m.kode === state.selectedPaymentMethod)) {
+          state.selectedPaymentMethod = methods[0].kode;
+        }
         renderPaymentMethods();
       }
     } catch (e) {
@@ -283,7 +322,7 @@
       el.targetExtraGroup.style.display = 'block';
       el.targetExtraLabel.textContent = 'Zone ID (Server)';
       el.targetExtraInput.placeholder = 'Contoh: 2123';
-      el.targetExtraHelper.textContent = 'Zone ID berada di dalam kurung di samping User ID profil kamu.';
+      el.targetExtraHelper.textContent = 'Zone ID berada di dalam kurung di samping User ID profil akun kamu.';
     } else if (p.inputType === 'genshin_uid') {
       el.targetLabel.textContent = 'UID Akun Genshin Impact';
       el.targetInput.placeholder = 'Contoh: 812345678';
@@ -444,6 +483,8 @@
 
   function selectProduct(product) {
     state.selectedProduct = product;
+    // Generate new unique code for bank transfer
+    state.uniqueCode = Math.floor(100 + Math.random() * 899);
     renderProducts();
     renderPaymentMethods();
     updateSummary();
@@ -466,7 +507,7 @@
           <div class="payment-option-info">
             <div class="payment-icon-box">${getPaymentIcon('midtrans')}</div>
             <div>
-              <div class="payment-name">QRIS (Semua E-Wallet & Mobile Banking)</div>
+              <div class="payment-name">QRIS (Semua E-Wallet &amp; Mobile Banking)</div>
               <div class="payment-desc">GoPay, OVO, DANA, BCA, Livin, dll</div>
             </div>
           </div>
@@ -538,14 +579,27 @@
     state.targetNumber = el.targetInput.value.trim();
     state.targetExtra = el.targetExtraInput.value.trim();
 
+    let totalAmount = 0;
     if (p) {
+      totalAmount = Number(p.selling_price);
       el.summaryProductName.textContent = p.product_name;
-      el.summaryPrice.textContent = 'Rp ' + Number(p.selling_price).toLocaleString('id-ID');
-      el.summaryTotal.textContent = 'Rp ' + Number(p.selling_price).toLocaleString('id-ID');
+      el.summaryPrice.textContent = 'Rp ' + totalAmount.toLocaleString('id-ID');
+      
+      // If manual_bank selected, show unique code box
+      if (state.selectedPaymentMethod === 'manual_bank') {
+        const transferTotal = totalAmount + state.uniqueCode;
+        el.bankTransferBox.style.display = 'block';
+        el.bankTransferAmount.textContent = 'Rp ' + transferTotal.toLocaleString('id-ID');
+        el.summaryTotal.textContent = 'Rp ' + transferTotal.toLocaleString('id-ID');
+      } else {
+        el.bankTransferBox.style.display = 'none';
+        el.summaryTotal.textContent = 'Rp ' + totalAmount.toLocaleString('id-ID');
+      }
     } else {
       el.summaryProductName.textContent = 'Belum dipilih';
       el.summaryPrice.textContent = 'Rp 0';
       el.summaryTotal.textContent = 'Rp 0';
+      el.bankTransferBox.style.display = 'none';
     }
 
     let fullTarget = state.targetNumber || '-';
@@ -645,13 +699,14 @@
 
       if (data.success && data.transaction) {
         const t = data.transaction;
+        const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
         el.statusResultBox.innerHTML = `
           <div class="receipt-box" style="margin-top: 10px;">
             <div class="summary-row"><span>Ref ID:</span><span class="summary-val font-mono">${t.reference_id}</span></div>
             <div class="summary-row"><span>Status Pembayaran:</span><span class="summary-val">${t.payment_status}</span></div>
-            <div class="summary-row"><span>Status PPOB:</span><span class="summary-val font-mono" style="color: var(--brand-primary); font-weight: 700;">${t.ppob_status}</span></div>
+            <div class="summary-row"><span>Status PPOB:</span><span class="status-pill ${statusClass}">${t.ppob_status}</span></div>
             <div class="summary-row"><span>Nominal:</span><span class="summary-val font-mono">Rp ${Number(t.amount).toLocaleString('id-ID')}</span></div>
-            ${t.serial_number ? `<div class="summary-row"><span>SN / Token:</span><span class="summary-val font-mono" style="color: var(--success);">${t.serial_number}</span></div>` : ''}
+            ${t.serial_number ? `<div class="summary-row"><span>SN / Token:</span><span class="summary-val font-mono" style="color: var(--success); font-weight: 800;">${t.serial_number}</span></div>` : ''}
           </div>
         `;
       } else {
@@ -661,6 +716,51 @@
       el.statusResultBox.innerHTML = `<div style="color: var(--danger); font-size: 13px; margin-top: 10px;">Error: ${e.message}</div>`;
     } finally {
       el.btnCheckStatus.disabled = false;
+    }
+  }
+
+  // 15. Open History Modal
+  async function openHistoryModal() {
+    el.historyModal.classList.add('active');
+    el.historyModalBody.innerHTML = '<div class="state-box">Memuat riwayat transaksi kamu...</div>';
+
+    try {
+      const res = await fetch('/api/riwayat');
+      if (res.status === 401) {
+        el.historyModalBody.innerHTML = `
+          <div class="state-box">
+            <p style="margin-bottom: 12px;">Kamu belum masuk akun.</p>
+            <a href="http://localhost:3001/login" class="btn-primary" style="text-decoration: none; display: inline-flex; width: auto; padding: 10px 20px;">Masuk Akun Sekarang</a>
+          </div>
+        `;
+        return;
+      }
+
+      const data = await res.json();
+      if (data.success && Array.isArray(data.transactions) && data.transactions.length > 0) {
+        let html = '';
+        data.transactions.forEach(t => {
+          const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
+          const dateStr = new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          html += `
+            <div class="history-item-card">
+              <div>
+                <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
+                <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>
+                <span class="status-pill ${statusClass}" style="margin-top: 4px;">${t.ppob_status}</span>
+              </div>
+            </div>
+          `;
+        });
+        el.historyModalBody.innerHTML = html;
+      } else {
+        el.historyModalBody.innerHTML = '<div class="state-box">Belum ada riwayat transaksi akun ini.</div>';
+      }
+    } catch (e) {
+      el.historyModalBody.innerHTML = `<div class="state-box">Gagal memuat riwayat: ${e.message}</div>`;
     }
   }
 
@@ -698,6 +798,24 @@
       }
     });
 
+    // Bank Copy Buttons
+    el.btnCopyAccount?.addEventListener('click', () => {
+      const acc = el.bankAccountNumber.textContent;
+      if (acc) {
+        navigator.clipboard.writeText(acc);
+        el.btnCopyAccount.textContent = 'Tersalin!';
+        setTimeout(() => el.btnCopyAccount.textContent = 'Salin Rekening', 2000);
+      }
+    });
+    el.btnCopyTransferAmount?.addEventListener('click', () => {
+      const raw = el.bankTransferAmount.textContent.replace(/\D/g, '');
+      if (raw) {
+        navigator.clipboard.writeText(raw);
+        el.btnCopyTransferAmount.textContent = 'Tersalin!';
+        setTimeout(() => el.btnCopyTransferAmount.textContent = 'Salin Nominal', 2000);
+      }
+    });
+
     // Check Status Modal
     el.btnOpenStatus?.addEventListener('click', () => {
       el.statusModal.classList.add('active');
@@ -707,11 +825,18 @@
     });
     el.btnCheckStatus?.addEventListener('click', handleCheckStatus);
 
+    // History Modal
+    el.btnOpenHistory?.addEventListener('click', openHistoryModal);
+    el.historyClose?.addEventListener('click', () => {
+      el.historyModal.classList.remove('active');
+    });
+
     // Close Modals on ESC
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         el.receiptModal.classList.remove('active');
         el.statusModal.classList.remove('active');
+        el.historyModal.classList.remove('active');
       }
     });
   }

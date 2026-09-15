@@ -17,6 +17,11 @@ app.use(cookieParser());
 // Static Files: Layanan Web UI UnifrasCell
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Fallback rute /checkout agar tautan dari Landing Page mendarat mulus
+app.get('/checkout', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 // CORS Whitelist Lintas Subdomain UNIFRAS
 const allowedOrigins = [
   'http://localhost:3000',

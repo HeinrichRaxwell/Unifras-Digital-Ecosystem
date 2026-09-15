@@ -34,7 +34,13 @@
   <!-- App Header -->
   <header class="app-header">
     <div class="header-container">
+      <!-- Official UNIFRAS Geometric Logo -->
       <a href="/" class="brand-wrapper" title="UNIFRAS Cell Homepage">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex-shrink: 0;">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#3B4574" stroke-width="1.75"/>
+          <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#3B4574" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
+        </svg>
         <div class="brand-title">
           <span>UNIFRAS</span><span class="brand-dot">•</span>
           <span class="brand-pill">CELL</span>
@@ -43,14 +49,20 @@
 
       <div class="header-actions">
         <!-- Status Checker Trigger -->
-        <button type="button" id="btn-open-status" class="header-btn" title="Cek Status Transaksi Kamu">
+        <button type="button" id="btn-open-status" class="header-btn" title="Cek Status Transaksi">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span class="btn-text-responsive">Cek Transaksi</span>
         </button>
 
+        <!-- Transaction History Trigger -->
+        <button type="button" id="btn-open-history" class="header-btn" title="Riwayat Pesanan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span class="btn-text-responsive">Riwayat</span>
+        </button>
+
         <!-- Wallet / Auth Display -->
-        <a id="wallet-display" href="#riwayat" class="wallet-badge" title="Status Akun & Saldo">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        <a id="wallet-display" href="http://localhost:3001/login" class="wallet-badge" title="Status Akun & Saldo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
           <span id="user-greeting" class="btn-text-responsive" style="color: var(--text-muted); font-size: 12px;">Akun Tamu</span>
           <span id="wallet-amount" class="wallet-amount">Masuk</span>
         </a>
@@ -58,28 +70,28 @@
     </div>
   </header>
 
-  <!-- Category Nav Tabs -->
+  <!-- Category Nav Tabs (SVG Icons — Strictly Zero Emojis) -->
   <nav class="category-nav-wrap" aria-label="Kategori Layanan Digital">
     <div class="category-nav-list" id="category-tabs">
       <button type="button" class="category-tab-btn active" data-category="pulsa">
-        <span class="tab-icon">📱</span>
-        <span>Pulsa & Data</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+        <span>Pulsa &amp; Data</span>
       </button>
       <button type="button" class="category-tab-btn" data-category="pln">
-        <span class="tab-icon">⚡</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         <span>Listrik PLN</span>
       </button>
       <button type="button" class="category-tab-btn" data-category="game">
-        <span class="tab-icon">🎮</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="6"/></svg>
         <span>Voucher Game</span>
       </button>
       <button type="button" class="category-tab-btn" data-category="ewallet">
-        <span class="tab-icon">💳</span>
-        <span>E-Money & Dompet</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        <span>E-Money &amp; Dompet</span>
       </button>
       <button type="button" class="category-tab-btn" data-category="tagihan">
-        <span class="tab-icon">🧾</span>
-        <span>Tagihan & Hiburan</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2 3-2 3 2V4a2 2 0 0 0-2-2z"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+        <span>Tagihan &amp; Hiburan</span>
       </button>
     </div>
   </nav>
@@ -96,12 +108,12 @@
           <div class="card-heading">
             <div style="display: flex; align-items: center;">
               <span class="card-step-badge">1</span>
-              <span id="provider-section-title">Pilih Operator / Game</span>
+              <span id="provider-section-title">Pilih Operator Seluler</span>
             </div>
-            <span id="category-badge-label" class="brand-pill" style="font-size: 9px;">PULSA & DATA</span>
+            <span id="category-badge-label" class="brand-pill" style="font-size: 9px;">PULSA &amp; DATA</span>
           </div>
           <div id="provider-grid" class="provider-grid">
-            <!-- Dynamic Provider Buttons -->
+            <!-- Dynamic Provider Buttons with Real Official SVGs -->
           </div>
         </div>
 
@@ -133,12 +145,12 @@
             </p>
           </div>
 
-          <!-- Target Extra (Zone ID / Server / Tagline) for Games -->
+          <!-- Target Extra (Zone ID / Server) for Games -->
           <div class="form-group" id="target-extra-group" style="display: none; margin-top: 12px;">
             <label id="target-extra-label" for="target-extra-input" class="form-label">Zone ID (Server)</label>
             <input type="text" id="target-extra-input" class="form-input" placeholder="Contoh: 2123" autocomplete="off" />
             <p id="target-extra-helper" style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
-              Pastikan ID dan Zone Server sesuai dengan profil akun game kamu.
+              Zone ID berada di dalam kurung di samping User ID profil akun game kamu.
             </p>
           </div>
         </div>
@@ -150,7 +162,7 @@
             <div>
               <div style="font-weight: 700; font-size: 13px; color: var(--brand-primary); margin-bottom: 3px;">Garansi Transaksi Resmi &amp; Auto-Refund</div>
               <div style="font-size: 12px; color: var(--text-body); line-height: 1.45;">
-                Harga final diumumkan transparan sebelum bayar. Jika transaksi mengalami kendala di sisi mitra operator, dana dikembalikan utuh ke saldo wallet kamu.
+                Harga final diumumkan transparan sebelum pembayaran. Jika pengisian gagal di sisi operator/mitra, saldo dikembalikan otomatis secara utuh.
               </div>
             </div>
           </div>
@@ -214,6 +226,31 @@
           </div>
           <div id="payment-methods-list" class="payment-methods-list">
             <!-- Dynamic Payment Options -->
+          </div>
+
+          <!-- Bank Transfer Detail (Visible if manual_bank selected) -->
+          <div id="bank-transfer-box" class="bank-transfer-info-box" style="display: none;">
+            <div class="bank-transfer-header">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Transfer Bank Manual (Tanpa Biaya PG)</span>
+            </div>
+            <p style="font-size: 12px; color: var(--text-body); margin-bottom: 8px;">
+              Transfer tepat sesuai nominal + kode unik agar sistem memverifikasi otomatis dalam 1-5 menit.
+            </p>
+            <div class="copyable-row">
+              <div>
+                <div style="font-size: 11px; color: var(--text-muted);">Nomor Rekening BCA PT Unifras</div>
+                <div id="bank-account-number" class="font-mono" style="font-weight: 700; font-size: 14px; color: var(--brand-navy);">0000000000</div>
+              </div>
+              <button type="button" id="btn-copy-account" class="btn-inline-copy">Salin Rekening</button>
+            </div>
+            <div class="copyable-row">
+              <div>
+                <div style="font-size: 11px; color: var(--text-muted);">Total Transfer (Dengan Kode Unik)</div>
+                <div id="bank-transfer-amount" class="font-mono" style="font-weight: 800; font-size: 16px; color: var(--brand-primary);">Rp 0</div>
+              </div>
+              <button type="button" id="btn-copy-transfer-amount" class="btn-inline-copy">Salin Nominal</button>
+            </div>
           </div>
 
           <div class="summary-row total-row">
@@ -307,6 +344,19 @@
           Lacak Transaksi
         </button>
         <div id="status-result-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transaction History Modal -->
+  <div id="history-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="history-modal-title" style="font-weight: 700; color: var(--text-main); font-size: 16px;">Riwayat Transaksi Kamu</span>
+        <button type="button" id="history-close" style="background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="history-modal-body">
+        <div class="state-box">Memuat riwayat transaksi...</div>
       </div>
     </div>
   </div>
