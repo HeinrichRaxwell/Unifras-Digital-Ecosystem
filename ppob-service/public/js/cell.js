@@ -445,22 +445,38 @@
     });
   }
 
-  // Price Psychology & Value Anchoring Calculation
+  // Price Psychology & Value Anchoring Calculation (Realistic Market Reference)
   function getReferencePrice(p) {
     const sell = Number(p.selling_price);
     const cat = (p.category || '').toLowerCase();
     const name = (p.product_name || '').toLowerCase();
 
-    // Pulsa reguler (retail konter/minimarket anchor)
+    // Extract nominal number from product name (e.g. 2.000 -> 2000, 10.000 -> 10000)
+    const match = name.match(/(\d+[\.\d]*)/);
+    let nominal = null;
+    if (match) {
+      const rawNum = match[1].replace(/\./g, '');
+      const parsed = parseInt(rawNum, 10);
+      if (!isNaN(parsed) && parsed >= 1000) {
+        nominal = parsed;
+      }
+    }
+
+    // Pulsa reguler (retail konter/minimarket anchor per nominal)
     if (cat.includes('pulsa')) {
-      if (sell <= 6000) return 7000;
-      if (sell <= 12000) return 12000;
-      if (sell <= 22000) return 22500;
-      if (sell <= 27000) return 27000;
-      if (sell <= 32000) return 33000;
-      if (sell <= 51000) return 52000;
-      if (sell <= 101000) return 103000;
-      return Math.round(sell * 1.08);
+      if (nominal) {
+        if (nominal <= 2000) return nominal + 1000;
+        if (nominal <= 4000) return nominal + 1000;
+        if (nominal <= 5000) return 7000;
+        if (nominal <= 10000) return 12000;
+        if (nominal <= 20000) return 22000;
+        if (nominal <= 25000) return 27000;
+        if (nominal <= 30000) return 33000;
+        if (nominal <= 50000) return 52000;
+        if (nominal <= 100000) return 102000;
+        return nominal + 2000;
+      }
+      return Math.round((sell * 1.10) / 500) * 500;
     }
 
     // Paket Data
@@ -468,22 +484,24 @@
       return Math.round((sell * 1.12) / 500) * 500;
     }
 
-    // Voucher Game (Google Play in-game tax 11% + retail fee)
+    // Voucher Game (Google Play in-game tax 11% + payment markup)
     if (cat.includes('game')) {
-      return Math.round((sell * 1.15) / 100) * 100;
+      return Math.round((sell * 1.14) / 100) * 100;
     }
 
-    // Token Listrik PLN (Minimarket / ATM admin fee +2.500 to +3.000)
+    // Token Listrik PLN (Minimarket / ATM admin fee +2.500)
     if (cat.includes('pln')) {
+      if (nominal) return nominal + 2500;
       return Math.round((sell + 1500) / 100) * 100;
     }
 
-    // E-Money (Alfamart/Indomaret top-up fee +1.500 to +2.000)
+    // E-Money (Alfamart/Indomaret top-up fee +1.500)
     if (cat.includes('e-money') || cat.includes('ewallet')) {
+      if (nominal) return nominal + 1500;
       return Math.round((sell + 1000) / 100) * 100;
     }
 
-    return Math.round(sell * 1.08);
+    return Math.round((sell * 1.08) / 100) * 100;
   }
 
   // 9. Render Products Grid

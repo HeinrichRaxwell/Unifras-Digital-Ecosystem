@@ -121,22 +121,22 @@
   }
 
   /* ---------- Buttons (designMd "Components") ---------- */
-  .btn-primary {
+  .btn-primary,
+  .btn-brand-solid {
     @apply inline-flex items-center justify-center gap-2 font-semibold;
-    background-color: #2563eb;
+    background-color: #3B4574 !important;
     color: #ffffff !important;
-    border-radius: 9999px;
-    min-height: 44px;
-    padding-inline: 1.5rem;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(59, 69, 116, 0.25);
     transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .btn-primary:hover {
-    background-color: #1d4ed8;
-    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
-    transform: translateY(-1px);
+  .btn-primary:hover,
+  .btn-brand-solid:hover {
+    background-color: #2C3457 !important;
+    box-shadow: 0 4px 14px rgba(59, 69, 116, 0.35);
   }
-  .btn-primary:active {
+  .btn-primary:active,
+  .btn-brand-solid:active {
     transform: scale(0.98);
   }
 

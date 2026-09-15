@@ -912,7 +912,7 @@
   };
 
   const initCellWidget = (catalog, links, cellState) => {
-    const form = document.getElementById('cell-widget');
+    const form = document.getElementById('hero-quick-form') || document.getElementById('cell-widget');
     if (!form) return;
 
     const phone = document.getElementById('cell-phone');
@@ -1052,15 +1052,8 @@
       });
     });
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-
-      // Penjaga terakhir: kalau checkout belum ada, jangan pernah navigasi.
-      if (!bisaCheckout) {
-        msg.textContent =
-          'Pembayaran belum dibuka. Halaman checkout UnifrasCell masih dalam pengerjaan.';
-        return;
-      }
+    const submitAction = (e) => {
+      if (e) e.preventDefault();
 
       const digits = phone.value.replace(/\D/g, '');
 
@@ -1075,18 +1068,23 @@
       }
 
       // Serahkan ke UnifrasCell; checkout & pembayaran ditangani di sana.
-      const base = (links && links.ppob) || '';
-      if (!base) {
-        msg.textContent = 'Alamat layanan belum dikonfigurasi.';
-        return;
-      }
-      const url = new URL('/checkout', base);
-      url.searchParams.set('product', nominal.value);
-      url.searchParams.set('phone', digits);
+      const base = (links && links.ppob) || 'http://localhost:3010';
+      try {
+        const url = new URL('/checkout', base);
+        url.searchParams.set('product', nominal.value);
+        url.searchParams.set('phone', digits);
 
-      msg.textContent = 'Mengalihkan ke pembayaran…';
-      window.location.assign(url.toString());
-    });
+        msg.textContent = 'Mengalihkan ke UnifrasCell…';
+        window.location.assign(url.toString());
+      } catch (_err) {
+        window.location.assign('http://localhost:3010/checkout?product=' + encodeURIComponent(nominal.value) + '&phone=' + digits);
+      }
+    };
+
+    form.addEventListener('submit', submitAction);
+    if (submit) {
+      submit.addEventListener('click', submitAction);
+    }
   };
 
   // fetch paralel, gagal = diam (tidak merusak halaman statis)
