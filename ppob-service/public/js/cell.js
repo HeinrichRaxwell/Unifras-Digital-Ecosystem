@@ -534,7 +534,7 @@
       const nameLow = (p.product_name || '').toLowerCase();
       const isPopular = (nameLow === 'telkomsel 10.000' || nameLow === 'indosat 10.000' || nameLow.includes('86 diamond'));
 
-      card.className = `product-card ${isSelected ? 'selected' : ''} ${isPromo ? 'promo' : ''}`;
+      card.className = `product-card ${isSelected ? 'selected' : ''} ${isPromo ? 'promo' : ''} ${isPopular ? 'top-choice' : ''}`;
 
       const sellPrice = Number(p.selling_price);
 
@@ -543,7 +543,7 @@
 
       if (isPromo) {
         const savings = comp.benchmarkPrice - sellPrice;
-        badgeHtml = `<span class="product-card-badge-promo">${comp.badge}</span>`;
+        badgeHtml = `<span class="product-card-badge-promo">⚡ TOP HEMAT</span>`;
         priceHtml = `
           <div class="product-card-price-row">
             <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
@@ -554,10 +554,13 @@
           </div>
         `;
       } else if (isPopular) {
-        badgeHtml = `<span class="product-card-badge-popular">Terlaris</span>`;
+        badgeHtml = `<span class="product-card-badge-top">★ TOP PILIHAN</span>`;
         priceHtml = `
           <div class="product-card-price-row">
             <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
+          </div>
+          <div style="margin-top: 5px;">
+            <span style="font-size: 10.5px; font-weight: 700; color: #B45309;">Paling Banyak Dipilih</span>
           </div>
         `;
       } else {

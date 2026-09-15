@@ -12,16 +12,16 @@
   --brand-accent: #2563EB;
   --brand-accent-hover: #1D4ED8;
   --brand-accent-soft: #EFF6FF;
-  --brand-amber: #F59E0B;
+  --brand-amber: #D97706;
   --brand-amber-soft: #FFFBEB;
   
-  --canvas: #F8FAFC;
+  --canvas: #F1F5F9;
   --surface: #FFFFFF;
-  --surface-muted: #F1F5F9;
+  --surface-muted: #F8FAFC;
   --surface-subtle: #E2E8F0;
   
-  --line: #E2E8F0;
-  --line-strong: #CBD5E1;
+  --line: #CBD5E1;
+  --line-strong: #94A3B8;
   --line-active: #2563EB;
   
   --text-main: #0F172A;
@@ -383,8 +383,8 @@ body {
   background-color: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 20px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  padding: 22px;
 }
 
 .card-heading {
@@ -395,19 +395,22 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid #F1F5F9;
+  padding-bottom: 12px;
 }
 .card-step-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
-  background-color: var(--brand-primary-light);
-  color: var(--brand-primary);
-  font-size: 12px;
+  background-color: var(--brand-primary);
+  color: #FFFFFF;
+  font-size: 13px;
   font-weight: 800;
-  margin-right: 8px;
+  margin-right: 10px;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
   flex-shrink: 0;
 }
 
@@ -600,7 +603,7 @@ body {
 
 .product-card {
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid #E2E8F0;
   border-radius: var(--radius-md);
   padding: 16px;
   cursor: pointer;
@@ -608,31 +611,63 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 12px;
-  transition: all 0.15s ease;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   text-align: left;
-  min-height: 96px;
+  min-height: 100px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 .product-card:hover {
-  border-color: var(--brand-accent);
-  box-shadow: var(--shadow-sm);
-  transform: translateY(-1px);
+  border-color: #93C5FD;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1);
+  transform: translateY(-2px);
 }
 .product-card.selected {
   border-color: var(--brand-primary);
   background-color: var(--brand-primary-light);
-  box-shadow: 0 0 0 1.5px var(--brand-primary);
+  box-shadow: 0 0 0 2px var(--brand-primary), 0 4px 14px rgba(37, 99, 235, 0.14);
 }
 
-/* Promo & Special Value Product Card */
+/* TOP PILIHAN (Gold / Amber Accent - High Trust Social Proof) */
+.product-card.top-choice {
+  border: 1.5px solid #FCD34D !important;
+  background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 55%) !important;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.1) !important;
+}
+.product-card.top-choice:hover {
+  border-color: #F59E0B !important;
+  box-shadow: 0 6px 20px rgba(217, 119, 6, 0.18) !important;
+  transform: translateY(-2px);
+}
+.product-card.top-choice.selected {
+  border-color: var(--brand-primary) !important;
+  background-color: var(--brand-primary-light) !important;
+  box-shadow: 0 0 0 2px var(--brand-primary), 0 4px 16px rgba(37, 99, 235, 0.18) !important;
+}
+
+.product-card-badge-top {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* TOP HEMAT / PROMO (Electric Blue Gradient - Best Value Magnet) */
 .product-card.promo {
   border: 1.5px solid #60A5FA !important;
-  background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 50%) !important;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12) !important;
+  background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 55%) !important;
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12) !important;
 }
 .product-card.promo:hover {
   border-color: #2563EB !important;
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2) !important;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.22) !important;
   transform: translateY(-2px);
 }
 .product-card.promo.selected {
@@ -648,7 +683,7 @@ body {
   letter-spacing: 0.04em;
   padding: 3px 9px;
   border-radius: 999px;
-  background-color: #2563EB;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   color: #FFFFFF;
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
   display: inline-flex;
