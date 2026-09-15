@@ -445,45 +445,41 @@
     });
   }
 
-  // Bandingkan HANYA produk yang memang memiliki promo/diskon riil vs pasaran e-commerce
+  // Bandingkan HANYA produk yang memang memiliki promo/diskon riil vs harga acuan standar
   function getMarketComparison(p) {
     if (!p) return null;
     const sell = Number(p.selling_price);
     const name = (p.product_name || '').toLowerCase();
     const cat = (p.category || '').toLowerCase();
 
-    // 1. Pulsa 50.000 (Rata-rata Tokopedia/Shopee/BCA: Rp 51.500)
+    // 1. Pulsa 50.000 (Harga standar ritel/konter: Rp 52.000)
     if (cat.includes('pulsa') && (name.includes('50.000') || name.includes('50000')) && sell < 50000) {
       return {
-        benchmarkPrice: 51500,
-        benchmarkLabel: 'Tokopedia/Shopee',
+        benchmarkPrice: 52000,
         badge: 'Promo'
       };
     }
 
-    // 2. Pulsa 100.000 (Rata-rata Tokopedia/Shopee: Rp 101.500)
+    // 2. Pulsa 100.000 (Harga standar ritel/konter: Rp 102.000)
     if (cat.includes('pulsa') && (name.includes('100.000') || name.includes('100000')) && sell < 100000) {
       return {
-        benchmarkPrice: 101500,
-        benchmarkLabel: 'Tokopedia/Shopee',
+        benchmarkPrice: 102000,
         badge: 'Promo'
       };
     }
 
-    // 3. Mobile Legends 86 Diamonds (Play Store resmi Google in-game Rp 24.200)
+    // 3. Mobile Legends 86 Diamonds (Tarif resmi in-game store Google Play: Rp 24.200)
     if (name.includes('86 diamond') || name.includes('86 dm')) {
       return {
         benchmarkPrice: 24200,
-        benchmarkLabel: 'Google Play',
         badge: 'Promo'
       };
     }
 
-    // 4. Free Fire 70 Diamonds (Play Store in-game Rp 12.500)
+    // 4. Free Fire 70 Diamonds (Tarif resmi in-game store: Rp 12.500)
     if (name.includes('70 diamond') || name.includes('70 dm')) {
       return {
         benchmarkPrice: 12500,
-        benchmarkLabel: 'Google Play',
         badge: 'Promo'
       };
     }
@@ -534,7 +530,7 @@
             <div class="product-card-anchor-price">Rp ${comp.benchmarkPrice.toLocaleString('id-ID')}</div>
           </div>
           <div style="margin-top: 4px;">
-            <span class="product-card-savings-pill">Hemat Rp ${savings.toLocaleString('id-ID')} vs ${comp.benchmarkLabel}</span>
+            <span class="product-card-savings-pill">Hemat Rp ${savings.toLocaleString('id-ID')}</span>
           </div>
         `;
       } else {
@@ -674,7 +670,7 @@
         el.summaryAnchorRow.style.display = 'flex';
         el.summaryAnchorPrice.textContent = 'Rp ' + comp.benchmarkPrice.toLocaleString('id-ID');
         el.summarySavingsRow.style.display = 'flex';
-        el.summarySavings.textContent = `Hemat Rp ${savings.toLocaleString('id-ID')} vs ${comp.benchmarkLabel}`;
+        el.summarySavings.textContent = `Hemat Rp ${savings.toLocaleString('id-ID')}`;
       } else {
         el.summaryAnchorRow.style.display = 'none';
         el.summarySavingsRow.style.display = 'none';
