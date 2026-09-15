@@ -573,17 +573,21 @@
     });
   };
 
-  /* Reveal per-kata pada headline. Kata dipecah di JS dengan word-mask agar animasi meluncur dari bawah. */
+  /* Reveal per-kata pada headline di seluruh situs. Re-animasi saat scroll keluar dan masuk lagi. */
   const splitWords = () => {
-    const targets = document.querySelectorAll('#hero-title [data-words]');
+    const targets = document.querySelectorAll('[data-words]');
     if (!targets.length) return;
 
     if (reduceMotion) {
-      targets.forEach((el) => el.classList.add('is-in'));
+      targets.forEach((el) => {
+        el.querySelectorAll('.word').forEach((w) => w.classList.add('is-in'));
+      });
       return;
     }
 
     targets.forEach((el) => {
+      if (el.dataset.wordsProcessed === 'true') return;
+      el.dataset.wordsProcessed = 'true';
       const text = el.textContent;
       const words = text.trim().split(/\s+/);
       const frag = document.createDocumentFragment();
@@ -603,11 +607,30 @@
       el.appendChild(frag);
     });
 
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        document.querySelectorAll('#hero-title .word').forEach((w) => w.classList.add('is-in'));
-      }, 80);
-    });
+    if (!('IntersectionObserver' in window)) {
+      document.querySelectorAll('.word').forEach((w) => w.classList.add('is-in'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const wordSpans = entry.target.querySelectorAll('.word');
+          if (entry.isIntersecting) {
+            wordSpans.forEach((w) => w.classList.add('is-in'));
+          } else {
+            // Re-trigger: hapus is-in saat scroll keluar viewport
+            wordSpans.forEach((w) => w.classList.remove('is-in'));
+          }
+        });
+      },
+      {
+        threshold: 0.15,
+        rootMargin: '0px 0px -20px 0px',
+      }
+    );
+
+    targets.forEach((el) => observer.observe(el));
   };
 
   /* Smooth scroll untuk anchor internal, dengan offset navbar sticky. */
@@ -1409,7 +1432,7 @@
     });
   };
 
-  /* ---------- Staggered Scroll-Reveal Animations ---------- */
+  /* ---------- Staggered Scroll-Reveal Animations (Reversible on scroll out/in) ---------- */
   const initScrollReveals = () => {
     const reveals = document.querySelectorAll('.reveal-on-scroll');
     if (!reveals.length) return;
@@ -1424,13 +1447,15 @@
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-revealed');
-            observer.unobserve(entry.target);
+          } else {
+            // Re-trigger: hapus is-revealed saat elemen keluar layar
+            entry.target.classList.remove('is-revealed');
           }
         });
       },
       {
         threshold: 0.1,
-        rootMargin: '0px 0px -40px 0px',
+        rootMargin: '0px 0px -20px 0px',
       }
     );
 

@@ -1960,7 +1960,7 @@ footer .text-label-sm {
     overflow: hidden;
   }
 
-  /* Word-by-word reveal in Hero Headline with CSS nth-of-type delays (100% CSP compliant) */
+  /* Word-by-word reveal in Headlines with CSS nth-of-type delays (100% CSP compliant) */
   .word-mask {
     display: inline-block;
     overflow: hidden;
@@ -1971,25 +1971,25 @@ footer .text-label-sm {
     display: inline-block;
     opacity: 0;
     transform: translateY(115%);
-    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     will-change: opacity, transform;
   }
   .word.is-in {
     opacity: 1;
     transform: translateY(0);
   }
-  .word-mask:nth-of-type(1) .word { transition-delay: 50ms; }
-  .word-mask:nth-of-type(2) .word { transition-delay: 110ms; }
-  .word-mask:nth-of-type(3) .word { transition-delay: 170ms; }
-  .word-mask:nth-of-type(4) .word { transition-delay: 230ms; }
-  .word-mask:nth-of-type(5) .word { transition-delay: 290ms; }
-  .word-mask:nth-of-type(6) .word { transition-delay: 350ms; }
-  .word-mask:nth-of-type(7) .word { transition-delay: 410ms; }
-  .word-mask:nth-of-type(8) .word { transition-delay: 470ms; }
-  .word-mask:nth-of-type(9) .word { transition-delay: 530ms; }
-  .word-mask:nth-of-type(10) .word { transition-delay: 590ms; }
-  .word-mask:nth-of-type(11) .word { transition-delay: 650ms; }
-  .word-mask:nth-of-type(12) .word { transition-delay: 710ms; }
+  .word-mask:nth-of-type(1) .word { transition-delay: 35ms; }
+  .word-mask:nth-of-type(2) .word { transition-delay: 75ms; }
+  .word-mask:nth-of-type(3) .word { transition-delay: 115ms; }
+  .word-mask:nth-of-type(4) .word { transition-delay: 155ms; }
+  .word-mask:nth-of-type(5) .word { transition-delay: 195ms; }
+  .word-mask:nth-of-type(6) .word { transition-delay: 235ms; }
+  .word-mask:nth-of-type(7) .word { transition-delay: 275ms; }
+  .word-mask:nth-of-type(8) .word { transition-delay: 315ms; }
+  .word-mask:nth-of-type(9) .word { transition-delay: 355ms; }
+  .word-mask:nth-of-type(10) .word { transition-delay: 395ms; }
+  .word-mask:nth-of-type(11) .word { transition-delay: 435ms; }
+  .word-mask:nth-of-type(12) .word { transition-delay: 475ms; }
 
   /* Tokenforge Category Tab Panes */
   .tf-tab-pane {
@@ -2006,23 +2006,21 @@ footer .text-label-sm {
     display: none !important;
   }
 
-  /* Dashboard horizontal expansion on scroll (Tokenforge Architecture) */
+  /* Dashboard subtle GPU scale-up on scroll (Buttery smooth, zero layout reflow) */
   .hero-dashboard-expand {
-    max-width: 1040px;
-    width: 88%;
+    max-width: 1100px;
+    width: 100%;
     margin-left: auto;
     margin-right: auto;
-    transform: scale(0.95) translateY(12px);
-    transition: max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-                width 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-                box-shadow 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: scale3d(0.97, 0.97, 1) translateY(8px);
+    will-change: transform;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
     transform-origin: center top;
   }
   .hero-dashboard-expand.is-expanded {
-    max-width: 1360px;
-    width: 96%;
-    transform: scale(1.0) translateY(0);
+    transform: scale3d(1.0, 1.0, 1) translateY(0);
+    box-shadow: 0 30px 90px -15px rgba(0, 0, 54, 0.5);
   }
 
   /* Blueprint Dot Grid for SaaS in Development (100% CSP compliant) */
@@ -2073,18 +2071,43 @@ footer .text-label-sm {
     transform: translateY(0);
   }
 
-  /* Infinite Logo Marquee */
+  /* Infinite Logo Marquee (Continuous, Never Pauses on Hover) */
   .marquee-track {
     display: flex;
     width: max-content;
-    animation: marqueeScroll 30s linear infinite;
+    animation: marqueeScroll 32s linear infinite;
   }
   .marquee-track:hover {
-    animation-play-state: paused;
+    animation-play-state: running !important;
   }
   @keyframes marqueeScroll {
     0% { transform: translateX(0%); }
     100% { transform: translateX(-50%); }
+  }
+
+  /* Tokenforge Elegant Monochrome Partner Logo Item */
+  .tokenforge-logo-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 140px;
+    height: 40px;
+    padding: 0 16px;
+    filter: grayscale(100%) contrast(130%) brightness(0.2);
+    opacity: 0.6;
+    transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tokenforge-logo-item:hover {
+    opacity: 0.95;
+    filter: grayscale(100%) contrast(150%) brightness(0.05);
+  }
+  .tokenforge-logo-item img {
+    max-height: 28px;
+    max-width: 110px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
   }
 
   .scroll-showcase-container {
