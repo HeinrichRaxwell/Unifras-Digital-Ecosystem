@@ -303,10 +303,48 @@ body {
 /* 4. Main Content Workspace */
 .main-content {
   flex: 1;
-  max-width: 1200px;
+  max-width: 1400px;
   width: 100%;
   margin: 0 auto;
-  padding: 20px 16px 48px;
+  padding: 20px 20px 56px;
+}
+
+/* Benefit Ribbon Strip */
+.cell-benefit-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.benefit-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-body);
+}
+.benefit-item svg {
+  color: var(--brand-primary);
+  flex-shrink: 0;
+}
+.benefit-divider {
+  width: 1px;
+  height: 16px;
+  background-color: var(--line);
+  display: none;
+}
+@media (min-width: 768px) {
+  .benefit-divider {
+    display: block;
+  }
 }
 
 .cell-grid {
@@ -314,10 +352,29 @@ body {
   grid-template-columns: 1fr;
   gap: 20px;
 }
-@media (min-width: 960px) {
+
+/* Tablet / Medium Desktop (2-Columns) */
+@media (min-width: 900px) and (max-width: 1219px) {
   .cell-grid {
-    grid-template-columns: 390px 1fr;
+    grid-template-columns: 360px 1fr;
     align-items: start;
+  }
+}
+
+/* Widescreen Desktop (3-Columns Command Center) */
+@media (min-width: 1220px) {
+  .cell-grid {
+    grid-template-columns: 330px 1fr 380px;
+    align-items: start;
+    gap: 24px;
+  }
+  .cell-col-left {
+    position: sticky;
+    top: 84px;
+  }
+  .cell-col-right {
+    position: sticky;
+    top: 84px;
   }
 }
 
