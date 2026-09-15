@@ -2042,6 +2042,19 @@ footer .text-label-sm {
       radial-gradient(circle at 15% 45%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
       linear-gradient(180deg, #000020 0%, #000028 50%, #000036 100%);
   }
+  .subpage-hero-dark {
+    background-color: #00001E !important;
+    background-image:
+      radial-gradient(circle at 50% 12%, rgba(7, 90, 210, 0.35) 0%, transparent 60%),
+      radial-gradient(circle at 85% 35%, rgba(30, 58, 138, 0.22) 0%, transparent 45%),
+      linear-gradient(180deg, #000014 0%, #000022 60%, #00002D 100%) !important;
+  }
+  .auth-page-dark {
+    background-color: #00001E !important;
+    background-image:
+      radial-gradient(circle at 50% 12%, rgba(7, 90, 210, 0.28) 0%, transparent 60%),
+      linear-gradient(180deg, #000014 0%, #000022 50%, #00002A 100%) !important;
+  }
   .container-large {
     max-width: 80rem; /* 1280px - Tokenforge container-large */
     width: 100%;

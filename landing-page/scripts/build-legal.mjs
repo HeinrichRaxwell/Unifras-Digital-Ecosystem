@@ -14,7 +14,6 @@ const PAGES = [
   { src: 'Privacy Policy.md', slug: 'kebijakan-privasi', title: 'Kebijakan Privasi' },
   { src: 'Terms of Service.md', slug: 'syarat-ketentuan', title: 'Syarat & Ketentuan' },
   { src: 'Refund and Cancellation Policy.md', slug: 'kebijakan-refund', title: 'Kebijakan Refund' },
-  { src: 'Contact Us.md', slug: 'contact', title: 'Hubungi Kami' },
 ];
 
 const esc = (s) =>
@@ -306,12 +305,12 @@ const shell = ({ title, slug, body, toc, updated }) => `<!DOCTYPE html>
 <link rel="manifest" href="/site.webmanifest">
 <link href="/css/app.css" rel="stylesheet">
 </head>
-<body class="bg-[#F2F4F8] min-h-screen text-[#000036] font-sans antialiased flex flex-col justify-between selection:bg-[#075AD2] selection:text-white">
+<body class="bg-[#E8EEF5] min-h-screen text-[#000036] font-sans antialiased flex flex-col justify-between selection:bg-[#075AD2] selection:text-white relative">
 
   <!-- Floating Pill Navbar (Tokenforge Modern) -->
-  <header class="sticky top-0 z-50 w-full px-4 py-3.5 transition-all duration-300" id="header-nav">
+  <header class="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 py-4 pointer-events-none transition-all duration-300" id="header-nav">
     <div class="max-w-6xl mx-auto w-full">
-      <nav id="navbar" aria-label="Navigasi dokumen" class="flex h-14 items-center justify-between rounded-full border border-white/15 bg-[#000036]/95 px-6 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,54,0.35)] text-white">
+      <nav id="navbar" aria-label="Navigasi dokumen" class="pointer-events-auto flex h-14 items-center justify-between rounded-full border border-white/15 bg-[#000036]/95 px-6 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,54,0.35)] text-white">
         <!-- Logo Kiri -->
         <a href="/" class="group flex items-center gap-2.5 text-white" aria-label="UNIFRAS — Beranda">
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0 notranslate" translate="no">
@@ -335,30 +334,37 @@ const shell = ({ title, slug, body, toc, updated }) => `<!DOCTYPE html>
     </div>
   </header>
 
-<main class="section px-4 py-10 flex-1">
+  <!-- Legal Header Banner (Tokenforge Dark Accent) -->
+  <section class="subpage-hero-dark relative pt-32 sm:pt-36 pb-14 px-4 text-white overflow-hidden">
+    <div class="max-w-6xl mx-auto">
+      <span class="text-[11px] font-mono font-medium uppercase tracking-wider text-[#38BDF8] mb-2 block">DOKUMEN RESMI TATA KELOLA</span>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-white leading-tight">${esc(title)}</h1>
+      <p class="mt-3 text-xs text-slate-300 font-sans">Terakhir diperbarui ${updated} · PT Unifras Digital Ekosistem</p>
+    </div>
+  </section>
+
+<main class="section px-4 py-12 flex-1 bg-[#E8EEF5]">
   <div class="max-w-6xl mx-auto grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-    <article class="rounded-[16px] border border-[#E5E7EB] bg-white p-8 sm:p-12 shadow-[0_10px_30px_rgba(0,0,54,0.04)] text-[#000036]">
-      <span class="text-[11px] font-mono font-medium uppercase tracking-wider text-[#075AD2] mb-2 block">DOKUMEN RESMI TATA KELOLA</span>
-      <h1 class="mb-3 text-3xl sm:text-4xl font-medium tracking-tight text-[#000036] leading-tight">${esc(title)}</h1>
-      <p class="mb-8 pb-4 border-b border-[#E5E7EB] text-xs text-[#5B6B84] font-mono">Terakhir diperbarui ${updated} · PT Unifras Digital Ekosistem</p>
+    <article class="rounded-[18px] border border-[#CBD5E1] bg-white p-8 sm:p-12 shadow-[0_10px_30px_rgba(0,0,54,0.04)] text-[#000036]">
       <div class="legal-prose text-[#4B5563] text-sm leading-relaxed space-y-4">
 ${body}
       </div>
     </article>
 
     <aside class="lg:sticky lg:top-24 lg:self-start space-y-5">
-      <div class="rounded-[14px] border border-[#E5E7EB] bg-white p-6 shadow-sm text-[#000036]">
+      <div class="rounded-[16px] border border-[#CBD5E1] bg-white p-6 shadow-sm text-[#000036]">
         <p class="mb-3 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#5B6B84]">Daftar Isi</p>
-        <nav class="flex flex-col gap-1 border-l border-[#E5E7EB] pl-3">
+        <nav class="flex flex-col gap-1 border-l border-[#CBD5E1] pl-3">
 ${toc.map((t) => `        <a class="flex min-h-[24px] items-center py-1 text-xs text-[#5B6B84] transition-colors hover:text-[#075AD2]" href="#${t.id}">${esc(t.text)}</a>`).join('\n')}
         </nav>
       </div>
-      <div class="rounded-[14px] border border-[#E5E7EB] bg-white p-6 shadow-sm text-[#000036]">
+      <div class="rounded-[16px] border border-[#CBD5E1] bg-white p-6 shadow-sm text-[#000036]">
         <p class="mb-3 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#5B6B84]">Dokumen Lain</p>
         <ul class="flex flex-col gap-1.5 text-xs text-[#5B6B84]">
 ${PAGES.filter((p) => p.slug !== slug)
   .map((p) => `          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-[#075AD2]" href="/${p.slug}">${esc(p.title)} ↗</a></li>`)
   .join('\n')}
+          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-[#075AD2]" href="/contact">Hubungi Kami ↗</a></li>
         </ul>
       </div>
     </aside>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tentang Kami — PT Unifras Digital Ekosistem</title>
   <meta name="description" content="Profil resmi PT Unifras Digital Ekosistem: visi, arsitektur layanan digital, tata kelola, dan kepatuhan hukum di Indonesia.">
-  <meta name="theme-color" content="#000036">
+  <meta name="theme-color" content="#000020">
   
   <link rel="canonical" href="https://unifras.com/about">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
   <!-- Tailwind Compiled Styles (Including Self-Hosted Switzer Fonts) -->
   <link href="/css/app.css" rel="stylesheet">
 </head>
-<body class="bg-[#F2F4F8] min-h-screen text-[#000036] font-sans antialiased flex flex-col justify-between selection:bg-[#075AD2] selection:text-white">
+<body class="min-h-screen text-[#000036] font-sans antialiased flex flex-col justify-between selection:bg-[#075AD2] selection:text-white relative bg-[#E8EEF5]">
 
   <!-- Floating Pill Navbar (Tokenforge Modern) -->
   <header class="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 py-4 pointer-events-none transition-all duration-300" id="header-nav">
@@ -36,115 +36,320 @@
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/">Beranda</a></li>
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/#ekosistem">Ekosistem</a></li>
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/#radar">Data Pasar</a></li>
-          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors text-white bg-white/10" href="/about">Tentang Kami</a></li>
+          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors text-white bg-white/15" href="/about">Tentang Kami</a></li>
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/contact">Kontak</a></li>
         </ul>
 
         <!-- Action Buttons Kanan -->
         <div class="hidden sm:flex items-center gap-2">
           <a class="text-[13px] font-medium text-slate-200 hover:text-white transition-colors px-3 py-1.5" href="/login">Masuk</a>
-          <a class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-[13px] font-medium px-4 py-2 shadow-sm transition-all duration-200 active:scale-[0.98]" href="/register">Daftar Akun ↗</a>
+          <a class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-[13px] font-medium px-4 py-2 shadow-sm transition-all duration-200 active:scale-[0.98]" href="http://cell.localhost:3010" data-link="ppob">Mulai Transaksi ↗</a>
         </div>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1 pt-32 sm:pt-36 pb-20">
-    <!-- Hero Section -->
-    <section class="px-4 pb-16 md:pb-20">
-      <div class="max-w-4xl mx-auto text-center">
-        <span class="text-[11px] font-mono font-medium uppercase tracking-wider text-[#075AD2] block mb-3">
-          PROFIL RESMI PERUSAHAAN
-        </span>
-        
-        <h1 class="text-3xl sm:text-4xl md:text-5xl font-medium text-[#000036] tracking-tight leading-[1.15] mb-6">
-          Membangun Kemandirian Ekosistem Transaksi Digital Indonesia.
-        </h1>
-        
-        <p class="text-[#5B6B84] text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
-          PT Unifras Digital Ekosistem hadir untuk menyatukan infrastruktur distribusi produk digital harian, keterbukaan indikator pasar finansial, dan perangkat lunak operasional usaha dalam satu ekosistem terpadu yang transparan dan akuntabel.
-        </p>
+  <main class="flex-1">
+
+    <!-- ============================================================
+         1. HERO SECTION (Deep Midnight Navy #000020 — Tokenforge Style)
+         ============================================================ -->
+    <section class="subpage-hero-dark relative pt-32 sm:pt-36 pb-20 px-4 text-white overflow-hidden">
+      
+      <!-- Architectural Grid Accent -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <svg class="absolute inset-0 h-full w-full opacity-10" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="grid-pattern-about" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="0.5" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#grid-pattern-about)" />
+        </svg>
+      </div>
+
+      <div class="container-large relative z-10 max-w-[80rem] mx-auto px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto text-center">
+          <span class="text-[11px] font-mono font-medium uppercase tracking-wider text-[#38BDF8] block mb-3">
+            PROFIL RESMI PERUSAHAAN &amp; ARSITEKTUR
+          </span>
+          
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-medium text-white tracking-tight leading-[1.12] mb-6">
+            Membangun Kemandirian Ekosistem Transaksi Digital Indonesia.
+          </h1>
+          
+          <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-10 font-normal">
+            PT Unifras Digital Ekosistem hadir untuk menyatukan infrastruktur distribusi produk digital harian, keterbukaan indikator pasar finansial, dan perangkat lunak operasional usaha dalam satu ekosistem terpadu yang transparan, aman, dan akuntabel.
+          </p>
+
+          <!-- KPI Metric Strip (Tokenforge Style) -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto pt-4 text-left">
+            <div class="rounded-[12px] bg-white/[0.05] border border-white/10 p-4 backdrop-blur-sm">
+              <div class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">6</div>
+              <div class="text-xs text-slate-300 mt-1">Operator Seluler Nasional</div>
+            </div>
+            <div class="rounded-[12px] bg-white/[0.05] border border-white/10 p-4 backdrop-blur-sm">
+              <div class="text-2xl sm:text-3xl font-semibold text-[#38BDF8] tracking-tight">0%</div>
+              <div class="text-xs text-slate-300 mt-1">Biaya Admin Token PLN</div>
+            </div>
+            <div class="rounded-[12px] bg-white/[0.05] border border-white/10 p-4 backdrop-blur-sm">
+              <div class="text-2xl sm:text-3xl font-semibold text-[#34D399] tracking-tight">100%</div>
+              <div class="text-xs text-slate-300 mt-1">Jaminan Auto-Refund Gagal</div>
+            </div>
+            <div class="rounded-[12px] bg-white/[0.05] border border-white/10 p-4 backdrop-blur-sm">
+              <div class="text-2xl sm:text-3xl font-semibold text-white tracking-tight">Tier-3</div>
+              <div class="text-xs text-slate-300 mt-1">Pusat Data Jakarta Terpadu</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Visi & Misi Cards -->
-    <section class="px-4 py-12 border-t border-[#E5E7EB]">
-      <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-        <!-- Visi -->
-        <div class="rounded-[16px] border border-[#E5E7EB] bg-white p-8 sm:p-10 flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="size-11 rounded-[8px] bg-[#075AD2]/10 text-[#075AD2] flex items-center justify-center mb-6">
-              <svg class="size-5 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <circle cx="12" cy="12" r="3"/>
-              </svg>
+    <!-- ============================================================
+         2. VISI, MISI & NILAI KANONIKAL (Cool Slate Canvas #E8EEF5)
+         ============================================================ -->
+    <section class="py-20 px-4">
+      <div class="max-w-6xl mx-auto">
+        
+        <div class="mb-12 text-center max-w-2xl mx-auto">
+          <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#075AD2] block mb-2">LANDASAN DASAR</span>
+          <h2 class="text-2xl sm:text-3xl font-medium text-[#000036] tracking-tight">Visi &amp; Komitmen Tata Kelola</h2>
+          <p class="text-[#5B6B84] text-xs sm:text-sm mt-1.5 leading-relaxed">
+            Didorong oleh prinsip kejujuran harga, keandalan teknis, dan kepatuhan penuh terhadap regulasi Republik Indonesia.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Card Visi -->
+          <div class="rounded-[18px] border border-[#CBD5E1] bg-white p-8 sm:p-10 flex flex-col justify-between shadow-[0_10px_30px_rgba(0,0,54,0.04)]">
+            <div>
+              <div class="size-12 rounded-[10px] bg-[#075AD2]/10 text-[#075AD2] flex items-center justify-center mb-6">
+                <svg class="size-6 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </div>
+              <h3 class="text-xl font-semibold text-[#000036] mb-3 tracking-tight">Visi Korporat</h3>
+              <p class="text-xs sm:text-sm text-[#5B6B84] leading-relaxed mb-4">
+                Menjadi fondasi ekosistem teknologi digital dan finansial yang paling dipercaya di Indonesia, menghadirkan efisiensi transaksi harian tanpa biaya siluman, serta kepastian pasokan langsung dari sumber pertama.
+              </p>
+              <ul class="space-y-2.5 text-xs text-[#5B6B84]">
+                <li class="flex items-center gap-2">
+                  <span class="size-1.5 rounded-full bg-[#075AD2]"></span>
+                  <span>Meniadakan markup spekulatif dalam rantai distribusi</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="size-1.5 rounded-full bg-[#075AD2]"></span>
+                  <span>Menjamin kepemilikan dan privasi data pengguna</span>
+                </li>
+              </ul>
             </div>
-            <h2 class="text-xl font-semibold text-[#000036] mb-3 tracking-tight">Visi Perusahaan</h2>
-            <p class="text-xs sm:text-sm text-[#5B6B84] leading-relaxed">
-              Menjadi platform ekosistem teknologi terpercaya di Indonesia yang menghadirkan efisiensi transaksi, kepastian harga grosir riil, dan kemandirian sistem tanpa perantara spekulatif bagi masyarakat dan pelaku usaha.
+            <div class="pt-6 border-t border-[#E5E7EB] mt-8 text-[11px] text-[#5B6B84] font-mono">
+              PRINSIP: INTEGRITAS &amp; EFISIENSI TANGAN PERTAMA
+            </div>
+          </div>
+
+          <!-- Card Misi -->
+          <div class="rounded-[18px] border border-[#CBD5E1] bg-white p-8 sm:p-10 flex flex-col justify-between shadow-[0_10px_30px_rgba(0,0,54,0.04)]">
+            <div>
+              <div class="size-12 rounded-[10px] bg-[#075AD2]/10 text-[#075AD2] flex items-center justify-center mb-6">
+                <svg class="size-6 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+              </div>
+              <h3 class="text-xl font-semibold text-[#000036] mb-3 tracking-tight">Misi Strategis</h3>
+              <ul class="space-y-3.5 text-xs sm:text-sm text-[#5B6B84]">
+                <li class="flex items-start gap-2.5">
+                  <span class="size-1.5 rounded-full bg-[#12805C] shrink-0 mt-1.5"></span>
+                  <span><strong>Distribusi Produk PPOB:</strong> Menyediakan pulsa, paket data, dan token listrik PLN dengan harga grosir resmi dan konfirmasi instan detik.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="size-1.5 rounded-full bg-[#12805C] shrink-0 mt-1.5"></span>
+                  <span><strong>Transparansi Pasar Finansial:</strong> Menyajikan pemantauan nilai tukar mata uang utama dan pergerakan indeks saham secara objektif.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="size-1.5 rounded-full bg-[#12805C] shrink-0 mt-1.5"></span>
+                  <span><strong>Solusi Digital Usaha (SaaS):</strong> Membangun platform manajemen operasional dan pencatatan kas terotomasi bagi pelaku usaha.</span>
+                </li>
+              </ul>
+            </div>
+            <div class="pt-6 border-t border-[#E5E7EB] mt-8 text-[11px] text-[#5B6B84] font-mono">
+              STANDAR: KEPATUHAN PENUH PERSEROAN TERBATAS RI
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. ARSITEKTUR 3 PILAR EKOSISTEM (Bento Showcase)
+         ============================================================ -->
+    <section class="py-20 px-4 border-t border-[#CBD5E1]/70">
+      <div class="max-w-6xl mx-auto">
+        <div class="mb-12 text-center max-w-2xl mx-auto">
+          <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#075AD2] block mb-2">PORTOFOLIO TERPADU</span>
+          <h2 class="text-2xl sm:text-3xl font-medium text-[#000036] tracking-tight">Tiga Pilar Solusi UNIFRAS</h2>
+          <p class="text-[#5B6B84] text-xs sm:text-sm mt-1.5 leading-relaxed">
+            Dirancang secara modular di atas Central Brain Architecture untuk performa tinggi dan skalabilitas tanpa batas.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Pilar 1 -->
+          <div class="rounded-[16px] bg-white border border-[#CBD5E1] p-7 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-[10px] font-mono font-semibold text-[#075AD2] uppercase bg-[#075AD2]/10 px-2.5 py-1 rounded-full">LAYANAN AKTIF</span>
+                <span class="text-xs text-[#5B6B84] font-mono">01</span>
+              </div>
+              <h3 class="text-lg font-semibold text-[#000036] mb-2">UnifrasCell Gateway</h3>
+              <p class="text-xs text-[#5B6B84] leading-relaxed mb-4">
+                Pusat pengisian pulsa, paket kuota data, dan pembayaran tagihan multi-operator tercepat di Indonesia dengan harga distributor resmi tangan pertama.
+              </p>
+              <div class="space-y-1.5 text-xs text-[#5B6B84]">
+                <div class="flex items-center gap-2">✓ <span>6 Operator Seluler &amp; PLN</span></div>
+                <div class="flex items-center gap-2">✓ <span>QRIS Dinamis &amp; Virtual Account</span></div>
+                <div class="flex items-center gap-2">✓ <span>Deteksi nomor otomatis</span></div>
+              </div>
+            </div>
+            <div class="pt-6 mt-6 border-t border-[#E5E7EB]">
+              <a href="http://cell.localhost:3010" data-link="ppob" class="inline-flex items-center text-xs font-semibold text-[#075AD2] hover:underline">
+                <span>Buka cell.unifras.com ↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Pilar 2 -->
+          <div class="rounded-[16px] bg-white border border-[#CBD5E1] p-7 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-[10px] font-mono font-semibold text-[#075AD2] uppercase bg-[#075AD2]/10 px-2.5 py-1 rounded-full">DATA PUBLIK</span>
+                <span class="text-xs text-[#5B6B84] font-mono">02</span>
+              </div>
+              <h3 class="text-lg font-semibold text-[#000036] mb-2">UNIFRAS Market</h3>
+              <p class="text-xs text-[#5B6B84] leading-relaxed mb-4">
+                Instrumen keterbukaan informasi pasar finansial, kuotasi nilai tukar valas riil dari Yahoo Finance, serta indeks komposit saham nasional (IHSG).
+              </p>
+              <div class="space-y-1.5 text-xs text-[#5B6B84]">
+                <div class="flex items-center gap-2">✓ <span>Kuotasi USD/IDR, EUR, SGD</span></div>
+                <div class="flex items-center gap-2">✓ <span>Indeks Pasar Saham Terintegrasi</span></div>
+                <div class="flex items-center gap-2">✓ <span>Zero-manipulasi data publik</span></div>
+              </div>
+            </div>
+            <div class="pt-6 mt-6 border-t border-[#E5E7EB]">
+              <a href="/#radar" class="inline-flex items-center text-xs font-semibold text-[#075AD2] hover:underline">
+                <span>Pantau Radar Pasar ↗</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Pilar 3 -->
+          <div class="rounded-[16px] bg-white border border-[#CBD5E1] p-7 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-[10px] font-mono font-semibold text-amber-700 uppercase bg-amber-500/15 px-2.5 py-1 rounded-full">PENGEMBANGAN</span>
+                <span class="text-xs text-[#5B6B84] font-mono">03</span>
+              </div>
+              <h3 class="text-lg font-semibold text-[#000036] mb-2">UNIFRAS Bisnis (SaaS)</h3>
+              <p class="text-xs text-[#5B6B84] leading-relaxed mb-4">
+                Engine perangkat lunak berlangganan B2B untuk UMKM dan mitra ritel: manajemen kas, pembukuan digital otomatis, dan rekonsiliasi transfer.
+              </p>
+              <div class="space-y-1.5 text-xs text-[#5B6B84]">
+                <div class="flex items-center gap-2">⚙ <span>Otomasi invoice &amp; kuitansi</span></div>
+                <div class="flex items-center gap-2">⚙ <span>Multi-cabang &amp; hak akses kasir</span></div>
+                <div class="flex items-center gap-2">⚙ <span>Laporan laba rugi real-time</span></div>
+              </div>
+            </div>
+            <div class="pt-6 mt-6 border-t border-[#E5E7EB]">
+              <a href="/produk/saas" class="inline-flex items-center text-xs font-semibold text-[#075AD2] hover:underline">
+                <span>Arah Pengembangan SaaS ↗</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         4. LEGALITAS & IDENTITAS RESMI PERSEROAN
+         ============================================================ -->
+    <section class="py-20 px-4 border-t border-[#CBD5E1]/70">
+      <div class="max-w-6xl mx-auto">
+        
+        <div class="rounded-[20px] bg-white border border-[#CBD5E1] p-8 sm:p-12 shadow-[0_12px_40px_rgba(0,0,54,0.05)]">
+          <div class="max-w-3xl mb-8">
+            <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#075AD2] block mb-2">KREDIBILITAS &amp; KEPATUHAN</span>
+            <h2 class="text-2xl sm:text-3xl font-medium text-[#000036] tracking-tight">Legalitas &amp; Informasi Perseroan Terbatas</h2>
+            <p class="text-[#5B6B84] text-xs sm:text-sm mt-1.5 leading-relaxed">
+              PT Unifras Digital Ekosistem adalah perseroan berbadan hukum resmi yang didirikan dan tunduk pada peraturan perundang-undangan Negara Kesatuan Republik Indonesia.
             </p>
           </div>
-          <div class="pt-6 border-t border-[#E5E7EB] mt-8 text-[11px] text-[#5B6B84] font-mono">
-            Prinsip Inti: Integritas, Transparansi &amp; Efisiensi
-          </div>
-        </div>
 
-        <!-- Misi -->
-        <div class="rounded-[16px] border border-[#E5E7EB] bg-white p-8 sm:p-10 flex flex-col justify-between shadow-sm">
-          <div>
-            <div class="size-11 rounded-[8px] bg-[#075AD2]/10 text-[#075AD2] flex items-center justify-center mb-6">
-              <svg class="size-5 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-              </svg>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
+            <div class="rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] p-4">
+              <span class="text-[10px] text-[#5B6B84] block mb-1">NAMA RESMI PERSEROAN</span>
+              <span class="font-bold text-[#000036] block text-sm">PT UNIFRAS DIGITAL EKOSISTEM</span>
             </div>
-            <h2 class="text-xl font-semibold text-[#000036] mb-3 tracking-tight">Misi Perusahaan</h2>
-            <ul class="space-y-3.5 text-xs sm:text-sm text-[#5B6B84]">
-              <li class="flex items-start gap-2.5">
-                <span class="size-1.5 rounded-full bg-[#12805C] shrink-0 mt-1.5"></span>
-                <span>Menyediakan produk digital PPOB (pulsa, kuota data, token PLN) dengan harga grosir resmi tangan pertama tanpa biaya tersembunyi.</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <span class="size-1.5 rounded-full bg-[#12805C] shrink-0 mt-1.5"></span>
-                <span>Menyajikan pemantauan data indikator pasar finansial makroekonomi secara terbuka langsung dari sumber terverifikasi.</span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <span class="size-1.5 rounded-full bg-[#12805C] shrink-0 mt-1.5"></span>
-                <span>Membangun perangkat lunak manajemen operasional UMKM untuk mempermudah pencatatan kas dan rekonsiliasi transfer otomatis.</span>
-              </li>
-            </ul>
+            <div class="rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] p-4">
+              <span class="text-[10px] text-[#5B6B84] block mb-1">BENTUK BADAN HUKUM</span>
+              <span class="font-bold text-[#000036] block text-sm">Perseroan Terbatas (PT)</span>
+            </div>
+            <div class="rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] p-4">
+              <span class="text-[10px] text-[#5B6B84] block mb-1">KBLI AKTIVITAS USAHA</span>
+              <span class="font-bold text-[#000036] block text-sm">61999 &amp; 62019</span>
+            </div>
+            <div class="rounded-[10px] border border-[#CBD5E1] bg-[#F8FAFC] p-4">
+              <span class="text-[10px] text-[#5B6B84] block mb-1">YURISDIKSI &amp; DOMISILI</span>
+              <span class="font-bold text-[#000036] block text-sm">Indonesia</span>
+            </div>
           </div>
-          <div class="pt-6 border-t border-[#E5E7EB] mt-8 text-[11px] text-[#5B6B84] font-mono">
-            Kepatuhan: Hukum Perseroan Republik Indonesia
+
+          <div class="mt-8 pt-6 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-4 text-xs text-[#5B6B84]">
+            <div class="flex items-center gap-3">
+              <span class="size-2 rounded-full bg-[#12805C]"></span>
+              <span>Seluruh dokumen tata kelola (TOS, Privasi, Refund) terbuka untuk publik.</span>
+            </div>
+            <div class="flex items-center gap-4">
+              <a href="/syarat-ketentuan" class="text-[#075AD2] font-semibold hover:underline">Syarat &amp; Ketentuan ↗</a>
+              <a href="/kebijakan-privasi" class="text-[#075AD2] font-semibold hover:underline">Kebijakan Privasi ↗</a>
+              <a href="/contact" class="text-[#075AD2] font-semibold hover:underline">Kontak Resmi ↗</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         5. CTA BANNER (Tokenforge Archetype)
+         ============================================================ -->
+    <section class="py-16 px-4">
+      <div class="max-w-6xl mx-auto rounded-[20px] bg-[#000028] text-white p-8 sm:p-12 lg:p-14 relative overflow-hidden shadow-[0_20px_60px_rgba(0,0,54,0.35)]">
+        <div class="pointer-events-none absolute -right-20 -top-20 size-80 rounded-full bg-[#075AD2]/30 blur-[90px]"></div>
+        
+        <div class="relative z-10 max-w-2xl space-y-4">
+          <h2 class="text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-white leading-tight">
+            Mulai Pengalaman Transaksi Digital yang Bebas Biaya Tersembunyi.
+          </h2>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            Bergabunglah sekarang bersama UNIFRAS untuk menikmati harga grosir pulsa resmi tangan pertama dan pemantauan pasar secara terbuka.
+          </p>
+          <div class="pt-4 flex flex-wrap items-center gap-3.5">
+            <a href="http://cell.localhost:3010" data-link="ppob" class="inline-flex items-center justify-center rounded-[8px] bg-white text-[#000036] hover:bg-slate-100 text-xs font-semibold px-6 py-3 shadow transition-all active:scale-[0.98]">
+              <span>Buka Konsol Transaksi</span>
+              <span class="ml-1.5 notranslate" translate="no">↗</span>
+            </a>
+            <a href="/contact" class="inline-flex items-center justify-center rounded-[8px] bg-white/10 text-white border border-white/20 hover:bg-white/20 text-xs font-medium px-6 py-3 transition-all active:scale-[0.98]">
+              <span>Hubungi Kami</span>
+              <span class="ml-1.5 notranslate" translate="no">↗</span>
+            </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Informasi Legalitas & Entitas -->
-    <section class="px-4 py-12 border-t border-[#E5E7EB]">
-      <div class="max-w-5xl mx-auto rounded-[16px] bg-white border border-[#E5E7EB] p-8 sm:p-10 shadow-sm">
-        <span class="text-[11px] font-mono font-medium uppercase tracking-wider text-[#075AD2] block mb-2">IDENTITAS BADAN HUKUM</span>
-        <h2 class="text-xl sm:text-2xl font-semibold text-[#000036] tracking-tight mb-4">Informasi Perseroan Terbatas</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-mono">
-          <div class="rounded-[8px] border border-[#E5E7EB] bg-[#F8FAFC] p-3.5">
-            <span class="text-[10px] text-[#5B6B84] block mb-1">NAMA PERUSAHAAN</span>
-            <span class="font-bold text-[#000036] block">PT UNIFRAS DIGITAL EKOSISTEM</span>
-          </div>
-          <div class="rounded-[8px] border border-[#E5E7EB] bg-[#F8FAFC] p-3.5">
-            <span class="text-[10px] text-[#5B6B84] block mb-1">BENTUK ENTITAS</span>
-            <span class="font-bold text-[#000036] block">Perseroan Terbatas (PT)</span>
-          </div>
-          <div class="rounded-[8px] border border-[#E5E7EB] bg-[#F8FAFC] p-3.5">
-            <span class="text-[10px] text-[#5B6B84] block mb-1">YURISDIKSI HUKUM</span>
-            <span class="font-bold text-[#000036] block">Republik Indonesia</span>
-          </div>
-          <div class="rounded-[8px] border border-[#E5E7EB] bg-[#F8FAFC] p-3.5">
-            <span class="text-[10px] text-[#5B6B84] block mb-1">BIDANG KEGIATAN</span>
-            <span class="font-bold text-[#000036] block">Telekomunikasi &amp; IT</span>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- Footer -->
