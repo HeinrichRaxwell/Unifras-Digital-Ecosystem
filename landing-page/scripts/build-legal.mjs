@@ -112,16 +112,16 @@ function inline(s) {
     const peta = PETA_DOKUMEN[a.trim()];
     if (peta) {
       const [teks, href] = peta;
-      return `<a href="${href}" class="text-brand-blue underline decoration-brand-blue/40 hover:text-white">${b || teks}</a>`;
+      return `<a href="${href}" class="text-[#075AD2] font-semibold hover:underline">${b || teks}</a>`;
     }
     return b || a;
   });
-  out = out.replace(/`([^`]+)`/g, '<code class="rounded bg-level-2 px-1.5 py-0.5 text-[0.9em]">$1</code>');
-  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-white">$1</strong>');
+  out = out.replace(/`([^`]+)`/g, '<code class="rounded bg-[#F1F5F9] border border-[#E2E8F0] px-1.5 py-0.5 text-[0.88em] font-mono text-[#000036]">$1</code>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-[#000036]">$1</strong>');
   out = out.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
   out = out.replace(
     /\[([^\]]+)\]\(([^)]+)\)/g,
-    '<a href="$2" class="text-brand-blue underline decoration-brand-blue/40 hover:text-white">$1</a>'
+    '<a href="$2" class="text-[#075AD2] font-semibold hover:underline">$1</a>'
   );
   return out;
 }
@@ -181,16 +181,16 @@ function toHtml(md) {
   const flushTable = () => {
     if (!table) return;
     const [head, ...rows] = table;
-    out.push('<div class="overflow-x-auto"><table class="w-full border-collapse text-left">');
+    out.push('<div class="overflow-x-auto"><table class="w-full border-collapse text-left text-xs text-[#4B5563]">');
     out.push(
       `<thead><tr>${head
-        .map((c) => `<th class="border-b border-outline-variant px-3 py-2 text-label-md text-white">${inline(c)}</th>`)
+        .map((c) => `<th class="border-b border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 font-semibold text-[#000036]">${inline(c)}</th>`)
         .join('')}</tr></thead><tbody>`
     );
     for (const r of rows) {
       out.push(
         `<tr>${r
-          .map((c) => `<td class="border-b border-level-2 px-3 py-2 align-top">${inline(c)}</td>`)
+          .map((c) => `<td class="border-b border-[#E5E7EB] px-3.5 py-2.5 align-top">${inline(c)}</td>`)
           .join('')}</tr>`
       );
     }
@@ -244,8 +244,8 @@ function toHtml(md) {
       if (lvl === 2) toc.push({ id, text });
       const cls =
         lvl === 2
-          ? 'mt-12 scroll-mt-28 text-headline-lg-mobile font-bold text-white md:text-[26px]'
-          : 'mt-8 scroll-mt-28 text-title-md font-semibold text-white';
+          ? 'mt-10 scroll-mt-28 text-lg sm:text-xl font-semibold text-[#000036] tracking-tight pb-2 border-b border-[#E5E7EB]'
+          : 'mt-6 scroll-mt-28 text-sm font-semibold text-[#000036]';
       out.push(`<h${lvl} id="${id}" class="${cls}">${inline(text)}</h${lvl}>`);
       continue;
     }
@@ -254,7 +254,7 @@ function toHtml(md) {
     if (/^>\s?/.test(line)) {
       flushAll();
       out.push(
-        `<blockquote class="border-l-2 border-brand-blue/60 bg-level-1/60 px-4 py-3 text-on-surface-variant">${inline(
+        `<blockquote class="border-l-4 border-[#075AD2] bg-[#F8FAFC] px-4 py-3 text-xs text-[#5B6B84] rounded-r-[8px] my-3">${inline(
           line.replace(/^>\s?/, '')
         )}</blockquote>`
       );
@@ -271,7 +271,7 @@ function toHtml(md) {
         flushList();
         list = want;
         out.push(
-          `<${want} class="flex flex-col gap-2 ${ordered ? 'list-decimal' : 'list-disc'} pl-5">`
+          `<${want} class="flex flex-col gap-2 ${ordered ? 'list-decimal' : 'list-disc'} pl-5 text-xs sm:text-sm text-[#4B5563]">`
         );
       }
       out.push(`<li>${inline(li[1])}</li>`);
@@ -281,7 +281,7 @@ function toHtml(md) {
 
     if (/^(-{3,}|\*{3,})$/.test(line.trim())) {
       flushAll();
-      out.push('<hr class="my-10 border-outline-variant/50">');
+      out.push('<hr class="my-8 border-[#E5E7EB]">');
       continue;
     }
 
@@ -293,75 +293,71 @@ function toHtml(md) {
 }
 
 const shell = ({ title, slug, body, toc, updated }) => `<!DOCTYPE html>
-<html class="scroll-smooth" lang="id">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)} — UNIFRAS</title>
 <meta name="description" content="${esc(title)} PT Unifras Digital Ekosistem.">
-<meta name="theme-color" content="#070C14">
+<meta name="theme-color" content="#000036">
 <link rel="canonical" href="https://unifras.com/${slug}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=swap" rel="stylesheet">
 <link href="/css/app.css" rel="stylesheet">
-<noscript><style>.material-symbols-outlined{visibility:visible}</style></noscript>
 </head>
-<body class="bg-[#070C14] min-h-screen text-slate-100 font-sans antialiased flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+<body class="bg-[#F2F4F8] min-h-screen text-[#000036] font-sans antialiased flex flex-col justify-between selection:bg-[#075AD2] selection:text-white">
 
-  <!-- Floating Pill Navbar -->
-  <header class="sticky top-0 z-50 w-full px-4 py-3 transition-all duration-300" id="header-nav">
-    <div class="container-max max-w-6xl mx-auto">
-      <nav id="navbar" aria-label="Navigasi utama" class="flex h-14 items-center justify-between rounded-full border border-white/20 bg-slate-950/80 px-5 backdrop-blur-xl shadow-2xl">
+  <!-- Floating Pill Navbar (Tokenforge Modern) -->
+  <header class="sticky top-0 z-50 w-full px-4 py-3.5 transition-all duration-300" id="header-nav">
+    <div class="max-w-6xl mx-auto w-full">
+      <nav id="navbar" aria-label="Navigasi dokumen" class="flex h-14 items-center justify-between rounded-full border border-white/15 bg-[#000036]/95 px-6 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,54,0.35)] text-white">
         <!-- Logo Kiri -->
         <a href="/" class="group flex items-center gap-2.5 text-white" aria-label="UNIFRAS — Beranda">
-          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0 notranslate" translate="no">
             <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
             <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="22" cy="9" r="2.4" fill="#F59E0B"/>
+            <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
           </svg>
-          <span class="font-black tracking-[-0.03em] text-[18px] text-white">UNIFRAS<span class="text-amber-400">.</span></span>
+          <span class="font-semibold tracking-[-0.03em] text-[18px] text-white notranslate" translate="no">UNIFRAS<span class="text-[#38BDF8]">.</span></span>
         </a>
 
         <div class="flex items-center gap-3">
-          <a class="inline-flex items-center gap-1.5 text-[13px] font-bold text-slate-200 hover:text-white px-3 py-1 rounded-full hover:bg-white/10 transition-colors" href="/">
-            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <a class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors" href="/">
+            <svg class="size-3.5 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
             <span>Beranda</span>
           </a>
-          <a class="btn-pill btn-pill-white text-[13px] py-1.5 px-4 font-bold shadow" href="/login">Masuk</a>
+          <a class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-xs font-semibold px-4 py-2 shadow-sm transition-all duration-200 active:scale-[0.98]" href="/login">Masuk</a>
         </div>
       </nav>
     </div>
   </header>
 
-<main class="section px-4 py-12 flex-1">
-  <div class="container-max max-w-6xl mx-auto grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_280px]">
-    <article class="rounded-3xl border border-white/15 bg-slate-950/80 backdrop-blur-xl p-8 sm:p-12 shadow-2xl">
-      <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/30 bg-sky-400/10 px-3.5 py-1 text-[11px] font-bold text-sky-300 mb-4">
-        <span>DOKUMEN RESMI</span>
-      </div>
-      <h1 class="mb-3 text-[30px] font-black tracking-[-0.02em] text-white md:text-[38px] leading-tight">${esc(title)}</h1>
-      <p class="mb-10 text-[13px] text-slate-400 font-medium">Terakhir diperbarui ${updated} · PT Unifras Digital Ekosistem</p>
-      <div class="legal-prose text-slate-200 text-[14px] leading-relaxed">
+<main class="section px-4 py-10 flex-1">
+  <div class="max-w-6xl mx-auto grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <article class="rounded-[16px] border border-[#E5E7EB] bg-white p-8 sm:p-12 shadow-[0_10px_30px_rgba(0,0,54,0.04)] text-[#000036]">
+      <span class="text-[11px] font-mono font-medium uppercase tracking-wider text-[#075AD2] mb-2 block">DOKUMEN RESMI TATA KELOLA</span>
+      <h1 class="mb-3 text-3xl sm:text-4xl font-medium tracking-tight text-[#000036] leading-tight">${esc(title)}</h1>
+      <p class="mb-8 pb-4 border-b border-[#E5E7EB] text-xs text-[#5B6B84] font-mono">Terakhir diperbarui ${updated} · PT Unifras Digital Ekosistem</p>
+      <div class="legal-prose text-[#4B5563] text-sm leading-relaxed space-y-4">
 ${body}
       </div>
     </article>
 
-    <aside class="lg:sticky lg:top-24 lg:self-start space-y-6">
-      <div class="rounded-3xl border border-white/15 bg-slate-950/80 backdrop-blur-xl p-6 shadow-xl">
-        <p class="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Daftar Isi</p>
-        <nav class="flex flex-col gap-1 border-l border-white/15 pl-3">
-${toc.map((t) => `        <a class="flex min-h-[24px] items-center py-1 text-[13px] text-slate-300 transition-colors hover:text-sky-300" href="#${t.id}">${esc(t.text)}</a>`).join('\n')}
+    <aside class="lg:sticky lg:top-24 lg:self-start space-y-5">
+      <div class="rounded-[14px] border border-[#E5E7EB] bg-white p-6 shadow-sm text-[#000036]">
+        <p class="mb-3 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#5B6B84]">Daftar Isi</p>
+        <nav class="flex flex-col gap-1 border-l border-[#E5E7EB] pl-3">
+${toc.map((t) => `        <a class="flex min-h-[24px] items-center py-1 text-xs text-[#5B6B84] transition-colors hover:text-[#075AD2]" href="#${t.id}">${esc(t.text)}</a>`).join('\n')}
         </nav>
       </div>
-      <div class="rounded-3xl border border-white/15 bg-slate-950/80 backdrop-blur-xl p-6 shadow-xl">
-        <p class="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Dokumen Lain</p>
-        <ul class="flex flex-col gap-2 text-[13px] text-slate-300">
+      <div class="rounded-[14px] border border-[#E5E7EB] bg-white p-6 shadow-sm text-[#000036]">
+        <p class="mb-3 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#5B6B84]">Dokumen Lain</p>
+        <ul class="flex flex-col gap-1.5 text-xs text-[#5B6B84]">
 ${PAGES.filter((p) => p.slug !== slug)
-  .map((p) => `          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-sky-300" href="/${p.slug}">${esc(p.title)}</a></li>`)
+  .map((p) => `          <li><a class="inline-flex min-h-[24px] items-center transition-colors hover:text-[#075AD2]" href="/${p.slug}">${esc(p.title)} ↗</a></li>`)
   .join('\n')}
         </ul>
       </div>
@@ -369,8 +365,8 @@ ${PAGES.filter((p) => p.slug !== slug)
   </div>
 </main>
 
-<footer class="border-t border-white/15 bg-[#04070D] px-4 py-8 text-slate-400 text-[12px]">
-  <div class="container-max max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+<footer class="border-t border-white/10 bg-[#000036] px-4 py-8 text-[#5B6B84] text-xs mt-auto">
+  <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
     <p>© ${new Date().getFullYear()} PT Unifras Digital Ekosistem. Seluruh hak cipta dilindungi undang-undang.</p>
     <a class="text-slate-300 hover:text-white font-medium" href="/">Kembali ke beranda ↑</a>
   </div>

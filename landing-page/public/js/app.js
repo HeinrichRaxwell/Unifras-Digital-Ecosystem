@@ -1377,25 +1377,38 @@
     }
   };
 
-  /* ---------- Hero Dashboard Horizontal Expansion on Scroll (Tokenforge Style) ---------- */
+  /* ---------- Hero Dashboard Continuous Scroll Scrub (1:1 Tokenforge ScrollTrigger Scale 1.0 -> 1.07) ---------- */
   const initDashboardExpand = () => {
+    const hero = document.getElementById('hero');
     const wrapper = document.getElementById('dashboard-wrapper');
-    if (!wrapper) return;
+    if (!hero || !wrapper) return;
 
-    let ticking = false;
+    let targetScale = 1.0;
+    let currentScale = 1.0;
+    let rafId = null;
+
+    const render = () => {
+      // Lerp 0.12 memberikan inersia redaman halus persis seperti GSAP ScrollTrigger scrub: 1.1!
+      currentScale += (targetScale - currentScale) * 0.12;
+      wrapper.style.transform = `scale3d(${currentScale.toFixed(4)}, ${currentScale.toFixed(4)}, 1)`;
+
+      if (Math.abs(targetScale - currentScale) > 0.0005) {
+        rafId = requestAnimationFrame(render);
+      } else {
+        wrapper.style.transform = `scale3d(${targetScale.toFixed(4)}, ${targetScale.toFixed(4)}, 1)`;
+        rafId = null;
+      }
+    };
+
     const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const sy = window.scrollY || window.pageYOffset || 0;
-          // Membesar halus dari max-w-5xl (1040px) ke max-w-[1360px] begitu pengguna mulai scroll ke bawah
-          if (sy > 45) {
-            wrapper.classList.add('is-expanded');
-          } else {
-            wrapper.classList.remove('is-expanded');
-          }
-          ticking = false;
-        });
-        ticking = true;
+      const rect = hero.getBoundingClientRect();
+      const heroH = hero.offsetHeight || 800;
+      // Progres gulir di dalam section hero dari 0 ke 1
+      const progress = Math.min(1, Math.max(0, -rect.top / (heroH * 0.85)));
+      targetScale = 1.0 + (progress * 0.07); // Tokenforge scale 1.000 -> 1.070
+
+      if (!rafId) {
+        rafId = requestAnimationFrame(render);
       }
     };
 

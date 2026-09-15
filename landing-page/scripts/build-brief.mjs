@@ -65,13 +65,13 @@ const HALAMAN = [
 ];
 
 const renderPage = (h) => `<!DOCTYPE html>
-<html class="scroll-smooth" lang="id">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${h.judul} — Arah Pengembangan | UNIFRAS</title>
 <meta name="description" content="${h.deskripsiMeta}">
-<meta name="theme-color" content="#070C14">
+<meta name="theme-color" content="#000036">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UNIFRAS">
@@ -87,57 +87,59 @@ const renderPage = (h) => `<!DOCTYPE html>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500;1,6..72,600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0,0&display=swap" rel="stylesheet">
 <link href="/css/app.css" rel="stylesheet">
-<noscript><style>.material-symbols-outlined{visibility:visible}</style></noscript>
 </head>
-<body class="bg-[#070C14] min-h-screen text-slate-100 font-sans antialiased flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+<body class="bg-[#F2F4F8] min-h-screen text-[#000036] font-sans antialiased flex flex-col justify-between selection:bg-[#075AD2] selection:text-white">
 
-  <!-- Floating Pill Navbar -->
-  <header class="sticky top-0 z-50 w-full px-4 py-3 transition-all duration-300" id="header-nav">
-    <div class="container-max max-w-6xl mx-auto">
-      <nav id="navbar" aria-label="Navigasi utama" class="flex h-14 items-center justify-between rounded-full border border-white/20 bg-slate-950/80 px-5 backdrop-blur-xl shadow-2xl">
+  <!-- Floating Pill Navbar (Tokenforge Modern) -->
+  <header class="sticky top-0 z-50 w-full px-4 py-3.5 transition-all duration-300" id="header-nav">
+    <div class="max-w-6xl mx-auto w-full">
+      <nav id="navbar" aria-label="Navigasi utama" class="flex h-14 items-center justify-between rounded-full border border-white/15 bg-[#000036]/95 px-6 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,54,0.35)] text-white">
         <!-- Logo Kiri -->
         <a href="/" class="group flex items-center gap-2.5 text-white" aria-label="UNIFRAS — Beranda">
-          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0 notranslate" translate="no">
             <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
             <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="22" cy="9" r="2.4" fill="#F59E0B"/>
+            <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
           </svg>
-          <span class="font-black tracking-[-0.03em] text-[18px] text-white">UNIFRAS<span class="text-amber-400">.</span></span>
+          <span class="font-semibold tracking-[-0.03em] text-[18px] text-white notranslate" translate="no">UNIFRAS<span class="text-[#38BDF8]">.</span></span>
         </a>
 
         <div class="flex items-center gap-3">
-          <a class="inline-flex items-center gap-1.5 text-[13px] font-bold text-slate-200 hover:text-white px-3 py-1 rounded-full hover:bg-white/10 transition-colors" href="/">
-            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <a class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white px-3 py-1.5 rounded-full hover:bg-white/10 transition-colors" href="/">
+            <svg class="size-3.5 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7"/>
+            </svg>
             <span>Beranda</span>
           </a>
-          <a class="btn-pill btn-pill-white text-[13px] py-1.5 px-4 font-bold shadow" href="/login">Masuk</a>
+          <a class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-xs font-semibold px-4 py-2 shadow-sm transition-all duration-200 active:scale-[0.98]" href="/login">Masuk</a>
         </div>
       </nav>
     </div>
   </header>
 
-  <main class="section px-4 py-12 flex-1">
-    <div class="container-max max-w-3xl mx-auto space-y-8">
+  <main class="section px-4 py-10 flex-1">
+    <div class="max-w-3xl mx-auto space-y-6">
       
       <!-- Card Hero Brief -->
-      <div class="rounded-3xl border border-white/15 bg-slate-950/80 backdrop-blur-xl p-8 sm:p-10 shadow-2xl">
-        <span class="${h.badgeClass} mb-4 inline-flex text-[11px] font-bold">${h.status}</span>
-        <h1 class="text-[32px] sm:text-[40px] font-black tracking-[-0.02em] text-white mb-4 leading-tight">${h.judul}</h1>
-        <p class="text-[15px] text-slate-200 leading-relaxed">${h.ringkas}</p>
+      <div class="rounded-[16px] border border-[#E5E7EB] bg-white p-8 sm:p-10 shadow-sm text-[#000036]">
+        <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#075AD2] block mb-2">${h.status}</span>
+        <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-[#000036] mb-3 leading-tight">${h.judul}</h1>
+        <p class="text-xs sm:text-sm text-[#5B6B84] leading-relaxed">${h.ringkas}</p>
       </div>
 
       <!-- Card Yang Sedang Kami Rancang -->
-      <div class="rounded-3xl border border-white/15 bg-slate-950/80 backdrop-blur-xl p-8 sm:p-10 shadow-2xl">
-        <h2 class="text-[22px] font-bold text-white mb-6 tracking-tight">Yang Sedang Kami Rancang</h2>
-        <ul class="space-y-4 mb-8">
+      <div class="rounded-[16px] border border-[#E5E7EB] bg-white p-8 sm:p-10 shadow-sm text-[#000036]">
+        <h2 class="text-lg font-semibold text-[#000036] mb-5 tracking-tight">Rencana Arsitektur &amp; Fitur</h2>
+        <ul class="space-y-3 mb-6">
           ${h.rancangan
             .map(
-              (item) => `<li class="flex items-start gap-3 text-slate-200 text-[14px] leading-relaxed">
-            <span class="material-symbols-outlined text-sky-400 shrink-0 text-[20px] mt-0.5">check_circle</span>
+              (item) => `<li class="flex items-start gap-3 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
+            <span class="size-5 rounded-full bg-[#12805C]/15 text-[#12805C] flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="size-3.5 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+            </span>
             <span>${item}</span>
           </li>`
             )
@@ -145,15 +147,19 @@ const renderPage = (h) => `<!DOCTYPE html>
         </ul>
 
         <!-- Pengakuan status jujur (Zero Dummy) -->
-        <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-5 mb-8 text-amber-200 text-[13px] leading-relaxed">
-          Saat ini layanan belum dibuka untuk publik umum. Kami mengumumkan akses bertahap ketika fondasi produk dan integrasi sistem sudah siap secara menyeluruh.
+        <div class="rounded-[10px] border border-[#E5E7EB] bg-[#F8FAFC] p-4 mb-6 text-xs text-[#5B6B84] leading-relaxed space-y-1">
+          <span class="font-bold text-[#000036] block">Status Rancang Bangun:</span>
+          Saat ini layanan belum dibuka untuk publik umum. Kami akan mengumumkan peluncuran bertahap ketika fondasi produk dan integrasi sistem sudah siap secara menyeluruh.
         </div>
 
-        <div class="flex flex-wrap items-center gap-4 pt-4 border-t border-white/10">
-          <a class="btn-pill btn-pill-white text-[13px] py-2.5 px-6 font-bold shadow" href="/">Kembali ke Beranda</a>
-          <a class="text-[13px] font-bold text-sky-400 hover:text-sky-300 transition-colors inline-flex items-center gap-1" href="/#features">
-            <span>Lihat layanan yang sudah aktif</span>
-            <span>↗</span>
+        <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-[#E5E7EB]">
+          <a class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-xs font-semibold px-5 py-2.5 shadow-sm transition-all active:scale-[0.98]" href="/">
+            <span>Kembali ke Beranda</span>
+            <span class="ml-1 notranslate" translate="no">↑</span>
+          </a>
+          <a class="text-xs font-semibold text-[#075AD2] hover:underline transition-colors inline-flex items-center gap-1" href="/#ekosistem">
+            <span>Lihat ekosistem aktif</span>
+            <span class="notranslate" translate="no">↗</span>
           </a>
         </div>
       </div>
@@ -162,8 +168,8 @@ const renderPage = (h) => `<!DOCTYPE html>
   </main>
 
   <!-- Footer -->
-  <footer class="border-t border-white/15 bg-[#04070D] px-4 py-8 text-slate-400 text-[12px]">
-    <div class="container-max max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+  <footer class="border-t border-white/10 bg-[#000036] px-4 py-8 text-[#5B6B84] text-xs mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
       <p>© ${new Date().getFullYear()} PT Unifras Digital Ekosistem. Seluruh hak cipta dilindungi undang-undang.</p>
       <a class="text-slate-300 hover:text-white font-medium" href="/">Kembali ke beranda ↑</a>
     </div>
