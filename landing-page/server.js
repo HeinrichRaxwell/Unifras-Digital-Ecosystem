@@ -5,6 +5,7 @@
 require('dotenv').config();
 
 const path = require('path');
+const fs = require('fs');
 const os = require('os');
 const express = require('express');
 const compression = require('compression');
@@ -110,6 +111,71 @@ app.use(
   })
 );
 
+/* Subdomain router: jika landing page diakses dengan host cell.localhost / cell.unifras.com */
+app.use((req, res, next) => {
+  const host = (req.headers.host || '').toLowerCase().split(':')[0];
+  if (host === 'cell.localhost' || host === 'cell.unifras.com') {
+    const target = NODE_ENV === 'production'
+      ? `https://cell.unifras.com${req.url}`
+      : `http://cell.localhost:3010${req.url}`;
+    return res.redirect(302, target);
+  }
+  next();
+});
+
+/* Route kanonikal /cell -> dialihkan ke subdomain resmi */
+app.get('/cell', (_req, res) => {
+  const target = NODE_ENV === 'production'
+    ? 'https://cell.unifras.com'
+    : 'http://cell.localhost:3010';
+  res.redirect(302, target);
+});
+
+/* Fallback endpoints for UnifrasCell (/cell) */
+const MOCK_PPOB_PROVIDERS = [
+  { id: 'telkomsel', name: 'Telkomsel', brand: 'TELKOMSEL', category: 'pulsa', logo: '/images/providers/telkomsel.svg' },
+  { id: 'indosat', name: 'Indosat Ooredoo', brand: 'INDOSAT', category: 'pulsa', logo: '/images/providers/indosat.svg' },
+  { id: 'xl', name: 'XL Axiata', brand: 'XL', category: 'pulsa', logo: '/images/providers/xl.svg' },
+  { id: 'smartfren', name: 'Smartfren', brand: 'SMARTFREN', category: 'pulsa', logo: '/images/providers/smartfren.svg' },
+  { id: 'tri', name: 'Tri (3)', brand: 'TRI', category: 'pulsa', logo: '/images/providers/tri.svg' },
+  { id: 'byu', name: 'by.U', brand: 'BYU', category: 'pulsa', logo: '/images/providers/byu.svg' },
+];
+
+const MOCK_PPOB_PRODUCTS = [
+  { product_code: 'TSEL5', buyer_sku_code: 'TSEL5', product_name: 'Telkomsel 5.000', brand: 'TELKOMSEL', category: 'Pulsa Reguler', selling_price: 5250 },
+  { product_code: 'TSEL10', buyer_sku_code: 'TSEL10', product_name: 'Telkomsel 10.000', brand: 'TELKOMSEL', category: 'Pulsa Reguler', selling_price: 10150 },
+  { product_code: 'TSEL25', buyer_sku_code: 'TSEL25', product_name: 'Telkomsel 25.000', brand: 'TELKOMSEL', category: 'Pulsa Reguler', selling_price: 24850 },
+  { product_code: 'TSEL50', buyer_sku_code: 'TSEL50', product_name: 'Telkomsel 50.000', brand: 'TELKOMSEL', category: 'Pulsa Reguler', selling_price: 49300 },
+  { product_code: 'TSEL100', buyer_sku_code: 'TSEL100', product_name: 'Telkomsel 100.000', brand: 'TELKOMSEL', category: 'Pulsa Reguler', selling_price: 97800 },
+  { product_code: 'TSEL_DATA10', buyer_sku_code: 'TSEL_DATA10', product_name: 'Internet MAX 10 GB', brand: 'TELKOMSEL', category: 'Paket Data', selling_price: 34500 },
+];
+
+const MOCK_PPOB_PAYMENTS = [
+  { kode: 'BALANCE', nama: 'Saldo UNIFRAS', biaya: 0, tipe: 'saldo', aktif: true },
+  { kode: 'QRIS', nama: 'QRIS Realtime (BCA, Mandiri, GoPay)', biaya: 0, tipe: 'qris', aktif: true },
+];
+
+app.get('/api/providers', (_req, res) => {
+  res.json({ success: true, providers: MOCK_PPOB_PROVIDERS });
+});
+
+app.get('/api/products', (req, res) => {
+  const brand = (req.query.brand || '').toUpperCase();
+  if (brand && brand !== 'TELKOMSEL') {
+    const filtered = MOCK_PPOB_PRODUCTS.map(p => ({
+      ...p,
+      brand,
+      product_name: p.product_name.replace('Telkomsel', brand)
+    }));
+    return res.json({ success: true, products: filtered });
+  }
+  res.json({ success: true, products: MOCK_PPOB_PRODUCTS });
+});
+
+app.get('/api/payment-methods', (_req, res) => {
+  res.json({ success: true, methods: MOCK_PPOB_PAYMENTS });
+});
+
 /* Health check — dipantau Uptime Kuma :3003. */
 app.get('/healthz', (_req, res) => {
   res.json({
@@ -128,7 +194,7 @@ app.get('/api/config', (_req, res) => {
   res.json({
     env: NODE_ENV,
     links: {
-      ppob: process.env.URL_PPOB || 'https://ppob.unifras.com',
+      ppob: NODE_ENV === 'production' ? (process.env.URL_PPOB || 'https://cell.unifras.com') : 'http://cell.localhost:3010',
       news: process.env.URL_NEWS || 'https://news.unifras.com',
       market: process.env.URL_MARKET || 'https://market.unifras.com',
       app1: process.env.URL_APP1 || 'https://app1.unifras.com',
@@ -460,7 +526,7 @@ async function ambil(url, terima) {
 }
 
 async function probe({ key, env, api, ui }) {
-  const base = process.env[env];
+  const base = process.env[env] || (key === 'cell' ? 'http://127.0.0.1:3010' : null);
   if (!base) return { key, status: 'not_configured' };
   const akar = base.replace(/\/$/, '');
 

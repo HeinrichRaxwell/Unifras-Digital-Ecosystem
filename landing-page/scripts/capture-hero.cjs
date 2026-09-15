@@ -61,7 +61,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({
       success: true,
-      user: { name: 'Haidar Reyhan', email: 'haidar@unifras.com', balance: 2450000 }
+      user: { name: 'John Doe', email: 'johndoe@unifras.com', balance: 2450000 }
     }));
   }
 
@@ -104,11 +104,11 @@ server.listen(3099, '127.0.0.1', async () => {
         walletDisplay.innerHTML = `
           <div style="display: flex; align-items: center; gap: 8px;">
             <div style="width: 26px; height: 26px; border-radius: 50%; background: #000036; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; border: 1.5px solid #2563EB; position: relative;">
-              HR
+              JD
               <span style="position: absolute; bottom: -1px; right: -1px; width: 7px; height: 7px; background: #16A34A; border-radius: 50%; border: 1.5px solid #fff;"></span>
             </div>
             <div style="display: flex; flex-direction: column; text-align: left;">
-              <span style="font-size: 11px; font-weight: 600; color: #0F172A; line-height: 1.1;">Haidar Reyhan</span>
+              <span style="font-size: 11px; font-weight: 600; color: #0F172A; line-height: 1.1;">John Doe</span>
               <span style="font-size: 10px; font-weight: 700; color: #16A34A; line-height: 1.1;">Rp 2.450.000</span>
             </div>
           </div>
@@ -126,7 +126,7 @@ server.listen(3099, '127.0.0.1', async () => {
       // 3. Set phone number in step 2
       const targetInput = document.getElementById('target-input');
       if (targetInput) {
-        targetInput.value = '081282996804';
+        targetInput.value = '081234567890';
         targetInput.dispatchEvent(new Event('input', { bubbles: true }));
       }
     });
