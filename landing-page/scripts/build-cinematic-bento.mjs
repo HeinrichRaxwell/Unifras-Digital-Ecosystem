@@ -1,18 +1,14 @@
 /**
  * scripts/build-cinematic-bento.mjs
  *
- * UNIFRAS Landing Page Generator — Tokenforge Modern Architecture (Polished & Smooth):
- * 1. Palette: Deep Midnight Navy (#000036), Cobalt Blue (#075AD2), Canvas (#F2F4F8), Card Surface (#FFFFFF).
- * 2. Typography: Switzer 400 & 500, negative letter-spacing, sentence case, zero mixed-serif gimmicks.
- * 3. Hero: Caspar David Friedrich Wanderer with expansive 64px atmospheric fog blend into #F2F4F8 canvas.
- * 4. Pinned Scroll Showcase (Sticky-Scroll Lock):
- *    - Buttery smooth crossfade between panels (CSS opacity & scale transition, zero DOM jumping).
- *    - Left Stepper: Only active tab is an elevated white card, inactive tabs are calm & airy.
- *    - Right Card: Generous 440px canvas with soft elevation and real data.
- * 5. Boxes & Radii: 14px outer cards, 8px inputs/buttons, 6px chips — cohesive architectural geometry.
- * 6. Route Radar & 3D Globe: Crisp white card with Three.js dot globe.
- * 7. Governance & FAQ: Minimalist enterprise trust surfaces.
- * 8. Final CTA & Footer: Deep Midnight Navy (#000036).
+ * UNIFRAS Landing Page Generator — 1:1 Tokenforge Modern Architecture:
+ * 1. Hero: Deep Midnight Navy (#000036), centered editorial headline, dual action buttons,
+ *    and a high-fidelity UnifrasCell Web Console Dashboard Mockup partially peeking at the fold.
+ * 2. Scroll Scale-up: Dashboard smoothly zooms from scale(0.93) to scale(1.0) on scroll.
+ * 3. Logo Loop Marquee: Infinite horizontal ticker of 6 telco operators & national banks under the dashboard.
+ * 4. Pinned Scroll Showcase: 3 pillars (UnifrasCell, UNIFRAS Market, UNIFRAS Bisnis SaaS) with smooth crossfade.
+ * 5. Staggered Scroll-Reveal Animations: Sections glide in as user scrolls down.
+ * 6. Momentum Smooth Scrolling: Powered by Lenis for that luxurious, weighted inertia feel.
  */
 
 import fs from 'fs';
@@ -46,31 +42,31 @@ const HTML_CONTENT = `<!DOCTYPE html>
        ============================================================ -->
   <header class="fixed top-0 inset-x-0 z-50 px-4 sm:px-6 py-4 pointer-events-none transition-all duration-300" id="header-nav">
     <div class="max-w-6xl mx-auto w-full">
-      <nav id="navbar" aria-label="Navigasi utama" class="pointer-events-auto flex h-14 items-center justify-between rounded-full border border-[#E5E7EB] bg-white/95 px-6 backdrop-blur-xl shadow-[0_4px_20px_rgba(0,0,54,0.06)]">
+      <nav id="navbar" aria-label="Navigasi utama" class="pointer-events-auto flex h-14 items-center justify-between rounded-full border border-white/15 bg-[#000036]/95 px-6 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,54,0.45)]">
         <!-- Logo Kiri -->
-        <a href="/" class="group flex items-center gap-2.5 text-[#000036]" aria-label="UNIFRAS — Beranda">
+        <a href="/" class="group flex items-center gap-2.5 text-white" aria-label="UNIFRAS — Beranda">
           <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0 notranslate" translate="no">
-            <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#075AD2" stroke-width="1.5"/>
-            <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#075AD2" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
+            <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
             <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
           </svg>
-          <span class="font-semibold tracking-[-0.03em] text-[18px] text-[#000036] notranslate" translate="no">UNIFRAS<span class="text-[#075AD2]">.</span></span>
+          <span class="font-semibold tracking-[-0.03em] text-[18px] text-white notranslate" translate="no">UNIFRAS<span class="text-[#38BDF8]">.</span></span>
         </a>
 
         <!-- Desktop Menu Tengah -->
-        <ul class="hidden md:flex items-center gap-1 text-[13px] font-medium text-[#5B6B84]">
-          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-[#000036] hover:bg-[#F2F4F8]" href="#hero">Beranda</a></li>
-          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-[#000036] hover:bg-[#F2F4F8]" href="#ekosistem">Ekosistem</a></li>
-          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-[#000036] hover:bg-[#F2F4F8]" href="#radar">Data Pasar</a></li>
-          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-[#000036] hover:bg-[#F2F4F8]" href="/about">Tentang Kami</a></li>
-          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-[#000036] hover:bg-[#F2F4F8]" href="#faq">Bantuan</a></li>
-          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-[#000036] hover:bg-[#F2F4F8]" href="/contact">Kontak</a></li>
+        <ul class="hidden md:flex items-center gap-1 text-[13px] font-medium text-slate-300">
+          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="#hero">Beranda</a></li>
+          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="#ekosistem">Ekosistem</a></li>
+          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="#radar">Data Pasar</a></li>
+          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/about">Tentang Kami</a></li>
+          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="#faq">Bantuan</a></li>
+          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/contact">Kontak</a></li>
         </ul>
 
-        <!-- Action Buttons Kanan: Masuk & Daftar -->
+        <!-- Action Buttons Kanan -->
         <div class="hidden sm:flex items-center gap-2">
-          <a class="text-[13px] font-medium text-[#000036] hover:text-[#075AD2] transition-colors px-3.5 py-1.5" href="/login">Masuk</a>
-          <a class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-[13px] font-medium px-4 py-2 shadow-sm transition-all duration-200 active:scale-[0.98]" href="/register">Daftar</a>
+          <a class="text-[13px] font-medium text-slate-200 hover:text-white transition-colors px-3 py-1.5" href="/login">Masuk</a>
+          <a class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-[13px] font-medium px-4 py-2 shadow-sm transition-all duration-200 active:scale-[0.98]" href="#hero-quick-form">Mulai Transaksi ↗</a>
         </div>
       </nav>
     </div>
@@ -79,176 +75,365 @@ const HTML_CONTENT = `<!DOCTYPE html>
   <main class="flex-1">
 
     <!-- ============================================================
-         2. HERO SECTION — Caspar David Friedrich Wanderer Atmosphere
-            Seamless multi-layered fog blend dissolving painting into #F2F4F8.
+         2. HERO SECTION — 1:1 Tokenforge Style Hero
+            Deep Midnight Blue gradient, centered headline, dual buttons,
+            and UnifrasCell Dashboard Mockup peeking at the bottom fold.
          ============================================================ -->
-    <section class="hero-cinematic-bg relative min-h-[92vh] sm:min-h-[96vh] flex flex-col justify-between pt-28 sm:pt-32 pb-24 px-4 overflow-hidden" id="hero">
+    <section class="hero-tokenforge-bg relative pt-32 sm:pt-36 pb-12 px-4 overflow-hidden" id="hero">
       
-      <!-- Upper Stage -->
-      <div class="container-max max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start relative z-10 my-auto">
+      <!-- Ambient Line Art & Radial Light Accents (Tokenforge Style) -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-[#075AD2]/20 rounded-full blur-[140px]"></div>
+        <svg class="absolute inset-0 w-full h-full opacity-15" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="hero-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#hero-grid)"/>
+        </svg>
+      </div>
+
+      <!-- Hero Center Content -->
+      <div class="container-max max-w-5xl mx-auto w-full text-center relative z-10 pt-4 pb-8">
         
-        <!-- Kolom Kiri: Headline & Call-to-Action -->
-        <div class="lg:col-span-7 xl:col-span-8 pt-4 sm:pt-6 text-left">
-          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-medium text-white tracking-tight leading-[1.12] mb-6 drop-shadow-md">
-            Satu Ekosistem<br>
-            Transaksi Digital dan Pasar.
-          </h1>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-medium text-white tracking-tight leading-[1.14] mb-6 max-w-4xl mx-auto drop-shadow-md">
+          Satu Ekosistem Transaksi Digital dan Pasar Finansial.
+        </h1>
 
-          <p class="text-slate-100 text-base sm:text-lg max-w-lg leading-relaxed mb-8 font-normal drop-shadow">
-            Pusat transaksi pulsa, kuota data, dan PLN harga grosir tercepat, terintegrasi langsung dengan instrumen intelijen pasar dan solusi bisnis digital.
-          </p>
+        <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8 font-normal">
+          Pusat transaksi pulsa, kuota data, dan PLN harga grosir tercepat dengan konfirmasi instan, terintegrasi langsung dengan instrumen intelijen pasar dan solusi bisnis digital.
+        </p>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <a href="#cell-widget" class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-sm font-medium px-5 py-2.5 shadow-md transition-all active:scale-[0.98]">
-              <span>Mulai Transaksi</span>
-              <span class="ml-1.5 notranslate" translate="no">↗</span>
-            </a>
-            <a href="#ekosistem" class="inline-flex items-center justify-center rounded-[8px] bg-white/10 text-white border border-white/20 hover:bg-white/20 text-sm font-medium px-5 py-2.5 transition-all active:scale-[0.98]">
-              <span>Jelajahi Ekosistem</span>
-            </a>
-          </div>
+        <!-- Dual CTA Buttons (Centered, Tokenforge Archetype) -->
+        <div class="flex flex-wrap items-center justify-center gap-3.5 mb-12 sm:mb-16">
+          <a href="#hero-quick-form" class="inline-flex items-center justify-center rounded-[8px] bg-white text-[#000036] hover:bg-slate-100 text-sm font-semibold px-6 py-3 shadow-lg transition-all active:scale-[0.98]">
+            <span>Mulai Transaksi</span>
+            <span class="ml-1.5 notranslate" translate="no">↗</span>
+          </a>
+          <a href="#ekosistem" class="inline-flex items-center justify-center rounded-[8px] bg-white/10 text-white border border-white/20 hover:bg-white/20 text-sm font-medium px-6 py-3 transition-all active:scale-[0.98]">
+            <span>Jelajahi Ekosistem</span>
+            <span class="ml-1.5 notranslate" translate="no">↗</span>
+          </a>
         </div>
 
-        <!-- Kolom Kanan: Tokenforge Crisp White Card (UnifrasCell Gateway) -->
-        <div class="lg:col-span-5 xl:col-span-4 w-full flex justify-end pt-2 lg:pt-0" id="cell-widget">
-          <div class="rounded-[14px] bg-white text-[#000036] border border-[#E5E7EB] shadow-[0_24px_64px_-12px_rgba(0,0,54,0.18)] p-6 max-w-[360px] w-full ml-auto">
-            
-            <div class="flex items-center justify-between border-b border-[#E5E7EB] pb-3.5 mb-4">
-              <div class="flex items-center gap-2.5">
-                <span class="flex size-7 items-center justify-center rounded-[6px] bg-[#EAF1FF] text-[#075AD2]">
+        <!-- ============================================================
+             DASHBOARD PREVIEW CARD (UnifrasCell Enterprise Console)
+             Menggantikan mockup dashboard Tokenforge di Screenshot_1066.
+             Saat scroll, membesar secara halus (scale-up 0.93 -> 1.0).
+             ============================================================ -->
+        <div class="dashboard-preview-card max-w-5xl mx-auto w-full rounded-[16px] sm:rounded-[22px] bg-white border border-[#E5E7EB] text-[#000036] overflow-hidden text-left relative" id="dashboard-preview">
+          
+          <!-- Top App Header Bar -->
+          <div class="h-14 bg-[#F8FAFC] border-b border-[#E5E7EB] px-4 sm:px-6 flex items-center justify-between gap-4">
+            <!-- Left: App Logo & Status -->
+            <div class="flex items-center gap-3 shrink-0">
+              <div class="flex items-center gap-2">
+                <span class="flex size-7 items-center justify-center rounded-[6px] bg-[#075AD2] text-white shadow-sm">
                   <svg class="size-4 notranslate" translate="no" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
                   </svg>
                 </span>
-                <div>
-                  <h2 class="text-xs font-semibold text-[#000036]">UnifrasCell Gateway</h2>
-                  <p class="text-[10px] text-[#5B6B84]">Pulsa &amp; Data 24 Jam Nonstop</p>
-                </div>
+                <span class="font-bold text-xs sm:text-sm text-[#000036] tracking-tight">UnifrasCell Console</span>
               </div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#12805C]/10 text-[#12805C] border border-[#12805C]/20">
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#12805C]/10 text-[#12805C] border border-[#12805C]/20">
                 <span class="size-1.5 rounded-full bg-[#12805C] animate-pulse"></span>
-                ONLINE
+                Gateway Online
               </span>
             </div>
 
-            <form id="hero-quick-form" class="flex flex-col gap-3.5" onsubmit="event.preventDefault();">
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label for="cell-phone" class="text-[10px] font-medium text-[#5B6B84] uppercase tracking-wider">Nomor Handphone</label>
-                  <span id="cell-operator-badge" class="text-[10px] font-medium text-[#075AD2] px-2 py-0.5 rounded bg-[#EAF1FF]">Otomatis Deteksi</span>
-                </div>
-                <div class="relative">
-                  <input
-                    type="tel"
-                    id="cell-phone"
-                    name="phone"
-                    placeholder="Contoh: 081234567890"
-                    class="w-full rounded-[8px] border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-xs font-mono text-[#000036] placeholder:text-slate-400 focus:border-[#075AD2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#075AD2]/15 transition-all"
-                    autocomplete="tel"
-                    maxlength="14"
-                  />
-                  <svg class="absolute right-3.5 top-3 size-4 text-[#5B6B84] notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                    <circle cx="8" cy="8" r="1" fill="currentColor" />
-                    <circle cx="12" cy="8" r="1" fill="currentColor" />
-                    <circle cx="16" cy="8" r="1" fill="currentColor" />
-                    <circle cx="8" cy="12" r="1" fill="currentColor" />
-                    <circle cx="12" cy="12" r="1" fill="currentColor" />
-                    <circle cx="16" cy="12" r="1" fill="currentColor" />
-                    <circle cx="8" cy="16" r="1" fill="currentColor" />
-                    <circle cx="12" cy="16" r="1" fill="currentColor" />
-                    <circle cx="16" cy="16" r="1" fill="currentColor" />
-                  </svg>
-                </div>
+            <!-- Center: Interactive Quick Search Form -->
+            <form id="hero-quick-form" class="flex-1 max-w-md relative hidden md:block" onsubmit="event.preventDefault();">
+              <div class="relative flex items-center">
+                <input
+                  type="tel"
+                  id="cell-phone"
+                  name="phone"
+                  placeholder="Masukkan nomor handphone (08xx) untuk cek harga..."
+                  class="w-full rounded-[6px] border border-[#E5E7EB] bg-white pl-9 pr-24 py-1.5 text-xs font-mono text-[#000036] placeholder:text-slate-400 focus:border-[#075AD2] focus:outline-none focus:ring-2 focus:ring-[#075AD2]/15 transition-all shadow-inner"
+                  autocomplete="tel"
+                  maxlength="14"
+                />
+                <svg class="absolute left-2.5 size-4 text-[#5B6B84] notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"/>
+                  <path d="M21 21l-4.35-4.35"/>
+                </svg>
+                <span id="cell-operator-badge" class="absolute right-2 text-[10px] font-medium text-[#075AD2] px-2 py-0.5 rounded bg-[#EAF1FF]">Otomatis</span>
               </div>
-
-              <div>
-                <label for="cell-product" class="text-[10px] font-medium text-[#5B6B84] uppercase tracking-wider block mb-1.5">Pilih Nominal / Paket</label>
-                <select
-                  id="cell-product"
-                  name="product"
-                  class="w-full rounded-[8px] border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#000036] focus:border-[#075AD2] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#075AD2]/15 transition-all cursor-pointer"
-                >
-                  <option value="">Masukkan nomor untuk memuat produk...</option>
-                </select>
-              </div>
-
-              <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-                <button type="button" class="chip-nominal rounded-[6px] border border-[#E5E7EB] bg-[#F8FAFC] py-1.5 text-[11px] font-medium text-[#000036] hover:bg-[#EAF1FF] hover:border-[#075AD2]/40 hover:text-[#075AD2] transition-all text-center active:scale-[0.96]" data-nominal="5000">5k</button>
-                <button type="button" class="chip-nominal rounded-[6px] border border-[#E5E7EB] bg-[#F8FAFC] py-1.5 text-[11px] font-medium text-[#000036] hover:bg-[#EAF1FF] hover:border-[#075AD2]/40 hover:text-[#075AD2] transition-all text-center active:scale-[0.96]" data-nominal="10000">10k</button>
-                <button type="button" class="chip-nominal rounded-[6px] border border-[#E5E7EB] bg-[#F8FAFC] py-1.5 text-[11px] font-medium text-[#000036] hover:bg-[#EAF1FF] hover:border-[#075AD2]/40 hover:text-[#075AD2] transition-all text-center active:scale-[0.96]" data-nominal="25000">25k</button>
-                <button type="button" class="chip-nominal rounded-[6px] border border-[#E5E7EB] bg-[#F8FAFC] py-1.5 text-[11px] font-medium text-[#000036] hover:bg-[#EAF1FF] hover:border-[#075AD2]/40 hover:text-[#075AD2] transition-all text-center active:scale-[0.96]" data-nominal="50000">50k</button>
-              </div>
-
-              <div class="rounded-[8px] border border-[#E5E7EB] bg-[#F8FAFC] p-3 flex items-center justify-between">
-                <div>
-                  <span class="text-[9px] uppercase font-medium text-[#5B6B84] block">Total Pembayaran</span>
-                  <span class="text-[10px] text-[#12805C] font-medium">Harga Grosir Resmi</span>
-                </div>
-                <div class="text-right">
-                  <span id="cell-live-price" class="text-base font-bold font-mono text-[#000036] tracking-tight tabular-nums notranslate" translate="no">Rp —</span>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                id="cell-submit-btn"
-                class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] hover:bg-[#064cb3] text-white w-full py-2.5 text-xs font-medium shadow-sm transition-all active:scale-[0.98]"
-              >
-                <span>Lanjutkan Transaksi</span>
-                <span class="ml-1 notranslate" translate="no">↗</span>
-              </button>
             </form>
 
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Lower Stage: Live Realtime Ticker USD/IDR & IHSG -->
-      <div class="container-max max-w-6xl mx-auto w-full flex items-center justify-start mt-6 relative z-10">
-        <div class="rounded-[10px] bg-white/95 text-[#000036] border border-[#E5E7EB] shadow-[0_8px_24px_rgba(0,0,54,0.08)] px-5 py-3 flex items-center gap-5">
-          
-          <div class="flex items-center gap-3">
-            <span class="flex size-7 items-center justify-center rounded-[6px] bg-[#EAF1FF] text-[#075AD2]">
-              <svg class="size-3.5 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                <path d="M3 3v18h18" stroke-linecap="round"/>
-                <path d="M19 8l-6 6-4-4-5 5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-semibold text-[#000036] tracking-tight">Pasar &amp; Valas Realtime</span>
-                <span class="size-1.5 rounded-full bg-[#12805C] animate-pulse"></span>
+            <!-- Right: Utilities & Profile -->
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="hidden lg:flex items-center gap-1.5 text-[11px] font-mono text-[#5B6B84] bg-white px-2.5 py-1 rounded-[6px] border border-[#E5E7EB]">
+                <span class="text-[#075AD2] font-semibold">IDR</span>
+                <span>•</span>
+                <span id="valas-usd-price" class="tabular-nums font-bold text-[#000036]">USD 17.595</span>
+              </span>
+              <div class="size-8 rounded-full bg-[#000036] text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                <span>HR</span>
               </div>
-              <p id="market-live-time" class="text-[9px] text-[#5B6B84] font-mono">Sinkronisasi Live</p>
             </div>
           </div>
 
-          <!-- Live USD/IDR Data Box -->
-          <div data-quote="usdidr" class="text-right pl-4 border-l border-[#E5E7EB]">
-            <span class="text-[9px] text-[#5B6B84] font-mono block notranslate" translate="no">USD / IDR</span>
-            <span data-price id="valas-usd-price" class="text-xs font-bold font-mono text-[#000036] tabular-nums notranslate" translate="no">Memuat...</span>
-            <span data-change id="valas-usd-change" class="text-[9px] font-mono text-[#5B6B84] block notranslate" translate="no">—</span>
-          </div>
+          <!-- Main App Workspace (Sidebar + Dynamic Content) -->
+          <div class="grid grid-cols-12 min-h-[460px]">
+            
+            <!-- Sidebar Kiri -->
+            <div class="hidden sm:flex col-span-3 sm:col-span-3 lg:col-span-3 border-r border-[#E5E7EB] bg-[#F8FAFC] p-4 flex-col justify-between">
+              <div class="space-y-1 text-xs font-medium text-[#5B6B84]">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 px-3 py-1 mb-1">Navigasi Utama</div>
+                
+                <a href="#hero" class="flex items-center gap-2.5 px-3 py-2 rounded-[6px] bg-[#EAF1FF] text-[#075AD2] font-semibold">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                  </svg>
+                  <span>Ringkasan Layanan</span>
+                </a>
 
-          <!-- Live IHSG Data Box -->
-          <div data-quote="ihsg" class="text-right pl-4 border-l border-[#E5E7EB]">
-            <span class="text-[9px] text-[#5B6B84] font-mono block notranslate" translate="no">IHSG (IDX)</span>
-            <span data-price id="ihsg-idx-price" class="text-xs font-bold font-mono text-[#12805C] tabular-nums notranslate" translate="no">Memuat...</span>
-            <span data-change id="ihsg-idx-change" class="text-[9px] font-mono text-[#12805C] block notranslate" translate="no">—</span>
+                <a href="#hero" onclick="document.getElementById('cell-phone').focus();" class="flex items-center gap-2.5 px-3 py-2 rounded-[6px] hover:bg-white hover:text-[#000036] transition-colors">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="5" y="2" width="14" height="20" rx="2"/>
+                    <line x1="12" y1="18" x2="12" y2="18.01"/>
+                  </svg>
+                  <span>Pulsa &amp; Data</span>
+                </a>
+
+                <a href="#hero" onclick="document.getElementById('cell-phone').focus();" class="flex items-center gap-2.5 px-3 py-2 rounded-[6px] hover:bg-white hover:text-[#000036] transition-colors">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+                  </svg>
+                  <span>Token Listrik PLN</span>
+                </a>
+
+                <a href="/produk/saas" class="flex items-center gap-2.5 px-3 py-2 rounded-[6px] hover:bg-white hover:text-[#000036] transition-colors">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                  </svg>
+                  <span>Mutasi &amp; Kasir SaaS</span>
+                </a>
+
+                <a href="/produk/market" class="flex items-center gap-2.5 px-3 py-2 rounded-[6px] hover:bg-white hover:text-[#000036] transition-colors">
+                  <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 20V10M12 20V4M6 20v-6"/>
+                  </svg>
+                  <span>Data Saham &amp; Pasar</span>
+                </a>
+              </div>
+
+              <!-- Sidebar Footer Info -->
+              <div class="pt-4 border-t border-[#E5E7EB] text-[10px] text-[#5B6B84] font-mono">
+                <p class="font-bold text-[#000036]">PT UNIFRAS DIGITAL EKOSISTEM</p>
+                <p>Status: Production Engine</p>
+              </div>
+            </div>
+
+            <!-- Content Area Kanan (Cards + Realtime Transaction Table) -->
+            <div class="col-span-12 sm:col-span-9 lg:col-span-9 p-5 sm:p-6 bg-white flex flex-col justify-between gap-5">
+              
+              <!-- Top Metrics (2 Cards: Gateway Channels & Volume Growth) -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- Card 1: Channel Status -->
+                <div class="rounded-[10px] border border-[#E5E7EB] bg-[#F8FAFC] p-4 flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-semibold text-[#000036]">Status Jalur Operator Seluler</span>
+                    <span class="text-[10px] font-mono text-[#12805C] bg-[#12805C]/10 px-2 py-0.5 rounded font-bold">99.8% Sukses</span>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                    <div class="bg-white p-2 rounded border border-[#E5E7EB]">
+                      <span class="text-[10px] text-[#5B6B84] block">Telkomsel</span>
+                      <span class="font-bold text-[#000036]">280ms • Online</span>
+                    </div>
+                    <div class="bg-white p-2 rounded border border-[#E5E7EB]">
+                      <span class="text-[10px] text-[#5B6B84] block">Indosat</span>
+                      <span class="font-bold text-[#000036]">310ms • Online</span>
+                    </div>
+                    <div class="bg-white p-2 rounded border border-[#E5E7EB]">
+                      <span class="text-[10px] text-[#5B6B84] block">XL Axiata</span>
+                      <span class="font-bold text-[#000036]">295ms • Online</span>
+                    </div>
+                    <div class="bg-white p-2 rounded border border-[#E5E7EB]">
+                      <span class="text-[10px] text-[#5B6B84] block">PLN Prabayar</span>
+                      <span class="font-bold text-[#000036]">420ms • Online</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card 2: Growth Volume -->
+                <div class="rounded-[10px] border border-[#E5E7EB] bg-[#F8FAFC] p-4 flex flex-col justify-between">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] font-semibold text-[#000036]">Volume Transaksi Harian</span>
+                    <span class="text-[10px] font-mono text-[#075AD2] bg-[#EAF1FF] px-2 py-0.5 rounded font-bold">+18.4% Hari Ini</span>
+                  </div>
+                  <!-- Volume Bar Chart Indicator -->
+                  <div class="pt-2">
+                    <div class="flex items-end justify-between gap-2 h-14 px-1">
+                      <div class="flex-1 bg-[#075AD2]/25 rounded-t h-[50%]"></div>
+                      <div class="flex-1 bg-[#075AD2]/40 rounded-t h-[70%]"></div>
+                      <div class="flex-1 bg-[#075AD2]/30 rounded-t h-[55%]"></div>
+                      <div class="flex-1 bg-[#075AD2]/60 rounded-t h-[85%]"></div>
+                      <div class="flex-1 bg-[#075AD2] rounded-t h-[95%]"></div>
+                    </div>
+                    <div class="flex justify-between text-[9px] font-mono text-[#5B6B84] pt-1.5 px-1">
+                      <span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Lower Section: Realtime Live Settlement Table -->
+              <div class="rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+                <div class="bg-[#F8FAFC] px-4 py-2.5 border-b border-[#E5E7EB] flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="size-2 rounded-full bg-[#12805C] animate-pulse"></span>
+                    <span class="text-xs font-semibold text-[#000036]">Daftar Transaksi Terbaru (Live Settlement)</span>
+                  </div>
+                  <span class="text-[10px] font-mono text-[#5B6B84]">Konfirmasi Instan 24 Jam</span>
+                </div>
+
+                <div class="divide-y divide-[#E5E7EB] text-xs font-mono">
+                  <!-- Row 1 -->
+                  <div class="px-4 py-2.5 flex items-center justify-between hover:bg-[#F8FAFC] transition-colors">
+                    <div class="flex items-center gap-3">
+                      <span class="text-[10px] text-[#5B6B84] w-14">2 dtk lalu</span>
+                      <span class="text-[#000036] font-semibold">0812-8891-xxxx</span>
+                      <span class="text-[#5B6B84] hidden sm:inline">Telkomsel 25.000</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-bold text-[#000036]">Rp 25.170</span>
+                      <span class="text-[9px] px-2 py-0.5 rounded bg-[#12805C]/15 text-[#12805C] font-sans font-bold">Approved</span>
+                    </div>
+                  </div>
+
+                  <!-- Row 2 -->
+                  <div class="px-4 py-2.5 flex items-center justify-between hover:bg-[#F8FAFC] transition-colors">
+                    <div class="flex items-center gap-3">
+                      <span class="text-[10px] text-[#5B6B84] w-14">14 dtk lalu</span>
+                      <span class="text-[#000036] font-semibold">0857-1920-xxxx</span>
+                      <span class="text-[#5B6B84] hidden sm:inline">Indosat 50.000</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-bold text-[#000036]">Rp 49.900</span>
+                      <span class="text-[9px] px-2 py-0.5 rounded bg-[#12805C]/15 text-[#12805C] font-sans font-bold">Approved</span>
+                    </div>
+                  </div>
+
+                  <!-- Row 3 -->
+                  <div class="px-4 py-2.5 flex items-center justify-between hover:bg-[#F8FAFC] transition-colors">
+                    <div class="flex items-center gap-3">
+                      <span class="text-[10px] text-[#5B6B84] w-14">42 dtk lalu</span>
+                      <span class="text-[#000036] font-semibold">1402-9912-xxxx</span>
+                      <span class="text-[#5B6B84] hidden sm:inline">Token PLN 100k</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-bold text-[#000036]">Rp 100.000</span>
+                      <span class="text-[9px] px-2 py-0.5 rounded bg-[#12805C]/15 text-[#12805C] font-sans font-bold">Approved</span>
+                    </div>
+                  </div>
+
+                  <!-- Row 4 -->
+                  <div class="px-4 py-2.5 flex items-center justify-between hover:bg-[#F8FAFC] transition-colors">
+                    <div class="flex items-center gap-3">
+                      <span class="text-[10px] text-[#5B6B84] w-14">1 mnt lalu</span>
+                      <span class="text-[#000036] font-semibold">0878-3310-xxxx</span>
+                      <span class="text-[#5B6B84] hidden sm:inline">XL Axiata 10.000</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="font-bold text-[#000036]">Rp 10.350</span>
+                      <span class="text-[9px] px-2 py-0.5 rounded bg-[#12805C]/15 text-[#12805C] font-sans font-bold">Approved</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
           </div>
 
         </div>
-      </div>
 
-      <!-- Transisi Kabut Lembut: Expansive Atmospheric Fog Blend ke Canvas #F2F4F8 -->
-      <div class="pointer-events-none absolute bottom-0 inset-x-0 h-64 hero-fog-blend z-0"></div>
+      </div>
 
     </section>
 
     <!-- ============================================================
-         3. EKOSISTEM UTAMA — Pinned Scroll Showcase (Sticky-Scroll Lock)
+         3. SOCIAL PROOF LOGO STRIP (Infinite Marquee Ticker)
+            Persis di bawah dashboard seperti di Screenshot Tokenforge!
+            Menampilkan logo telco & bank utama berputar horizontal halus.
+         ============================================================ -->
+    <section class="bg-white py-12 px-4 border-b border-[#E5E7EB] overflow-hidden relative">
+      <div class="max-w-6xl mx-auto text-center mb-6">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#5B6B84]">
+          Mendukung Seluruh Operator Telekomunikasi dan Jalur Pembayaran Nasional
+        </span>
+      </div>
+
+      <!-- Infinite Marquee Track with Left & Right Gradient Mask -->
+      <div class="relative w-full overflow-hidden">
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white to-transparent z-10"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-white to-transparent z-10"></div>
+
+        <div class="marquee-track flex items-center gap-12 sm:gap-16 select-none py-2 text-slate-400 font-semibold text-sm">
+          <!-- Loop Group 1 -->
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-red-500"></span> Telkomsel
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-amber-500"></span> Indosat Ooredoo
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-blue-600"></span> XL Axiata
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-sky-500"></span> PLN Persero
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-pink-500"></span> Smartfren
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-purple-600"></span> Tri Indonesia
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2 font-bold text-[#000036]">
+            QRIS (Bank Indonesia)
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight">Bank Central Asia (BCA)</span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight">Bank Mandiri</span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight">Bank Rakyat Indonesia (BRI)</span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight">Bank Negara Indonesia (BNI)</span>
+
+          <!-- Loop Group 2 (Duplicate for Seamless Loop) -->
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-red-500"></span> Telkomsel
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-amber-500"></span> Indosat Ooredoo
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-blue-600"></span> XL Axiata
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-sky-500"></span> PLN Persero
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-pink-500"></span> Smartfren
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2">
+            <span class="size-2 rounded-full bg-purple-600"></span> Tri Indonesia
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight flex items-center gap-2 font-bold text-[#000036]">
+            QRIS (Bank Indonesia)
+          </span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight">Bank Central Asia (BCA)</span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight">Bank Mandiri</span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight">Bank Rakyat Indonesia (BRI)</span>
+          <span class="hover:text-[#000036] transition-colors tracking-tight">Bank Negara Indonesia (BNI)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         4. EKOSISTEM UTAMA — Pinned Scroll Showcase (Sticky-Scroll Lock)
             Section mengunci (pin) saat discroll, menampilkan 3 pilar ekosistem
             bergantian dengan transisi cross-fade lembut, lalu membuka scroll ke bawah!
          ============================================================ -->
@@ -258,7 +443,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
       <div class="sticky top-20 sm:top-24 max-w-6xl mx-auto px-4 sm:px-6 h-[calc(100vh-6rem)] max-h-[780px] flex flex-col justify-between" id="pinned-showcase">
         
         <!-- Section Header (Generous Room, Clean Typography) -->
-        <div class="mb-8 pt-2">
+        <div class="mb-8 pt-2 reveal-on-scroll">
           <span class="inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-[#075AD2] mb-1.5">
             Arsitektur Terintegrasi
           </span>
@@ -271,7 +456,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
         </div>
 
         <!-- 2-Column Showcase Area -->
-        <div class="flex-1 flex flex-col md:flex-row gap-8 items-center min-h-0 pb-6">
+        <div class="flex-1 flex flex-col md:flex-row gap-8 items-center min-h-0 pb-6 reveal-on-scroll">
           
           <!-- Left Column: Interactive Stepper Tabs (Sleek Indicator Bar) -->
           <div class="w-full md:w-5/12 flex flex-col gap-3 justify-center">
@@ -387,7 +572,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
                 <div class="pt-4 border-t border-[#E5E7EB] flex items-center justify-between">
                   <span class="text-[11px] text-[#5B6B84]">Jalur: QRIS Dinamis &amp; Transfer Bank Otomatis</span>
-                  <a href="#hero" onclick="document.getElementById('cell-phone').focus();" class="inline-flex items-center rounded-[6px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-xs font-medium px-3.5 py-1.5 transition-colors">
+                  <a href="#hero-quick-form" onclick="document.getElementById('cell-phone').focus();" class="inline-flex items-center rounded-[6px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-xs font-medium px-3.5 py-1.5 transition-colors">
                     <span>Beli di Atas ↑</span>
                   </a>
                 </div>
@@ -491,12 +676,12 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         4. ROUTE RADAR & 3D DOT GLOBE (Tokenforge Light Surface)
+         5. ROUTE RADAR & 3D DOT GLOBE (Tokenforge Light Surface)
          ============================================================ -->
     <section class="bg-[#F2F4F8] py-24 px-4 relative border-t border-[#E5E7EB]" id="radar">
       <div class="container-max max-w-6xl mx-auto">
         
-        <div class="mb-12">
+        <div class="mb-12 reveal-on-scroll">
           <span class="text-[11px] font-medium uppercase tracking-wider text-[#075AD2] block mb-1">
             Data Intelijen Pasar
           </span>
@@ -509,7 +694,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
         </div>
 
         <!-- 2 Kolom: Route Radar Kiri + 3D Dot Globe Kanan -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch reveal-on-scroll">
           
           <!-- Kartu Kiri: Route Radar Intelijen -->
           <div class="lg:col-span-5 rounded-[14px] bg-white border border-[#E5E7EB] shadow-[0_4px_20px_rgba(0,0,54,0.04)] p-7 flex flex-col justify-between">
@@ -577,12 +762,12 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         5. TATA KELOLA & KEPATUHAN (Crisp White Surface)
+         6. TATA KELOLA & KEPATUHAN (Crisp White Surface)
          ============================================================ -->
     <section class="bg-white py-24 px-4 relative border-t border-[#E5E7EB]" id="kredibilitas">
       <div class="container-max max-w-6xl mx-auto">
         
-        <div class="mb-14 max-w-2xl">
+        <div class="mb-14 max-w-2xl reveal-on-scroll">
           <span class="text-[11px] font-medium uppercase tracking-wider text-[#075AD2] block mb-1">
             Kepatuhan &amp; Legalitas
           </span>
@@ -595,7 +780,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
         </div>
 
         <!-- 3-Column Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal-on-scroll">
           
           <!-- Card 1: Distribusi Resmi -->
           <div class="rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
@@ -669,12 +854,12 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         6. FAQ ACCORDION (Minimalist White Cards on #F2F4F8)
+         7. FAQ ACCORDION (Minimalist White Cards on #F2F4F8)
          ============================================================ -->
     <section class="bg-[#F2F4F8] py-24 px-4 relative border-t border-[#E5E7EB]" id="faq">
       <div class="container-max max-w-3xl mx-auto">
         
-        <div class="text-center mb-12">
+        <div class="text-center mb-12 reveal-on-scroll">
           <h2 class="text-2xl sm:text-3xl font-medium text-[#000036] tracking-tight mb-2">
             Pertanyaan yang Sering Diajukan
           </h2>
@@ -683,7 +868,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
           </p>
         </div>
 
-        <div class="flex flex-col gap-3">
+        <div class="flex flex-col gap-3 reveal-on-scroll">
           <!-- FAQ 1 -->
           <details class="group rounded-[10px] bg-white border border-[#E5E7EB] p-5 transition-all duration-200 shadow-sm">
             <summary class="list-none flex items-center justify-between cursor-pointer gap-4 select-none">
@@ -708,7 +893,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
               </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-[#E5E7EB] text-[#5B6B84] text-xs leading-relaxed">
-              Cukup masukkan nomor ponsel pada formulir UnifrasCell di beranda. Sistem akan otomatis mendeteksi operator Anda, menampilkan pilihan nominal beserta harga grosir terkini, dan menyediakan opsi pembayaran instan menggunakan QRIS maupun transfer bank dengan konfirmasi instan detik ini juga.
+              Cukup masukkan nomor ponsel pada kolom pencarian di dashboard UnifrasCell. Sistem akan otomatis mendeteksi operator Anda, menampilkan pilihan nominal beserta harga grosir terkini, dan menyediakan opsi pembayaran instan menggunakan QRIS maupun transfer bank dengan konfirmasi instan detik ini juga.
             </div>
           </details>
 
@@ -759,10 +944,10 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         7. FINAL CTA BANNER (Deep Midnight Navy #000036)
+         8. FINAL CTA BANNER (Deep Midnight Navy #000036)
          ============================================================ -->
     <section class="py-20 px-4 bg-[#F2F4F8]" id="cta">
-      <div class="container-max max-w-5xl mx-auto">
+      <div class="container-max max-w-5xl mx-auto reveal-on-scroll">
         <div class="rounded-[16px] bg-[#000036] text-white p-12 sm:p-16 text-center shadow-2xl">
           <div class="max-w-2xl mx-auto">
             <h2 class="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight leading-tight mb-3">
@@ -772,7 +957,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
               Nikmati kemudahan transaksi pulsa grosir, paket data nasional, dan token PLN dengan konfirmasi instan 24 jam nonstop tanpa biaya tersembunyi.
             </p>
             <div class="flex flex-wrap items-center justify-center gap-3.5">
-              <a href="#cell-widget" class="inline-flex items-center justify-center rounded-[8px] bg-white text-[#075AD2] hover:bg-slate-100 text-xs font-semibold px-5 py-2.5 shadow-md transition-all active:scale-[0.98]">
+              <a href="#hero-quick-form" class="inline-flex items-center justify-center rounded-[8px] bg-white text-[#075AD2] hover:bg-slate-100 text-xs font-semibold px-5 py-2.5 shadow-md transition-all active:scale-[0.98]">
                 <span>Buka UnifrasCell</span>
                 <span class="ml-1 notranslate" translate="no">↗</span>
               </a>
@@ -788,7 +973,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
   </main>
 
   <!-- ============================================================
-       8. MINIMALIST FOOTER (Deep Midnight Navy #000036)
+       9. MINIMALIST FOOTER (Deep Midnight Navy #000036)
        ============================================================ -->
   <footer class="border-t border-white/10 bg-[#000036] py-14 px-4 text-[#5B6B84] text-xs mt-auto">
     <div class="container-max max-w-6xl mx-auto flex flex-col gap-8">
@@ -846,10 +1031,11 @@ const HTML_CONTENT = `<!DOCTYPE html>
   </footer>
 
   <!-- Scripts -->
+  <script src="/js/lenis.min.js"></script>
   <script type="module" src="/js/globe.js" defer></script>
   <script src="/js/app.js" defer></script>
 </body>
 </html>`;
 
 fs.writeFileSync(INDEX_PATH, HTML_CONTENT, 'utf8');
-console.log('Berhasil menulis public/index.html dengan Tokenforge Modern system, smooth crossfade, dan fog blend!');
+console.log('Berhasil menulis public/index.html dengan Tokenforge Hero 1:1, UnifrasCell Dashboard Mockup, Marquee Loop, dan Lenis Smooth Momentum Scroll!');

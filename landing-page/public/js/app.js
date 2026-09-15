@@ -922,7 +922,7 @@
     const opLabel = document.getElementById('cell-operator') || document.getElementById('cell-operator-badge');
     const msg = document.getElementById('cell-msg');
 
-    if (!phone || !nominal) return;
+    if (!phone) return;
 
     const ready = catalog && catalog.available;
     const bisaCheckout = Boolean(cellState && cellState.status === 'online');
@@ -967,6 +967,7 @@
     phone.disabled = false;
 
     const fillNominal = (brand) => {
+      if (!nominal) return;
       const items = activeItems.filter((i) => i.brand === brand);
       nominal.innerHTML = '';
 
@@ -991,7 +992,7 @@
 
     const updatePricePreview = () => {
       const pricePreview = document.getElementById('cell-price-preview') || document.getElementById('cell-live-price');
-      if (!pricePreview) return;
+      if (!pricePreview || !nominal) return;
       const selected = nominal.options[nominal.selectedIndex];
       if (selected && selected.dataset && selected.dataset.price) {
         pricePreview.textContent = `Rp ${Number(selected.dataset.price).toLocaleString('id-ID')}`;
@@ -1014,25 +1015,29 @@
         fillNominal(brand);
       } else {
         if (opLabel) {
-          opLabel.textContent = digits.length >= 4 ? 'Tidak Dikenal' : 'Otomatis Deteksi';
+          opLabel.textContent = digits.length >= 4 ? 'Tidak Dikenal' : 'Otomatis';
         }
-        nominal.innerHTML = '';
-        nominal.append(
-          new Option(
-            digits.length >= 4 ? 'Operator tidak dikenali' : 'Masukkan nomor lebih dulu',
-            ''
-          )
-        );
-        nominal.disabled = true;
+        if (nominal) {
+          nominal.innerHTML = '';
+          nominal.append(
+            new Option(
+              digits.length >= 4 ? 'Operator tidak dikenali' : 'Masukkan nomor lebih dulu',
+              ''
+            )
+          );
+          nominal.disabled = true;
+        }
       }
       updatePricePreview();
-      if (submit) submit.disabled = !(brand && nominal.value);
+      if (submit) submit.disabled = !(brand && (!nominal || nominal.value));
     });
 
-    nominal.addEventListener('change', () => {
-      updatePricePreview();
-      if (submit) submit.disabled = !nominal.value;
-    });
+    if (nominal) {
+      nominal.addEventListener('change', () => {
+        updatePricePreview();
+        if (submit) submit.disabled = !nominal.value;
+      });
+    }
 
     const quickChips = form.querySelectorAll('[data-quick-nominal], .chip-nominal');
     quickChips.forEach((btn) => {
@@ -1314,6 +1319,92 @@
     setActive(0);
   };
 
+  /* ---------- Momentum Smooth Scrolling (Lenis - Tokenforge Luxury Feel) ---------- */
+  const initLenisScroll = () => {
+    if (typeof Lenis === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    try {
+      const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 0.9,
+        touchMultiplier: 1.5,
+      });
+
+      window.__unifrasLenis = lenis;
+
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
+    } catch (e) {
+      console.warn('Lenis init bypassed:', e);
+    }
+  };
+
+  /* ---------- Hero Dashboard Scroll Zoom Animation (Tokenforge Archetype) ---------- */
+  const initDashboardZoom = () => {
+    const dashboard = document.getElementById('dashboard-preview');
+    if (!dashboard) return;
+
+    let ticking = false;
+    const onScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const rect = dashboard.getBoundingClientRect();
+          const vh = window.innerHeight;
+          // Zoom membesar halus ketika dashboard mulai discroll ke tengah
+          if (rect.top < vh * 0.75) {
+            dashboard.classList.add('is-expanded');
+          } else {
+            dashboard.classList.remove('is-expanded');
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  };
+
+  /* ---------- Staggered Scroll-Reveal Animations ---------- */
+  const initScrollReveals = () => {
+    const reveals = document.querySelectorAll('.reveal-on-scroll');
+    if (!reveals.length) return;
+
+    if (!('IntersectionObserver' in window)) {
+      reveals.forEach((el) => el.classList.add('is-revealed'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.1,
+        rootMargin: '0px 0px -40px 0px',
+      }
+    );
+
+    reveals.forEach((el) => observer.observe(el));
+  };
+
+  initLenisScroll();
+  initDashboardZoom();
+  initScrollReveals();
   initScrollExpand();
   splitWords();
   initSmoothScroll();
@@ -1323,7 +1414,12 @@
   /* Halaman sekunder (mis. /tentang) hanya butuh wordmark, reveal, dan
      penulisan ulang tautan. Fetch data pasar dilewati supaya tidak ada
      permintaan sia-sia dan tidak ada render ke elemen yang tidak ada. */
-  const isLanding = Boolean(document.getElementById('market-panel') || document.getElementById('cell-widget'));
+  const isLanding = Boolean(
+    document.getElementById('market-panel') ||
+    document.getElementById('cell-widget') ||
+    document.getElementById('dashboard-preview') ||
+    document.getElementById('hero-quick-form')
+  );
 
   if (!isLanding) {
     safeJson('/api/config').then((cfg) => {
