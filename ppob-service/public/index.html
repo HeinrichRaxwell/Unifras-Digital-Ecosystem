@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>UNIFRAS Cell — Transaksi Pulsa, Data, PLN, & Game Resmi</title>
+  <meta name="description" content="Layanan resmi pembelian pulsa, paket data, token listrik PLN, voucher game Mobile Legends, Free Fire, dan e-money dari PT Unifras Digital Ekosistem." />
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/images/providers/telkomsel.svg" />
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  
+  <link rel="stylesheet" href="/css/cell.css" />
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="display: inline-block; width: 6px; height: 6px; border-radius: 999px; background-color: #22C55E; flex-shrink: 0;"></span>
+      <span>Engine PPOB Terkoneksi ke 99 Produk Aktif Resmi</span>
+    </div>
+    <div class="announcement-portal-link">
+      <a href="http://localhost:3001/">
+        <span>&larr; Portal UNIFRAS</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <a href="/" class="brand-wrapper" title="UNIFRAS Cell Homepage">
+        <div class="brand-title">
+          <span>UNIFRAS</span><span class="brand-dot">•</span>
+          <span class="brand-pill">CELL</span>
+        </div>
+      </a>
+
+      <div class="header-actions">
+        <!-- Status Checker Trigger -->
+        <button type="button" id="btn-open-status" class="header-btn" title="Cek Status Transaksi Kamu">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="btn-text-responsive">Cek Transaksi</span>
+        </button>
+
+        <!-- Wallet / Auth Display -->
+        <a id="wallet-display" href="#riwayat" class="wallet-badge" title="Status Akun & Saldo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+          <span id="user-greeting" class="btn-text-responsive" style="color: var(--text-muted); font-size: 12px;">Akun Tamu</span>
+          <span id="wallet-amount" class="wallet-amount">Masuk</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Category Nav Tabs -->
+  <nav class="category-nav-wrap" aria-label="Kategori Layanan Digital">
+    <div class="category-nav-list" id="category-tabs">
+      <button type="button" class="category-tab-btn active" data-category="pulsa">
+        <span class="tab-icon">📱</span>
+        <span>Pulsa & Data</span>
+      </button>
+      <button type="button" class="category-tab-btn" data-category="pln">
+        <span class="tab-icon">⚡</span>
+        <span>Listrik PLN</span>
+      </button>
+      <button type="button" class="category-tab-btn" data-category="game">
+        <span class="tab-icon">🎮</span>
+        <span>Voucher Game</span>
+      </button>
+      <button type="button" class="category-tab-btn" data-category="ewallet">
+        <span class="tab-icon">💳</span>
+        <span>E-Money & Dompet</span>
+      </button>
+      <button type="button" class="category-tab-btn" data-category="tagihan">
+        <span class="tab-icon">🧾</span>
+        <span>Tagihan & Hiburan</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="main-content">
+    <div class="cell-grid">
+      
+      <!-- Left Column: Step 1 (Provider/Game) & Step 2 (Target Input) -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        
+        <!-- STEP 1: Provider / Game Selection Card -->
+        <div class="cell-card">
+          <div class="card-heading">
+            <div style="display: flex; align-items: center;">
+              <span class="card-step-badge">1</span>
+              <span id="provider-section-title">Pilih Operator / Game</span>
+            </div>
+            <span id="category-badge-label" class="brand-pill" style="font-size: 9px;">PULSA & DATA</span>
+          </div>
+          <div id="provider-grid" class="provider-grid">
+            <!-- Dynamic Provider Buttons -->
+          </div>
+        </div>
+
+        <!-- STEP 2: Target Account Input Card -->
+        <div class="cell-card">
+          <div class="card-heading">
+            <div style="display: flex; align-items: center;">
+              <span class="card-step-badge">2</span>
+              <span>Nomor HP / Akun Tujuan</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label id="target-label" for="target-input" class="form-label">Nomor Handphone</label>
+            <div class="input-with-icon" id="input-wrapper">
+              <input type="tel" id="target-input" class="form-input" placeholder="Contoh: 081234567890" autocomplete="off" />
+              
+              <!-- Detected Carrier Badge -->
+              <div id="detected-badge" class="detected-provider-badge" style="display: none;">
+                <img id="detected-logo" class="detected-provider-logo" src="" alt="Provider" />
+                <span id="detected-name">Provider</span>
+              </div>
+
+              <!-- Clear button -->
+              <button type="button" id="btn-clear-target" class="input-clear-btn" aria-label="Hapus input">&times;</button>
+            </div>
+            <p id="target-helper-text" style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
+              Operator terdeteksi otomatis dari nomor handphone yang kamu masukkan.
+            </p>
+          </div>
+
+          <!-- Target Extra (Zone ID / Server / Tagline) for Games -->
+          <div class="form-group" id="target-extra-group" style="display: none; margin-top: 12px;">
+            <label id="target-extra-label" for="target-extra-input" class="form-label">Zone ID (Server)</label>
+            <input type="text" id="target-extra-input" class="form-input" placeholder="Contoh: 2123" autocomplete="off" />
+            <p id="target-extra-helper" style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
+              Pastikan ID dan Zone Server sesuai dengan profil akun game kamu.
+            </p>
+          </div>
+        </div>
+
+        <!-- Official Trust Guarantee Banner -->
+        <div class="cell-card" style="background-color: var(--brand-primary-light); border-color: rgba(59, 69, 116, 0.15);">
+          <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--brand-primary)" stroke-width="2" style="flex-shrink: 0; margin-top: 2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>
+              <div style="font-weight: 700; font-size: 13px; color: var(--brand-primary); margin-bottom: 3px;">Garansi Transaksi Resmi &amp; Auto-Refund</div>
+              <div style="font-size: 12px; color: var(--text-body); line-height: 1.45;">
+                Harga final diumumkan transparan sebelum bayar. Jika transaksi mengalami kendala di sisi mitra operator, dana dikembalikan utuh ke saldo wallet kamu.
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Step 3 (Products) & Step 4 (Checkout) -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        
+        <!-- STEP 3: Denominations / Products Card -->
+        <div class="cell-card">
+          <div class="card-heading">
+            <div style="display: flex; align-items: center;">
+              <span class="card-step-badge">3</span>
+              <span>Pilih Nominal Produk</span>
+            </div>
+            <span id="products-count" class="font-mono" style="font-size: 12px; color: var(--text-muted);">0 denominasi</span>
+          </div>
+
+          <!-- Sub-filters (Pulsa / Data / Masa Aktif) -->
+          <div id="sub-filter-group" class="sub-filter-group" style="display: none;">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Products Grid -->
+          <div id="products-grid" class="products-grid">
+            <div class="state-box">Silakan pilih operator atau masukkan nomor tujuan di sebelah kiri.</div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Order Summary & Checkout Panel -->
+        <div class="checkout-panel">
+          <div class="card-heading">
+            <div style="display: flex; align-items: center;">
+              <span class="card-step-badge">4</span>
+              <span>Rincian Pembayaran</span>
+            </div>
+          </div>
+
+          <div class="summary-row">
+            <span>Produk Terpilih</span>
+            <span id="summary-product-name" class="summary-val">Belum dipilih</span>
+          </div>
+          <div class="summary-row">
+            <span>Nomor / ID Tujuan</span>
+            <span id="summary-target-number" class="summary-val font-mono">-</span>
+          </div>
+          <div class="summary-row">
+            <span>Harga Produk</span>
+            <span id="summary-price" class="summary-val font-mono">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span>Biaya Layanan</span>
+            <span class="summary-val font-mono" style="color: var(--success); font-weight: 700;">Gratis (Rp 0)</span>
+          </div>
+
+          <!-- Payment Methods -->
+          <div style="margin-top: 14px; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--text-main);">
+            Metode Pembayaran
+          </div>
+          <div id="payment-methods-list" class="payment-methods-list">
+            <!-- Dynamic Payment Options -->
+          </div>
+
+          <div class="summary-row total-row">
+            <span>Total Pembayaran</span>
+            <span id="summary-total" class="summary-val total-val">Rp 0</span>
+          </div>
+
+          <div id="checkout-error" style="display: none; background-color: var(--danger-soft); color: var(--danger); padding: 10px 14px; border-radius: var(--radius-md); font-size: 13px; margin: 12px 0; font-weight: 500;">
+          </div>
+
+          <div style="margin-top: 16px;">
+            <button type="button" id="btn-pay" class="btn-primary" disabled>
+              Konfirmasi &amp; Bayar Sekarang
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <div class="footer-container">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-weight: 700; color: var(--brand-navy);">UNIFRAS CELL</span>
+        <span>&bull;</span>
+        <span>Layanan Resmi PT Unifras Digital Ekosistem</span>
+      </div>
+      <div>
+        <span>Protokol Keamanan PCI-DSS &amp; ISO/IEC 27001 Terintegrasi</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Receipt Modal -->
+  <div id="receipt-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background-color: var(--success-soft); color: var(--success); font-size: 14px; font-weight: 800;">✓</span>
+          <span id="receipt-modal-title" style="font-weight: 700; color: var(--text-main); font-size: 16px;">Bukti Transaksi Resmi</span>
+        </div>
+        <button type="button" id="receipt-close" style="background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="receipt-box">
+          <div class="summary-row"><span>Kode Referensi:</span><span id="receipt-ref" class="summary-val font-mono">REF-...</span></div>
+          <div class="summary-row"><span>Status Transaksi:</span><span id="receipt-status" class="summary-val font-mono" style="color: var(--success); font-weight: 700;">BERHASIL</span></div>
+          <div class="summary-row"><span>Produk:</span><span id="receipt-product" class="summary-val">-</span></div>
+          <div class="summary-row"><span>Tujuan:</span><span id="receipt-target" class="summary-val font-mono">-</span></div>
+          <div class="summary-row"><span>Kanal Bayar:</span><span id="receipt-gateway" class="summary-val">-</span></div>
+          <div class="summary-row" style="border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px;">
+            <span>Total Bayar:</span><span id="receipt-price" class="summary-val font-mono" style="font-size: 16px; color: var(--brand-primary); font-weight: 800;">Rp 0</span>
+          </div>
+        </div>
+
+        <div id="receipt-sn-box" style="display: none; margin-top: 12px;">
+          <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">Serial Number (SN) / Token Listrik / Keterangan:</div>
+          <div class="receipt-sn">
+            <span id="receipt-sn">1234-5678-9012-3456-7890</span>
+            <button type="button" id="btn-copy-sn" style="background: var(--surface-muted); border: 1px solid var(--line); border-radius: 4px; padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;">Salin</button>
+          </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button type="button" onclick="document.getElementById('receipt-modal').classList.remove('active')" class="btn-primary">
+            Tutup &amp; Selesai
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Checker Modal -->
+  <div id="status-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="status-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="status-modal-title" style="font-weight: 700; color: var(--text-main); font-size: 16px;">Cek Status Transaksi</span>
+        <button type="button" id="status-close" style="background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+          Masukkan Reference ID transaksi untuk melacak status proses pengisian secara real-time.
+        </p>
+        <div class="form-group">
+          <input type="text" id="status-input-ref" class="form-input" placeholder="Contoh: REF-1725... atau UNIFRAS-..." />
+        </div>
+        <button type="button" id="btn-check-status" class="btn-primary" style="margin-top: 8px;">
+          Lacak Transaksi
+        </button>
+        <div id="status-result-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/cell.js"></script>
+</body>
+</html>

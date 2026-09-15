@@ -16,7 +16,9 @@ function opsiKuki() {
 function mintaJson(req) {
   return (
     req.xhr ||
-    req.path.startsWith('/api/') ||
+    (req.originalUrl && req.originalUrl.startsWith('/api')) ||
+    (req.baseUrl && req.baseUrl.startsWith('/api')) ||
+    (req.path && req.path.startsWith('/api')) ||
     (req.headers.accept || '').includes('json')
   );
 }

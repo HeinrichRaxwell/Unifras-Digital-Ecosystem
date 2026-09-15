@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="100%" height="100%">
+  <defs>
+    <linearGradient id="kvGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0052A3"/>
+      <stop offset="100%" stop-color="#002D62"/>
+    </linearGradient>
+    <linearGradient id="goldArc" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+  </defs>
+  <!-- Satellite Dish Icon -->
+  <g transform="translate(15, 12)">
+    <circle cx="28" cy="28" r="26" fill="url(#kvGrad)"/>
+    <!-- Satellite dish arc -->
+    <path d="M16 38 A 18 18 0 0 1 40 18" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M22 34 A 12 12 0 0 1 36 22" fill="none" stroke="url(#goldArc)" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="28" cy="28" r="4" fill="#FFFFFF"/>
+    <line x1="28" y1="28" x2="38" y2="16" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- Signal wave -->
+    <path d="M38 12 A 8 8 0 0 1 44 18" fill="none" stroke="url(#goldArc)" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <!-- Typography -->
+  <text x="78" y="44" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="28" fill="#003B7A" letter-spacing="-0.5">K-VISION</text>
+  <text x="79" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="700" font-size="11" fill="#F59E0B" letter-spacing="2.5">ON TROPISAT</text>
+</svg>

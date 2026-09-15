@@ -4,12 +4,21 @@ const productController = require('../controllers/productController');
 const checkoutController = require('../controllers/checkoutController');
 const webhookController = require('../controllers/webhookController');
 const topupController = require('../controllers/topupController');
+const sesiController = require('../controllers/sesiController');
 const authMiddleware = require('../middleware/authMiddleware');
 const internalOnly = require('../middleware/internalOnly');
 
 // Public Product Catalog Endpoints
 router.get('/products', productController.getAllProducts);
+router.get('/providers', productController.getProviders);
 router.post('/products/sync', productController.syncProducts);
+
+// Public Status & Readiness
+router.get('/kesiapan', sesiController.kesiapan);
+
+// Protected Sesi & User Info (Requires SSO Auth Cookie)
+router.get('/me', authMiddleware, sesiController.saya);
+router.get('/riwayat', authMiddleware, sesiController.riwayat);
 
 // Protected Checkout Endpoints (Requires SSO Auth Cookie)
 router.get('/payment-methods', checkoutController.metodePembayaran);

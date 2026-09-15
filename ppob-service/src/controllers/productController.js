@@ -1,5 +1,6 @@
 const db = require('../config/database');
 const DigiflazzService = require('../services/DigiflazzService');
+const PROVIDERS = require('../config/providers');
 
 /**
  * 1. Ambil Seluruh Daftar Produk Aktif (Cache/Local DB)
@@ -97,3 +98,35 @@ exports.syncProducts = async (req, res) => {
     return res.status(500).json({ success: false, message: 'Gagal sinkronisasi produk', error: error.message });
   }
 };
+
+/**
+ * 3. Ambil Daftar Provider & Kategori Lengkap dengan Logo Resmi SVG
+ * GET /api/providers
+ */
+exports.getProviders = async (req, res) => {
+  try {
+    const [counts] = await db.query(
+      "SELECT brand, COUNT(*)::int as count FROM products WHERE status = 'active' GROUP BY brand"
+    );
+    const countMap = new Map((counts || []).map(c => [String(c.brand || '').toLowerCase(), Number(c.count)]));
+
+    const list = PROVIDERS.map(p => {
+      const activeCount = countMap.get(p.brand.toLowerCase()) || 0;
+      return {
+        ...p,
+        productCount: activeCount,
+        isAvailable: activeCount > 0
+      };
+    });
+
+    return res.json({
+      success: true,
+      count: list.length,
+      providers: list
+    });
+  } catch (error) {
+    console.error('Get Providers Error:', error);
+    return res.status(500).json({ success: false, message: 'Gagal mengambil provider', error: error.message });
+  }
+};
+

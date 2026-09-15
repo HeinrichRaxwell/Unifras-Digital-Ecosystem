@@ -1,0 +1,725 @@
+/**
+ * UNIFRAS CELL — Client Application Logic
+ * Live integration with PPOB Service API & Central Brain SSO
+ */
+
+(function () {
+  'use strict';
+
+  // Global State
+  const state = {
+    user: null,
+    walletBalance: null,
+    categories: ['pulsa', 'pln', 'game', 'ewallet', 'tagihan'],
+    activeCategory: 'pulsa',
+    activeSubcategory: 'all',
+    providers: [],
+    selectedProvider: null,
+    products: [],
+    selectedProduct: null,
+    paymentMethods: [],
+    selectedPaymentMethod: 'qris',
+    targetNumber: '',
+    targetExtra: '' // e.g. Zone ID for MLBB, Server for Genshin
+  };
+
+  // DOM Elements Cache
+  const el = {
+    walletDisplay: document.getElementById('wallet-display'),
+    walletAmount: document.getElementById('wallet-amount'),
+    userGreeting: document.getElementById('user-greeting'),
+    categoryTabs: document.getElementById('category-tabs'),
+    categoryBadgeLabel: document.getElementById('category-badge-label'),
+    providerGrid: document.getElementById('provider-grid'),
+    providerSectionTitle: document.getElementById('provider-section-title'),
+    inputWrapper: document.getElementById('input-wrapper'),
+    targetInput: document.getElementById('target-input'),
+    targetLabel: document.getElementById('target-label'),
+    targetHelperText: document.getElementById('target-helper-text'),
+    btnClearTarget: document.getElementById('btn-clear-target'),
+    targetExtraGroup: document.getElementById('target-extra-group'),
+    targetExtraInput: document.getElementById('target-extra-input'),
+    targetExtraLabel: document.getElementById('target-extra-label'),
+    targetExtraHelper: document.getElementById('target-extra-helper'),
+    detectedBadge: document.getElementById('detected-badge'),
+    detectedLogo: document.getElementById('detected-logo'),
+    detectedName: document.getElementById('detected-name'),
+    subFilterGroup: document.getElementById('sub-filter-group'),
+    productsGrid: document.getElementById('products-grid'),
+    productsCount: document.getElementById('products-count'),
+    // Checkout Summary
+    summaryProductName: document.getElementById('summary-product-name'),
+    summaryTargetNumber: document.getElementById('summary-target-number'),
+    summaryPrice: document.getElementById('summary-price'),
+    summaryTotal: document.getElementById('summary-total'),
+    paymentMethodsList: document.getElementById('payment-methods-list'),
+    btnPay: document.getElementById('btn-pay'),
+    checkoutError: document.getElementById('checkout-error'),
+    // Receipt Modal
+    receiptModal: document.getElementById('receipt-modal'),
+    receiptClose: document.getElementById('receipt-close'),
+    receiptRef: document.getElementById('receipt-ref'),
+    receiptStatus: document.getElementById('receipt-status'),
+    receiptProduct: document.getElementById('receipt-product'),
+    receiptTarget: document.getElementById('receipt-target'),
+    receiptPrice: document.getElementById('receipt-price'),
+    receiptGateway: document.getElementById('receipt-gateway'),
+    receiptSnBox: document.getElementById('receipt-sn-box'),
+    receiptSn: document.getElementById('receipt-sn'),
+    btnCopySn: document.getElementById('btn-copy-sn'),
+    // Check Status Modal
+    btnOpenStatus: document.getElementById('btn-open-status'),
+    statusModal: document.getElementById('status-modal'),
+    statusClose: document.getElementById('status-close'),
+    statusInputRef: document.getElementById('status-input-ref'),
+    btnCheckStatus: document.getElementById('btn-check-status'),
+    statusResultBox: document.getElementById('status-result-box')
+  };
+
+  // Init Application
+  async function init() {
+    bindEvents();
+    await checkAuth();
+    await loadProviders();
+    await loadPaymentMethods();
+    selectCategory('pulsa');
+  }
+
+  // 1. Check Auth & User Wallet
+  async function checkAuth() {
+    try {
+      const res = await fetch('/api/me', {
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && data.user) {
+          state.user = data.user;
+          state.walletBalance = data.wallet_balance;
+          if (state.walletBalance > 0) {
+            state.selectedPaymentMethod = 'wallet';
+          }
+          renderUserAuth();
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('Auth check skipped (guest mode):', e.message);
+    }
+    renderGuestAuth();
+  }
+
+  function renderUserAuth() {
+    if (!el.walletDisplay) return;
+    el.userGreeting.textContent = state.user.name || 'Member';
+    const balanceStr = state.walletBalance !== null
+      ? 'Rp ' + Number(state.walletBalance).toLocaleString('id-ID')
+      : 'Rp 0';
+    el.walletAmount.textContent = balanceStr;
+    el.walletDisplay.href = '#riwayat';
+  }
+
+  function renderGuestAuth() {
+    if (!el.walletDisplay) return;
+    el.userGreeting.textContent = 'Akun Tamu';
+    el.walletAmount.textContent = 'Masuk Akun';
+    el.walletDisplay.href = 'http://localhost:3001/login?redirect=' + encodeURIComponent(window.location.href);
+  }
+
+  // 2. Load Providers
+  async function loadProviders() {
+    try {
+      const res = await fetch('/api/providers');
+      const data = await res.json();
+      if (data.success && data.providers) {
+        state.providers = data.providers;
+      }
+    } catch (e) {
+      console.error('Failed to load providers:', e);
+    }
+  }
+
+  // 3. Load Payment Methods
+  async function loadPaymentMethods() {
+    try {
+      const res = await fetch('/api/payment-methods');
+      const data = await res.json();
+      if (data.success && data.metode) {
+        state.paymentMethods = data.metode;
+        renderPaymentMethods();
+      }
+    } catch (e) {
+      console.error('Failed to load payment methods:', e);
+    }
+  }
+
+  // 4. Category Switching
+  function selectCategory(cat) {
+    state.activeCategory = cat;
+    state.selectedProvider = null;
+    state.selectedProduct = null;
+    state.activeSubcategory = 'all';
+
+    // Update Tab UI
+    document.querySelectorAll('.category-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.category === cat);
+    });
+
+    // Update Section Titles & Badges
+    switch (cat) {
+      case 'pulsa':
+        el.providerSectionTitle.textContent = 'Pilih Operator Seluler';
+        el.categoryBadgeLabel.textContent = 'PULSA & DATA';
+        break;
+      case 'pln':
+        el.providerSectionTitle.textContent = 'Layanan Listrik PLN';
+        el.categoryBadgeLabel.textContent = 'LISTRIK PLN';
+        break;
+      case 'game':
+        el.providerSectionTitle.textContent = 'Pilih Game Favorit';
+        el.categoryBadgeLabel.textContent = 'VOUCHER GAME';
+        break;
+      case 'ewallet':
+        el.providerSectionTitle.textContent = 'Pilih Dompet Digital';
+        el.categoryBadgeLabel.textContent = 'E-MONEY';
+        break;
+      case 'tagihan':
+        el.providerSectionTitle.textContent = 'Pilih Tagihan Rutin';
+        el.categoryBadgeLabel.textContent = 'TAGIHAN & TV';
+        break;
+      default:
+        el.providerSectionTitle.textContent = 'Pilih Provider';
+        el.categoryBadgeLabel.textContent = 'PRODUK DIGITAL';
+    }
+
+    renderProvidersForCategory(cat);
+    updateTargetInputForm();
+    renderProducts();
+    updateSummary();
+  }
+
+  function renderProvidersForCategory(cat) {
+    el.providerGrid.innerHTML = '';
+    const filtered = state.providers.filter(p => p.category === cat);
+
+    if (filtered.length === 0) {
+      el.providerGrid.innerHTML = '<div class="state-box">Tidak ada provider di kategori ini.</div>';
+      return;
+    }
+
+    filtered.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'provider-item-btn';
+      btn.dataset.id = p.id;
+      
+      const isContrast = p.id === 'mobile_legends';
+      btn.innerHTML = `
+        <div class="provider-logo-container ${isContrast ? 'with-contrast' : ''}">
+          <img src="${p.logo}" alt="${p.name}" class="provider-logo-img" loading="lazy" />
+        </div>
+        <span class="provider-name-label">${p.name}</span>
+      `;
+      btn.addEventListener('click', () => selectProvider(p));
+      el.providerGrid.appendChild(btn);
+    });
+
+    // For non-pulsa, auto select the first provider by default
+    if (cat !== 'pulsa' && filtered.length > 0) {
+      selectProvider(filtered[0]);
+    }
+  }
+
+  function selectProvider(provider) {
+    state.selectedProvider = provider;
+    state.selectedProduct = null;
+    state.activeSubcategory = 'all';
+
+    // Highlight active provider button
+    document.querySelectorAll('.provider-item-btn').forEach(btn => {
+      btn.classList.toggle('selected', btn.dataset.id === provider.id);
+    });
+
+    updateTargetInputForm();
+    loadProductsForBrand(provider.brand);
+  }
+
+  // 5. Update Target Input Form dynamically
+  function updateTargetInputForm() {
+    const p = state.selectedProvider;
+    const cat = state.activeCategory;
+
+    if (!p) {
+      el.targetLabel.textContent = 'Nomor Handphone Tujuan';
+      el.targetInput.placeholder = 'Contoh: 081234567890';
+      el.targetInput.type = 'tel';
+      el.targetHelperText.textContent = 'Operator terdeteksi otomatis dari nomor handphone yang kamu masukkan.';
+      el.targetExtraGroup.style.display = 'none';
+      el.detectedBadge.style.display = 'none';
+      return;
+    }
+
+    el.targetLabel.textContent = p.inputLabel || 'Nomor Tujuan';
+    el.targetInput.placeholder = p.inputPlaceholder || 'Masukkan nomor/ID';
+    el.targetInput.type = p.inputType === 'email' ? 'email' : (p.inputType === 'phone' || p.inputType === 'meter' ? 'tel' : 'text');
+
+    // Dynamic Helper Text per Category
+    if (cat === 'pulsa') {
+      el.targetHelperText.textContent = 'Operator terdeteksi otomatis dari nomor handphone yang kamu masukkan.';
+    } else if (cat === 'game') {
+      el.targetHelperText.textContent = 'Masukkan ID akun game dengan teliti agar diamond/voucher langsung terkirim.';
+    } else if (cat === 'pln') {
+      el.targetHelperText.textContent = 'Masukkan 11 atau 12 digit nomor meter atau ID Pelanggan PLN kamu.';
+    } else if (cat === 'ewallet') {
+      el.targetHelperText.textContent = 'Pastikan nomor akun e-wallet terdaftar aktif sebelum melanjutkan pembayaran.';
+    } else {
+      el.targetHelperText.textContent = 'Pastikan nomor pelanggan atau nomor peserta sesuai dengan tagihan.';
+    }
+
+    // Specific Extra Form for games with Server/Zone
+    if (p.inputType === 'game_id_zone') {
+      el.targetLabel.textContent = 'User ID Game';
+      el.targetInput.placeholder = 'Contoh: 12345678';
+      el.targetExtraGroup.style.display = 'block';
+      el.targetExtraLabel.textContent = 'Zone ID (Server)';
+      el.targetExtraInput.placeholder = 'Contoh: 2123';
+      el.targetExtraHelper.textContent = 'Zone ID berada di dalam kurung di samping User ID profil kamu.';
+    } else if (p.inputType === 'genshin_uid') {
+      el.targetLabel.textContent = 'UID Akun Genshin Impact';
+      el.targetInput.placeholder = 'Contoh: 812345678';
+      el.targetExtraGroup.style.display = 'block';
+      el.targetExtraLabel.textContent = 'Server Wilayah';
+      el.targetExtraInput.placeholder = 'Asia / America / Europe / TW_HK_MO';
+      el.targetExtraHelper.textContent = 'Pilih server wilayah tempat akun Genshin kamu terdaftar.';
+    } else {
+      el.targetExtraGroup.style.display = 'none';
+    }
+
+    if (cat === 'pulsa' && p) {
+      el.detectedBadge.style.display = 'flex';
+      el.detectedLogo.src = p.logo;
+      el.detectedName.textContent = p.name;
+    } else {
+      el.detectedBadge.style.display = 'none';
+    }
+
+    checkInputClearVisibility();
+  }
+
+  function checkInputClearVisibility() {
+    if (el.inputWrapper) {
+      el.inputWrapper.classList.toggle('has-value', el.targetInput.value.length > 0);
+    }
+  }
+
+  // 6. Phone Prefix Live Detector for Pulsa
+  function handlePhoneInput() {
+    checkInputClearVisibility();
+    const rawVal = el.targetInput.value;
+    const digitsOnly = rawVal.replace(/\D/g, '');
+    state.targetNumber = digitsOnly;
+
+    if (state.activeCategory !== 'pulsa') {
+      updateSummary();
+      return;
+    }
+
+    if (digitsOnly.length >= 4) {
+      const prefix4 = digitsOnly.substring(0, 4);
+      const prefix6 = digitsOnly.substring(0, 6);
+
+      const matched = state.providers.find(p => {
+        if (p.category !== 'pulsa') return false;
+        return (p.prefixes || []).some(pre => prefix6.startsWith(pre) || prefix4 === pre);
+      });
+
+      if (matched && (!state.selectedProvider || state.selectedProvider.id !== matched.id)) {
+        selectProvider(matched);
+      }
+    }
+
+    updateSummary();
+  }
+
+  // 7. Load Products from Database
+  async function loadProductsForBrand(brand) {
+    el.productsGrid.innerHTML = '<div class="state-box">Memuat katalog resmi...</div>';
+
+    try {
+      const res = await fetch(`/api/products?brand=${encodeURIComponent(brand)}`);
+      const data = await res.json();
+
+      if (data.success && Array.isArray(data.products)) {
+        state.products = data.products;
+        renderSubFilters();
+        renderProducts();
+      } else {
+        state.products = [];
+        el.productsGrid.innerHTML = '<div class="state-box">Produk sedang tidak tersedia untuk provider ini.</div>';
+      }
+    } catch (e) {
+      console.error('Failed to load products:', e);
+      el.productsGrid.innerHTML = '<div class="state-box">Gagal memuat produk. Silakan coba lagi.</div>';
+    }
+  }
+
+  // 8. Render Subcategory Filters
+  function renderSubFilters() {
+    el.subFilterGroup.innerHTML = '';
+    const categories = new Set(state.products.map(p => p.category));
+
+    if (categories.size <= 1) {
+      el.subFilterGroup.style.display = 'none';
+      return;
+    }
+
+    el.subFilterGroup.style.display = 'flex';
+
+    // "Semua" filter
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = `sub-filter-btn ${state.activeSubcategory === 'all' ? 'active' : ''}`;
+    allBtn.textContent = 'Semua Produk';
+    allBtn.addEventListener('click', () => {
+      state.activeSubcategory = 'all';
+      renderSubFilters();
+      renderProducts();
+    });
+    el.subFilterGroup.appendChild(allBtn);
+
+    categories.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `sub-filter-btn ${state.activeSubcategory === cat ? 'active' : ''}`;
+      btn.textContent = cat;
+      btn.addEventListener('click', () => {
+        state.activeSubcategory = cat;
+        renderSubFilters();
+        renderProducts();
+      });
+      el.subFilterGroup.appendChild(btn);
+    });
+  }
+
+  // 9. Render Products Grid
+  function renderProducts() {
+    el.productsGrid.innerHTML = '';
+
+    if (!state.selectedProvider) {
+      el.productsGrid.innerHTML = '<div class="state-box">Silakan pilih operator atau masukkan nomor tujuan di sebelah kiri.</div>';
+      el.productsCount.textContent = '0 denominasi';
+      return;
+    }
+
+    let filtered = state.products;
+    if (state.activeSubcategory !== 'all') {
+      filtered = filtered.filter(p => p.category === state.activeSubcategory);
+    }
+
+    el.productsCount.textContent = `${filtered.length} denominasi`;
+
+    if (filtered.length === 0) {
+      el.productsGrid.innerHTML = '<div class="state-box">Tidak ada denominasi aktif dalam kategori ini.</div>';
+      return;
+    }
+
+    filtered.forEach(p => {
+      const card = document.createElement('div');
+      const isSelected = state.selectedProduct && state.selectedProduct.product_code === p.product_code;
+      card.className = `product-card ${isSelected ? 'selected' : ''}`;
+      card.innerHTML = `
+        <div class="product-card-top">
+          <div>
+            <div class="product-card-name">${p.product_name}</div>
+            <div class="product-card-category">${p.category}</div>
+          </div>
+          <span class="product-card-badge">Resmi</span>
+        </div>
+        <div class="product-card-price">Rp ${Number(p.selling_price).toLocaleString('id-ID')}</div>
+      `;
+      card.addEventListener('click', () => selectProduct(p));
+      el.productsGrid.appendChild(card);
+    });
+  }
+
+  function selectProduct(product) {
+    state.selectedProduct = product;
+    renderProducts();
+    renderPaymentMethods();
+    updateSummary();
+
+    // Scroll to checkout panel on mobile viewports
+    if (window.innerWidth < 960) {
+      document.querySelector('.checkout-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // 10. Render Payment Methods List
+  function renderPaymentMethods() {
+    if (!el.paymentMethodsList) return;
+    el.paymentMethodsList.innerHTML = '';
+    const methods = state.paymentMethods;
+
+    if (!methods || methods.length === 0) {
+      el.paymentMethodsList.innerHTML = `
+        <div class="payment-option-btn selected">
+          <div class="payment-option-info">
+            <div class="payment-icon-box">${getPaymentIcon('midtrans')}</div>
+            <div>
+              <div class="payment-name">QRIS (Semua E-Wallet & Mobile Banking)</div>
+              <div class="payment-desc">GoPay, OVO, DANA, BCA, Livin, dll</div>
+            </div>
+          </div>
+          <div class="summary-val font-mono" style="font-size: 11px;">Rp 0</div>
+        </div>
+      `;
+      return;
+    }
+
+    methods.forEach(m => {
+      const isWallet = m.jenis === 'wallet';
+      const isSelected = state.selectedPaymentMethod === m.kode;
+      const isWalletDisabled = isWallet && (state.walletBalance === null || (state.selectedProduct && state.walletBalance < Number(state.selectedProduct.selling_price)));
+
+      const btn = document.createElement('div');
+      btn.className = `payment-option-btn ${isSelected ? 'selected' : ''}`;
+      btn.style.opacity = isWalletDisabled ? '0.6' : '1';
+
+      let subtitle = m.deskripsi || '';
+      if (isWallet) {
+        if (state.walletBalance !== null) {
+          subtitle = `Saldo: Rp ${Number(state.walletBalance).toLocaleString('id-ID')}` + (isWalletDisabled ? ' (Kurang)' : '');
+        } else {
+          subtitle = 'Perlu masuk akun untuk bayar via Saldo';
+        }
+      }
+
+      btn.innerHTML = `
+        <div class="payment-option-info">
+          <div class="payment-icon-box">
+            ${getPaymentIcon(m.jenis)}
+          </div>
+          <div>
+            <div class="payment-name">${m.nama}</div>
+            <div class="payment-desc">${subtitle}</div>
+          </div>
+        </div>
+        <div class="summary-val font-mono" style="font-size: 11px;">${m.biaya_label || 'Rp 0'}</div>
+      `;
+
+      if (!isWalletDisabled) {
+        btn.addEventListener('click', () => {
+          state.selectedPaymentMethod = m.kode;
+          renderPaymentMethods();
+          updateSummary();
+        });
+      }
+
+      el.paymentMethodsList.appendChild(btn);
+    });
+  }
+
+  function getPaymentIcon(jenis) {
+    switch (jenis) {
+      case 'wallet':
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B4574" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>';
+      case 'midtrans':
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1873CC" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 12h10M7 17h10"/></svg>';
+      case 'manual_bank':
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFBF00" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v4M12 14v4M16 14v4"/></svg>';
+      default:
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>';
+    }
+  }
+
+  // 11. Update Summary & Checkout State
+  function updateSummary() {
+    const p = state.selectedProduct;
+    state.targetNumber = el.targetInput.value.trim();
+    state.targetExtra = el.targetExtraInput.value.trim();
+
+    if (p) {
+      el.summaryProductName.textContent = p.product_name;
+      el.summaryPrice.textContent = 'Rp ' + Number(p.selling_price).toLocaleString('id-ID');
+      el.summaryTotal.textContent = 'Rp ' + Number(p.selling_price).toLocaleString('id-ID');
+    } else {
+      el.summaryProductName.textContent = 'Belum dipilih';
+      el.summaryPrice.textContent = 'Rp 0';
+      el.summaryTotal.textContent = 'Rp 0';
+    }
+
+    let fullTarget = state.targetNumber || '-';
+    if (state.targetExtra) {
+      fullTarget += ` (${state.targetExtra})`;
+    }
+    el.summaryTargetNumber.textContent = fullTarget;
+
+    const isValid = p && state.targetNumber.length >= 4;
+    el.btnPay.disabled = !isValid;
+    el.checkoutError.style.display = 'none';
+  }
+
+  // 12. Checkout Execution
+  async function handleCheckout() {
+    if (!state.selectedProduct || !state.targetNumber) return;
+
+    el.btnPay.disabled = true;
+    el.btnPay.innerHTML = '<span class="spinner"></span> Memproses Transaksi...';
+    el.checkoutError.style.display = 'none';
+
+    let targetFinal = state.targetNumber;
+    if (state.targetExtra) {
+      targetFinal = `${state.targetNumber}|${state.targetExtra}`;
+    }
+
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          buyer_sku_code: state.selectedProduct.product_code,
+          customer_no: targetFinal,
+          payment_method: state.selectedPaymentMethod
+        })
+      });
+
+      const data = await res.json();
+
+      if (res.status === 401) {
+        window.location.href = 'http://localhost:3001/login?redirect=' + encodeURIComponent(window.location.href);
+        return;
+      }
+
+      if (data.success && data.transaction) {
+        showReceipt(data.transaction, data.payment);
+        await checkAuth();
+      } else {
+        el.checkoutError.textContent = data.message || 'Transaksi gagal diproses.';
+        el.checkoutError.style.display = 'block';
+      }
+    } catch (e) {
+      el.checkoutError.textContent = 'Gagal menghubungi server: ' + e.message;
+      el.checkoutError.style.display = 'block';
+    } finally {
+      el.btnPay.disabled = false;
+      el.btnPay.innerHTML = 'Konfirmasi &amp; Bayar Sekarang';
+    }
+  }
+
+  // 13. Show Receipt Modal
+  function showReceipt(tx, payment) {
+    el.receiptRef.textContent = tx.reference_id;
+    el.receiptStatus.textContent = tx.ppob_status || tx.payment_status || 'PENDING';
+    el.receiptProduct.textContent = tx.product_name || state.selectedProduct?.product_name || tx.product_code;
+    el.receiptTarget.textContent = tx.target_number;
+    el.receiptPrice.textContent = 'Rp ' + Number(tx.amount).toLocaleString('id-ID');
+    el.receiptGateway.textContent = tx.payment_gateway || 'DOMPET UNIFRAS';
+
+    if (tx.serial_number) {
+      el.receiptSnBox.style.display = 'block';
+      el.receiptSn.textContent = tx.serial_number;
+    } else if (payment && payment.paymentUrl) {
+      el.receiptSnBox.style.display = 'block';
+      el.receiptSn.innerHTML = `<a href="${payment.paymentUrl}" target="_blank" style="color: var(--brand-accent); font-weight: 700;">Buka Link Pembayaran Gateway &rarr;</a>`;
+    } else {
+      el.receiptSnBox.style.display = 'none';
+    }
+
+    el.receiptModal.classList.add('active');
+  }
+
+  // 14. Check Status Feature
+  async function handleCheckStatus() {
+    const ref = el.statusInputRef.value.trim();
+    if (!ref) return;
+
+    el.btnCheckStatus.disabled = true;
+    el.statusResultBox.innerHTML = 'Memeriksa status transaksi...';
+
+    try {
+      const res = await fetch(`/api/transactions/${encodeURIComponent(ref)}`);
+      const data = await res.json();
+
+      if (data.success && data.transaction) {
+        const t = data.transaction;
+        el.statusResultBox.innerHTML = `
+          <div class="receipt-box" style="margin-top: 10px;">
+            <div class="summary-row"><span>Ref ID:</span><span class="summary-val font-mono">${t.reference_id}</span></div>
+            <div class="summary-row"><span>Status Pembayaran:</span><span class="summary-val">${t.payment_status}</span></div>
+            <div class="summary-row"><span>Status PPOB:</span><span class="summary-val font-mono" style="color: var(--brand-primary); font-weight: 700;">${t.ppob_status}</span></div>
+            <div class="summary-row"><span>Nominal:</span><span class="summary-val font-mono">Rp ${Number(t.amount).toLocaleString('id-ID')}</span></div>
+            ${t.serial_number ? `<div class="summary-row"><span>SN / Token:</span><span class="summary-val font-mono" style="color: var(--success);">${t.serial_number}</span></div>` : ''}
+          </div>
+        `;
+      } else {
+        el.statusResultBox.innerHTML = `<div style="color: var(--danger); font-size: 13px; margin-top: 10px;">${data.message || 'Transaksi tidak ditemukan.'}</div>`;
+      }
+    } catch (e) {
+      el.statusResultBox.innerHTML = `<div style="color: var(--danger); font-size: 13px; margin-top: 10px;">Error: ${e.message}</div>`;
+    } finally {
+      el.btnCheckStatus.disabled = false;
+    }
+  }
+
+  // Event Listeners
+  function bindEvents() {
+    // Category Tabs
+    document.querySelectorAll('.category-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectCategory(btn.dataset.category));
+    });
+
+    // Target Input
+    el.targetInput?.addEventListener('input', handlePhoneInput);
+    el.targetExtraInput?.addEventListener('input', updateSummary);
+
+    // Clear input button
+    el.btnClearTarget?.addEventListener('click', () => {
+      el.targetInput.value = '';
+      state.targetNumber = '';
+      checkInputClearVisibility();
+      el.detectedBadge.style.display = 'none';
+      updateSummary();
+    });
+
+    // Pay Button
+    el.btnPay?.addEventListener('click', handleCheckout);
+
+    // Receipt Modal
+    el.receiptClose?.addEventListener('click', () => el.receiptModal.classList.remove('active'));
+    el.btnCopySn?.addEventListener('click', () => {
+      const text = el.receiptSn.textContent;
+      if (text) {
+        navigator.clipboard.writeText(text);
+        el.btnCopySn.textContent = 'Tersalin!';
+        setTimeout(() => el.btnCopySn.textContent = 'Salin', 2000);
+      }
+    });
+
+    // Check Status Modal
+    el.btnOpenStatus?.addEventListener('click', () => {
+      el.statusModal.classList.add('active');
+    });
+    el.statusClose?.addEventListener('click', () => {
+      el.statusModal.classList.remove('active');
+    });
+    el.btnCheckStatus?.addEventListener('click', handleCheckStatus);
+
+    // Close Modals on ESC
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        el.receiptModal.classList.remove('active');
+        el.statusModal.classList.remove('active');
+      }
+    });
+  }
+
+  // Run
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

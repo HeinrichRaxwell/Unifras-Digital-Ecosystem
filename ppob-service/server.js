@@ -1,29 +1,37 @@
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const path = require('path');
 require('dotenv').config();
 
 const ppobRoutes = require('./src/routes/ppobRoutes');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3010;
 
 // Middleware dasar
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// Static Files: Layanan Web UI UnifrasCell
+app.use(express.static(path.join(__dirname, 'public')));
+
 // CORS Whitelist Lintas Subdomain UNIFRAS
 const allowedOrigins = [
   'http://localhost:3000',
   'http://localhost:3001',
   'http://localhost:3002',
+  'http://localhost:3010',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:3001',
+  'http://127.0.0.1:3010',
   'http://domainlokal.test:3000',
-  'http://ppob.domainlokal.test:3000',
-  'http://news.domainlokal.test:3002',
-  'https://domainanda.com',
-  'https://ppob.domainanda.com',
-  'https://news.domainanda.com'
+  'http://cell.domainlokal.test:3010',
+  'http://ppob.domainlokal.test:3010',
+  'https://unifras.com',
+  'https://cell.unifras.com',
+  'https://ppob.unifras.com'
 ];
 
 app.use(cors({
