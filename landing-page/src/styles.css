@@ -1978,36 +1978,39 @@ footer .text-label-sm {
     overflow: hidden;
   }
 
-  /* Word-by-word reveal in Headlines with CSS nth-of-type delays (100% CSP compliant) */
+  /* Word-by-word reveal in Headlines with CSS nth-of-type delays (Tokenforge GSAP Timing Match) */
   .word-mask {
     display: inline-block;
     overflow: hidden;
     vertical-align: bottom;
-    padding-bottom: 2px;
+    padding-bottom: 3px;
   }
   .word {
     display: inline-block;
     opacity: 0;
     transform: translateY(115%);
-    transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
     will-change: opacity, transform;
   }
   .word.is-in {
     opacity: 1;
     transform: translateY(0);
   }
-  .word-mask:nth-of-type(1) .word { transition-delay: 35ms; }
-  .word-mask:nth-of-type(2) .word { transition-delay: 75ms; }
-  .word-mask:nth-of-type(3) .word { transition-delay: 115ms; }
-  .word-mask:nth-of-type(4) .word { transition-delay: 155ms; }
-  .word-mask:nth-of-type(5) .word { transition-delay: 195ms; }
-  .word-mask:nth-of-type(6) .word { transition-delay: 235ms; }
-  .word-mask:nth-of-type(7) .word { transition-delay: 275ms; }
-  .word-mask:nth-of-type(8) .word { transition-delay: 315ms; }
-  .word-mask:nth-of-type(9) .word { transition-delay: 355ms; }
-  .word-mask:nth-of-type(10) .word { transition-delay: 395ms; }
-  .word-mask:nth-of-type(11) .word { transition-delay: 435ms; }
-  .word-mask:nth-of-type(12) .word { transition-delay: 475ms; }
+  .word-mask:nth-of-type(1) .word { transition-delay: 60ms; }
+  .word-mask:nth-of-type(2) .word { transition-delay: 130ms; }
+  .word-mask:nth-of-type(3) .word { transition-delay: 200ms; }
+  .word-mask:nth-of-type(4) .word { transition-delay: 270ms; }
+  .word-mask:nth-of-type(5) .word { transition-delay: 340ms; }
+  .word-mask:nth-of-type(6) .word { transition-delay: 410ms; }
+  .word-mask:nth-of-type(7) .word { transition-delay: 480ms; }
+  .word-mask:nth-of-type(8) .word { transition-delay: 550ms; }
+  .word-mask:nth-of-type(9) .word { transition-delay: 620ms; }
+  .word-mask:nth-of-type(10) .word { transition-delay: 690ms; }
+  .word-mask:nth-of-type(11) .word { transition-delay: 760ms; }
+  .word-mask:nth-of-type(12) .word { transition-delay: 830ms; }
+  .word-mask:nth-of-type(13) .word { transition-delay: 900ms; }
+  .word-mask:nth-of-type(14) .word { transition-delay: 970ms; }
+  .word-mask:nth-of-type(15) .word { transition-delay: 1040ms; }
 
   /* Tokenforge Category Tab Panes */
   .tf-tab-pane {
@@ -2052,11 +2055,10 @@ footer .text-label-sm {
     transform-origin: center top;
   }
   .home-hero_image {
-    aspect-ratio: 1.4;
-    object-fit: cover;
     width: 100%;
-    max-width: none;
     height: auto;
+    display: block;
+    object-fit: contain;
   }
 
   /* Dashboard continuous GPU scale scrub on scroll (1:1 Tokenforge scale 1.0 -> 1.07) */

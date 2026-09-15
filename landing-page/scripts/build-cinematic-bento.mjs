@@ -141,7 +141,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
             Persis di bawah dashboard seperti di Screenshot Tokenforge!
             Menampilkan 11 logo resmi telco, PLN, QRIS, dan bank nasional.
          ============================================================ -->
-    <section class="bg-white py-12 px-4 border-b border-[#E5E7EB] overflow-hidden relative">
+    <section class="bg-[#F2F4F8] py-12 px-4 border-b border-[#E5E7EB] overflow-hidden relative">
       <div class="max-w-6xl mx-auto text-center mb-7 reveal-on-scroll">
         <span class="text-[11px] font-semibold uppercase tracking-widest text-[#5B6B84] block">
           Mendukung Seluruh Operator Telekomunikasi dan Jalur Pembayaran Nasional
@@ -150,8 +150,8 @@ const HTML_CONTENT = `<!DOCTYPE html>
 
       <!-- Infinite Marquee Track with Left & Right Gradient Mask -->
       <div class="relative w-full overflow-hidden">
-        <div class="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-white to-transparent z-10"></div>
-        <div class="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-white to-transparent z-10"></div>
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#F2F4F8] to-transparent z-10"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-[#F2F4F8] to-transparent z-10"></div>
 
         <div class="marquee-track flex items-center select-none py-2">
           
@@ -542,9 +542,9 @@ const HTML_CONTENT = `<!DOCTYPE html>
     </section>
 
     <!-- ============================================================
-         6. TATA KELOLA & KEPATUHAN (Crisp White Surface)
+         6. TATA KELOLA & KEPATUHAN (Tokenforge Unified Canvas)
          ============================================================ -->
-    <section class="bg-white py-24 px-4 relative border-t border-[#E5E7EB]" id="kredibilitas">
+    <section class="bg-[#F2F4F8] py-24 px-4 relative border-t border-[#E5E7EB]" id="kredibilitas">
       <div class="container-max max-w-6xl mx-auto">
         
         <div class="mb-14 max-w-2xl reveal-on-scroll">
@@ -563,7 +563,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal-on-scroll">
           
           <!-- Card 1: Distribusi Resmi -->
-          <div class="rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
+          <div class="rounded-[12px] bg-white border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
             <div>
               <span class="text-[10px] font-mono uppercase text-[#075AD2] font-semibold block mb-2">Konektivitas Resmi</span>
               <h3 class="text-base font-semibold text-[#000036] mb-2">6 Operator Seluler &amp; Bank Utama</h3>
@@ -578,7 +578,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
           </div>
 
           <!-- Card 2: Integritas Data -->
-          <div class="rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
+          <div class="rounded-[12px] bg-white border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
             <div>
               <span class="text-[10px] font-mono uppercase text-[#075AD2] font-semibold block mb-2">Integritas Data</span>
               <h3 class="text-base font-semibold text-[#000036] mb-2">Transparansi Data Nyata</h3>
@@ -604,7 +604,7 @@ const HTML_CONTENT = `<!DOCTYPE html>
           </div>
 
           <!-- Card 3: Badan Hukum Resmi -->
-          <div class="rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
+          <div class="rounded-[12px] bg-white border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
             <div>
               <span class="text-[10px] font-mono uppercase text-[#075AD2] font-semibold block mb-2">Badan Hukum</span>
               <h3 class="text-base font-semibold text-[#000036] mb-2">Entitas Perseroan Terbatas Resmi</h3>
