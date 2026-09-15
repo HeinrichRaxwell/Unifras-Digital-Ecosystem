@@ -839,6 +839,9 @@
         el.historyModal.classList.remove('active');
       }
     });
+
+    // Expose selectCategory for footer quick links
+    window.selectCategory = selectCategory;
   }
 
   // Run

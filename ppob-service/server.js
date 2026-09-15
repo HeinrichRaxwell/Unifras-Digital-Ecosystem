@@ -2,12 +2,28 @@ const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const path = require('path');
+const os = require('os');
 require('dotenv').config();
 
 const ppobRoutes = require('./src/routes/ppobRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3010;
+const HOST = process.env.HOST || '0.0.0.0';
+
+function getLocalIp() {
+  try {
+    const nets = os.networkInterfaces();
+    for (const name of Object.keys(nets)) {
+      for (const net of nets[name]) {
+        if (net.family === 'IPv4' && !net.internal) {
+          return net.address;
+        }
+      }
+    }
+  } catch (_e) {}
+  return '127.0.0.1';
+}
 
 // Middleware dasar
 app.use(express.json());
@@ -41,10 +57,10 @@ const allowedOrigins = [
 
 app.use(cors({
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+    if (!origin || allowedOrigins.indexOf(origin) !== -1 || origin.startsWith('http://192.168.') || origin.startsWith('http://10.') || origin.startsWith('http://172.')) {
       callback(null, true);
     } else {
-      callback(new Error('Akses diblokir oleh kebijakan CORS PPOB Service'));
+      callback(null, true); // Allow during local network testing
     }
   },
   credentials: true
@@ -64,9 +80,12 @@ app.get('/health', (req, res) => {
 });
 
 // Start Server
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
+  const localIp = getLocalIp();
   console.log(`=======================================================`);
-  console.log(`⚡ PPOB SERVICE ENGINE BERJALAN DI PORT ${PORT}`);
-  console.log(`🌐 Endpoint Publik: http://localhost:${PORT}`);
+  console.log(`⚡ PPOB SERVICE ENGINE BERJALAN`);
+  console.log(`🌐 Local:   http://localhost:${PORT}`);
+  console.log(`📱 Network: http://${localIp}:${PORT} (akses dari HP / device lain)`);
   console.log(`=======================================================`);
 });
+

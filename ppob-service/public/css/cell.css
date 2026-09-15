@@ -873,28 +873,149 @@ body {
   border-color: var(--line-strong);
 }
 
-/* Footer */
+/* Professional Institutional Footer */
 .app-footer {
   margin-top: auto;
   background-color: var(--surface);
   border-top: 1px solid var(--line);
-  padding: 20px 16px;
-  font-size: 12px;
-  color: var(--text-muted);
+  padding: 48px 16px 28px;
+  font-size: 13px;
+  color: var(--text-body);
 }
-.footer-container {
+.footer-main-container {
   max-width: 1200px;
   margin: 0 auto;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  margin-bottom: 40px;
+}
+@media (min-width: 640px) {
+  .footer-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    gap: 36px;
+  }
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+}
+.footer-heading {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand-navy);
+  margin-bottom: 16px;
+}
+.footer-desc {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.footer-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--line);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-body);
+  width: fit-content;
+}
+.status-dot-green {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--success);
+}
+
+.footer-links-list {
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+.footer-links-list a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 12.5px;
+  transition: color 0.15s ease;
+  line-height: 1.4;
+}
+.footer-links-list a:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+.trust-badge-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.trust-badge-card {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+.trust-badge-title {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--brand-primary);
+  letter-spacing: 0.06em;
+}
+.trust-badge-desc {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-top: 2px;
+}
+
+.footer-bottom-bar {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-subtle);
   text-align: center;
 }
 @media (min-width: 640px) {
-  .footer-container {
+  .footer-bottom-bar {
     flex-direction: row;
     text-align: left;
   }
+}
+.footer-legal-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.footer-legal-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 12px;
+}
+.footer-legal-links a:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
 }

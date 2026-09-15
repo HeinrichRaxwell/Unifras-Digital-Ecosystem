@@ -18,19 +18,6 @@
 </head>
 <body>
 
-  <!-- Top Announcement Bar -->
-  <div class="announcement-bar">
-    <div style="display: flex; align-items: center; gap: 8px;">
-      <span style="display: inline-block; width: 6px; height: 6px; border-radius: 999px; background-color: #22C55E; flex-shrink: 0;"></span>
-      <span>Engine PPOB Terkoneksi ke 99 Produk Aktif Resmi</span>
-    </div>
-    <div class="announcement-portal-link">
-      <a href="http://localhost:3001/">
-        <span>&larr; Portal UNIFRAS</span>
-      </a>
-    </div>
-  </div>
-
   <!-- App Header -->
   <header class="app-header">
     <div class="header-container">
@@ -273,16 +260,88 @@
     </div>
   </main>
 
-  <!-- Footer -->
+  <!-- Professional Institutional Footer -->
   <footer class="app-footer">
-    <div class="footer-container">
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="font-weight: 700; color: var(--brand-navy);">UNIFRAS CELL</span>
-        <span>&bull;</span>
-        <span>Layanan Resmi PT Unifras Digital Ekosistem</span>
+    <div class="footer-main-container">
+      <div class="footer-grid">
+        <!-- Col 1: Identity & Legal Entity -->
+        <div class="footer-col">
+          <div class="brand-wrapper" style="margin-bottom: 14px;">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex-shrink: 0;">
+              <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#3B4574" stroke-width="1.75"/>
+              <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#3B4574" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
+            </svg>
+            <div class="brand-title" style="font-size: 17px;">
+              <span>UNIFRAS</span><span class="brand-dot">•</span>
+              <span class="brand-pill">CELL</span>
+            </div>
+          </div>
+          <p class="footer-desc">
+            Platform gerbang transaksi digital terintegrasi untuk pembelian pulsa, paket data, token PLN, voucher game resmi, dan saldo e-money nasional di bawah naungan <strong>PT UNIFRAS DIGITAL EKOSISTEM</strong>.
+          </p>
+          <div class="footer-status-pill">
+            <span class="status-dot-green"></span>
+            <span>Operasional Layanan 24 Jam Nonstop Real-time</span>
+          </div>
+        </div>
+
+        <!-- Col 2: Layanan Unggulan -->
+        <div class="footer-col">
+          <div class="footer-heading">Layanan Transaksi</div>
+          <ul class="footer-links-list">
+            <li><a href="#" onclick="window.selectCategory('pulsa'); window.scrollTo({top:0, behavior:'smooth'}); return false;">Pulsa Reguler &amp; Paket Data</a></li>
+            <li><a href="#" onclick="window.selectCategory('pln'); window.scrollTo({top:0, behavior:'smooth'}); return false;">Token Listrik PLN &amp; Pascabayar</a></li>
+            <li><a href="#" onclick="window.selectCategory('game'); window.scrollTo({top:0, behavior:'smooth'}); return false;">Voucher Mobile Legends, Free Fire, PUBG</a></li>
+            <li><a href="#" onclick="window.selectCategory('ewallet'); window.scrollTo({top:0, behavior:'smooth'}); return false;">Top-Up DANA, GoPay, OVO, ShopeePay</a></li>
+            <li><a href="#" onclick="window.selectCategory('tagihan'); window.scrollTo({top:0, behavior:'smooth'}); return false;">Iuran BPJS Kesehatan &amp; Gas PGN</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 3: Bantuan & Hubungi Kami -->
+        <div class="footer-col">
+          <div class="footer-heading">Bantuan &amp; Layanan</div>
+          <ul class="footer-links-list">
+            <li><a href="javascript:void(0)" onclick="document.getElementById('status-modal').classList.add('active')">Lacak Status Transaksi</a></li>
+            <li><a href="http://localhost:3001/#faq" target="_blank">Pusat Bantuan &amp; FAQ Resmi</a></li>
+            <li><a href="mailto:support@unifras.com">Layanan Pelanggan: support@unifras.com</a></li>
+            <li><a href="http://localhost:3001/about" target="_blank">Profil Perusahaan &amp; Tata Kelola</a></li>
+            <li><a href="http://localhost:3001/contact" target="_blank">Hubungi Kantor Pusat UNIFRAS</a></li>
+          </ul>
+        </div>
+
+        <!-- Col 4: Keamanan & Kepatuhan -->
+        <div class="footer-col">
+          <div class="footer-heading">Keamanan &amp; Kepatuhan</div>
+          <div class="trust-badge-group">
+            <div class="trust-badge-card">
+              <span class="trust-badge-title">STANDAR ENKRIPSI DATA</span>
+              <span class="trust-badge-desc">TLS 1.3 / AES-256 Bit Secure Socket Layer</span>
+            </div>
+            <div class="trust-badge-card">
+              <span class="trust-badge-title">KEPATUHAN PEMBAYARAN</span>
+              <span class="trust-badge-desc">PCI-DSS Compliant &amp; QRIS Standar Bank Indonesia</span>
+            </div>
+            <div class="trust-badge-card">
+              <span class="trust-badge-title">JAMINAN SALDO AMAN</span>
+              <span class="trust-badge-desc">Auto-Refund Otomatis 100% jika Mitra Gagal</span>
+            </div>
+          </div>
+        </div>
       </div>
-      <div>
-        <span>Protokol Keamanan PCI-DSS &amp; ISO/IEC 27001 Terintegrasi</span>
+
+      <!-- Bottom Bar: Legal Copyright -->
+      <div class="footer-bottom-bar">
+        <div>
+          &copy; 2026 PT Unifras Digital Ekosistem. Seluruh hak cipta dilindungi undang-undang.
+        </div>
+        <div class="footer-legal-links">
+          <a href="http://localhost:3001/syarat-ketentuan" target="_blank">Syarat &amp; Ketentuan</a>
+          <span>&bull;</span>
+          <a href="http://localhost:3001/kebijakan-privasi" target="_blank">Kebijakan Privasi</a>
+          <span>&bull;</span>
+          <a href="http://localhost:3001/kebijakan-refund" target="_blank">Kebijakan Pengembalian Dana</a>
+        </div>
       </div>
     </div>
   </footer>
