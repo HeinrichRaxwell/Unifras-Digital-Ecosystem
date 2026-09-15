@@ -2024,6 +2024,41 @@ footer .text-label-sm {
     display: none !important;
   }
 
+  /* ============================================================
+     Tokenforge Hero Architecture & Exact Dimensions
+     ============================================================ */
+  .section_home-hero {
+    position: relative;
+    background-color: #F2F4F8;
+  }
+  .home-hero_bg {
+    background-color: #000028;
+    background-image:
+      radial-gradient(circle at 50% 12%, rgba(7, 90, 210, 0.32) 0%, transparent 55%),
+      radial-gradient(circle at 85% 35%, rgba(30, 58, 138, 0.2) 0%, transparent 45%),
+      radial-gradient(circle at 15% 45%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+      linear-gradient(180deg, #000020 0%, #000028 50%, #000036 100%);
+  }
+  .container-large {
+    max-width: 80rem; /* 1280px - Tokenforge container-large */
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    z-index: 2;
+  }
+  .home-hero_image-wrapper {
+    will-change: transform;
+    transform-origin: center top;
+  }
+  .home-hero_image {
+    aspect-ratio: 1.4;
+    object-fit: cover;
+    width: 100%;
+    max-width: none;
+    height: auto;
+  }
+
   /* Dashboard continuous GPU scale scrub on scroll (1:1 Tokenforge scale 1.0 -> 1.07) */
   .hero-dashboard-expand {
     max-width: 1080px;

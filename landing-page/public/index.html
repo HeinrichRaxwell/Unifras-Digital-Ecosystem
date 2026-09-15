@@ -52,68 +52,64 @@
   <main class="flex-1">
 
     <!-- ============================================================
-         2. HERO SECTION — 1:1 Tokenforge Style Hero
-            Deep Midnight Blue gradient, centered headline with word reveal,
-            dual buttons, and real UnifrasCell screenshot expanding horizontally on scroll.
+         2. HERO SECTION — Exact Tokenforge Architecture
+            Dark backdrop at top (height: 75%), container-large (max-w-[80rem]/1280px),
+            centered typography with word reveal, and .home-hero_image-wrapper straddling
+            the transition into the light canvas with continuous scrub scale 1.0 -> 1.07.
          ============================================================ -->
-    <section class="hero-tokenforge-bg relative pt-32 sm:pt-36 pb-12 px-4 overflow-hidden" id="hero">
+    <section class="section_home-hero relative pt-32 sm:pt-36 pb-14 overflow-hidden" id="hero">
       
-      <!-- Ambient Line Art & Radial Light Accents (Tokenforge Style) -->
-      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-[#075AD2]/20 rounded-full blur-[140px]"></div>
+      <!-- Tokenforge Dark Background Backdrop (height: 75%) -->
+      <div class="home-hero_bg pointer-events-none absolute inset-x-0 top-0 h-[72%] sm:h-[76%] z-0 overflow-hidden" aria-hidden="true">
+        <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-[#075AD2]/25 rounded-full blur-[140px]"></div>
         <svg class="absolute inset-0 w-full h-full opacity-15" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="hero-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/>
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.5"/>
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#hero-grid)"/>
         </svg>
       </div>
 
-      <!-- Hero Center Content (Typography & CTA Buttons) -->
-      <div class="max-w-5xl mx-auto w-full text-center relative z-10 pt-4 pb-4 px-4">
+      <!-- Container Large (max-w-[80rem] / 1280px - Tokenforge Sizing) -->
+      <div class="container-large relative z-10 max-w-[80rem] mx-auto px-4 sm:px-6">
         
-        <!-- Headline dengan Staggered Word Reveal Ala Tokenforge -->
-        <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-medium text-white tracking-tight leading-[1.14] mb-6 max-w-4xl mx-auto drop-shadow-md">
-          <span data-words>Satu Ekosistem Transaksi Digital dan Pasar Finansial.</span>
-        </h1>
+        <!-- Hero Text Content -->
+        <div class="max-w-4xl mx-auto text-center pt-2 pb-4">
+          <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-6xl font-medium text-white tracking-tight leading-[1.14] mb-6 drop-shadow-md">
+            <span data-words>Satu Ekosistem Transaksi Digital dan Pasar Finansial.</span>
+          </h1>
 
-        <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8 font-normal reveal-on-scroll">
-          Pusat transaksi pulsa, kuota data, dan PLN harga grosir tercepat dengan konfirmasi instan, terintegrasi langsung dengan instrumen intelijen pasar dan solusi bisnis digital.
-        </p>
+          <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8 font-normal reveal-on-scroll">
+            Pusat transaksi pulsa, kuota data, dan PLN harga grosir tercepat dengan konfirmasi instan, terintegrasi langsung dengan instrumen intelijen pasar dan solusi bisnis digital.
+          </p>
 
-        <!-- Dual CTA Buttons (Centered, Tokenforge Archetype) -->
-        <div class="flex flex-wrap items-center justify-center gap-3.5 mb-10 sm:mb-12 reveal-on-scroll" id="hero-dashboard-anchor">
-          <a href="#ekosistem" class="inline-flex items-center justify-center rounded-[8px] bg-white text-[#000036] hover:bg-slate-100 text-sm font-semibold px-6 py-3 shadow-lg transition-all active:scale-[0.98]">
-            <span>Mulai Transaksi</span>
-            <span class="ml-1.5 notranslate" translate="no">↗</span>
-          </a>
-          <a href="#ekosistem" class="inline-flex items-center justify-center rounded-[8px] bg-white/10 text-white border border-white/20 hover:bg-white/20 text-sm font-medium px-6 py-3 transition-all active:scale-[0.98]">
-            <span>Jelajahi Ekosistem</span>
-            <span class="ml-1.5 notranslate" translate="no">↗</span>
-          </a>
+          <!-- Dual CTA Buttons -->
+          <div class="flex flex-wrap items-center justify-center gap-3.5 mb-10 sm:mb-12 reveal-on-scroll" id="hero-dashboard-anchor">
+            <a href="#ekosistem" class="inline-flex items-center justify-center rounded-[8px] bg-white text-[#000036] hover:bg-slate-100 text-sm font-semibold px-6 py-3 shadow-lg transition-all active:scale-[0.98]">
+              <span>Mulai Transaksi</span>
+              <span class="ml-1.5 notranslate" translate="no">↗</span>
+            </a>
+            <a href="#ekosistem" class="inline-flex items-center justify-center rounded-[8px] bg-white/10 text-white border border-white/20 hover:bg-white/20 text-sm font-medium px-6 py-3 transition-all active:scale-[0.98]">
+              <span>Jelajahi Ekosistem</span>
+              <span class="ml-1.5 notranslate" translate="no">↗</span>
+            </a>
+          </div>
         </div>
 
-      </div>
-
-      <!-- ============================================================
-           DASHBOARD SCREENSHOT CONTAINER (Tokenforge Ultra-Wide Expansion)
-           Awal: Memiliki margin kanan/kiri (max-w-5xl, ~1040px).
-           Saat di-scroll: Membesar secara mulus ke max-w-[1400px] / w-[96%].
-           Menggunakan screenshot UI UnifrasCell riil (dengan profil Haidar Reyhan).
-           ============================================================ -->
-      <div class="w-full px-2 sm:px-6 relative z-20 pb-8">
-        <div class="hero-dashboard-expand" id="dashboard-wrapper">
-          <div class="rounded-[16px] sm:rounded-[22px] overflow-hidden border border-white/20 bg-white shadow-[0_30px_90px_-15px_rgba(0,0,54,0.45)]">
+        <!-- .home-hero_image-wrapper (Exact Tokenforge Hero Image Card) -->
+        <div class="home-hero_image-wrapper w-full max-w-[1160px] mx-auto relative z-20 pb-4" id="dashboard-wrapper">
+          <div class="rounded-[16px] sm:rounded-[22px] overflow-hidden border border-[#E5E7EB] bg-white shadow-[0_30px_90px_-15px_rgba(0,0,54,0.35)]">
             <img
               src="/assets/unifrascell-hero.png"
               alt="Antarmuka Pengguna Resmi UnifrasCell Console"
-              class="w-full h-auto block select-none"
+              class="home-hero_image w-full h-auto block select-none"
               loading="eager"
             />
           </div>
         </div>
+
       </div>
 
     </section>
