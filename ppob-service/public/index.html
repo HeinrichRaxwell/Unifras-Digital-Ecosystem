@@ -198,13 +198,25 @@
             <span>Nomor / ID Tujuan</span>
             <span id="summary-target-number" class="summary-val font-mono">-</span>
           </div>
-          <div class="summary-row">
-            <span>Harga Produk</span>
-            <span id="summary-price" class="summary-val font-mono">Rp 0</span>
+          <div class="summary-row" id="summary-anchor-row" style="display: none;">
+            <span>Harga Pasaran / Konter</span>
+            <span id="summary-anchor-price" class="summary-val font-mono" style="text-decoration: line-through; color: var(--text-subtle);">Rp 0</span>
           </div>
           <div class="summary-row">
-            <span>Biaya Layanan</span>
-            <span class="summary-val font-mono" style="color: var(--success); font-weight: 700;">Gratis (Rp 0)</span>
+            <span>Harga Server UNIFRAS</span>
+            <span id="summary-price" class="summary-val font-mono">Rp 0</span>
+          </div>
+          <div class="summary-row savings-row" id="summary-savings-row" style="display: none;">
+            <span>Penghematan Bersih</span>
+            <span id="summary-savings" class="summary-val font-mono">Hemat Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span>Biaya Layanan &amp; Admin</span>
+            <span class="summary-val font-mono" style="color: var(--success); font-weight: 700;">Bebas Biaya (Rp 0)</span>
+          </div>
+          <div class="trust-callout-box">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2" style="flex-shrink: 0;"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Harga grosir server distributor resmi. Bebas biaya admin tersembunyi.</span>
           </div>
 
           <!-- Payment Methods -->
@@ -352,17 +364,21 @@
       <div class="modal-header">
         <div style="display: flex; align-items: center; gap: 8px;">
           <span style="display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background-color: var(--success-soft); color: var(--success); font-size: 14px; font-weight: 800;">✓</span>
-          <span id="receipt-modal-title" style="font-weight: 700; color: var(--text-main); font-size: 16px;">Bukti Transaksi Resmi</span>
+          <div>
+            <div id="receipt-modal-title" style="font-weight: 700; color: var(--text-main); font-size: 15px;">Bukti Transaksi Resmi</div>
+            <div style="font-size: 11px; color: var(--text-muted);">PT UNIFRAS DIGITAL EKOSISTEM</div>
+          </div>
         </div>
         <button type="button" id="receipt-close" style="background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Tutup">&times;</button>
       </div>
       <div class="modal-body">
         <div class="receipt-box">
+          <div class="summary-row"><span>Waktu Transaksi:</span><span id="receipt-date" class="summary-val font-mono">-</span></div>
           <div class="summary-row"><span>Kode Referensi:</span><span id="receipt-ref" class="summary-val font-mono">REF-...</span></div>
           <div class="summary-row"><span>Status Transaksi:</span><span id="receipt-status" class="summary-val font-mono" style="color: var(--success); font-weight: 700;">BERHASIL</span></div>
           <div class="summary-row"><span>Produk:</span><span id="receipt-product" class="summary-val">-</span></div>
           <div class="summary-row"><span>Tujuan:</span><span id="receipt-target" class="summary-val font-mono">-</span></div>
-          <div class="summary-row"><span>Kanal Bayar:</span><span id="receipt-gateway" class="summary-val">-</span></div>
+          <div class="summary-row"><span>Kanal Pembayaran:</span><span id="receipt-gateway" class="summary-val">-</span></div>
           <div class="summary-row" style="border-top: 1px solid var(--line); margin-top: 6px; padding-top: 8px;">
             <span>Total Bayar:</span><span id="receipt-price" class="summary-val font-mono" style="font-size: 16px; color: var(--brand-primary); font-weight: 800;">Rp 0</span>
           </div>
@@ -376,8 +392,12 @@
           </div>
         </div>
 
-        <div style="margin-top: 20px;">
-          <button type="button" onclick="document.getElementById('receipt-modal').classList.remove('active')" class="btn-primary">
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+          <button type="button" onclick="window.print()" class="btn-primary" style="background-color: var(--surface); color: var(--brand-primary); border: 1px solid var(--line); font-size: 13px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>Cetak / Simpan PDF</span>
+          </button>
+          <button type="button" onclick="document.getElementById('receipt-modal').classList.remove('active')" class="btn-primary" style="font-size: 13px;">
             Tutup &amp; Selesai
           </button>
         </div>

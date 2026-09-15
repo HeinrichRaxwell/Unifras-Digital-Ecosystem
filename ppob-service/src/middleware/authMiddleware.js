@@ -90,10 +90,43 @@ async function verifySSO(req, res, next) {
   }
 }
 
+/**
+ * Verifikasi kuki `auth_token` ke Central Brain secara opsional.
+ * Jika pengguna memiliki sesi valid -> req.user terisi.
+ * Jika tamu / tanpa sesi -> req.user = null, tetap lanjut (next()).
+ */
+async function optionalAuth(req, res, next) {
+  const token = req.cookies.auth_token || req.headers.authorization?.replace('Bearer ', '');
+
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
+  try {
+    const response = await axios.post(
+      `${AUTH_API_URL}/api/auth/verify`,
+      { token },
+      { timeout: 5000 }
+    );
+
+    if (response.data && response.data.valid) {
+      req.user = response.data.user;
+    } else {
+      req.user = null;
+    }
+  } catch (_err) {
+    req.user = null;
+  }
+  return next();
+}
+
 function alamatPenuh(req) {
   const proto = req.headers['x-forwarded-proto'] || req.protocol;
   return `${proto}://${req.get('host')}${req.originalUrl}`;
 }
 
 module.exports = verifySSO;
+module.exports.optionalAuth = optionalAuth;
 module.exports.opsiKuki = opsiKuki;
+

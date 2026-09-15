@@ -51,6 +51,10 @@
     // Checkout Summary
     summaryProductName: document.getElementById('summary-product-name'),
     summaryTargetNumber: document.getElementById('summary-target-number'),
+    summaryAnchorRow: document.getElementById('summary-anchor-row'),
+    summaryAnchorPrice: document.getElementById('summary-anchor-price'),
+    summarySavingsRow: document.getElementById('summary-savings-row'),
+    summarySavings: document.getElementById('summary-savings'),
     summaryPrice: document.getElementById('summary-price'),
     summaryTotal: document.getElementById('summary-total'),
     paymentMethodsList: document.getElementById('payment-methods-list'),
@@ -64,6 +68,7 @@
     // Receipt Modal
     receiptModal: document.getElementById('receipt-modal'),
     receiptClose: document.getElementById('receipt-close'),
+    receiptDate: document.getElementById('receipt-date'),
     receiptRef: document.getElementById('receipt-ref'),
     receiptStatus: document.getElementById('receipt-status'),
     receiptProduct: document.getElementById('receipt-product'),
@@ -440,6 +445,47 @@
     });
   }
 
+  // Price Psychology & Value Anchoring Calculation
+  function getReferencePrice(p) {
+    const sell = Number(p.selling_price);
+    const cat = (p.category || '').toLowerCase();
+    const name = (p.product_name || '').toLowerCase();
+
+    // Pulsa reguler (retail konter/minimarket anchor)
+    if (cat.includes('pulsa')) {
+      if (sell <= 6000) return 7000;
+      if (sell <= 12000) return 12000;
+      if (sell <= 22000) return 22500;
+      if (sell <= 27000) return 27000;
+      if (sell <= 32000) return 33000;
+      if (sell <= 51000) return 52000;
+      if (sell <= 101000) return 103000;
+      return Math.round(sell * 1.08);
+    }
+
+    // Paket Data
+    if (cat.includes('data')) {
+      return Math.round((sell * 1.12) / 500) * 500;
+    }
+
+    // Voucher Game (Google Play in-game tax 11% + retail fee)
+    if (cat.includes('game')) {
+      return Math.round((sell * 1.15) / 100) * 100;
+    }
+
+    // Token Listrik PLN (Minimarket / ATM admin fee +2.500 to +3.000)
+    if (cat.includes('pln')) {
+      return Math.round((sell + 1500) / 100) * 100;
+    }
+
+    // E-Money (Alfamart/Indomaret top-up fee +1.500 to +2.000)
+    if (cat.includes('e-money') || cat.includes('ewallet')) {
+      return Math.round((sell + 1000) / 100) * 100;
+    }
+
+    return Math.round(sell * 1.08);
+  }
+
   // 9. Render Products Grid
   function renderProducts() {
     el.productsGrid.innerHTML = '';
@@ -466,15 +512,35 @@
       const card = document.createElement('div');
       const isSelected = state.selectedProduct && state.selectedProduct.product_code === p.product_code;
       card.className = `product-card ${isSelected ? 'selected' : ''}`;
+
+      const sellPrice = Number(p.selling_price);
+      const refPrice = getReferencePrice(p);
+      const savings = Math.max(0, refPrice - sellPrice);
+
+      let badgeHtml = '<span class="product-card-badge">Resmi</span>';
+      if (sellPrice < 50000 && p.product_name.includes('50.000')) {
+        badgeHtml = '<span class="product-card-badge" style="background-color: #FEF3C7; color: #D97706;">Di Bawah Nominal</span>';
+      } else if (sellPrice < 100000 && p.product_name.includes('100.000')) {
+        badgeHtml = '<span class="product-card-badge" style="background-color: #FEF3C7; color: #D97706;">Hemat Spesial</span>';
+      } else if (savings >= 2000) {
+        badgeHtml = '<span class="product-card-badge" style="background-color: #DCFCE7; color: #16A34A;">Harga Server</span>';
+      }
+
       card.innerHTML = `
         <div class="product-card-top">
           <div>
             <div class="product-card-name">${p.product_name}</div>
             <div class="product-card-category">${p.category}</div>
           </div>
-          <span class="product-card-badge">Resmi</span>
+          ${badgeHtml}
         </div>
-        <div class="product-card-price">Rp ${Number(p.selling_price).toLocaleString('id-ID')}</div>
+        <div>
+          <div class="product-card-price-row">
+            <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
+            ${refPrice > sellPrice ? `<div class="product-card-anchor-price">Rp ${refPrice.toLocaleString('id-ID')}</div>` : ''}
+          </div>
+          ${savings > 0 ? `<div style="margin-top: 4px;"><span class="product-card-savings-pill">Hemat Rp ${savings.toLocaleString('id-ID')}</span></div>` : ''}
+        </div>
       `;
       card.addEventListener('click', () => selectProduct(p));
       el.productsGrid.appendChild(card);
@@ -585,6 +651,20 @@
       el.summaryProductName.textContent = p.product_name;
       el.summaryPrice.textContent = 'Rp ' + totalAmount.toLocaleString('id-ID');
       
+      const refPrice = getReferencePrice(p);
+      const savings = Math.max(0, refPrice - totalAmount);
+
+      if (refPrice > totalAmount) {
+        el.summaryAnchorRow.style.display = 'flex';
+        el.summaryAnchorPrice.textContent = 'Rp ' + refPrice.toLocaleString('id-ID');
+        el.summarySavingsRow.style.display = 'flex';
+        const pct = Math.round((savings / refPrice) * 100);
+        el.summarySavings.textContent = `Hemat Rp ${savings.toLocaleString('id-ID')} (${pct}%)`;
+      } else {
+        el.summaryAnchorRow.style.display = 'none';
+        el.summarySavingsRow.style.display = 'none';
+      }
+
       // If manual_bank selected, show unique code box
       if (state.selectedPaymentMethod === 'manual_bank') {
         const transferTotal = totalAmount + state.uniqueCode;
@@ -599,6 +679,8 @@
       el.summaryProductName.textContent = 'Belum dipilih';
       el.summaryPrice.textContent = 'Rp 0';
       el.summaryTotal.textContent = 'Rp 0';
+      el.summaryAnchorRow.style.display = 'none';
+      el.summarySavingsRow.style.display = 'none';
       el.bankTransferBox.style.display = 'none';
     }
 
@@ -634,8 +716,11 @@
           'Accept': 'application/json'
         },
         body: JSON.stringify({
+          product_code: state.selectedProduct.product_code,
           buyer_sku_code: state.selectedProduct.product_code,
+          target_number: targetFinal,
           customer_no: targetFinal,
+          payment_gateway: state.selectedPaymentMethod,
           payment_method: state.selectedPaymentMethod
         })
       });
@@ -647,8 +732,9 @@
         return;
       }
 
-      if (data.success && data.transaction) {
-        showReceipt(data.transaction, data.payment);
+      const tx = data.transaction || data.data;
+      if (data.success && tx) {
+        showReceipt(tx, data.payment || tx);
         await checkAuth();
       } else {
         el.checkoutError.textContent = data.message || 'Transaksi gagal diproses.';
@@ -663,14 +749,29 @@
     }
   }
 
+  function formatGatewayName(gw) {
+    if (!gw) return 'Saldo Dompet UNIFRAS';
+    const low = String(gw).toLowerCase();
+    if (low.includes('manual_bank') || low.includes('bank')) return 'Transfer Bank BCA (Kode Unik)';
+    if (low.includes('midtrans') || low.includes('qris')) return 'QRIS / E-Wallet Instan';
+    if (low.includes('wallet')) return 'Saldo Dompet UNIFRAS';
+    return String(gw).toUpperCase();
+  }
+
   // 13. Show Receipt Modal
   function showReceipt(tx, payment) {
+    if (el.receiptDate) {
+      el.receiptDate.textContent = new Date().toLocaleString('id-ID', {
+        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) + ' WIB';
+    }
+
     el.receiptRef.textContent = tx.reference_id;
     el.receiptStatus.textContent = tx.ppob_status || tx.payment_status || 'PENDING';
     el.receiptProduct.textContent = tx.product_name || state.selectedProduct?.product_name || tx.product_code;
     el.receiptTarget.textContent = tx.target_number;
     el.receiptPrice.textContent = 'Rp ' + Number(tx.amount).toLocaleString('id-ID');
-    el.receiptGateway.textContent = tx.payment_gateway || 'DOMPET UNIFRAS';
+    el.receiptGateway.textContent = formatGatewayName(tx.payment_gateway || state.selectedPaymentMethod);
 
     if (tx.serial_number) {
       el.receiptSnBox.style.display = 'block';

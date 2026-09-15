@@ -6,6 +6,7 @@ const webhookController = require('../controllers/webhookController');
 const topupController = require('../controllers/topupController');
 const sesiController = require('../controllers/sesiController');
 const authMiddleware = require('../middleware/authMiddleware');
+const { optionalAuth } = require('../middleware/authMiddleware');
 const internalOnly = require('../middleware/internalOnly');
 
 // Public Product Catalog Endpoints
@@ -20,10 +21,10 @@ router.get('/kesiapan', sesiController.kesiapan);
 router.get('/me', authMiddleware, sesiController.saya);
 router.get('/riwayat', authMiddleware, sesiController.riwayat);
 
-// Protected Checkout Endpoints (Requires SSO Auth Cookie)
+// Checkout Endpoints (Optional Auth: Tamu bisa bayar via Bank/QRIS, Saldo butuh login)
 router.get('/payment-methods', checkoutController.metodePembayaran);
-router.post('/checkout', authMiddleware, checkoutController.checkout);
-router.get('/transactions/:referenceId', authMiddleware, checkoutController.getTransactionStatus);
+router.post('/checkout', optionalAuth, checkoutController.checkout);
+router.get('/transactions/:referenceId', checkoutController.getTransactionStatus);
 
 /* Top-up saldo lewat mutasi bank + kode unik (tanpa payment gateway). */
 router.post('/topup/request', authMiddleware, topupController.buatPermintaan);

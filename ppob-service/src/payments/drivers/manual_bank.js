@@ -47,18 +47,31 @@ module.exports = {
   jamKedaluwarsa: () => JAM_KEDALUWARSA,
 
   /**
-   * Untuk pembelian produk, jalur manual bank tidak dipakai: seller harus
-   * top-up dulu, lalu bayar pakai saldo. Ini keputusan sadar — mencocokkan
-   * mutasi bank per pembelian pulsa Rp10.000 tidak akan pernah sepadan.
+   * Menghasilkan tagihan transfer bank manual dengan nomor rekening & instruksi.
+   * Mendukung pembelian produk langsung maupun top-up saldo seller.
    */
-  async buatTagihan() {
-    throw Object.assign(
-      new Error(
-        'manual_bank hanya untuk top-up saldo, bukan pembelian produk. ' +
-        'Seller top-up dulu, lalu bayar dengan gateway "wallet".'
-      ),
-      { kodeGalat: 'GATEWAY_BUKAN_UNTUK_PRODUK', status: 400 }
-    );
+  async buatTagihan({ referenceId, amount, pelanggan, item }) {
+    const r = rekening();
+    if (!r.bank_code || !r.bank_account_no) {
+      throw Object.assign(new Error('Rekening bank transfer belum dikonfigurasi di .env'), {
+        kodeGalat: 'BANK_BELUM_DIATUR',
+        status: 503,
+      });
+    }
+
+    return {
+      paymentRef: `MBANK-${referenceId}`,
+      paymentUrl: null,
+      metode: 'manual_bank',
+      instruksi: {
+        bank: r.bank_code,
+        rekening: r.bank_account_no,
+        atas_nama: r.bank_account_name,
+        nominal_asli: amount,
+        jam_kedaluwarsa: JAM_KEDALUWARSA,
+      },
+      mentah: { status: 'PENDING', referenceId },
+    };
   },
 
   /* Tidak ada webhook. Mutasi masuk lewat pencocok, bukan HTTP dari luar. */

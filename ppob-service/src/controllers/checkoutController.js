@@ -33,7 +33,9 @@ exports.metodePembayaran = async (req, res) => {
  * itu inti permintaan founder: "buat lebih universal, bisa multi payment gateway".
  */
 exports.checkout = async (req, res) => {
-  const { product_code, target_number, payment_gateway } = req.body;
+  const product_code = req.body.product_code || req.body.buyer_sku_code;
+  const target_number = req.body.target_number || req.body.customer_no;
+  const payment_gateway = req.body.payment_gateway || req.body.payment_method;
   const user = req.user;
 
   if (!product_code || !target_number) {
@@ -71,6 +73,14 @@ exports.checkout = async (req, res) => {
        transaksi langsung PAID dan pengisian dipicu segera.
        ------------------------------------------------------------------ */
     if (driver.jenis === 'wallet') {
+      if (!user || !user.id) {
+        return res.status(401).json({
+          success: false,
+          message: 'Pembayaran menggunakan Saldo Dompet memerlukan login. Silakan masuk akun terlebih dahulu.',
+          code: 'BELUM_MASUK'
+        });
+      }
+
       const tagihan = await driver.buatTagihan({ referenceId, amount: grossAmount });
 
       /* Debit saldo lewat endpoint internal auth-api dengan amount negatif.
@@ -156,9 +166,9 @@ exports.checkout = async (req, res) => {
       referenceId,
       amount: grossAmount,
       pelanggan: {
-        name: user.name,
-        email: user.email,
-        phone_number: user.phone_number || target_number,
+        name: user ? user.name : 'Pelanggan Guest',
+        email: user ? user.email : 'guest@unifras.com',
+        phone_number: (user && user.phone_number) || target_number,
       },
       item: [
         {
@@ -178,7 +188,7 @@ exports.checkout = async (req, res) => {
       [
         transactionId,
         referenceId,
-        user.id,
+        user ? user.id : null,
         target_number,
         product.product_code,
         grossAmount,
