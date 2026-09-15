@@ -573,7 +573,7 @@
     });
   };
 
-  /* Reveal per-kata pada headline. Kata dipecah di JS agar HTML tetap bersih. */
+  /* Reveal per-kata pada headline. Kata dipecah di JS dengan word-mask agar animasi meluncur dari bawah. */
   const splitWords = () => {
     const targets = document.querySelectorAll('#hero-title [data-words]');
     if (!targets.length) return;
@@ -583,28 +583,30 @@
       return;
     }
 
-    let i = 0;
     targets.forEach((el) => {
+      const text = el.textContent;
+      const words = text.trim().split(/\s+/);
       const frag = document.createDocumentFragment();
-      el.textContent.split(/(\s+)/).forEach((chunk) => {
-        if (!chunk.trim()) {
-          frag.appendChild(document.createTextNode(chunk));
-          return;
-        }
+      words.forEach((w, idx) => {
+        const mask = document.createElement('span');
+        mask.className = 'word-mask';
         const span = document.createElement('span');
         span.className = 'word';
-        span.textContent = chunk;
-        span.style.transitionDelay = `${i++ * 55}ms`;
-        frag.appendChild(span);
+        span.textContent = w;
+        mask.appendChild(span);
+        frag.appendChild(mask);
+        if (idx < words.length - 1) {
+          frag.appendChild(document.createTextNode(' '));
+        }
       });
       el.textContent = '';
       el.appendChild(frag);
     });
 
     requestAnimationFrame(() => {
-      document.querySelectorAll('#hero-title .word').forEach((w) => w.classList.add('is-in'));
-      const sweep = document.querySelector('#hero-title [data-sweep]');
-      if (sweep) sweep.classList.add('is-swept');
+      setTimeout(() => {
+        document.querySelectorAll('#hero-title .word').forEach((w) => w.classList.add('is-in'));
+      }, 80);
     });
   };
 
@@ -619,8 +621,12 @@
       if (!target) return;
 
       e.preventDefault();
-      const top = target.getBoundingClientRect().top + window.scrollY - 88;
-      window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      if (window.__unifrasLenis && !reduceMotion) {
+        window.__unifrasLenis.scrollTo(target, { offset: -88, duration: 0.9 });
+      } else {
+        const top = target.getBoundingClientRect().top + window.scrollY - 88;
+        window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
       history.replaceState(null, '', id);
     });
   };
@@ -1319,20 +1325,21 @@
     setActive(0);
   };
 
-  /* ---------- Momentum Smooth Scrolling (Lenis - Tokenforge Luxury Feel) ---------- */
+  /* ---------- Momentum Smooth Scrolling (Lenis - Tokenforge Snappy Feel) ---------- */
   const initLenisScroll = () => {
     if (typeof Lenis === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     try {
       const lenis = new Lenis({
-        duration: 1.2,
+        duration: 0.75,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: 'vertical',
         gestureOrientation: 'vertical',
         smoothWheel: true,
-        wheelMultiplier: 0.9,
-        touchMultiplier: 1.5,
+        wheelMultiplier: 1.0,
+        touchMultiplier: 1.0,
+        syncTouch: false,
       });
 
       window.__unifrasLenis = lenis;
@@ -1347,22 +1354,21 @@
     }
   };
 
-  /* ---------- Hero Dashboard Scroll Zoom Animation (Tokenforge Archetype) ---------- */
-  const initDashboardZoom = () => {
-    const dashboard = document.getElementById('dashboard-preview');
-    if (!dashboard) return;
+  /* ---------- Hero Dashboard Horizontal Expansion on Scroll (Tokenforge Style) ---------- */
+  const initDashboardExpand = () => {
+    const wrapper = document.getElementById('dashboard-wrapper');
+    if (!wrapper) return;
 
     let ticking = false;
     const onScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          const rect = dashboard.getBoundingClientRect();
-          const vh = window.innerHeight;
-          // Zoom membesar halus ketika dashboard mulai discroll ke tengah
-          if (rect.top < vh * 0.75) {
-            dashboard.classList.add('is-expanded');
+          const sy = window.scrollY || window.pageYOffset || 0;
+          // Membesar halus dari max-w-5xl (1040px) ke max-w-[1360px] begitu pengguna mulai scroll ke bawah
+          if (sy > 45) {
+            wrapper.classList.add('is-expanded');
           } else {
-            dashboard.classList.remove('is-expanded');
+            wrapper.classList.remove('is-expanded');
           }
           ticking = false;
         });
@@ -1372,6 +1378,35 @@
 
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
+  };
+
+  /* ---------- Tokenforge Interactive Category Tabs (Click-to-Switch) ---------- */
+  const initTokenforgeTabs = () => {
+    const tabBtns = document.querySelectorAll('.tf-cat-btn');
+    const panes = document.querySelectorAll('.tf-tab-pane');
+    if (!tabBtns.length || !panes.length) return;
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab-target');
+
+        tabBtns.forEach((b) => {
+          const isActive = b === btn;
+          b.classList.toggle('is-active', isActive);
+          if (isActive) {
+            b.className = 'tf-cat-btn is-active px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 bg-[#075AD2] text-white shadow-sm hover:bg-[#064cb3]';
+          } else {
+            b.className = 'tf-cat-btn px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 bg-white text-[#5B6B84] border border-[#E5E7EB] hover:bg-slate-100 hover:text-[#000036]';
+          }
+        });
+
+        panes.forEach((p, idx) => {
+          const isMatch = String(idx) === target;
+          p.classList.toggle('is-active', isMatch);
+          p.classList.toggle('is-inactive', !isMatch);
+        });
+      });
+    });
   };
 
   /* ---------- Staggered Scroll-Reveal Animations ---------- */
@@ -1403,13 +1438,13 @@
   };
 
   initLenisScroll();
-  initDashboardZoom();
+  initDashboardExpand();
+  initTokenforgeTabs();
   initScrollReveals();
   initScrollExpand();
   splitWords();
   initSmoothScroll();
   initScrollSpy();
-  initStickyScroll();
 
   /* Halaman sekunder (mis. /tentang) hanya butuh wordmark, reveal, dan
      penulisan ulang tautan. Fetch data pasar dilewati supaya tidak ada
@@ -1417,8 +1452,8 @@
   const isLanding = Boolean(
     document.getElementById('market-panel') ||
     document.getElementById('cell-widget') ||
-    document.getElementById('dashboard-preview') ||
-    document.getElementById('hero-quick-form')
+    document.getElementById('dashboard-wrapper') ||
+    document.getElementById('pane-0')
   );
 
   if (!isLanding) {

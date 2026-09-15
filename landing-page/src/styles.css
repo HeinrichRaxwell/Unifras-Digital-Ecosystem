@@ -42,7 +42,7 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     /* offset untuk sticky navbar h-20 */
     scroll-padding-top: 120px;
   }
@@ -1942,6 +1942,111 @@ footer .text-label-sm {
       radial-gradient(circle at 85% 35%, rgba(30, 58, 138, 0.2) 0%, transparent 45%),
       radial-gradient(circle at 15% 45%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
       linear-gradient(180deg, #000028 0%, #000036 50%, #000042 100%);
+  }
+
+  /* ============================================================
+     Official Lenis Smooth Scroll Rules (Zero Delay & Crisp Feel)
+     ============================================================ */
+  html.lenis, html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  /* Word-by-word reveal in Hero Headline with CSS nth-of-type delays (100% CSP compliant) */
+  .word-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 2px;
+  }
+  .word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(115%);
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  .word.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .word-mask:nth-of-type(1) .word { transition-delay: 50ms; }
+  .word-mask:nth-of-type(2) .word { transition-delay: 110ms; }
+  .word-mask:nth-of-type(3) .word { transition-delay: 170ms; }
+  .word-mask:nth-of-type(4) .word { transition-delay: 230ms; }
+  .word-mask:nth-of-type(5) .word { transition-delay: 290ms; }
+  .word-mask:nth-of-type(6) .word { transition-delay: 350ms; }
+  .word-mask:nth-of-type(7) .word { transition-delay: 410ms; }
+  .word-mask:nth-of-type(8) .word { transition-delay: 470ms; }
+  .word-mask:nth-of-type(9) .word { transition-delay: 530ms; }
+  .word-mask:nth-of-type(10) .word { transition-delay: 590ms; }
+  .word-mask:nth-of-type(11) .word { transition-delay: 650ms; }
+  .word-mask:nth-of-type(12) .word { transition-delay: 710ms; }
+
+  /* Tokenforge Category Tab Panes */
+  .tf-tab-pane {
+    transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tf-tab-pane.is-active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    display: grid !important;
+  }
+  .tf-tab-pane.is-inactive {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+    display: none !important;
+  }
+
+  /* Dashboard horizontal expansion on scroll (Tokenforge Architecture) */
+  .hero-dashboard-expand {
+    max-width: 1040px;
+    width: 88%;
+    margin-left: auto;
+    margin-right: auto;
+    transform: scale(0.95) translateY(12px);
+    transition: max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                width 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    transform-origin: center top;
+  }
+  .hero-dashboard-expand.is-expanded {
+    max-width: 1360px;
+    width: 96%;
+    transform: scale(1.0) translateY(0);
+  }
+
+  /* Blueprint Dot Grid for SaaS in Development (100% CSP compliant) */
+  .blueprint-dot-grid {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 0);
+    background-size: 20px 20px;
+  }
+
+  /* Animated construction illustration for SaaS in development */
+  @keyframes gearRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes gearRotateRev {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-360deg); }
+  }
+  .animate-gear {
+    animation: gearRotate 16s linear infinite;
+    transform-origin: center;
+  }
+  .animate-gear-rev {
+    animation: gearRotateRev 12s linear infinite;
+    transform-origin: center;
   }
 
   /* Dashboard scale-up animation on scroll */

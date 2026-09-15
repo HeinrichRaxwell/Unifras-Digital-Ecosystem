@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
+  <!-- Tri (3) official icon mark -->
+  <rect width="44" height="44" rx="10" fill="#000000"/>
+  <path d="M12 11h18l-9 11c4 0 9 2.5 9 8.5S25 39 18 39c-4.5 0-8-2-9.5-4.5l3.5-3.5c1.2 1.8 3.5 3 6 3 3.5 0 5-2 5-4s-1.5-4-5-4h-4v-5l9-10H12V11z" fill="#FFFFFF"/>
+</svg>
