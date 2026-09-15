@@ -124,16 +124,16 @@
   .btn-primary,
   .btn-brand-solid {
     @apply inline-flex items-center justify-center gap-2 font-semibold;
-    background-color: #3B4574 !important;
+    background-color: #2563EB !important;
     color: #ffffff !important;
     border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(59, 69, 116, 0.25);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
     transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .btn-primary:hover,
   .btn-brand-solid:hover {
-    background-color: #2C3457 !important;
-    box-shadow: 0 4px 14px rgba(59, 69, 116, 0.35);
+    background-color: #1D4ED8 !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
   }
   .btn-primary:active,
   .btn-brand-solid:active {

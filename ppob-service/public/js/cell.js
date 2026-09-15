@@ -445,63 +445,51 @@
     });
   }
 
-  // Price Psychology & Value Anchoring Calculation (Realistic Market Reference)
-  function getReferencePrice(p) {
+  // Bandingkan HANYA produk yang memang memiliki promo/diskon riil vs pasaran e-commerce
+  function getMarketComparison(p) {
+    if (!p) return null;
     const sell = Number(p.selling_price);
-    const cat = (p.category || '').toLowerCase();
     const name = (p.product_name || '').toLowerCase();
+    const cat = (p.category || '').toLowerCase();
 
-    // Extract nominal number from product name (e.g. 2.000 -> 2000, 10.000 -> 10000)
-    const match = name.match(/(\d+[\.\d]*)/);
-    let nominal = null;
-    if (match) {
-      const rawNum = match[1].replace(/\./g, '');
-      const parsed = parseInt(rawNum, 10);
-      if (!isNaN(parsed) && parsed >= 1000) {
-        nominal = parsed;
-      }
+    // 1. Pulsa 50.000 (Rata-rata Tokopedia/Shopee/BCA: Rp 51.500)
+    if (cat.includes('pulsa') && (name.includes('50.000') || name.includes('50000')) && sell < 50000) {
+      return {
+        benchmarkPrice: 51500,
+        benchmarkLabel: 'Tokopedia/Shopee',
+        badge: 'Promo'
+      };
     }
 
-    // Pulsa reguler (retail konter/minimarket anchor per nominal)
-    if (cat.includes('pulsa')) {
-      if (nominal) {
-        if (nominal <= 2000) return nominal + 1000;
-        if (nominal <= 4000) return nominal + 1000;
-        if (nominal <= 5000) return 7000;
-        if (nominal <= 10000) return 12000;
-        if (nominal <= 20000) return 22000;
-        if (nominal <= 25000) return 27000;
-        if (nominal <= 30000) return 33000;
-        if (nominal <= 50000) return 52000;
-        if (nominal <= 100000) return 102000;
-        return nominal + 2000;
-      }
-      return Math.round((sell * 1.10) / 500) * 500;
+    // 2. Pulsa 100.000 (Rata-rata Tokopedia/Shopee: Rp 101.500)
+    if (cat.includes('pulsa') && (name.includes('100.000') || name.includes('100000')) && sell < 100000) {
+      return {
+        benchmarkPrice: 101500,
+        benchmarkLabel: 'Tokopedia/Shopee',
+        badge: 'Promo'
+      };
     }
 
-    // Paket Data
-    if (cat.includes('data')) {
-      return Math.round((sell * 1.12) / 500) * 500;
+    // 3. Mobile Legends 86 Diamonds (Play Store resmi Google in-game Rp 24.200)
+    if (name.includes('86 diamond') || name.includes('86 dm')) {
+      return {
+        benchmarkPrice: 24200,
+        benchmarkLabel: 'Google Play',
+        badge: 'Promo'
+      };
     }
 
-    // Voucher Game (Google Play in-game tax 11% + payment markup)
-    if (cat.includes('game')) {
-      return Math.round((sell * 1.14) / 100) * 100;
+    // 4. Free Fire 70 Diamonds (Play Store in-game Rp 12.500)
+    if (name.includes('70 diamond') || name.includes('70 dm')) {
+      return {
+        benchmarkPrice: 12500,
+        benchmarkLabel: 'Google Play',
+        badge: 'Promo'
+      };
     }
 
-    // Token Listrik PLN (Minimarket / ATM admin fee +2.500)
-    if (cat.includes('pln')) {
-      if (nominal) return nominal + 2500;
-      return Math.round((sell + 1500) / 100) * 100;
-    }
-
-    // E-Money (Alfamart/Indomaret top-up fee +1.500)
-    if (cat.includes('e-money') || cat.includes('ewallet')) {
-      if (nominal) return nominal + 1500;
-      return Math.round((sell + 1000) / 100) * 100;
-    }
-
-    return Math.round((sell * 1.08) / 100) * 100;
+    // Default: Tanpa coret & tanpa lencana buatan (harga grosir bersih transparan)
+    return null;
   }
 
   // 9. Render Products Grid
@@ -532,16 +520,30 @@
       card.className = `product-card ${isSelected ? 'selected' : ''}`;
 
       const sellPrice = Number(p.selling_price);
-      const refPrice = getReferencePrice(p);
-      const savings = Math.max(0, refPrice - sellPrice);
+      const comp = getMarketComparison(p);
 
-      let badgeHtml = '<span class="product-card-badge">Resmi</span>';
-      if (sellPrice < 50000 && p.product_name.includes('50.000')) {
-        badgeHtml = '<span class="product-card-badge" style="background-color: #FEF3C7; color: #D97706;">Di Bawah Nominal</span>';
-      } else if (sellPrice < 100000 && p.product_name.includes('100.000')) {
-        badgeHtml = '<span class="product-card-badge" style="background-color: #FEF3C7; color: #D97706;">Hemat Spesial</span>';
-      } else if (savings >= 2000) {
-        badgeHtml = '<span class="product-card-badge" style="background-color: #DCFCE7; color: #16A34A;">Harga Server</span>';
+      let badgeHtml = '';
+      let priceHtml = '';
+
+      if (comp && comp.benchmarkPrice > sellPrice) {
+        const savings = comp.benchmarkPrice - sellPrice;
+        badgeHtml = `<span class="product-card-badge" style="background-color: var(--brand-primary-light); color: var(--brand-primary); font-weight: 700;">${comp.badge}</span>`;
+        priceHtml = `
+          <div class="product-card-price-row">
+            <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
+            <div class="product-card-anchor-price">Rp ${comp.benchmarkPrice.toLocaleString('id-ID')}</div>
+          </div>
+          <div style="margin-top: 4px;">
+            <span class="product-card-savings-pill">Hemat Rp ${savings.toLocaleString('id-ID')} vs ${comp.benchmarkLabel}</span>
+          </div>
+        `;
+      } else {
+        // Tampilan standar bersih, jujur & profesional
+        priceHtml = `
+          <div class="product-card-price-row">
+            <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
+          </div>
+        `;
       }
 
       card.innerHTML = `
@@ -553,11 +555,7 @@
           ${badgeHtml}
         </div>
         <div>
-          <div class="product-card-price-row">
-            <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
-            ${refPrice > sellPrice ? `<div class="product-card-anchor-price">Rp ${refPrice.toLocaleString('id-ID')}</div>` : ''}
-          </div>
-          ${savings > 0 ? `<div style="margin-top: 4px;"><span class="product-card-savings-pill">Hemat Rp ${savings.toLocaleString('id-ID')}</span></div>` : ''}
+          ${priceHtml}
         </div>
       `;
       card.addEventListener('click', () => selectProduct(p));
@@ -647,11 +645,11 @@
   function getPaymentIcon(jenis) {
     switch (jenis) {
       case 'wallet':
-        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B4574" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>';
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>';
       case 'midtrans':
-        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1873CC" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 12h10M7 17h10"/></svg>';
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 12h10M7 17h10"/></svg>';
       case 'manual_bank':
-        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFBF00" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v4M12 14v4M16 14v4"/></svg>';
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v4M12 14v4M16 14v4"/></svg>';
       default:
         return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>';
     }
@@ -669,15 +667,14 @@
       el.summaryProductName.textContent = p.product_name;
       el.summaryPrice.textContent = 'Rp ' + totalAmount.toLocaleString('id-ID');
       
-      const refPrice = getReferencePrice(p);
-      const savings = Math.max(0, refPrice - totalAmount);
+      const comp = getMarketComparison(p);
 
-      if (refPrice > totalAmount) {
+      if (comp && comp.benchmarkPrice > totalAmount) {
+        const savings = comp.benchmarkPrice - totalAmount;
         el.summaryAnchorRow.style.display = 'flex';
-        el.summaryAnchorPrice.textContent = 'Rp ' + refPrice.toLocaleString('id-ID');
+        el.summaryAnchorPrice.textContent = 'Rp ' + comp.benchmarkPrice.toLocaleString('id-ID');
         el.summarySavingsRow.style.display = 'flex';
-        const pct = Math.round((savings / refPrice) * 100);
-        el.summarySavings.textContent = `Hemat Rp ${savings.toLocaleString('id-ID')} (${pct}%)`;
+        el.summarySavings.textContent = `Hemat Rp ${savings.toLocaleString('id-ID')} vs ${comp.benchmarkLabel}`;
       } else {
         el.summaryAnchorRow.style.display = 'none';
         el.summarySavingsRow.style.display = 'none';

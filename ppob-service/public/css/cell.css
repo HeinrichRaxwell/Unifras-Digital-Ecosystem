@@ -5,15 +5,15 @@
    ========================================================================== */
 
 :root {
-  --brand-navy: #0A1128;
-  --brand-primary: #3B4574;
-  --brand-primary-hover: #2C3457;
-  --brand-primary-light: #EEF2F8;
-  --brand-accent: #3B4574;
-  --brand-accent-hover: #2C3457;
-  --brand-accent-soft: #EEF2F8;
-  --brand-amber: #FFBF00;
-  --brand-amber-soft: #FFF9E6;
+  --brand-navy: #0F172A;
+  --brand-primary: #2563EB;
+  --brand-primary-hover: #1D4ED8;
+  --brand-primary-light: #EFF6FF;
+  --brand-accent: #2563EB;
+  --brand-accent-hover: #1D4ED8;
+  --brand-accent-soft: #EFF6FF;
+  --brand-amber: #F59E0B;
+  --brand-amber-soft: #FFFBEB;
   
   --canvas: #F8FAFC;
   --surface: #FFFFFF;
@@ -22,7 +22,7 @@
   
   --line: #E2E8F0;
   --line-strong: #CBD5E1;
-  --line-active: #3B4574;
+  --line-active: #2563EB;
   
   --text-main: #0F172A;
   --text-body: #334155;
