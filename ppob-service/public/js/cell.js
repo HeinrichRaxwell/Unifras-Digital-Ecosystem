@@ -498,10 +498,25 @@
       return;
     }
 
-    let filtered = state.products;
+    let filtered = [...state.products];
     if (state.activeSubcategory !== 'all') {
       filtered = filtered.filter(p => p.category === state.activeSubcategory);
     }
+
+    // Sort: Pulsa reguler murni diutamakan, urut harga naik
+    filtered.sort((a, b) => {
+      const aName = (a.product_name || '').toLowerCase();
+      const bName = (b.product_name || '').toLowerCase();
+      
+      const aIsAddon = aName.includes('telepon') || aName.includes('sms') || aName.includes('masa aktif');
+      const bIsAddon = bName.includes('telepon') || bName.includes('sms') || bName.includes('masa aktif');
+
+      if (aIsAddon !== bIsAddon) {
+        return aIsAddon ? 1 : -1;
+      }
+
+      return Number(a.selling_price) - Number(b.selling_price);
+    });
 
     el.productsCount.textContent = `${filtered.length} denominasi`;
 
@@ -513,24 +528,36 @@
     filtered.forEach(p => {
       const card = document.createElement('div');
       const isSelected = state.selectedProduct && state.selectedProduct.product_code === p.product_code;
-      card.className = `product-card ${isSelected ? 'selected' : ''}`;
+      const comp = getMarketComparison(p);
+      const isPromo = Boolean(comp && comp.benchmarkPrice > Number(p.selling_price));
+      
+      const nameLow = (p.product_name || '').toLowerCase();
+      const isPopular = (nameLow === 'telkomsel 10.000' || nameLow === 'indosat 10.000' || nameLow.includes('86 diamond'));
+
+      card.className = `product-card ${isSelected ? 'selected' : ''} ${isPromo ? 'promo' : ''}`;
 
       const sellPrice = Number(p.selling_price);
-      const comp = getMarketComparison(p);
 
       let badgeHtml = '';
       let priceHtml = '';
 
-      if (comp && comp.benchmarkPrice > sellPrice) {
+      if (isPromo) {
         const savings = comp.benchmarkPrice - sellPrice;
-        badgeHtml = `<span class="product-card-badge" style="background-color: var(--brand-primary-light); color: var(--brand-primary); font-weight: 700;">${comp.badge}</span>`;
+        badgeHtml = `<span class="product-card-badge-promo">${comp.badge}</span>`;
         priceHtml = `
           <div class="product-card-price-row">
             <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
             <div class="product-card-anchor-price">Rp ${comp.benchmarkPrice.toLocaleString('id-ID')}</div>
           </div>
-          <div style="margin-top: 4px;">
+          <div style="margin-top: 5px;">
             <span class="product-card-savings-pill">Hemat Rp ${savings.toLocaleString('id-ID')}</span>
+          </div>
+        `;
+      } else if (isPopular) {
+        badgeHtml = `<span class="product-card-badge-popular">Terlaris</span>`;
+        priceHtml = `
+          <div class="product-card-price-row">
+            <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
           </div>
         `;
       } else {
@@ -706,9 +733,58 @@
     el.checkoutError.style.display = 'none';
   }
 
+  // Saved Numbers / Quick Reorder
+  function getSavedNumbers() {
+    try {
+      const raw = localStorage.getItem('unifras_saved_targets');
+      return raw ? JSON.parse(raw) : [];
+    } catch (_e) {
+      return [];
+    }
+  }
+
+  function saveNumber(num) {
+    if (!num || num.length < 10) return;
+    try {
+      let nums = getSavedNumbers().filter(n => n !== num);
+      nums.unshift(num);
+      nums = nums.slice(0, 3); // simpan 3 nomor terakhir
+      localStorage.setItem('unifras_saved_targets', JSON.stringify(nums));
+      renderSavedNumbers();
+    } catch (_e) {}
+  }
+
+  function renderSavedNumbers() {
+    const container = document.getElementById('saved-numbers-container');
+    if (!container) return;
+    const nums = getSavedNumbers();
+    if (nums.length === 0) {
+      container.style.display = 'none';
+      container.innerHTML = '';
+      return;
+    }
+
+    container.style.display = 'flex';
+    container.innerHTML = '<span style="font-size: 11px; color: var(--text-muted); margin-right: 2px;">Terakhir:</span>';
+    nums.forEach(num => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'saved-number-chip';
+      chip.textContent = num;
+      chip.title = 'Pakai nomor ini';
+      chip.addEventListener('click', () => {
+        el.targetInput.value = num;
+        el.targetInput.dispatchEvent(new Event('input'));
+      });
+      container.appendChild(chip);
+    });
+  }
+
   // 12. Checkout Execution
   async function handleCheckout() {
     if (!state.selectedProduct || !state.targetNumber) return;
+
+    saveNumber(state.targetNumber);
 
     el.btnPay.disabled = true;
     el.btnPay.innerHTML = '<span class="spinner"></span> Memproses Transaksi...';
@@ -954,6 +1030,9 @@
 
     // Expose selectCategory for footer quick links
     window.selectCategory = selectCategory;
+
+    // Render Recent Saved Numbers
+    renderSavedNumbers();
   }
 
   // Run

@@ -567,6 +567,56 @@ body {
   box-shadow: 0 0 0 1.5px var(--brand-primary);
 }
 
+/* Promo & Special Value Product Card */
+.product-card.promo {
+  border: 1.5px solid #60A5FA !important;
+  background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 50%) !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12) !important;
+}
+.product-card.promo:hover {
+  border-color: #2563EB !important;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.2) !important;
+  transform: translateY(-2px);
+}
+.product-card.promo.selected {
+  border-color: #2563EB !important;
+  background-color: var(--brand-primary-light) !important;
+  box-shadow: 0 0 0 2px #2563EB, 0 6px 20px rgba(37, 99, 235, 0.2) !important;
+}
+
+.product-card-badge-promo {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #2563EB;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.product-card-badge-promo::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background-color: #93C5FD;
+}
+
+.product-card-badge-popular {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 2.5px 7px;
+  border-radius: 999px;
+  background-color: #F1F5F9;
+  color: var(--text-body);
+  border: 1px solid var(--line);
+}
+
 .product-card-top {
   display: flex;
   align-items: flex-start;
@@ -616,14 +666,43 @@ body {
   text-decoration: line-through;
 }
 .product-card-savings-pill {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: var(--success);
-  background-color: var(--success-soft);
-  padding: 1px 6px;
+  color: #15803D;
+  background-color: #DCFCE7;
+  border: 1px solid #BBF7D0;
+  padding: 2px 7px;
   border-radius: 4px;
   display: inline-flex;
   align-items: center;
+}
+
+/* Saved Quick Numbers Chips */
+.saved-numbers-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.saved-number-chip {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--brand-primary);
+  background-color: var(--brand-primary-light);
+  border: 1px solid #BFDBFE;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+.saved-number-chip:hover {
+  background-color: #DBEAFE;
+  border-color: var(--brand-primary);
 }
 .savings-row {
   color: var(--success) !important;
