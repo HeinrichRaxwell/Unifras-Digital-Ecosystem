@@ -10,40 +10,21 @@ document.addEventListener('DOMContentLoaded', () => {
   const body = document.body;
 
   /* ============================================================
-     1. Real-Time Panda Eye Tracking Physics (Geometry & Caret-Aware)
+     1. Real-Time Panda Eye Tracking (Calm, Natural & Caret-Aware)
      ============================================================ */
   const pupils = document.getElementById('panda-pupils');
 
   const updatePandaGaze = (input) => {
     if (!input || !pupils || body.classList.contains('is-covering')) return;
 
-    const pandaSvg = document.getElementById('panda-svg');
-    if (!pandaSvg) return;
-
-    const pandaRect = pandaSvg.getBoundingClientRect();
-    const pandaCenterX = pandaRect.left + pandaRect.width / 2;
-    const pandaCenterY = pandaRect.top + pandaRect.height / 2;
-
-    const inputRect = input.getBoundingClientRect();
     const val = input.value || '';
-    const caretPos = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
+    const caret = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
 
-    // Normalizing across standard email length ~ 26 chars
+    // Full-width centered email: scans gently from -1.8px to +1.8px
     const maxChars = 26;
-    const charRatio = Math.max(0, Math.min(1, caretPos / maxChars));
-
-    // Input has an icon at the left with width ~44px
-    const caretPixelX = inputRect.left + 44 + charRatio * Math.max(20, inputRect.width - 60);
-    const caretPixelY = inputRect.top + inputRect.height / 2;
-
-    const dx = caretPixelX - pandaCenterX;
-    const dy = caretPixelY - pandaCenterY;
-
-    const angle = Math.atan2(dy, dx);
-    const maxOffset = 4.8;
-
-    const pupilX = Math.cos(angle) * maxOffset;
-    const pupilY = Math.max(3.0, Math.sin(angle) * maxOffset);
+    const ratio = Math.max(0, Math.min(1, caret / maxChars));
+    const pupilX = -1.8 + (ratio * 3.6);
+    const pupilY = 2.0; // Steady natural downward gaze
 
     pupils.style.transform = `translate(${pupilX.toFixed(2)}px, ${pupilY.toFixed(2)}px)`;
   };

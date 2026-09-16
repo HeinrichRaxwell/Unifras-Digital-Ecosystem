@@ -12,44 +12,32 @@ document.addEventListener('DOMContentLoaded', () => {
   const body = document.body;
 
   /* ============================================================
-     1. Real-Time Panda Eye Tracking Physics (Geometry & Caret-Aware)
+     1. Real-Time Panda Eye Tracking (Calm, Natural & Column-Aware)
      ============================================================ */
   const pupils = document.getElementById('panda-pupils');
 
   const updatePandaGaze = (input) => {
     if (!input || !pupils || body.classList.contains('is-covering')) return;
 
-    const pandaSvg = document.getElementById('panda-svg');
-    if (!pandaSvg) return;
-
-    const pandaRect = pandaSvg.getBoundingClientRect();
-    const pandaCenterX = pandaRect.left + pandaRect.width / 2;
-    const pandaCenterY = pandaRect.top + pandaRect.height / 2;
-
-    const inputRect = input.getBoundingClientRect();
     const val = input.value || '';
-    const caretPos = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
+    const caret = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
 
-    // Normalizing across standard field length ~ 24 chars
-    const maxChars = 24;
-    const charRatio = Math.max(0, Math.min(1, caretPos / maxChars));
+    let pupilX = 0;
+    const pupilY = 2.0; // Steady natural downward gaze
 
-    // Input has an icon at the left with width ~42px
-    const caretPixelX = inputRect.left + 42 + charRatio * Math.max(20, inputRect.width - 55);
-    const caretPixelY = inputRect.top + inputRect.height / 2;
-
-    // Vector from panda center to the exact caret position
-    const dx = caretPixelX - pandaCenterX;
-    const dy = caretPixelY - pandaCenterY;
-
-    // Angle of gaze
-    const angle = Math.atan2(dy, dx);
-    const maxOffset = 4.8;
-
-    // Pupil movement: X follows the direction (-4.8px left to +4.8px right)
-    const pupilX = Math.cos(angle) * maxOffset;
-    // Y offset: looks down at the field (between 3.0px and 4.8px)
-    const pupilY = Math.max(3.0, Math.sin(angle) * maxOffset);
+    if (input.id === 'phone') {
+      // Right column: stays on right side, tracking naturally from +0.7px to +2.2px
+      const ratio = Math.max(0, Math.min(1, caret / 14));
+      pupilX = 0.7 + (ratio * 1.5);
+    } else if (input.id === 'email') {
+      // Left column: stays on left side, tracking naturally from -2.2px to -0.7px
+      const ratio = Math.max(0, Math.min(1, caret / 24));
+      pupilX = -2.2 + (ratio * 1.5);
+    } else {
+      // Full-width centered (Name): scans gently from -1.8px to +1.8px
+      const ratio = Math.max(0, Math.min(1, caret / 24));
+      pupilX = -1.8 + (ratio * 3.6);
+    }
 
     pupils.style.transform = `translate(${pupilX.toFixed(2)}px, ${pupilY.toFixed(2)}px)`;
   };
