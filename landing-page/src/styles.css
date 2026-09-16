@@ -1967,19 +1967,18 @@ footer .text-label-sm {
   }
 
   /* ============================================================
-     Official Lenis Smooth Scroll Rules (Zero Delay & Crisp Feel)
+     Native High-Performance Scroll & Drag Prevention
      ============================================================ */
-  html.lenis, html.lenis body {
-    height: auto;
+  img {
+    -webkit-user-drag: none;
+    -khtml-user-drag: none;
+    -moz-user-drag: none;
+    -o-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-  .lenis.lenis-stopped {
-    overflow: hidden;
+  html {
+    scroll-behavior: auto;
   }
 
   /* Word-by-word reveal in Headlines with CSS nth-of-type delays (Tokenforge GSAP Timing Match) */

@@ -633,7 +633,7 @@
     targets.forEach((el) => observer.observe(el));
   };
 
-  /* Smooth scroll untuk anchor internal, dengan offset navbar sticky. */
+  /* Native Smooth Scroll for Internal Anchors */
   const initSmoothScroll = () => {
     document.addEventListener('click', (e) => {
       const link = e.target.closest('a[href^="#"]');
@@ -644,12 +644,8 @@
       if (!target) return;
 
       e.preventDefault();
-      if (window.__unifrasLenis && !reduceMotion) {
-        window.__unifrasLenis.scrollTo(target, { offset: -88, duration: 0.9 });
-      } else {
-        const top = target.getBoundingClientRect().top + window.scrollY - 88;
-        window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
-      }
+      const top = target.getBoundingClientRect().top + window.scrollY - 88;
+      window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
       history.replaceState(null, '', id);
     });
   };
@@ -1348,33 +1344,10 @@
     setActive(0);
   };
 
-  /* ---------- Momentum Smooth Scrolling (Lenis - Tokenforge Snappy Feel) ---------- */
+  /* ---------- Native High-Performance 120Hz Scrolling (Zero Wheel Hijacking) ---------- */
   const initLenisScroll = () => {
-    if (typeof Lenis === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    try {
-      const lenis = new Lenis({
-        duration: 0.75,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        orientation: 'vertical',
-        gestureOrientation: 'vertical',
-        smoothWheel: true,
-        wheelMultiplier: 1.0,
-        touchMultiplier: 1.0,
-        syncTouch: false,
-      });
-
-      window.__unifrasLenis = lenis;
-
-      function raf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
-      }
-      requestAnimationFrame(raf);
-    } catch (e) {
-      console.warn('Lenis init bypassed:', e);
-    }
+    // Gunakan native scrolling browser (seperti Tokenforge.io) tanpa pembajakan event wheel
+    // Ini menjamin scroll via mouse wheel tidak pernah macet/deadlock saat elemen diklik
   };
 
   /* ---------- Hero Dashboard Continuous Scroll Scrub (1:1 Tokenforge ScrollTrigger Scale 1.0 -> 1.07) ---------- */

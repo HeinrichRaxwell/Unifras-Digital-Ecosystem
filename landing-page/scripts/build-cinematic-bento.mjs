@@ -815,7 +815,6 @@ const HTML_CONTENT = `<!DOCTYPE html>
   </footer>
 
   <!-- Scripts -->
-  <script src="/js/lenis.min.js"></script>
   <script type="module" src="/js/globe.js" defer></script>
   <script src="/js/app.js" defer></script>
 </body>
