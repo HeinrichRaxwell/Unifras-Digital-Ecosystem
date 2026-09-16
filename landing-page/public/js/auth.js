@@ -50,6 +50,9 @@
   const meterBar = document.getElementById('pwd-meter-bar');
   const ruleList = document.getElementById('pwd-rules');
 
+  const SVG_UNCHECKED = '<svg class="pwd-rule-icon notranslate" width="13" height="13" translate="no" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" style="width:13px;height:13px;flex-shrink:0;"><circle cx="12" cy="12" r="9"/></svg>';
+  const SVG_CHECKED = '<svg class="pwd-rule-icon notranslate" width="13" height="13" translate="no" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.5" style="width:13px;height:13px;flex-shrink:0;"><circle cx="12" cy="12" r="9"/><polyline points="8 12 11 15 16 9"/></svg>';
+
   /* Daftar aturan digambar dari RULES supaya teks dan pemeriksaan
      tidak pernah berbeda. */
   if (ruleList && mode === 'register') {
@@ -57,10 +60,8 @@
     RULES.forEach((r) => {
       const li = document.createElement('li');
       li.dataset.rule = r.id;
-      li.className = 'pwd-rule';
-      li.innerHTML =
-        '<span class="material-symbols-outlined pwd-rule-icon" aria-hidden="true">radio_button_unchecked</span>' +
-        '<span></span>';
+      li.className = 'pwd-rule flex items-center gap-1.5 text-[10px] text-slate-400';
+      li.innerHTML = SVG_UNCHECKED + '<span></span>';
       li.lastElementChild.textContent = r.teks;
       ruleList.appendChild(li);
     });
@@ -79,8 +80,11 @@
         if (!li) return;
         const ok = r.uji(v);
         li.dataset.ok = ok ? 'true' : 'false';
-        const ic = li.querySelector('.pwd-rule-icon');
-        if (ic) ic.textContent = ok ? 'check_circle' : 'radio_button_unchecked';
+        li.className = `pwd-rule flex items-center gap-1.5 text-[10.5px] ${ok ? 'text-slate-300' : 'text-slate-500'}`;
+        const oldIcon = li.querySelector('.pwd-rule-icon');
+        if (oldIcon) {
+          oldIcon.outerHTML = ok ? SVG_CHECKED : SVG_UNCHECKED;
+        }
       });
     }
 

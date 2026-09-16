@@ -257,8 +257,12 @@
     @apply text-label-sm text-on-surface-variant/70 flex items-center gap-1.5;
   }
   .pwd-rule-icon {
-    font-size: 15px;
-    line-height: 1;
+    width: 13px !important;
+    height: 13px !important;
+    min-width: 13px !important;
+    min-height: 13px !important;
+    display: inline-block !important;
+    flex-shrink: 0 !important;
   }
   .pwd-rule[data-ok='true'] {
     @apply text-emerald-400;
@@ -2050,10 +2054,50 @@ footer .text-label-sm {
       linear-gradient(180deg, #000014 0%, #000022 60%, #00002D 100%) !important;
   }
   .auth-page-dark {
-    background-color: #00001E !important;
+    background-color: #000018 !important;
     background-image:
-      radial-gradient(circle at 50% 12%, rgba(7, 90, 210, 0.28) 0%, transparent 60%),
-      linear-gradient(180deg, #000014 0%, #000022 50%, #00002A 100%) !important;
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(7, 90, 210, 0.28), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% 120%, rgba(56, 189, 248, 0.08), transparent 70%),
+      linear-gradient(180deg, #000010 0%, #00001A 50%, #000022 100%) !important;
+  }
+
+  /* Luxury Dark Auth Inputs (Linear/Vercel/Apple Hardware Aesthetic) */
+  .auth-input {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  .auth-input:focus {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: #38BDF8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+    outline: none !important;
+  }
+  .auth-input::placeholder {
+    color: #64748B !important;
+  }
+  .auth-input:-webkit-autofill,
+  .auth-input:-webkit-autofill:hover,
+  .auth-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #FFFFFF !important;
+    -webkit-box-shadow: 0 0 0px 1000px #000022 inset !important;
+    transition: background-color 5000s ease-in-out 0s !important;
+  }
+
+  /* Luxury Dark SSO Button */
+  .auth-sso-btn {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  .auth-sso-btn:hover {
+    background-color: rgba(255, 255, 255, 0.09) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+  }
+  .auth-sso-btn:active {
+    transform: scale(0.98);
   }
   .container-large {
     max-width: 80rem; /* 1280px - Tokenforge container-large */
