@@ -5,373 +5,258 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Daftar Akun — UNIFRAS</title>
   <meta name="description" content="Daftar akun UNIFRAS untuk menikmati ekosistem transaksi digital tangan pertama, pemantauan data bursa finansial real-time, dan otomasi bisnis terpadu.">
-  <meta name="theme-color" content="#6A11CB">
-
-  <!-- Inter & Switzer Fonts (Self-hosted / standard fallback) -->
+  <meta name="theme-color" content="#000018">
   <link rel="stylesheet" href="/css/app.css">
 </head>
-<body class="login-page-playful min-h-[100dvh] w-full overflow-hidden select-none">
+<body class="auth-page-navy min-h-[100dvh] w-full overflow-hidden select-none">
 
   <!-- Viewport Outer Container (Locked 100dvh Zero-Scroll) -->
-  <div class="login-viewport-wrap px-3 sm:px-4 py-2 flex items-center justify-center min-h-[100dvh]">
+  <div class="login-viewport-wrap px-4 py-3 flex items-center justify-center min-h-[100dvh]">
 
-    <!-- Ambient Sparkle Elements -->
-    <div class="sparkle-star top-10 left-[12%] animate-pulse-glow">
-      <svg class="size-6 text-white/50 notranslate" translate="no" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 0 L14 9 L23 12 L14 15 L12 24 L10 15 L1 12 L10 9 Z"/>
-      </svg>
-    </div>
-    <div class="sparkle-star top-24 right-[16%] animate-pulse-glow" style="animation-delay: 1.2s;">
-      <svg class="size-8 text-white/40 notranslate" translate="no" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 0 L14 9 L23 12 L14 15 L12 24 L10 15 L1 12 L10 9 Z"/>
-      </svg>
-    </div>
-    <div class="sparkle-star bottom-12 left-[18%] animate-pulse-glow" style="animation-delay: 0.7s;">
-      <svg class="size-5 text-white/45 notranslate" translate="no" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 0 L14 9 L23 12 L14 15 L12 24 L10 15 L1 12 L10 9 Z"/>
-      </svg>
-    </div>
-    <div class="sparkle-star bottom-16 right-[14%] animate-pulse-glow" style="animation-delay: 1.8s;">
-      <svg class="size-7 text-white/35 notranslate" translate="no" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 0 L14 9 L23 12 L14 15 L12 24 L10 15 L1 12 L10 9 Z"/>
-      </svg>
-    </div>
-
-    <!-- Centered Double-Bezel Card Container (Apple/Linear High-End Spec) -->
-    <div class="cloud-card relative z-10 w-full max-w-[880px] max-h-[96dvh] grid grid-cols-1 md:grid-cols-12 overflow-hidden shadow-[0_25px_70px_-10px_rgba(0,0,54,0.35)]">
+    <!-- Centered Single Card Container (Identical max-w-[420px] - Zero Shift with Login) -->
+    <div class="auth-card-navy w-full max-w-[420px] p-5 sm:p-6 relative z-10 flex flex-col justify-between max-h-[96dvh] overflow-y-auto">
       
-      <!-- ============================================================
-           KOLOM KIRI: FORMULIR REGISTRASI INTERAKTIF NAILONG
-           ============================================================ -->
-      <div class="md:col-span-7 p-5 sm:p-7 flex flex-col justify-between overflow-y-auto">
-        
-        <!-- Header Brand / Form -->
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Create Account</h1>
-            <p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Daftar akun ekosistem digital UNIFRAS</p>
-          </div>
-          <a href="/" class="text-[11px] sm:text-xs font-semibold text-[#6A11CB] hover:underline flex items-center gap-1 transition-transform active:scale-[0.96]">
-            ← Beranda
-          </a>
+      <!-- Top Header & Back Link -->
+      <div class="flex items-center justify-between mb-1.5">
+        <div class="flex items-center gap-2">
+          <span class="size-6 rounded-md bg-[#075AD2] text-white flex items-center justify-center font-bold text-xs shadow">U</span>
+          <span class="text-sm font-bold tracking-tight text-white">UNIFRAS</span>
         </div>
+        <a href="/" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition-colors">
+          ← Beranda
+        </a>
+      </div>
 
-        <!-- Interactive SVG Nailong Mascot -->
-        <div class="flex justify-center -my-1">
-          <svg id="nailong-svg" width="112" height="92" viewBox="0 0 130 110" fill="none" xmlns="http://www.w3.org/2000/svg" class="select-none">
-            <defs>
-              <linearGradient id="nailong-body-reg" x1="65" y1="24" x2="65" y2="105" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FFE55C"/>
-                <stop offset="60%" stop-color="#FFD214"/>
-                <stop offset="100%" stop-color="#F5BC00"/>
-              </linearGradient>
-              <linearGradient id="nailong-horn-reg" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#FF7A33"/>
-                <stop offset="100%" stop-color="#FF4D1A"/>
-              </linearGradient>
-              <radialGradient id="cheek-blush-reg" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#FF8A65" stop-opacity="0.6"/>
-                <stop offset="100%" stop-color="#FF8A65" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
+      <!-- Title & Subtitle -->
+      <div class="text-center mt-0.5">
+        <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Buat Akun Baru</h1>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Daftar akun ekosistem digital UNIFRAS</p>
+      </div>
 
-            <!-- Horns -->
-            <path d="M38 32 C34 20 40 10 46 12 C50 14 49 22 47 30 Z" fill="url(#nailong-horn-reg)"/>
-            <path d="M92 32 C96 20 90 10 84 12 C80 14 81 22 83 30 Z" fill="url(#nailong-horn-reg)"/>
+      <!-- Interactive SVG Panda Mascot -->
+      <div class="flex justify-center my-1">
+        <svg id="panda-svg" width="112" height="88" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="select-none">
+          <!-- Ears -->
+          <circle cx="26" cy="24" r="14" fill="#0A0A14"/>
+          <circle cx="26" cy="24" r="7" fill="#1E1E2F"/>
+          <circle cx="94" cy="24" r="14" fill="#0A0A14"/>
+          <circle cx="94" cy="24" r="7" fill="#1E1E2F"/>
 
-            <!-- Head / Chubby Body -->
-            <path d="M65 24 
-                     C42 24 32 36 28 50 
-                     C24 64 20 76 26 88 
-                     C32 100 48 104 65 104 
-                     C82 104 98 100 104 88 
-                     C110 76 106 64 102 50 
-                     C98 36 88 24 65 24 Z" 
-                  fill="url(#nailong-body-reg)" 
-                  stroke="#E5AC00" 
-                  stroke-width="2"/>
-
-            <!-- Cheeks Blush -->
-            <ellipse cx="32" cy="74" rx="10" ry="6" fill="url(#cheek-blush-reg)"/>
-            <ellipse cx="98" cy="74" rx="10" ry="6" fill="url(#cheek-blush-reg)"/>
-
-            <!-- Eyebrows -->
-            <path d="M42 41 Q47 38 52 41" stroke="#684800" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            <path d="M78 41 Q83 38 88 41" stroke="#684800" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-
-            <!-- Big Innocent Eyes -->
-            <ellipse cx="48" cy="51" rx="7.5" ry="9" fill="#1A1505"/>
-            <ellipse cx="82" cy="51" rx="7.5" ry="9" fill="#1A1505"/>
-
-            <!-- Pupils (Animated tracking) -->
-            <g id="nailong-pupils">
-              <circle cx="46.5" cy="48.5" r="3.2" fill="#FFFFFF"/>
-              <circle cx="50.5" cy="53" r="1.3" fill="#FFFFFF"/>
-              <circle cx="80.5" cy="48.5" r="3.2" fill="#FFFFFF"/>
-              <circle cx="84.5" cy="53" r="1.3" fill="#FFFFFF"/>
-            </g>
-
-            <!-- Snout -->
-            <ellipse cx="62" cy="61" rx="1.5" ry="1" fill="#C48E00"/>
-            <ellipse cx="68" cy="61" rx="1.5" ry="1" fill="#C48E00"/>
-
-            <!-- Happy Smile -->
-            <path d="M54 67 Q65 73 76 67 Q65 83 54 67 Z" fill="#D32F2F"/>
-            <path d="M59 73 Q65 69 71 73 Q65 81 59 73 Z" fill="#FF8A80"/>
-
-            <!-- Hands / Little Chubby Yellow Paws (Covering eyes animation) -->
-            <g id="nailong-paws">
-              <!-- Left Paw -->
-              <g>
-                <path d="M22 105 C20 80 24 58 38 50 C48 44 56 52 52 64 C48 76 40 105 40 105 Z" 
-                      fill="#FFD214" stroke="#E5AC00" stroke-width="2"/>
-                <ellipse cx="47" cy="51" rx="9" ry="8" fill="#FFE047"/>
-                <circle cx="42" cy="45" r="3" fill="#FFE866"/>
-                <circle cx="48" cy="43" r="3" fill="#FFE866"/>
-                <circle cx="54" cy="46" r="3" fill="#FFE866"/>
-              </g>
-              <!-- Right Paw -->
-              <g>
-                <path d="M108 105 C110 80 106 58 92 50 C82 44 74 52 78 64 C82 76 90 105 90 105 Z" 
-                      fill="#FFD214" stroke="#E5AC00" stroke-width="2"/>
-                <ellipse cx="83" cy="51" rx="9" ry="8" fill="#FFE047"/>
-                <circle cx="88" cy="45" r="3" fill="#FFE866"/>
-                <circle cx="82" cy="43" r="3" fill="#FFE866"/>
-                <circle cx="76" cy="46" r="3" fill="#FFE866"/>
-              </g>
-            </g>
-          </svg>
-        </div>
-
-        <!-- Alert Notification -->
-        <div id="auth-alert" class="hidden mb-2 p-2 rounded-full text-xs font-medium text-center" role="alert"></div>
-
-        <!-- Form Elements -->
-        <form id="form-register" class="space-y-2.5" novalidate>
+          <!-- Head -->
+          <ellipse cx="60" cy="54" rx="43" ry="35" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.5"/>
           
-          <!-- Full Name Field -->
+          <!-- Blush -->
+          <ellipse cx="33" cy="62" rx="7" ry="4" fill="#FF8A9E" opacity="0.65"/>
+          <ellipse cx="87" cy="62" rx="7" ry="4" fill="#FF8A9E" opacity="0.65"/>
+
+          <!-- Eye Patches (Signature Black Panda Patches) -->
+          <ellipse cx="41" cy="49" rx="12" ry="14" transform="rotate(-15 41 49)" fill="#0A0A14"/>
+          <ellipse cx="79" cy="49" rx="12" ry="14" transform="rotate(15 79 49)" fill="#0A0A14"/>
+
+          <!-- Eyes Sclera -->
+          <ellipse cx="42" cy="48" rx="5.5" ry="6" fill="#FFFFFF"/>
+          <ellipse cx="78" cy="48" rx="5.5" ry="6" fill="#FFFFFF"/>
+
+          <!-- Pupils (Track Focus & Typing) -->
+          <g id="panda-pupils">
+            <circle cx="42" cy="48" r="3.2" fill="#000000"/>
+            <circle cx="40.8" cy="46.5" r="1.2" fill="#FFFFFF"/>
+            <circle cx="78" cy="48" r="3.2" fill="#000000"/>
+            <circle cx="76.8" cy="46.5" r="1.2" fill="#FFFFFF"/>
+          </g>
+
+          <!-- Nose & Smile -->
+          <ellipse cx="60" cy="60" rx="5" ry="3.5" fill="#0A0A14"/>
+          <path d="M57 65 C58 67 62 67 63 65" stroke="#0A0A14" stroke-width="1.75" stroke-linecap="round"/>
+
+          <!-- Hands / Paws Group (Slides up when password focused) -->
+          <g id="panda-paws">
+            <!-- Left Paw (Centered over left eye cx=41, cy=49) -->
+            <g>
+              <path d="M22 98 C20 74 27 56 39 50 C49 45 53 56 48 68 C43 78 37 98 37 98 Z" fill="#0A0A14"/>
+              <ellipse cx="40" cy="50" rx="10" ry="8.5" fill="#0A0A14"/>
+              <circle cx="36" cy="45" r="2.2" fill="#4B5563"/>
+              <circle cx="41" cy="43" r="2.2" fill="#4B5563"/>
+              <circle cx="46" cy="45" r="2.2" fill="#4B5563"/>
+              <ellipse cx="41" cy="51" rx="4.8" ry="3.5" fill="#4B5563"/>
+            </g>
+            <!-- Right Paw (Centered over right eye cx=79, cy=49) -->
+            <g>
+              <path d="M98 98 C100 74 93 56 81 50 C71 45 67 56 72 68 C77 78 83 98 83 98 Z" fill="#0A0A14"/>
+              <ellipse cx="80" cy="50" rx="10" ry="8.5" fill="#0A0A14"/>
+              <circle cx="74" cy="45" r="2.2" fill="#4B5563"/>
+              <circle cx="79" cy="43" r="2.2" fill="#4B5563"/>
+              <circle cx="84" cy="45" r="2.2" fill="#4B5563"/>
+              <ellipse cx="79" cy="51" rx="4.8" ry="3.5" fill="#4B5563"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Alert Notification -->
+      <div id="auth-alert" class="hidden mb-2 p-2 rounded-full text-xs font-medium text-center" role="alert"></div>
+
+      <!-- Form Elements -->
+      <form id="form-register" class="space-y-2.5" novalidate>
+        
+        <!-- Full Name Field -->
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            required
+            autocomplete="name"
+            placeholder="Nama Lengkap"
+            class="auth-input-navy w-full pl-11 pr-4 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
+          />
+        </div>
+
+        <!-- Email & Phone Dual Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Email Field -->
           <div class="relative">
             <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
               <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                <rect width="20" height="16" x="2" y="4" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
               </svg>
             </span>
             <input
-              type="text"
-              id="name"
-              name="name"
+              type="email"
+              id="email"
+              name="email"
               required
-              autocomplete="name"
-              placeholder="Nama Lengkap"
-              class="pill-input-playful w-full pl-11 pr-4 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
+              autocomplete="email"
+              placeholder="Alamat Email"
+              class="auth-input-navy w-full pl-11 pr-3 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
             />
           </div>
 
-          <!-- Email & Phone Dual Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <!-- Email Field -->
-            <div class="relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect width="20" height="16" x="2" y="4" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-                </svg>
-              </span>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                required
-                autocomplete="email"
-                placeholder="Alamat Email"
-                class="pill-input-playful w-full pl-11 pr-3 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
-              />
-            </div>
-
-            <!-- WhatsApp / Phone Field -->
-            <div class="relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-                </svg>
-              </span>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                required
-                autocomplete="tel"
-                placeholder="08123456789"
-                class="pill-input-playful w-full pl-11 pr-3 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
-              />
-            </div>
-          </div>
-
-          <!-- Password & Confirm Dual Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <!-- Password Field -->
-            <div class="relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                </svg>
-              </span>
-              <input
-                type="password"
-                id="password"
-                name="password"
-                required
-                autocomplete="new-password"
-                placeholder="Kata Sandi"
-                class="pill-input-playful w-full pl-11 pr-10 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
-              />
-              <button
-                type="button"
-                id="toggle-pwd"
-                aria-label="Tampilkan atau sembunyikan kata sandi"
-                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none transition-colors"
-              >
-                <svg class="size-4 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
-                </svg>
-              </button>
-            </div>
-
-            <!-- Confirm Password Field -->
-            <div class="relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                </svg>
-              </span>
-              <input
-                type="password"
-                id="password-confirm"
-                name="password_confirm"
-                required
-                autocomplete="new-password"
-                placeholder="Ulangi Sandi"
-                class="pill-input-playful w-full pl-11 pr-3 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
-              />
-            </div>
-          </div>
-
-          <!-- Terms Checkbox -->
-          <div class="flex items-center gap-2 pt-0.5">
+          <!-- WhatsApp / Phone Field -->
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </span>
             <input
-              type="checkbox"
-              id="terms"
-              name="terms"
+              type="tel"
+              id="phone"
+              name="phone"
               required
-              class="size-3.5 rounded text-[#6A11CB] focus:ring-[#6A11CB] border-slate-300"
+              autocomplete="tel"
+              placeholder="08123456789"
+              class="auth-input-navy w-full pl-11 pr-3 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
             />
-            <label for="terms" class="text-[11px] text-slate-600 select-none">
-              Saya menyetujui <a href="/syarat-ketentuan" class="text-[#6A11CB] font-medium hover:underline">Syarat Layanan</a> & <a href="/kebijakan-privasi" class="text-[#6A11CB] font-medium hover:underline">Privasi</a>
-            </label>
           </div>
-
-          <!-- Primary Sign Up Button -->
-          <button
-            type="submit"
-            id="btn-submit"
-            class="pill-btn-playful w-full py-2.5 sm:py-3 text-xs sm:text-sm shadow-lg cursor-pointer active:scale-[0.96] transition-transform"
-          >
-            DAFTAR SEKARANG
-          </button>
-
-          <!-- Divider -->
-          <div class="relative flex items-center justify-center my-1.5">
-            <div class="border-t border-slate-200 w-full"></div>
-            <span class="bg-white px-3 text-[10px] uppercase font-semibold text-slate-400 absolute">Atau</span>
-          </div>
-
-          <!-- Google Sign Up Button -->
-          <button
-            type="button"
-            id="btn-oauth-google"
-            class="w-full py-2 sm:py-2.5 px-4 rounded-full border border-slate-200 hover:border-slate-300 bg-white text-slate-700 font-semibold text-xs flex items-center justify-center gap-2.5 shadow-sm transition-all hover:bg-slate-50 active:scale-[0.96] cursor-pointer"
-          >
-            <svg class="size-4 notranslate" translate="no" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-            </svg>
-            <span>Daftar dengan Google</span>
-          </button>
-        </form>
-
-        <!-- Footer Link -->
-        <div class="mt-2 text-center">
-          <p class="text-[11px] sm:text-xs text-slate-500">
-            Sudah memiliki akun? 
-            <a href="/login" class="font-bold text-[#6A11CB] hover:underline">Masuk</a>
-          </p>
         </div>
+
+        <!-- Password & Confirm Dual Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Password Field -->
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              autocomplete="new-password"
+              placeholder="Kata Sandi"
+              class="auth-input-navy w-full pl-11 pr-10 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
+            />
+            <button
+              type="button"
+              id="toggle-pwd"
+              aria-label="Tampilkan atau sembunyikan kata sandi"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white focus:outline-none transition-colors"
+            >
+              <svg class="size-4 notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Confirm Password Field -->
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </span>
+            <input
+              type="password"
+              id="password-confirm"
+              name="password_confirm"
+              required
+              autocomplete="new-password"
+              placeholder="Ulangi Sandi"
+              class="auth-input-navy w-full pl-11 pr-3 py-2 sm:py-2.5 text-xs sm:text-sm font-sans"
+            />
+          </div>
+        </div>
+
+        <!-- Terms Checkbox -->
+        <div class="flex items-center gap-2 pt-0.5">
+          <input
+            type="checkbox"
+            id="terms"
+            name="terms"
+            required
+            class="size-3.5 rounded text-[#075AD2] focus:ring-[#075AD2] bg-white/10 border-white/20"
+          />
+          <label for="terms" class="text-[11px] text-slate-300 select-none">
+            Saya menyetujui <a href="/syarat-ketentuan" class="text-[#075AD2] font-medium hover:underline">Syarat Layanan</a> & <a href="/kebijakan-privasi" class="text-[#075AD2] font-medium hover:underline">Privasi</a>
+          </label>
+        </div>
+
+        <!-- Primary Sign Up Button -->
+        <button
+          type="submit"
+          id="btn-submit"
+          class="auth-btn-cobalt w-full py-2.5 sm:py-3 text-xs sm:text-sm shadow-lg cursor-pointer active:scale-[0.96] transition-transform"
+        >
+          DAFTAR SEKARANG
+        </button>
+
+        <!-- Divider -->
+        <div class="relative flex items-center justify-center my-1.5">
+          <div class="border-t border-white/10 w-full"></div>
+          <span class="bg-[#000024] px-3 text-[10px] uppercase font-semibold text-slate-500 absolute">Atau</span>
+        </div>
+
+        <!-- Google Sign Up Button -->
+        <button
+          type="button"
+          id="btn-oauth-google"
+          class="w-full py-2 sm:py-2.5 px-4 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.09] text-white font-medium text-xs flex items-center justify-center gap-2.5 transition-all active:scale-[0.96] cursor-pointer"
+        >
+          <svg class="size-4 notranslate" translate="no" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span>Daftar dengan Google</span>
+        </button>
+      </form>
+
+      <!-- Footer Link -->
+      <div class="mt-2.5 text-center">
+        <p class="text-[11px] sm:text-xs text-slate-400">
+          Sudah memiliki akun? 
+          <a href="/login" class="font-bold text-[#075AD2] hover:underline ml-1">Masuk</a>
+        </p>
       </div>
-
-      <!-- ============================================================
-           KOLOM KANAN: BRANDING & BENEFIT EKOSISTEM UNIFRAS
-           ============================================================ -->
-      <div class="hidden md:flex md:col-span-5 bg-gradient-to-br from-[#6A11CB]/10 via-[#2575FC]/5 to-transparent p-7 flex-col justify-between border-l border-slate-100">
-        
-        <!-- Logo & Top Tagline -->
-        <div>
-          <div class="flex items-center gap-2 mb-4">
-            <span class="size-7 rounded-lg bg-[#6A11CB] text-white flex items-center justify-center font-bold text-sm shadow">U</span>
-            <span class="text-base font-bold tracking-tight text-slate-900">UNIFRAS</span>
-          </div>
-          
-          <h2 class="text-xl font-bold text-slate-900 tracking-tight leading-snug">
-            Bergabung Bersama UNIFRAS
-          </h2>
-          <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-            Nikmati akses menyeluruh ke 3 pilar layanan kami dengan 1 akun terintegrasi:
-          </p>
-
-          <!-- Benefit List -->
-          <ul class="mt-4 space-y-2.5 text-xs text-slate-700">
-            <li class="flex items-start gap-2.5">
-              <span class="size-4 rounded-full bg-[#6A11CB]/15 text-[#6A11CB] flex items-center justify-center mt-0.5 shrink-0 notranslate" translate="no">
-                <svg class="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-              </span>
-              <span><strong>UnifrasCell:</strong> Grosir pulsa & data 6 operator resmi tanpa biaya admin.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="size-4 rounded-full bg-[#6A11CB]/15 text-[#6A11CB] flex items-center justify-center mt-0.5 shrink-0 notranslate" translate="no">
-                <svg class="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-              </span>
-              <span><strong>UNIFRAS Market:</strong> Pemantauan saham IDX & radar pasar finansial akurat.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="size-4 rounded-full bg-[#6A11CB]/15 text-[#6A11CB] flex items-center justify-center mt-0.5 shrink-0 notranslate" translate="no">
-                <svg class="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-              </span>
-              <span><strong>UNIFRAS Bisnis:</strong> Otomasi laporan pembukuan dan kasir operasional.</span>
-            </li>
-            <li class="flex items-start gap-2.5">
-              <span class="size-4 rounded-full bg-[#6A11CB]/15 text-[#6A11CB] flex items-center justify-center mt-0.5 shrink-0 notranslate" translate="no">
-                <svg class="size-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-              </span>
-              <span><strong>Keamanan Data:</strong> Enkripsi end-to-end TLS 1.3 standar perbankan.</span>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Footer Copyright -->
-        <div class="pt-4 border-t border-slate-200/60 flex items-center justify-between text-[10px] text-slate-400">
-          <span>PT Unifras Digital Ekosistem</span>
-          <span>© 2026</span>
-        </div>
-      </div>
-
     </div>
   </div>
 
