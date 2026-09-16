@@ -140,7 +140,7 @@
         <!-- .home-hero_image-wrapper (Exact Tokenforge Hero Image Card Link) -->
         <div class="home-hero_image-wrapper w-full max-w-[1160px] mx-auto relative z-20 pb-4" id="dashboard-wrapper">
           <a href="http://cell.localhost:3010" data-link="ppob" title="Buka Aplikasi UnifrasCell (cell.unifras.com)" class="block group cursor-pointer">
-            <div class="rounded-[16px] sm:rounded-[22px] overflow-hidden border border-[#E5E7EB] bg-white shadow-[0_30px_90px_-15px_rgba(0,0,54,0.35)] transition-transform duration-200 group-hover:border-[#075AD2]/40">
+            <div class="rounded-[16px] sm:rounded-[22px] overflow-hidden border border-[#E5E7EB] bg-white shadow-[0_20px_45px_-12px_rgba(0,0,54,0.12),0_4px_12px_rgba(0,0,0,0.04)] transition-transform duration-200 group-hover:border-[#075AD2]/40">
               <img
                 src="/assets/unifrascell-hero.png"
                 alt="Antarmuka Pengguna Resmi UnifrasCell Console"
@@ -160,7 +160,7 @@
             Persis di bawah dashboard seperti di Screenshot Tokenforge!
             Menampilkan 11 logo resmi telco, PLN, QRIS, dan bank nasional.
          ============================================================ -->
-    <section class="bg-[#F2F4F8] py-12 px-4 border-b border-[#E5E7EB] overflow-hidden relative">
+    <section class="bg-white py-12 px-4 border-b border-[#E5E7EB] overflow-hidden relative">
       <div class="max-w-6xl mx-auto text-center mb-7 reveal-on-scroll">
         <span class="text-[11px] font-semibold uppercase tracking-widest text-[#5B6B84] block">
           Mendukung Seluruh Operator Telekomunikasi dan Jalur Pembayaran Nasional
@@ -169,8 +169,8 @@
 
       <!-- Infinite Marquee Track with Left & Right Gradient Mask -->
       <div class="relative w-full overflow-hidden">
-        <div class="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#F2F4F8] to-transparent z-10"></div>
-        <div class="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-[#F2F4F8] to-transparent z-10"></div>
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-white to-transparent z-10"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 w-28 bg-gradient-to-l from-white to-transparent z-10"></div>
 
         <div class="marquee-track flex items-center select-none py-2">
           
@@ -670,73 +670,87 @@
         </div>
 
         <div class="flex flex-col gap-3 reveal-on-scroll">
-          <!-- FAQ 1 -->
-          <details class="group rounded-[10px] bg-white border border-[#E5E7EB] p-5 transition-all duration-200 shadow-sm">
-            <summary class="list-none flex items-center justify-between cursor-pointer gap-4 select-none">
-              <h3 class="text-sm font-semibold text-[#000036]">Apa itu PT Unifras Digital Ekosistem?</h3>
-              <div class="shrink-0 text-[#5B6B84] group-open:text-[#075AD2]">
-                <span class="group-open:hidden text-base font-bold">+</span>
-                <span class="hidden group-open:inline text-base font-bold">—</span>
-              </div>
-            </summary>
-            <div class="mt-3 pt-3 border-t border-[#E5E7EB] text-[#5B6B84] text-xs leading-relaxed">
-              PT Unifras Digital Ekosistem adalah entitas teknologi digital Indonesia yang menyatukan infrastruktur transaksi produk telekomunikasi (UnifrasCell), perangkat lunak manajemen operasional usaha (SaaS), dan kanal informasi pasar finansial dalam satu ekosistem terpadu.
-            </div>
-          </details>
-
-          <!-- FAQ 2 (Default Open) -->
+          <!-- FAQ 1: Harga Grosir & Biaya Admin -->
           <details class="group rounded-[10px] bg-white border border-[#E5E7EB] p-5 transition-all duration-200 shadow-sm" open>
             <summary class="list-none flex items-center justify-between cursor-pointer gap-4 select-none">
-              <h3 class="text-sm font-semibold text-[#000036]">Bagaimana cara membeli pulsa atau token listrik di UnifrasCell?</h3>
+              <h3 class="text-sm font-semibold text-[#000036]">Apakah harga pulsa dan paket data di UnifrasCell benar-benar tarif grosir tangan pertama, dan ada biaya admin tersembunyi?</h3>
               <div class="shrink-0 text-[#5B6B84] group-open:text-[#075AD2]">
                 <span class="group-open:hidden text-base font-bold">+</span>
-                <span class="hidden group-open:inline text-base font-bold">—</span>
+                <span class="hidden group-open:inline text-base font-bold">&minus;</span>
               </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-[#E5E7EB] text-[#5B6B84] text-xs leading-relaxed">
-              Kunjungi portal UnifrasCell melalui tautan di situs ini, pilih produk dan nominal grosir yang diinginkan, masukkan nomor handphone tujuan Anda, lalu selesaikan pembayaran instan menggunakan QRIS maupun transfer bank dengan konfirmasi otomatis dalam hitungan detik.
+              Harga yang tertera adalah tarif grosir tangan pertama langsung dari koneksi agregator resmi operator telekomunikasi (Tier-1 Telco). Tidak ada markup tersembunyi, tidak ada biaya admin tambahan saat checkout, dan tidak ada biaya pemeliharaan akun bulanan. Nominal yang Anda lihat pada katalog adalah nominal bersih yang Anda bayarkan, baik melalui QRIS maupun transfer virtual account perbankan nasional.
             </div>
           </details>
 
-          <!-- FAQ 3 -->
+          <!-- FAQ 2: SLA Kecepatan Transaksi & Pending -->
           <details class="group rounded-[10px] bg-white border border-[#E5E7EB] p-5 transition-all duration-200 shadow-sm">
             <summary class="list-none flex items-center justify-between cursor-pointer gap-4 select-none">
-              <h3 class="text-sm font-semibold text-[#000036]">Bagaimana jika transaksi pulsa saya gagal atau mengalami kendala?</h3>
+              <h3 class="text-sm font-semibold text-[#000036]">Berapa lama waktu pengisian hingga pulsa atau kuota masuk, dan bagaimana jika statusnya tertunda (pending)?</h3>
               <div class="shrink-0 text-[#5B6B84] group-open:text-[#075AD2]">
                 <span class="group-open:hidden text-base font-bold">+</span>
-                <span class="hidden group-open:inline text-base font-bold">—</span>
+                <span class="hidden group-open:inline text-base font-bold">&minus;</span>
               </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-[#E5E7EB] text-[#5B6B84] text-xs leading-relaxed">
-              Seluruh transaksi dipantau otomatis. Apabila jalur operator tujuan mengalami gangguan teknis dari pusat sehingga transaksi tidak berhasil, saldo Anda akan dikembalikan secara utuh (refund 100%) ke akun atau rekening asal sesuai dengan Kebijakan Pengembalian Dana kami.
+              Rata-rata waktu pengisian sukses adalah 3 hingga 5 detik sejak pembayaran terverifikasi otomatis oleh gateway. Sistem kami memantau transmisi jaringan operator secara real-time. Apabila terjadi antrean transmisi di sisi server operator tujuan, sistem otomatis mengawal status transaksi hingga maksimal 60 detik sebelum otomatis memicu pengembalian dana penuh jika tidak ada respons positif dari operator.
             </div>
           </details>
 
-          <!-- FAQ 4 -->
+          <!-- FAQ 3: Auto-Refund & Gagal Transaksi -->
           <details class="group rounded-[10px] bg-white border border-[#E5E7EB] p-5 transition-all duration-200 shadow-sm">
             <summary class="list-none flex items-center justify-between cursor-pointer gap-4 select-none">
-              <h3 class="text-sm font-semibold text-[#000036]">Kapan layanan UNIFRAS Bisnis (SaaS) dan UNIFRAS News mulai tersedia?</h3>
+              <h3 class="text-sm font-semibold text-[#000036]">Bagaimana sistem Auto-Refund bekerja jika nomor tujuan salah, nomor hangus, atau operator gangguan?</h3>
               <div class="shrink-0 text-[#5B6B84] group-open:text-[#075AD2]">
                 <span class="group-open:hidden text-base font-bold">+</span>
-                <span class="hidden group-open:inline text-base font-bold">—</span>
+                <span class="hidden group-open:inline text-base font-bold">&minus;</span>
               </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-[#E5E7EB] text-[#5B6B84] text-xs leading-relaxed">
-              Saat ini layanan yang beroperasi penuh untuk publik adalah UnifrasCell Gateway. Modul perangkat lunak UNIFRAS Bisnis (SaaS) sedang dalam tahap pembangunan intensif, sedangkan kanal riset UNIFRAS News dan Market direncanakan untuk tahap berikutnya sesuai peta jalan perusahaan.
+              Jika sistem mendeteksi kegagalan dari operator (seperti nomor tidak aktif, masa tenggang habis, atau server operator sedang pemeliharaan), saldo transaksi Anda dikembalikan otomatis 100% secara utuh ke akun Anda dalam hitungan detik. Anda tidak perlu mengajukan tiket bantuan manual, tidak ada potongan biaya administrasi sepeser pun, dan dana langsung siap digunakan kembali.
             </div>
           </details>
 
-          <!-- FAQ 5 -->
+          <!-- FAQ 4: Akun Personal vs Keagenan / Konter -->
           <details class="group rounded-[10px] bg-white border border-[#E5E7EB] p-5 transition-all duration-200 shadow-sm">
             <summary class="list-none flex items-center justify-between cursor-pointer gap-4 select-none">
-              <h3 class="text-sm font-semibold text-[#000036]">Apakah data pribadi dan privasi akun saya aman di UNIFRAS?</h3>
+              <h3 class="text-sm font-semibold text-[#000036]">Apakah saya harus mendaftar sebagai agen atau melakukan deposit modal besar untuk mendapatkan harga grosir?</h3>
               <div class="shrink-0 text-[#5B6B84] group-open:text-[#075AD2]">
                 <span class="group-open:hidden text-base font-bold">+</span>
-                <span class="hidden group-open:inline text-base font-bold">—</span>
+                <span class="hidden group-open:inline text-base font-bold">&minus;</span>
               </div>
             </summary>
             <div class="mt-3 pt-3 border-t border-[#E5E7EB] text-[#5B6B84] text-xs leading-relaxed">
-              Sangat aman. Kami menerapkan enkripsi kata sandi berstandar industri, komunikasi jaringan terenkripsi SSL/TLS 256-bit, dan arsitektur database terisolasi untuk memastikan privasi serta informasi transaksi Anda tidak disalahgunakan atau diperjualbelikan kepada pihak ketiga.
+              Tidak perlu. Setiap akun terdaftar langsung mendapatkan akses katalog harga grosir yang sama tanpa kewajiban deposit ratusan ribu rupiah, tanpa syarat minimum transaksi bulanan, dan tanpa biaya registrasi keagenan. Akun dapat digunakan secara fleksibel untuk kebutuhan konsumsi pribadi yang lebih hemat maupun untuk dijual kembali dengan margin keuntungan bagi usaha konter Anda.
+            </div>
+          </details>
+
+          <!-- FAQ 5: Kanal Pembayaran QRIS & Keamanan Otomatis -->
+          <details class="group rounded-[10px] bg-white border border-[#E5E7EB] p-5 transition-all duration-200 shadow-sm">
+            <summary class="list-none flex items-center justify-between cursor-pointer gap-4 select-none">
+              <h3 class="text-sm font-semibold text-[#000036]">Metode pembayaran apa saja yang didukung, dan apakah QRIS bisa dipindai dari semua bank serta e-wallet?</h3>
+              <div class="shrink-0 text-[#5B6B84] group-open:text-[#075AD2]">
+                <span class="group-open:hidden text-base font-bold">+</span>
+                <span class="hidden group-open:inline text-base font-bold">&minus;</span>
+              </div>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-[#E5E7EB] text-[#5B6B84] text-xs leading-relaxed">
+              Kami mendukung QRIS Standar Nasional resmi yang dapat dipindai dari seluruh aplikasi mobile banking (BCA, Mandiri, BRI, BNI, Permata, dll.) serta seluruh dompet digital terkemuka (GoPay, OVO, DANA, ShopeePay, LinkAja). Tagihan nominal QRIS dibuat presisi per transaksi sehingga konfirmasi pembayaran diverifikasi secara otomatis 24 jam nonstop tanpa perlu mengunggah bukti transfer manual.
+            </div>
+          </details>
+
+          <!-- FAQ 6: Integrasi API Bisnis & Legalitas -->
+          <details class="group rounded-[10px] bg-white border border-[#E5E7EB] p-5 transition-all duration-200 shadow-sm">
+            <summary class="list-none flex items-center justify-between cursor-pointer gap-4 select-none">
+              <h3 class="text-sm font-semibold text-[#000036]">Apakah UNIFRAS menyediakan integrasi REST API bagi pemilik aplikasi kasir (POS) atau sistem pihak ketiga?</h3>
+              <div class="shrink-0 text-[#5B6B84] group-open:text-[#075AD2]">
+                <span class="group-open:hidden text-base font-bold">+</span>
+                <span class="hidden group-open:inline text-base font-bold">&minus;</span>
+              </div>
+            </summary>
+            <div class="mt-3 pt-3 border-t border-[#E5E7EB] text-[#5B6B84] text-xs leading-relaxed">
+              Ya. Kami menyediakan dokumentasi REST API berstandar enterprise dengan webhook status instan, otentikasi HMAC SHA-256 yang aman, dan dashboard pemantauan API key. Jalur integrasi ini dirancang bagi pengembang perangkat lunak, penyedia aplikasi kasir (POS), dan pemilik usaha digital yang ingin mengintegrasikan jalur pasokan produk telekomunikasi UnifrasCell langsung ke dalam aplikasi mereka sendiri.
             </div>
           </details>
         </div>
