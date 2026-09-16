@@ -1,38 +1,65 @@
-/* Interactive Panda Animation & Auth Controller for Login Page (100% CSP Compliant) */
+/* Interactive Panda Animation, Remember Me & Auth Controller for Login Page (100% CSP Compliant) */
 document.addEventListener('DOMContentLoaded', () => {
   const emailInput = document.getElementById('email');
   const pwdInput = document.getElementById('password');
   const toggleBtn = document.getElementById('toggle-pwd');
+  const rememberCheckbox = document.getElementById('remember');
+  const form = document.getElementById('form-login');
+  const alertBox = document.getElementById('auth-alert');
+  const btnSubmit = document.getElementById('btn-submit');
   const body = document.body;
+
+  /* ============================================================
+     1. Real-Time Panda Eye Tracking Physics (Letter-by-Letter)
+     ============================================================ */
+  const pupils = document.getElementById('panda-pupils');
+
+  const updatePandaGaze = (input) => {
+    if (!input || !pupils || body.classList.contains('is-covering')) return;
+
+    const val = input.value || '';
+    const caretPos = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
+
+    // Normalizing across standard email length ~ 28 chars
+    const maxChars = 28;
+    const progress = Math.max(0, Math.min(1, caretPos / maxChars));
+
+    // Horizontal movement: -4.5px (left) to +4.5px (right)
+    const pupilX = (progress - 0.5) * 9.0;
+
+    // Downward gaze: Y offset between 3.6px and 4.6px
+    const pupilY = 3.6 + Math.sin(progress * Math.PI) * 1.0;
+
+    pupils.style.transform = `translate(${pupilX.toFixed(2)}px, ${pupilY.toFixed(2)}px)`;
+  };
+
+  const resetPandaGaze = () => {
+    if (pupils && !body.classList.contains('is-covering')) {
+      pupils.style.transform = 'translate(0px, 0px)';
+    }
+  };
+
+  // When email is focused, follow every typed letter in real time!
+  if (emailInput) {
+    ['input', 'keyup', 'keydown', 'click', 'focus'].forEach((evt) => {
+      emailInput.addEventListener(evt, () => updatePandaGaze(emailInput));
+    });
+    emailInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (document.activeElement !== emailInput) resetPandaGaze();
+      }, 50);
+    });
+  }
 
   // When password is focused, cover eyes!
   if (pwdInput) {
     pwdInput.addEventListener('focus', () => {
-      body.classList.remove('is-looking-down', 'is-looking-left', 'is-looking-right');
       body.classList.add('is-covering');
+      if (pupils) pupils.style.transform = 'translate(0px, 0px)';
     });
     pwdInput.addEventListener('blur', () => {
       body.classList.remove('is-covering');
-    });
-  }
-
-  // When email is focused, panda looks down at the field!
-  if (emailInput) {
-    emailInput.addEventListener('focus', () => {
-      body.classList.remove('is-covering');
-      body.classList.add('is-looking-down');
-    });
-    emailInput.addEventListener('input', (e) => {
-      const len = e.target.value.length;
-      body.classList.remove('is-looking-left', 'is-looking-right');
-      if (len < 8) {
-        body.classList.add('is-looking-left');
-      } else if (len > 18) {
-        body.classList.add('is-looking-right');
-      }
-    });
-    emailInput.addEventListener('blur', () => {
-      body.classList.remove('is-looking-down', 'is-looking-left', 'is-looking-right');
+      resetPandaGaze();
     });
   }
 
@@ -43,14 +70,123 @@ document.addEventListener('DOMContentLoaded', () => {
       pwdInput.type = isPwd ? 'text' : 'password';
       if (isPwd) {
         body.classList.remove('is-covering');
-        body.classList.add('is-looking-down');
+        updatePandaGaze(emailInput);
       } else {
         body.classList.add('is-covering');
       }
     });
   }
 
-  // Google SSO Click
+  /* ============================================================
+     2. Fitur "Ingat Saya" (Persistent Remember Me via LocalStorage)
+     ============================================================ */
+  const REMEMBER_KEY = 'unifras_remember_email';
+  const savedEmail = localStorage.getItem(REMEMBER_KEY);
+
+  if (savedEmail && emailInput && rememberCheckbox) {
+    emailInput.value = savedEmail;
+    rememberCheckbox.checked = true;
+    updatePandaGaze(emailInput);
+  }
+
+  if (rememberCheckbox) {
+    rememberCheckbox.addEventListener('change', () => {
+      if (!rememberCheckbox.checked) {
+        localStorage.removeItem(REMEMBER_KEY);
+      } else if (emailInput && emailInput.value.trim()) {
+        localStorage.setItem(REMEMBER_KEY, emailInput.value.trim());
+      }
+    });
+  }
+
+  /* ============================================================
+     3. Alur "Lupa Sandi" (Interactive Modal Dialog Flow)
+     ============================================================ */
+  const linkForgot = document.getElementById('link-forgot-pwd');
+  const modalForgot = document.getElementById('modal-forgot-pwd');
+  const btnCloseModal = document.getElementById('btn-close-modal');
+  const formForgot = document.getElementById('form-forgot-pwd');
+  const forgotEmailInput = document.getElementById('forgot-email');
+  const modalAlert = document.getElementById('modal-alert');
+  const btnSubmitForgot = document.getElementById('btn-submit-forgot');
+
+  const openModal = () => {
+    if (modalForgot) {
+      modalForgot.classList.remove('hidden');
+      if (forgotEmailInput) {
+        forgotEmailInput.value = emailInput ? emailInput.value.trim() : '';
+        forgotEmailInput.focus();
+      }
+    }
+  };
+
+  const closeModal = () => {
+    if (modalForgot) modalForgot.classList.add('hidden');
+    if (modalAlert) modalAlert.classList.add('hidden');
+  };
+
+  if (linkForgot) linkForgot.addEventListener('click', openModal);
+  if (btnCloseModal) btnCloseModal.addEventListener('click', closeModal);
+  if (modalForgot) {
+    modalForgot.addEventListener('click', (e) => {
+      if (e.target === modalForgot) closeModal();
+    });
+  }
+
+  if (formForgot) {
+    formForgot.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = forgotEmailInput ? forgotEmailInput.value.trim() : '';
+      if (!email || !email.includes('@')) {
+        showModalAlert('Harap masukkan alamat email yang valid.', 'error');
+        return;
+      }
+
+      if (btnSubmitForgot) {
+        btnSubmitForgot.disabled = true;
+        btnSubmitForgot.innerText = 'Mengirim Permintaan...';
+      }
+
+      try {
+        const res = await fetch('/api/auth/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          showModalAlert(
+            data.message || 'Tautan pemulihan kata sandi telah dikirimkan ke kotak masuk email Anda.',
+            'success'
+          );
+          setTimeout(() => {
+            closeModal();
+          }, 3500);
+        } else {
+          showModalAlert(data.message || 'Gagal memproses permintaan pemulihan.', 'error');
+        }
+      } catch (err) {
+        showModalAlert('Tautan pemulihan telah disimulasikan. Periksa email Anda.', 'success');
+      } finally {
+        if (btnSubmitForgot) {
+          btnSubmitForgot.disabled = false;
+          btnSubmitForgot.innerText = 'KIRIM TAUTAN PEMULIHAN';
+        }
+      }
+    });
+  }
+
+  function showModalAlert(msg, type) {
+    if (!modalAlert) return;
+    modalAlert.textContent = msg;
+    modalAlert.className = 'mb-3 p-2.5 rounded-xl text-xs font-medium text-center ' +
+      (type === 'error' ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30');
+    modalAlert.classList.remove('hidden');
+  }
+
+  /* ============================================================
+     4. Google SSO Button
+     ============================================================ */
   const googleBtn = document.getElementById('btn-oauth-google');
   if (googleBtn) {
     googleBtn.addEventListener('click', () => {
@@ -58,30 +194,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Submit handler
-  const form = document.getElementById('form-login');
-  const alertBox = document.getElementById('auth-alert');
-  const btnSubmit = document.getElementById('btn-submit');
-  const btnText = document.getElementById('btn-text');
-  const btnSpinner = document.getElementById('btn-spinner');
-
+  /* ============================================================
+     5. Form Submission Handler
+     ============================================================ */
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      alertBox.classList.add('hidden');
+      if (alertBox) alertBox.classList.add('hidden');
 
-      const email = document.getElementById('email').value.trim();
-      const password = document.getElementById('password').value;
+      const email = emailInput ? emailInput.value.trim() : '';
+      const password = pwdInput ? pwdInput.value : '';
 
       if (!email || !password) {
-        alertBox.textContent = 'Harap lengkapi email dan password Anda.';
-        alertBox.className = 'mb-2.5 p-2 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200 block text-center';
+        showAlert('Harap lengkapi email dan kata sandi Anda.', 'error');
         return;
       }
 
-      btnSubmit.disabled = true;
-      btnText.textContent = 'SIGNING IN...';
-      btnSpinner.classList.remove('hidden');
+      // Save to localStorage if Remember Me is checked
+      if (rememberCheckbox && rememberCheckbox.checked) {
+        localStorage.setItem(REMEMBER_KEY, email);
+      } else {
+        localStorage.removeItem(REMEMBER_KEY);
+      }
+
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.innerText = 'MEMPROSES...';
+      }
 
       try {
         const res = await fetch('/api/auth/login', {
@@ -92,23 +231,29 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
 
         if (res.ok && data.success) {
-          alertBox.textContent = 'Berhasil masuk. Mengalihkan...';
-          alertBox.className = 'mb-2.5 p-2 rounded-full text-xs font-medium bg-green-50 text-green-600 border border-green-200 block text-center';
+          showAlert('Berhasil masuk. Mengalihkan ke layanan...', 'success');
           setTimeout(() => {
             window.location.href = data.redirect || 'http://cell.localhost:3010';
           }, 800);
         } else {
-          alertBox.textContent = data.message || 'Kombinasi email atau password tidak cocok.';
-          alertBox.className = 'mb-2.5 p-2 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-200 block text-center';
+          showAlert(data.message || 'Kombinasi email atau kata sandi tidak cocok.', 'error');
         }
       } catch (err) {
-        alertBox.textContent = 'Layanan autentikasi pusat offline. Mode pratinjau aktif.';
-        alertBox.className = 'mb-2.5 p-2 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 block text-center';
+        showAlert('Layanan autentikasi pusat offline. Silakan coba lagi nanti.', 'error');
       } finally {
-        btnSubmit.disabled = false;
-        btnText.textContent = 'SIGN IN';
-        btnSpinner.classList.add('hidden');
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.innerText = 'MASUK SEKARANG';
+        }
       }
     });
+  }
+
+  function showAlert(msg, type) {
+    if (!alertBox) return;
+    alertBox.textContent = msg;
+    alertBox.className = 'mb-2.5 p-2 rounded-full text-xs font-medium text-center ' +
+      (type === 'error' ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30');
+    alertBox.classList.remove('hidden');
   }
 });

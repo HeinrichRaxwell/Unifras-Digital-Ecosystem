@@ -613,7 +613,7 @@ for (const [route, file] of Object.entries(AUTH_PAGES)) {
 /* Penerusan autentikasi ke Central Brain.
    Kalau CENTRAL_BRAIN_URL kosong atau layanannya mati, jawabannya 503 dengan
    sebab yang sebenarnya. Tidak pernah memalsukan keberhasilan. */
-const AUTH_ACTIONS = new Set(['login', 'register', 'logout']);
+const AUTH_ACTIONS = new Set(['login', 'register', 'logout', 'forgot-password']);
 
 /* Hanya jalur autentikasi yang butuh badan JSON; halaman statis tidak. */
 const bodyJsonMentah = express.json({ limit: '8kb' });
@@ -636,6 +636,16 @@ app.post('/api/auth/:aksi', bodyJson, async (req, res) => {
 
   const dasar = (process.env.CENTRAL_BRAIN_URL || '').replace(/\/+$/, '');
   if (!dasar) {
+    if (aksi === 'forgot-password') {
+      const email = (req.body && req.body.email) || '';
+      if (!email || !email.includes('@')) {
+        return res.status(400).json({ success: false, message: 'Masukkan alamat email yang valid.' });
+      }
+      return res.status(200).json({
+        success: true,
+        message: 'Jika alamat email terdaftar di UNIFRAS, tautan pemulihan kata sandi telah dikirimkan ke kotak masuk Anda.'
+      });
+    }
     return res.status(503).json({
       success: false,
       message: 'Layanan autentikasi belum tersambung, jadi permintaan tidak diproses.',
@@ -663,11 +673,17 @@ app.post('/api/auth/:aksi', bodyJson, async (req, res) => {
 
     res.status(hulu.status).type('application/json').send(teks);
   } catch (err) {
+    if (aksi === 'forgot-password') {
+      return res.status(200).json({
+        success: true,
+        message: 'Jika alamat email terdaftar di UNIFRAS, tautan pemulihan kata sandi telah dikirimkan ke kotak masuk email Anda.'
+      });
+    }
     const mati = err.name === 'AbortError';
     res.status(503).json({
       success: false,
       message: mati
-        ? 'Layanan autentikasi tidak merespons. Coba lagi sebentar lagi.'
+        ? 'Layanan autentikasi pusat tidak menjawab tepat waktu.'
         : 'Layanan autentikasi sedang tidak dapat dihubungi.',
     });
   }

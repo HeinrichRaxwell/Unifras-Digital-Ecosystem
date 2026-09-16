@@ -2388,17 +2388,5 @@ footer .text-label-sm {
   }
 
   #panda-pupils, #pupils-group {
-    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  body.is-looking-down #panda-pupils,
-  body.is-looking-down #pupils-group {
-    transform: translateY(3.5px);
-  }
-  body.is-looking-left #panda-pupils,
-  body.is-looking-left #pupils-group {
-    transform: translate(-3.5px, 2px);
-  }
-  body.is-looking-right #panda-pupils,
-  body.is-looking-right #pupils-group {
-    transform: translate(3.5px, 2px);
+    transition: transform 0.08s cubic-bezier(0.16, 1, 0.3, 1);
   }

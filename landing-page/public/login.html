@@ -18,10 +18,14 @@
       
       <!-- Top Header & Back Link -->
       <div class="flex items-center justify-between mb-2">
-        <div class="flex items-center gap-2">
-          <span class="size-6 rounded-md bg-[#075AD2] text-white flex items-center justify-center font-bold text-xs shadow">U</span>
-          <span class="text-sm font-bold tracking-tight text-white">UNIFRAS</span>
-        </div>
+        <a href="/" class="flex items-center gap-2 text-white hover:opacity-90 transition-opacity" aria-label="UNIFRAS Beranda">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true" class="shrink-0 notranslate" translate="no">
+            <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
+            <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
+          </svg>
+          <span class="font-semibold tracking-[-0.03em] text-[17px] text-white notranslate" translate="no">UNIFRAS<span class="text-[#38BDF8]">.</span></span>
+        </a>
         <a href="/" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 transition-colors">
           ← Beranda
         </a>
@@ -152,11 +156,11 @@
               type="checkbox"
               id="remember"
               name="remember"
-              class="size-3.5 rounded text-[#075AD2] focus:ring-[#075AD2] bg-white/10 border-white/20"
+              class="size-3.5 rounded text-[#075AD2] focus:ring-[#075AD2] bg-white/10 border-white/20 cursor-pointer"
             />
             <span>Ingat saya</span>
           </label>
-          <a href="#" class="text-slate-400 hover:text-white transition-colors">Lupa sandi?</a>
+          <button type="button" id="link-forgot-pwd" class="text-slate-400 hover:text-white transition-colors focus:outline-none cursor-pointer">Lupa sandi?</button>
         </div>
 
         <!-- Primary Sign In Button -->
@@ -197,6 +201,44 @@
           <a href="/register" class="font-bold text-[#075AD2] hover:underline ml-1">Daftar</a>
         </p>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog Pemulihan Kata Sandi -->
+  <div id="modal-forgot-pwd" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 transition-all" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="auth-card-navy w-full max-w-[390px] p-6 relative shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="modal-title" class="text-base sm:text-lg font-bold text-white tracking-tight">Atur Ulang Sandi</h2>
+        <button type="button" id="btn-close-modal" class="text-slate-400 hover:text-white text-lg p-1 cursor-pointer focus:outline-none" aria-label="Tutup modal">✕</button>
+      </div>
+      <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+        Masukkan alamat email akun UNIFRAS Anda. Kami akan mengirimkan tautan aman untuk mengatur ulang kata sandi.
+      </p>
+      <div id="modal-alert" class="hidden mb-3 p-2.5 rounded-xl text-xs font-medium text-center" role="alert"></div>
+      <form id="form-forgot-pwd" class="space-y-3">
+        <div class="relative">
+          <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 notranslate" translate="no">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="20" height="16" x="2" y="4" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </span>
+          <input
+            type="email"
+            id="forgot-email"
+            required
+            autocomplete="email"
+            placeholder="Alamat Email Terdaftar"
+            class="auth-input-navy w-full pl-11 pr-4 py-2.5 text-xs sm:text-sm font-sans"
+          />
+        </div>
+        <button
+          type="submit"
+          id="btn-submit-forgot"
+          class="auth-btn-cobalt w-full py-2.5 text-xs sm:text-sm font-semibold shadow-lg cursor-pointer active:scale-[0.96] transition-transform"
+        >
+          KIRIM TAUTAN PEMULIHAN
+        </button>
+      </form>
     </div>
   </div>
 

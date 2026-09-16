@@ -1,4 +1,4 @@
-/* Interactive Nailong Animation & Registration Controller (100% CSP Compliant) */
+/* Interactive Panda Animation & Registration Controller (100% CSP Compliant) */
 document.addEventListener('DOMContentLoaded', () => {
   const nameInput = document.getElementById('name');
   const emailInput = document.getElementById('email');
@@ -11,14 +11,61 @@ document.addEventListener('DOMContentLoaded', () => {
   const submitBtn = document.getElementById('btn-submit');
   const body = document.body;
 
+  /* ============================================================
+     1. Real-Time Panda Eye Tracking Physics (Letter-by-Letter)
+     ============================================================ */
+  const pupils = document.getElementById('panda-pupils');
+
+  const updatePandaGaze = (input) => {
+    if (!input || !pupils || body.classList.contains('is-covering')) return;
+
+    const val = input.value || '';
+    const caretPos = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
+
+    // Normalizing across standard field length ~ 26 chars
+    const maxChars = 26;
+    const progress = Math.max(0, Math.min(1, caretPos / maxChars));
+
+    // Horizontal movement: -4.5px (left) to +4.5px (right)
+    const pupilX = (progress - 0.5) * 9.0;
+
+    // Downward gaze: Y offset between 3.6px and 4.6px
+    const pupilY = 3.6 + Math.sin(progress * Math.PI) * 1.0;
+
+    pupils.style.transform = `translate(${pupilX.toFixed(2)}px, ${pupilY.toFixed(2)}px)`;
+  };
+
+  const resetPandaGaze = () => {
+    if (pupils && !body.classList.contains('is-covering')) {
+      pupils.style.transform = 'translate(0px, 0px)';
+    }
+  };
+
+  // When non-password fields are focused, track every typed letter!
+  [nameInput, emailInput, phoneInput].forEach((inp) => {
+    if (!inp) return;
+    ['input', 'keyup', 'keydown', 'click', 'focus'].forEach((evt) => {
+      inp.addEventListener(evt, () => updatePandaGaze(inp));
+    });
+    inp.addEventListener('blur', () => {
+      setTimeout(() => {
+        const active = document.activeElement;
+        if (active !== nameInput && active !== emailInput && active !== phoneInput) {
+          resetPandaGaze();
+        }
+      }, 50);
+    });
+  });
+
   // Eye-cover animation when either password field is focused
   const coverEyes = () => {
-    body.classList.remove('is-looking-down', 'is-looking-left', 'is-looking-right');
     body.classList.add('is-covering');
+    if (pupils) pupils.style.transform = 'translate(0px, 0px)';
   };
 
   const uncoverEyes = () => {
     body.classList.remove('is-covering');
+    resetPandaGaze();
   };
 
   if (pwdInput) {
@@ -35,27 +82,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Look down when typing name, email, or phone
-  [nameInput, emailInput, phoneInput].forEach((inp) => {
-    if (!inp) return;
-    inp.addEventListener('focus', () => {
-      uncoverEyes();
-      body.classList.add('is-looking-down');
-    });
-    inp.addEventListener('blur', () => {
-      body.classList.remove('is-looking-down', 'is-looking-left', 'is-looking-right');
-    });
-    inp.addEventListener('input', (e) => {
-      const len = e.target.value.length;
-      body.classList.remove('is-looking-left', 'is-looking-right');
-      if (len < 6) {
-        body.classList.add('is-looking-left');
-      } else if (len > 14) {
-        body.classList.add('is-looking-right');
-      }
-    });
-  });
-
   // Password visibility toggle
   if (toggleBtn && pwdInput) {
     toggleBtn.addEventListener('click', () => {
@@ -64,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (pwdConfirmInput) pwdConfirmInput.type = pwdInput.type;
       if (isPwd) {
         uncoverEyes();
-        body.classList.add('is-looking-down');
+        updatePandaGaze(emailInput);
       } else {
         coverEyes();
       }
@@ -108,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerText = 'Mendaftar...';
+        submitBtn.innerText = 'MENDAFTAR...';
       }
 
       try {
