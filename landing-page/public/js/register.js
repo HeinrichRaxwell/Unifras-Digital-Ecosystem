@@ -12,25 +12,44 @@ document.addEventListener('DOMContentLoaded', () => {
   const body = document.body;
 
   /* ============================================================
-     1. Real-Time Panda Eye Tracking Physics (Letter-by-Letter)
+     1. Real-Time Panda Eye Tracking Physics (Geometry & Caret-Aware)
      ============================================================ */
   const pupils = document.getElementById('panda-pupils');
 
   const updatePandaGaze = (input) => {
     if (!input || !pupils || body.classList.contains('is-covering')) return;
 
+    const pandaSvg = document.getElementById('panda-svg');
+    if (!pandaSvg) return;
+
+    const pandaRect = pandaSvg.getBoundingClientRect();
+    const pandaCenterX = pandaRect.left + pandaRect.width / 2;
+    const pandaCenterY = pandaRect.top + pandaRect.height / 2;
+
+    const inputRect = input.getBoundingClientRect();
     const val = input.value || '';
     const caretPos = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
 
-    // Normalizing across standard field length ~ 26 chars
-    const maxChars = 26;
-    const progress = Math.max(0, Math.min(1, caretPos / maxChars));
+    // Normalizing across standard field length ~ 24 chars
+    const maxChars = 24;
+    const charRatio = Math.max(0, Math.min(1, caretPos / maxChars));
 
-    // Horizontal movement: -4.5px (left) to +4.5px (right)
-    const pupilX = (progress - 0.5) * 9.0;
+    // Input has an icon at the left with width ~42px
+    const caretPixelX = inputRect.left + 42 + charRatio * Math.max(20, inputRect.width - 55);
+    const caretPixelY = inputRect.top + inputRect.height / 2;
 
-    // Downward gaze: Y offset between 3.6px and 4.6px
-    const pupilY = 3.6 + Math.sin(progress * Math.PI) * 1.0;
+    // Vector from panda center to the exact caret position
+    const dx = caretPixelX - pandaCenterX;
+    const dy = caretPixelY - pandaCenterY;
+
+    // Angle of gaze
+    const angle = Math.atan2(dy, dx);
+    const maxOffset = 4.8;
+
+    // Pupil movement: X follows the direction (-4.8px left to +4.8px right)
+    const pupilX = Math.cos(angle) * maxOffset;
+    // Y offset: looks down at the field (between 3.0px and 4.8px)
+    const pupilY = Math.max(3.0, Math.sin(angle) * maxOffset);
 
     pupils.style.transform = `translate(${pupilX.toFixed(2)}px, ${pupilY.toFixed(2)}px)`;
   };
@@ -90,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (pwdConfirmInput) pwdConfirmInput.type = pwdInput.type;
       if (isPwd) {
         uncoverEyes();
-        updatePandaGaze(emailInput);
+        updatePandaGaze(pwdInput);
       } else {
         coverEyes();
       }

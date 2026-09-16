@@ -10,25 +10,40 @@ document.addEventListener('DOMContentLoaded', () => {
   const body = document.body;
 
   /* ============================================================
-     1. Real-Time Panda Eye Tracking Physics (Letter-by-Letter)
+     1. Real-Time Panda Eye Tracking Physics (Geometry & Caret-Aware)
      ============================================================ */
   const pupils = document.getElementById('panda-pupils');
 
   const updatePandaGaze = (input) => {
     if (!input || !pupils || body.classList.contains('is-covering')) return;
 
+    const pandaSvg = document.getElementById('panda-svg');
+    if (!pandaSvg) return;
+
+    const pandaRect = pandaSvg.getBoundingClientRect();
+    const pandaCenterX = pandaRect.left + pandaRect.width / 2;
+    const pandaCenterY = pandaRect.top + pandaRect.height / 2;
+
+    const inputRect = input.getBoundingClientRect();
     const val = input.value || '';
     const caretPos = typeof input.selectionEnd === 'number' ? input.selectionEnd : val.length;
 
-    // Normalizing across standard email length ~ 28 chars
-    const maxChars = 28;
-    const progress = Math.max(0, Math.min(1, caretPos / maxChars));
+    // Normalizing across standard email length ~ 26 chars
+    const maxChars = 26;
+    const charRatio = Math.max(0, Math.min(1, caretPos / maxChars));
 
-    // Horizontal movement: -4.5px (left) to +4.5px (right)
-    const pupilX = (progress - 0.5) * 9.0;
+    // Input has an icon at the left with width ~44px
+    const caretPixelX = inputRect.left + 44 + charRatio * Math.max(20, inputRect.width - 60);
+    const caretPixelY = inputRect.top + inputRect.height / 2;
 
-    // Downward gaze: Y offset between 3.6px and 4.6px
-    const pupilY = 3.6 + Math.sin(progress * Math.PI) * 1.0;
+    const dx = caretPixelX - pandaCenterX;
+    const dy = caretPixelY - pandaCenterY;
+
+    const angle = Math.atan2(dy, dx);
+    const maxOffset = 4.8;
+
+    const pupilX = Math.cos(angle) * maxOffset;
+    const pupilY = Math.max(3.0, Math.sin(angle) * maxOffset);
 
     pupils.style.transform = `translate(${pupilX.toFixed(2)}px, ${pupilY.toFixed(2)}px)`;
   };
@@ -153,20 +168,24 @@ document.addEventListener('DOMContentLoaded', () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email })
         });
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (res.ok && data.success) {
           showModalAlert(
-            data.message || 'Tautan pemulihan kata sandi telah dikirimkan ke kotak masuk email Anda.',
+            data.message || 'Tautan pemulihan kata sandi telah berhasil dikirim ke email Anda.',
             'success'
           );
+          if (forgotEmailInput) forgotEmailInput.value = '';
           setTimeout(() => {
             closeModal();
           }, 3500);
         } else {
-          showModalAlert(data.message || 'Gagal memproses permintaan pemulihan.', 'error');
+          showModalAlert(
+            data.message || 'Alamat email tidak terdaftar di UNIFRAS. Pastikan email Anda sudah benar.',
+            'error'
+          );
         }
       } catch (err) {
-        showModalAlert('Tautan pemulihan telah disimulasikan. Periksa email Anda.', 'success');
+        showModalAlert('Gagal terhubung ke layanan autentikasi. Silakan periksa koneksi Anda.', 'error');
       } finally {
         if (btnSubmitForgot) {
           btnSubmitForgot.disabled = false;

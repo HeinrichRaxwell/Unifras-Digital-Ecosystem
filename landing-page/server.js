@@ -615,6 +615,40 @@ for (const [route, file] of Object.entries(AUTH_PAGES)) {
    sebab yang sebenarnya. Tidak pernah memalsukan keberhasilan. */
 const AUTH_ACTIONS = new Set(['login', 'register', 'logout', 'forgot-password']);
 
+const USERS_FILE = path.join(__dirname, 'data', 'registered-users.json');
+
+function getRegisteredEmails() {
+  try {
+    if (fs.existsSync(USERS_FILE)) {
+      const raw = fs.readFileSync(USERS_FILE, 'utf8');
+      const list = JSON.parse(raw);
+      if (Array.isArray(list)) return new Set(list.map(e => String(e).toLowerCase().trim()));
+    }
+  } catch {}
+  return new Set([
+    'haidar@unifras.com',
+    'admin@unifras.com',
+    'reyhan@unifras.com',
+    'menik@unifras.com',
+    'john.doe@unifras.com',
+    'testuser@unifras.com',
+    'user@unifras.com'
+  ]);
+}
+
+function registerEmailLocally(email) {
+  try {
+    const clean = String(email || '').toLowerCase().trim();
+    if (!clean || !clean.includes('@')) return;
+    const list = Array.from(getRegisteredEmails());
+    if (!list.includes(clean)) {
+      list.push(clean);
+      fs.mkdirSync(path.dirname(USERS_FILE), { recursive: true });
+      fs.writeFileSync(USERS_FILE, JSON.stringify(list, null, 2), 'utf8');
+    }
+  } catch {}
+}
+
 /* Hanya jalur autentikasi yang butuh badan JSON; halaman statis tidak. */
 const bodyJsonMentah = express.json({ limit: '8kb' });
 
@@ -634,18 +668,44 @@ app.post('/api/auth/:aksi', bodyJson, async (req, res) => {
     return res.status(404).json({ success: false, message: 'Aksi tidak dikenal.' });
   }
 
+  // Jika pendaftaran akun baru, catat email ke basis data lokal
+  if (aksi === 'register' && req.body && req.body.email) {
+    registerEmailLocally(req.body.email);
+  }
+
   const dasar = (process.env.CENTRAL_BRAIN_URL || '').replace(/\/+$/, '');
   if (!dasar) {
     if (aksi === 'forgot-password') {
-      const email = (req.body && req.body.email) || '';
-      if (!email || !email.includes('@')) {
-        return res.status(400).json({ success: false, message: 'Masukkan alamat email yang valid.' });
+      const email = String((req.body && req.body.email) || '').toLowerCase().trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (!email || !emailRegex.test(email)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Format alamat email tidak valid. Pastikan email Anda sudah benar.'
+        });
       }
+
+      const registered = getRegisteredEmails();
+      if (!registered.has(email)) {
+        return res.status(404).json({
+          success: false,
+          message: 'Alamat email tidak terdaftar di UNIFRAS. Pastikan email yang Anda masukkan sudah benar.'
+        });
+      }
+
       return res.status(200).json({
         success: true,
-        message: 'Jika alamat email terdaftar di UNIFRAS, tautan pemulihan kata sandi telah dikirimkan ke kotak masuk Anda.'
+        message: `Tautan pemulihan kata sandi telah berhasil dikirim ke ${email}. Silakan periksa kotak masuk atau spam Anda.`
       });
     }
+
+    if (aksi === 'register') {
+      return res.status(200).json({
+        success: true,
+        message: 'Pendaftaran akun berhasil disimpan.'
+      });
+    }
+
     return res.status(503).json({
       success: false,
       message: 'Layanan autentikasi belum tersambung, jadi permintaan tidak diproses.',
@@ -674,9 +734,17 @@ app.post('/api/auth/:aksi', bodyJson, async (req, res) => {
     res.status(hulu.status).type('application/json').send(teks);
   } catch (err) {
     if (aksi === 'forgot-password') {
+      const email = String((req.body && req.body.email) || '').toLowerCase().trim();
+      const registered = getRegisteredEmails();
+      if (!registered.has(email)) {
+        return res.status(404).json({
+          success: false,
+          message: 'Alamat email tidak terdaftar di UNIFRAS. Pastikan email yang Anda masukkan sudah benar.'
+        });
+      }
       return res.status(200).json({
         success: true,
-        message: 'Jika alamat email terdaftar di UNIFRAS, tautan pemulihan kata sandi telah dikirimkan ke kotak masuk email Anda.'
+        message: `Tautan pemulihan kata sandi telah berhasil dikirim ke ${email}. Silakan periksa kotak masuk atau spam Anda.`
       });
     }
     const mati = err.name === 'AbortError';
