@@ -2372,24 +2372,28 @@ footer .text-label-sm {
     transform: scale(0.98);
   }
 
-  /* Interactive Panda Mascot Animation States */
-  #paws-group {
+  /* Interactive Nailong Dragon Mascot Animation States */
+  #nailong-paws, #paws-group {
     transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
-    transform: translateY(48px);
+    transform: translateY(55px);
   }
+  body.is-covering #nailong-paws,
   body.is-covering #paws-group {
-    transform: translateY(0px) !important;
+    transform: translateY(-14px) !important;
   }
 
-  #pupils-group {
+  #nailong-pupils, #pupils-group {
     transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
+  body.is-looking-down #nailong-pupils,
   body.is-looking-down #pupils-group {
     transform: translateY(3.5px);
   }
+  body.is-looking-left #nailong-pupils,
   body.is-looking-left #pupils-group {
     transform: translate(-3.5px, 2px);
   }
+  body.is-looking-right #nailong-pupils,
   body.is-looking-right #pupils-group {
     transform: translate(3.5px, 2px);
   }
