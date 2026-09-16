@@ -1987,6 +1987,10 @@ footer .text-label-sm {
     overflow: hidden;
     vertical-align: bottom;
     padding-bottom: 3px;
+    margin-right: 0.28em;
+  }
+  .word-mask:last-child {
+    margin-right: 0;
   }
   .word {
     display: inline-block;
@@ -2309,4 +2313,83 @@ footer .text-label-sm {
   }
   .animate-pulse-glow {
     animation: pulseGlow 2.5s ease-in-out infinite;
+  }
+
+  /* ============================================================
+     Interactive Playful Login Page (Flutter Reference Replica)
+     100dvh Zero Scroll, Vibrant Gradient, Cloud Card & Animated Panda
+     ============================================================ */
+  .login-viewport-wrap {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #6A11CB 0%, #2575FC 100%);
+    position: fixed;
+    inset: 0;
+  }
+
+  .cloud-card {
+    background-color: #FFFFFF;
+    box-shadow: 0 25px 70px -10px rgba(0, 0, 54, 0.35);
+    border-radius: 36px;
+  }
+
+  .pill-input-playful {
+    background-color: #F0F3F8;
+    border: 1.5px solid transparent;
+    border-radius: 9999px;
+    color: #1E1E2F;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .pill-input-playful:focus {
+    background-color: #FFFFFF;
+    border-color: #6A11CB;
+    box-shadow: 0 4px 16px rgba(106, 17, 203, 0.15);
+    outline: none;
+  }
+  .pill-input-playful::placeholder {
+    color: #94A3B8;
+  }
+
+  .pill-btn-playful {
+    background: linear-gradient(90deg, #6A11CB 0%, #2575FC 100%);
+    border-radius: 9999px;
+    color: #FFFFFF;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    box-shadow: 0 8px 24px rgba(106, 17, 203, 0.35);
+    transition: all 0.2s ease;
+  }
+  .pill-btn-playful:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+  .pill-btn-playful:active {
+    transform: scale(0.98);
+  }
+
+  /* Interactive Panda Mascot Animation States */
+  #paws-group {
+    transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+    transform: translateY(48px);
+  }
+  body.is-covering #paws-group {
+    transform: translateY(0px) !important;
+  }
+
+  #pupils-group {
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  body.is-looking-down #pupils-group {
+    transform: translateY(3.5px);
+  }
+  body.is-looking-left #pupils-group {
+    transform: translate(-3.5px, 2px);
+  }
+  body.is-looking-right #pupils-group {
+    transform: translate(3.5px, 2px);
   }

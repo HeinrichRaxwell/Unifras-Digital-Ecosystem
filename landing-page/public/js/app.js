@@ -222,26 +222,37 @@
     );
   }
 
-  /* Drawer mobile */
-  const navToggle = document.getElementById('nav-toggle');
-  const navMobile = document.getElementById('nav-mobile');
-  if (navToggle && navMobile) {
+  /* Mobile Drawer Menu Toggle (Tokenforge Modern Navbar) */
+  const initMobileNav = () => {
+    const toggle = document.getElementById('mobile-menu-toggle') || document.getElementById('nav-toggle');
+    const menu = document.getElementById('mobile-menu') || document.getElementById('nav-mobile');
+    if (!toggle || !menu) return;
+
+    const hamburgerIcon = document.getElementById('hamburger-icon');
+    const closeIcon = document.getElementById('close-icon');
+
     const setOpen = (open) => {
-      navMobile.classList.toggle('hidden', !open);
-      navToggle.setAttribute('aria-expanded', String(open));
-      const icon = navToggle.querySelector('.material-symbols-outlined');
-      if (icon) icon.textContent = open ? 'close' : 'menu';
+      menu.classList.toggle('hidden', !open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (hamburgerIcon && closeIcon) {
+        hamburgerIcon.classList.toggle('hidden', open);
+        closeIcon.classList.toggle('hidden', !open);
+      }
     };
-    navToggle.addEventListener('click', () =>
-      setOpen(navMobile.classList.contains('hidden'))
-    );
-    navMobile.addEventListener('click', (e) => {
+
+    toggle.addEventListener('click', () => {
+      setOpen(menu.classList.contains('hidden'));
+    });
+
+    menu.addEventListener('click', (e) => {
       if (e.target.closest('a')) setOpen(false);
     });
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !navMobile.classList.contains('hidden')) setOpen(false);
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) setOpen(false);
     });
-  }
+  };
+  initMobileNav();
 
   /* Reveal on view, sekali saja */
   const revealables = document.querySelectorAll('.reveal');
