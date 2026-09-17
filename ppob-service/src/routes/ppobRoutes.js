@@ -20,6 +20,7 @@ router.get('/kesiapan', sesiController.kesiapan);
 // Protected Sesi & User Info (Requires SSO Auth Cookie)
 router.get('/me', authMiddleware, sesiController.saya);
 router.get('/riwayat', authMiddleware, sesiController.riwayat);
+router.post('/riwayat/claim', authMiddleware, sesiController.klaimTransaksiTamu);
 
 // Checkout Endpoints (Optional Auth: Tamu bisa bayar via Bank/QRIS, Saldo butuh login)
 router.get('/payment-methods', checkoutController.metodePembayaran);

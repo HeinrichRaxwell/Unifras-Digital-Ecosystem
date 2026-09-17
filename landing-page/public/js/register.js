@@ -104,11 +104,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Parameter Redirect Preservation
+  const urlParams = new URLSearchParams(window.location.search);
+  const redirectParam = urlParams.get('redirect');
+
+  if (redirectParam) {
+    const loginLink = document.querySelector('a[href="/login"]');
+    if (loginLink) loginLink.href = `/login?redirect=${encodeURIComponent(redirectParam)}`;
+  }
+
   // Google SSO Click
   const googleBtn = document.getElementById('btn-oauth-google');
   if (googleBtn) {
     googleBtn.addEventListener('click', () => {
-      window.location.href = '/api/auth/google';
+      const target = redirectParam
+        ? `/api/auth/google?redirect=${encodeURIComponent(redirectParam)}`
+        : '/api/auth/google';
+      window.location.href = target;
     });
   }
 
@@ -153,8 +165,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         if (res.ok && data.success) {
           showAlert('Pendaftaran berhasil! Mengalihkan ke login...', 'success');
+          const nextUrl = redirectParam
+            ? `/login?registered=true&redirect=${encodeURIComponent(redirectParam)}`
+            : '/login?registered=true';
           setTimeout(() => {
-            window.location.href = '/login?registered=true';
+            window.location.href = nextUrl;
           }, 1200);
         } else {
           showAlert(data.message || 'Pendaftaran gagal, silakan coba lagi.', 'error');

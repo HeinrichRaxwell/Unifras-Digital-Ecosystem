@@ -117,6 +117,9 @@
           selectProduct(targetCard);
         }
       }, 500);
+    } else if (!paramPhone) {
+      // Pulihkan draf input sebelumnya jika tidak ada parameter khusus di URL
+      setTimeout(restoreFormDraft, 200);
     }
   }
 
@@ -135,6 +138,7 @@
             state.selectedPaymentMethod = 'wallet';
           }
           renderUserAuth();
+          await claimGuestTransactions();
           return;
         }
       }
@@ -142,6 +146,95 @@
       console.warn('Auth check skipped (guest mode):', e.message);
     }
     renderGuestAuth();
+  }
+
+  /* ============================================================
+     Manajemen Sesi Tamu & Transisi Kepemilikan Transaksi
+     (Pattern 3: Resource Ownership & Guest Order Reconciliation)
+     ============================================================ */
+  function getGuestOrders() {
+    try {
+      const raw = localStorage.getItem('unifras_guest_orders');
+      if (!raw) return [];
+      const list = JSON.parse(raw);
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async function claimGuestTransactions() {
+    try {
+      const list = getGuestOrders();
+      if (list.length === 0) return;
+
+      const refIds = list.map(item => item.reference_id).filter(Boolean);
+      if (refIds.length === 0) return;
+
+      const res = await fetch('/api/riwayat/claim', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ reference_ids: refIds })
+      });
+      const data = await res.json();
+      if (data.success && data.claimed > 0) {
+        console.log(`[UnifrasCell] Berhasil mengaitkan ${data.claimed} transaksi tamu ke akun.`);
+        localStorage.removeItem('unifras_guest_orders');
+      }
+    } catch (e) {
+      console.warn('[UnifrasCell] Gagal klaim pesanan tamu:', e.message);
+    }
+  }
+
+  function saveFormDraft() {
+    try {
+      const draft = {
+        category: state.activeCategory,
+        targetNumber: el.targetInput?.value || '',
+        productCode: state.selectedProduct?.product_code,
+        paymentMethod: state.selectedPaymentMethod,
+        savedAt: Date.now()
+      };
+      localStorage.setItem('unifras_cell_draft', JSON.stringify(draft));
+    } catch {}
+  }
+
+  function restoreFormDraft() {
+    try {
+      const raw = localStorage.getItem('unifras_cell_draft');
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      // Valid selama 24 jam
+      if (!draft || (Date.now() - (draft.savedAt || 0) > 24 * 3600 * 1000)) {
+        localStorage.removeItem('unifras_cell_draft');
+        return;
+      }
+
+      if (draft.category && draft.category !== state.activeCategory) {
+        selectCategory(draft.category);
+      }
+
+      if (draft.targetNumber && el.targetInput && !el.targetInput.value) {
+        el.targetInput.value = draft.targetNumber;
+        handlePhoneInput();
+      }
+
+      if (draft.productCode) {
+        setTimeout(() => {
+          const targetCard = state.products.find(p => p.product_code === draft.productCode);
+          if (targetCard) selectProduct(targetCard);
+        }, 600);
+      }
+    } catch {}
+  }
+
+  function clearFormDraft() {
+    try {
+      localStorage.removeItem('unifras_cell_draft');
+    } catch {}
   }
 
   function renderUserAuth() {
@@ -365,6 +458,7 @@
 
     if (state.activeCategory !== 'pulsa') {
       updateSummary();
+      saveFormDraft();
       return;
     }
 
@@ -383,6 +477,7 @@
     }
 
     updateSummary();
+    saveFormDraft();
   }
 
   // 7. Load Products from Database
@@ -596,6 +691,7 @@
     renderProducts();
     renderPaymentMethods();
     updateSummary();
+    saveFormDraft();
 
     // Scroll to checkout panel on mobile viewports
     if (window.innerWidth < 960) {
@@ -873,6 +969,27 @@
       el.receiptSnBox.style.display = 'none';
     }
 
+    // Rekam transaksi tamu lokal jika pengguna belum login
+    if (!state.user && tx && tx.reference_id) {
+      try {
+        const list = getGuestOrders();
+        if (!list.some(o => o.reference_id === tx.reference_id)) {
+          list.unshift({
+            reference_id: tx.reference_id,
+            target_number: tx.target_number,
+            product_name: tx.product_name || state.selectedProduct?.product_name || tx.product_code,
+            amount: tx.amount,
+            payment_gateway: tx.payment_gateway || state.selectedPaymentMethod,
+            payment_status: tx.payment_status || 'PENDING',
+            ppob_status: tx.ppob_status || 'PENDING',
+            created_at: new Date().toISOString()
+          });
+          localStorage.setItem('unifras_guest_orders', JSON.stringify(list.slice(0, 30)));
+        }
+      } catch {}
+    }
+
+    clearFormDraft();
     el.receiptModal.classList.add('active');
   }
 
@@ -915,22 +1032,68 @@
     el.historyModal.classList.add('active');
     el.historyModalBody.innerHTML = '<div class="state-box">Memuat riwayat transaksi kamu...</div>';
 
+    const loginUrl = 'http://localhost:3001/login?redirect=' + encodeURIComponent(window.location.href);
+
     try {
       const res = await fetch('/api/riwayat');
       if (res.status === 401) {
+        const guestOrders = getGuestOrders();
+        if (guestOrders.length > 0) {
+          let html = `
+            <div style="background: rgba(7, 90, 210, 0.08); border: 1px solid rgba(7, 90, 210, 0.2); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; color: var(--text-main); line-height: 1.5;">
+              <strong>Transaksi Peramban (Tamu):</strong> Transaksi di bawah ini tercatat di browser Anda. 
+              <a href="${loginUrl}" style="color: var(--brand-accent); font-weight: 700; text-decoration: underline; margin-left: 4px;">Masuk atau Buat Akun</a> agar otomatis tersimpan permanen di akun Anda!
+            </div>
+          `;
+          guestOrders.forEach(t => {
+            const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
+            const dateStr = new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+            html += `
+              <div class="history-item-card">
+                <div>
+                  <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
+                </div>
+                <div style="text-align: right;">
+                  <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>
+                  <span class="status-pill ${statusClass}" style="margin-top: 4px;">${t.ppob_status}</span>
+                </div>
+              </div>
+            `;
+          });
+          el.historyModalBody.innerHTML = html;
+          return;
+        }
+
         el.historyModalBody.innerHTML = `
           <div class="state-box">
             <p style="margin-bottom: 12px;">Kamu belum masuk akun.</p>
-            <a href="http://localhost:3001/login" class="btn-primary" style="text-decoration: none; display: inline-flex; width: auto; padding: 10px 20px;">Masuk Akun Sekarang</a>
+            <a href="${loginUrl}" class="btn-primary" style="text-decoration: none; display: inline-flex; width: auto; padding: 10px 20px;">Masuk Akun Sekarang</a>
           </div>
         `;
         return;
       }
 
-      const data = await res.json();
-      if (data.success && Array.isArray(data.transactions) && data.transactions.length > 0) {
+      let serverTxs = [];
+      if (res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data.success && Array.isArray(data.transactions)) {
+          serverTxs = data.transactions;
+        }
+      }
+
+      const guestOrders = getGuestOrders();
+      // Gabungkan riwayat server dengan pesanan tamu lokal (Anti-Data-Loss)
+      const allTxs = [...serverTxs];
+      guestOrders.forEach(g => {
+        if (!allTxs.some(t => t.reference_id === g.reference_id)) {
+          allTxs.push(g);
+        }
+      });
+
+      if (allTxs.length > 0) {
         let html = '';
-        data.transactions.forEach(t => {
+        allTxs.forEach(t => {
           const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
           const dateStr = new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
           html += `
@@ -951,7 +1114,29 @@
         el.historyModalBody.innerHTML = '<div class="state-box">Belum ada riwayat transaksi akun ini.</div>';
       }
     } catch (e) {
-      el.historyModalBody.innerHTML = `<div class="state-box">Gagal memuat riwayat: ${e.message}</div>`;
+      const guestOrders = getGuestOrders();
+      if (guestOrders.length > 0) {
+        let html = '';
+        guestOrders.forEach(t => {
+          const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
+          const dateStr = new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          html += `
+            <div class="history-item-card">
+              <div>
+                <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
+                <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
+              </div>
+              <div style="text-align: right;">
+                <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>
+                <span class="status-pill ${statusClass}" style="margin-top: 4px;">${t.ppob_status}</span>
+              </div>
+            </div>
+          `;
+        });
+        el.historyModalBody.innerHTML = html;
+      } else {
+        el.historyModalBody.innerHTML = `<div class="state-box">Gagal memuat riwayat: ${e.message}</div>`;
+      }
     }
   }
 

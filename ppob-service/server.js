@@ -30,6 +30,23 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// SSO token handoff (jika dialihkan dari landing page dengan token)
+app.use((req, res, next) => {
+  if (req.query.sso_token) {
+    const token = String(req.query.sso_token);
+    res.cookie('auth_token', token, {
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production'
+    });
+    const cleanUrl = req.path;
+    return res.redirect(cleanUrl);
+  }
+  next();
+});
+
 // Static Files: Layanan Web UI UnifrasCell
 app.use(express.static(path.join(__dirname, 'public')));
 

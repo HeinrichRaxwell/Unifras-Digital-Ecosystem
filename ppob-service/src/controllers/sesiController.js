@@ -76,6 +76,46 @@ exports.riwayat = async (req, res) => {
 };
 
 /**
+ * POST /api/riwayat/claim
+ * Menghubungkan transaksi tamu (user_id IS NULL) yang dibuat sebelum pengguna login
+ * ke akun pengguna yang sekarang terautentikasi (Pattern 3: Resource Ownership Transition).
+ */
+exports.klaimTransaksiTamu = async (req, res) => {
+  const { reference_ids } = req.body || {};
+  if (!Array.isArray(reference_ids) || reference_ids.length === 0) {
+    return res.json({ success: true, claimed: 0 });
+  }
+
+  const cleanIds = reference_ids
+    .slice(0, 50)
+    .map((id) => String(id).trim())
+    .filter(Boolean);
+
+  if (cleanIds.length === 0) {
+    return res.json({ success: true, claimed: 0 });
+  }
+
+  try {
+    const placeholders = cleanIds.map(() => '?').join(', ');
+    const [result] = await db.query(
+      `UPDATE transactions
+       SET user_id = ?
+       WHERE reference_id IN (${placeholders}) AND user_id IS NULL`,
+      [req.user.id, ...cleanIds]
+    );
+
+    const affected = result.affectedRows ?? result.rowCount ?? 0;
+    return res.json({
+      success: true,
+      claimed: affected,
+      message: `${affected} transaksi berhasil ditautkan ke akun Anda.`
+    });
+  } catch (e) {
+    return res.status(500).json({ success: false, message: e.message });
+  }
+};
+
+/**
  * GET /api/kesiapan
  * Terbuka tanpa sesi: dipakai UI untuk memutuskan apa yang boleh ditawarkan
  * sebelum pengguna masuk. Jujur soal apa yang belum aktif.

@@ -185,12 +185,24 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ============================================================
-     4. Google SSO Button
+     4. Google SSO Button & Redirect Preservation
      ============================================================ */
+  const urlParams = new URLSearchParams(window.location.search);
+  const redirectParam = urlParams.get('redirect');
+
+  // Propagasi parameter redirect ke link pendaftaran agar tujuan tidak hilang
+  if (redirectParam) {
+    const regLink = document.querySelector('a[href="/register"]');
+    if (regLink) regLink.href = `/register?redirect=${encodeURIComponent(redirectParam)}`;
+  }
+
   const googleBtn = document.getElementById('btn-oauth-google');
   if (googleBtn) {
     googleBtn.addEventListener('click', () => {
-      window.location.href = '/api/auth/google';
+      const target = redirectParam
+        ? `/api/auth/google?redirect=${encodeURIComponent(redirectParam)}`
+        : '/api/auth/google';
+      window.location.href = target;
     });
   }
 
@@ -231,9 +243,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
 
         if (res.ok && data.success) {
-          showAlert('Berhasil masuk. Mengalihkan ke layanan...', 'success');
+          showAlert('Berhasil masuk. Mengalihkan...', 'success');
+          // Kembalikan ke redirect asal jika ada; jika dari landing page, kembali ke '/'
+          const dest = redirectParam || data.redirect || '/';
           setTimeout(() => {
-            window.location.href = data.redirect || 'http://cell.localhost:3010';
+            window.location.href = dest;
           }, 800);
         } else {
           showAlert(data.message || 'Kombinasi email atau kata sandi tidak cocok.', 'error');
