@@ -757,6 +757,74 @@ app.post('/api/auth/:aksi', bodyJson, async (req, res) => {
   }
 });
 
+/* ============================================================
+   GOOGLE OAUTH 2.0 (SSO) FLOW
+   ============================================================ */
+app.get('/api/auth/google', (req, res) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    return res.status(503).type('html').send(`
+      <body style="background:#000018;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
+        <div style="max-width:420px;text-align:center;padding:30px;border:1px solid rgba(255,255,255,0.12);border-radius:24px;background:#000024;box-shadow:0 25px 50px rgba(0,0,0,0.6);">
+          <h2 style="color:#38BDF8;margin-top:0;font-size:18px;">Google OAuth Belum Dikonfigurasi</h2>
+          <p style="font-size:12px;color:#94a3b8;line-height:1.6;margin:12px 0 20px;">Kredensial GOOGLE_CLIENT_ID dan GOOGLE_CLIENT_SECRET belum dimasukkan ke file .env server.</p>
+          <a href="/login" style="display:inline-block;padding:8px 20px;background:#075AD2;color:#fff;border-radius:999px;text-decoration:none;font-weight:600;font-size:12px;">← Kembali ke Halaman Masuk</a>
+        </div>
+      </body>
+    `);
+  }
+  const redirectUri = process.env.GOOGLE_CALLBACK_URL || `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+  const scope = encodeURIComponent('openid email profile');
+  const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&access_type=offline&prompt=consent`;
+  res.redirect(googleAuthUrl);
+});
+
+app.get('/api/auth/google/callback', async (req, res) => {
+  const { code, error } = req.query;
+  if (error || !code) {
+    return res.redirect('/login?error=google_cancelled');
+  }
+
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const redirectUri = process.env.GOOGLE_CALLBACK_URL || `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
+
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      }),
+    });
+    const tokenData = await tokenRes.json();
+    if (!tokenRes.ok || !tokenData.access_token) {
+      return res.redirect('/login?error=google_token_failed');
+    }
+
+    const userRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    const userProfile = await userRes.json();
+
+    if (userProfile.email) {
+      registerEmailLocally(userProfile.email);
+    }
+
+    const targetUrl = process.env.NODE_ENV === 'production'
+      ? 'https://cell.unifras.com'
+      : 'http://cell.localhost:3010';
+    res.redirect(targetUrl);
+  } catch (err) {
+    console.error('[Google OAuth Error]:', err);
+    res.redirect('/login?error=google_failed');
+  }
+});
+
 /* /about dan /contact disajikan langsung oleh express.static (extensions:['html'])
    dari about.html dan contact.html; alias Indonesia lama dialihkan 301 di atas. */
 
