@@ -123,8 +123,36 @@
     }
   }
 
-  // 1. Check Auth & User Wallet
+  // 1. Check Auth & User Wallet (Cross-Subdomain SSO Aware — ADR D8 & Single Sign-On.md)
   async function checkAuth() {
+    // 0. Cek sso_token dari URL (Direct SSO Navigation antar-subdomain)
+    const urlParams = new URLSearchParams(window.location.search);
+    const ssoParam = urlParams.get('sso_token');
+    if (ssoParam) {
+      try {
+        const handshake = await fetch('/api/sso/handshake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sso_token: ssoParam })
+        });
+        if (handshake.ok) {
+          const hsData = await handshake.json();
+          if (hsData.success && hsData.user) {
+            state.user = hsData.user;
+            state.walletBalance = null;
+            urlParams.delete('sso_token');
+            const cleanQuery = urlParams.toString() ? `?${urlParams.toString()}` : '';
+            window.history.replaceState({}, document.title, window.location.pathname + cleanQuery);
+            renderUserAuth();
+            await claimGuestTransactions();
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Handshake sso_token dari URL gagal:', err.message);
+      }
+    }
+
     try {
       const res = await fetch('/api/me', {
         headers: { 'Accept': 'application/json' }
@@ -145,6 +173,59 @@
     } catch (e) {
       console.warn('Auth check skipped (guest mode):', e.message);
     }
+
+    // SSO Silent Bridge Receiver (ADR D8 & Single Sign-On.md):
+    // Jika belum login di host ini (misal cell.localhost), sinkronkan via silent bridge iframe
+    try {
+      const isUnifrasDomain = window.location.hostname.includes('unifras.com');
+      const bridgeUrl = isUnifrasDomain
+        ? 'https://unifras.com/sso-bridge.html'
+        : (window.location.protocol + '//localhost:3001/sso-bridge.html');
+
+      const bridgePromise = new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(null), 1800);
+        function onMsg(event) {
+          if (event.data && event.data.type === 'UNIFRAS_SSO_SESSION' && event.data.token) {
+            window.removeEventListener('message', onMsg);
+            clearTimeout(timer);
+            resolve(event.data);
+          }
+        }
+        window.addEventListener('message', onMsg);
+      });
+
+      let bridgeFrame = document.getElementById('unifras-sso-iframe');
+      if (!bridgeFrame) {
+        bridgeFrame = document.createElement('iframe');
+        bridgeFrame.id = 'unifras-sso-iframe';
+        bridgeFrame.src = bridgeUrl;
+        bridgeFrame.style.display = 'none';
+        bridgeFrame.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(bridgeFrame);
+      }
+
+      const bridgeResult = await bridgePromise;
+      if (bridgeResult && bridgeResult.token) {
+        const handshake = await fetch('/api/sso/handshake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sso_token: bridgeResult.token })
+        });
+        if (handshake.ok) {
+          const hsData = await handshake.json();
+          if (hsData.success && hsData.user) {
+            state.user = hsData.user;
+            state.walletBalance = null;
+            renderUserAuth();
+            await claimGuestTransactions();
+            return;
+          }
+        }
+      }
+    } catch (ssoErr) {
+      console.warn('SSO silent bridge sync skipped:', ssoErr.message);
+    }
+
     renderGuestAuth();
   }
 

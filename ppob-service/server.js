@@ -85,6 +85,35 @@ app.use(cors({
   credentials: true
 }));
 
+// Handshake SSO Lintas-Subdomain (ADR D8 & Single Sign-On.md)
+app.post('/api/sso/handshake', express.json(), (req, res) => {
+  const token = req.body?.sso_token || req.headers.authorization?.replace('Bearer ', '');
+  if (!token) {
+    return res.status(400).json({ success: false, message: 'Token SSO tidak disertakan' });
+  }
+  try {
+    const JWT_SECRET = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const decoded = jwt.verify(token, JWT_SECRET);
+    res.cookie('auth_token', token, {
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production'
+    });
+    res.cookie('unifras_user', JSON.stringify({ name: decoded.name, email: decoded.email }), {
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      httpOnly: false,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production'
+    });
+    return res.json({ success: true, user: decoded });
+  } catch (err) {
+    return res.status(401).json({ success: false, message: 'Token SSO tidak valid' });
+  }
+});
+
 // Main PPOB API Routes
 app.use('/api', ppobRoutes);
 

@@ -44,11 +44,27 @@ async function verifySSO(req, res, next) {
     return res.redirect(`${URL_MASUK}?redirect=${encodeURIComponent(alamatPenuh(req))}`);
   }
 
+  // 1. Verifikasi Kriptografis JWT Lokal Langsung (< 1ms, Tanpa Latensi Jaringan — ADR D8)
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded && decoded.id) {
+      req.user = {
+        id: decoded.id,
+        name: decoded.name,
+        email: decoded.email,
+        role: decoded.role || 'user',
+      };
+      return next();
+    }
+  } catch (_jwtErr) {
+    // Jika JWT gagal secara lokal, periksa apakah ada server pusat sebelum menolak
+  }
+
   try {
     const response = await axios.post(
       `${AUTH_API_URL}/api/auth/verify`,
       { token },
-      { timeout: 8000 }
+      { timeout: 2000 }
     );
 
     if (response.data && response.data.valid) {
@@ -64,51 +80,11 @@ async function verifySSO(req, res, next) {
     }
     return res.redirect(`${URL_MASUK}?redirect=${encodeURIComponent(alamatPenuh(req))}`);
   } catch (error) {
-    /* Bedakan "sesi ditolak" (401/403 dari Central Brain) dengan "layanan auth
-       tidak bisa dihubungi". Kesalahan kedua BUKAN salah pengguna, jadi kukinya
-       tidak dihapus dan jawabannya 503 — menghapus sesi di sini akan memaksa
-       pengguna login ulang setiap kali auth-api sempat restart. */
-    const status = error.response?.status;
-
-    if (status === 401 || status === 403) {
-      res.clearCookie('auth_token', opsiKuki());
-      if (mintaJson(req)) {
-        return res
-          .status(401)
-          .json({ success: false, message: 'Sesi sudah tidak berlaku.', code: 'SESI_HABIS' });
-      }
-      return res.redirect(`${URL_MASUK}?redirect=${encodeURIComponent(alamatPenuh(req))}`);
-    }
-
-    console.error('[SSO] Central Brain offline, verifikasi kriptografis JWT lokal aktif:', error.message);
-    // Fallback: Verifikasi Kriptografis JWT Lokal (ADR D8 & Single Sign-On.md Section 3)
-    try {
-      const decoded = jwt.verify(token, JWT_SECRET);
-      if (decoded && decoded.id) {
-        req.user = {
-          id: decoded.id,
-          name: decoded.name,
-          email: decoded.email,
-          role: decoded.role || 'user',
-        };
-        return next();
-      }
-    } catch (_jwtErr) {
-      res.clearCookie('auth_token', opsiKuki());
-      if (mintaJson(req)) {
-        return res.status(401).json({ success: false, message: 'Token otentikasi tidak valid.', code: 'TOKEN_INVALID' });
-      }
-      return res.redirect(`${URL_MASUK}?redirect=${encodeURIComponent(alamatPenuh(req))}`);
-    }
-
+    res.clearCookie('auth_token', opsiKuki());
     if (mintaJson(req)) {
-      return res.status(503).json({
-        success: false,
-        message: 'Layanan akun sedang tidak bisa dihubungi, jadi permintaan tidak diproses.',
-        code: 'AUTH_TAK_TERJANGKAU',
-      });
+      return res.status(401).json({ success: false, message: 'Token otentikasi tidak valid.', code: 'TOKEN_INVALID' });
     }
-    return res.status(503).sendFile(require('node:path').join(__dirname, '..', '..', 'public', 'gangguan.html'));
+    return res.redirect(`${URL_MASUK}?redirect=${encodeURIComponent(alamatPenuh(req))}`);
   }
 }
 
@@ -126,31 +102,17 @@ async function optionalAuth(req, res, next) {
   }
 
   try {
-    const response = await axios.post(
-      `${AUTH_API_URL}/api/auth/verify`,
-      { token },
-      { timeout: 3000 }
-    );
-
-    if (response.data && response.data.valid) {
-      req.user = response.data.user;
+    const decoded = jwt.verify(token, JWT_SECRET);
+    if (decoded && decoded.id) {
+      req.user = {
+        id: decoded.id,
+        name: decoded.name,
+        email: decoded.email,
+        role: decoded.role || 'user',
+      };
       return next();
     }
-  } catch (_err) {
-    // Fallback verifikasi lokal jika Central Brain offline
-    try {
-      const decoded = jwt.verify(token, JWT_SECRET);
-      if (decoded && decoded.id) {
-        req.user = {
-          id: decoded.id,
-          name: decoded.name,
-          email: decoded.email,
-          role: decoded.role || 'user',
-        };
-        return next();
-      }
-    } catch {}
-  }
+  } catch (_err) {}
 
   req.user = null;
   return next();

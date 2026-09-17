@@ -46,6 +46,7 @@ app.set('trust proxy', 1); // di belakang Nginx reverse proxy
 /* CSP eksplisit: Google Fonts diizinkan, script inline dilarang. */
 app.use(
   helmet({
+    frameguard: false, // Digantikan dengan frame-ancestors yang mengizinkan ekosistem UNIFRAS
     contentSecurityPolicy: {
       useDefaults: true,
       directives: {
@@ -55,7 +56,7 @@ app.use(
         'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
         'img-src': ["'self'", 'data:'],
         'connect-src': ["'self'"],
-        'frame-ancestors': ["'none'"],
+        'frame-ancestors': ["'self'", 'http://localhost:*', 'http://*.localhost:*', 'https://*.unifras.com'],
         'object-src': ["'none'"],
         'base-uri': ["'self'"],
         'form-action': ["'self'"],
@@ -68,6 +69,21 @@ app.use(
 );
 
 app.use(compression());
+
+// Cross-Subdomain SSO & Origin Coordination (RFC 6761 & ADR D8)
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && (/localhost|127\.0\.0\.1|unifras\.com$/.test(origin))) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  }
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+  next();
+});
 
 /* Alamat kanonikal memakai bahasa Inggris (/login, /register, /about, /contact)
    karena itu pola yang dikenali pengguna dan mesin pencari untuk halaman
@@ -1113,6 +1129,21 @@ app.get('/api/auth/me', (req, res) => {
     return res.json({ authenticated: true, user: decoded });
   } catch {
     return res.json({ authenticated: false });
+  }
+});
+
+/* Ticket SSO Lintas-Subdomain & Port (ADR D8 & Single Sign-On.md) */
+app.get('/api/auth/sso-ticket', (req, res) => {
+  const token = req.cookies?.auth_token;
+  if (!token) {
+    return res.status(401).json({ success: false, message: 'Belum terautentikasi' });
+  }
+  try {
+    const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const decoded = jwt.verify(token, jwtSecret);
+    return res.json({ success: true, sso_token: token, user: decoded });
+  } catch {
+    return res.status(401).json({ success: false, message: 'Token tidak valid' });
   }
 });
 

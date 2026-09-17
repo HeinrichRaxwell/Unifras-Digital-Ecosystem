@@ -243,6 +243,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
 
         if (res.ok && data.success) {
+          if (data.token) {
+            try { localStorage.setItem('unifras_sso_token', data.token); } catch {}
+          }
           showAlert('Berhasil masuk. Mengalihkan...', 'success');
           // Kembalikan ke redirect asal jika ada; jika dari landing page, kembali ke '/'
           const dest = redirectParam || data.redirect || '/';

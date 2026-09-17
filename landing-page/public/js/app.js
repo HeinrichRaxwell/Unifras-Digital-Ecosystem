@@ -301,6 +301,49 @@
       `;
       mobileLoginBtn.replaceWith(mobileCard);
     }
+
+    // Sinkronkan sso_token ke semua link keluar ekosistem UNIFRAS (ADR D8 & Single Sign-On.md)
+    const attachTokenToLinks = (tok) => {
+      if (!tok) return;
+      document.querySelectorAll('a[href*="3010"], a[data-link="ppob"]').forEach((a) => {
+        try {
+          const u = new URL(a.href, window.location.origin);
+          u.searchParams.set('sso_token', tok);
+          a.href = u.toString();
+        } catch {}
+      });
+    };
+
+    let ssoToken = null;
+    try { ssoToken = localStorage.getItem('unifras_sso_token'); } catch {}
+    if (ssoToken) {
+      attachTokenToLinks(ssoToken);
+    } else {
+      fetch('/api/auth/sso-ticket')
+        .then(r => r.json())
+        .then(d => {
+          if (d.success && d.sso_token) {
+            try { localStorage.setItem('unifras_sso_token', d.sso_token); } catch {}
+            attachTokenToLinks(d.sso_token);
+          }
+        })
+        .catch(() => {});
+    }
+
+    // Capture click pada link cell untuk menyematkan sso_token seketika
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href*="3010"], a[data-link="ppob"]');
+      if (!link) return;
+      let tok = null;
+      try { tok = localStorage.getItem('unifras_sso_token'); } catch {}
+      if (tok) {
+        try {
+          const u = new URL(link.href, window.location.origin);
+          u.searchParams.set('sso_token', tok);
+          link.href = u.toString();
+        } catch {}
+      }
+    }, true);
   };
   initAuthState();
 
