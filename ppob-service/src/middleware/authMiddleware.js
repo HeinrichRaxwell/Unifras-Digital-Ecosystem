@@ -52,6 +52,7 @@ async function verifySSO(req, res, next) {
         id: decoded.id,
         name: decoded.name,
         email: decoded.email,
+        picture: decoded.picture || null,
         role: decoded.role || 'user',
       };
       return next();
@@ -108,6 +109,7 @@ async function optionalAuth(req, res, next) {
         id: decoded.id,
         name: decoded.name,
         email: decoded.email,
+        picture: decoded.picture || null,
         role: decoded.role || 'user',
       };
       return next();

@@ -280,7 +280,12 @@
 
   function renderUserAuth() {
     if (!el.walletDisplay) return;
-    el.userGreeting.textContent = state.user.name || 'Member';
+    const initial = ((state.user.name || state.user.email || 'U')[0]).toUpperCase();
+    const avatarBadge = state.user.picture
+      ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;overflow:hidden;margin-right:5px;vertical-align:middle;"><img src="${state.user.picture}" style="width:100%;height:100%;object-fit:cover;"></span>`
+      : `<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:var(--brand-primary);color:#fff;font-size:10px;font-weight:700;margin-right:5px;vertical-align:middle;">${initial}</span>`;
+
+    el.userGreeting.innerHTML = avatarBadge + (state.user.name || 'Member');
     const balanceStr = state.walletBalance !== null
       ? 'Rp ' + Number(state.walletBalance).toLocaleString('id-ID')
       : 'Rp 0';

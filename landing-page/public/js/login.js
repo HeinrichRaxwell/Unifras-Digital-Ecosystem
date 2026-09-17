@@ -245,6 +245,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (res.ok && data.success) {
           if (data.token) {
             try { localStorage.setItem('unifras_sso_token', data.token); } catch {}
+            // Handshake proaktif ke domain cell secara diam-diam
+            const targets = ['http://cell.localhost/api/sso/handshake', 'http://localhost:3010/api/sso/handshake'];
+            targets.forEach(url => {
+              fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ sso_token: data.token })
+              }).catch(() => {});
+            });
           }
           showAlert('Berhasil masuk. Mengalihkan...', 'success');
           // Kembalikan ke redirect asal jika ada; sertakan sso_token untuk layanan ekosistem (cell)

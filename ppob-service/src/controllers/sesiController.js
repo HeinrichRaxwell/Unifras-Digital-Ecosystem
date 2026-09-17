@@ -46,6 +46,7 @@ exports.saya = async (req, res) => {
         id: req.user.id,
         name: req.user.name,
         email: req.user.email,
+        picture: req.user.picture || null,
         role: req.user.role,
       },
       /* Saldo bisa belum ada barisnya kalau dompet gagal dibuat saat register.
@@ -61,6 +62,7 @@ exports.saya = async (req, res) => {
         id: req.user.id,
         name: req.user.name,
         email: req.user.email,
+        picture: req.user.picture || null,
         role: req.user.role || 'user',
       },
       wallet_balance: null,

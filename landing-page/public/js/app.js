@@ -301,6 +301,25 @@
       `;
       mobileLoginBtn.replaceWith(mobileCard);
     }
+
+    // 3. Proactive Cross-Domain SSO Synchronizer (ADR D8 & auth-implementation-patterns)
+    // Tanamkan kuki sesi ke domain cell secara diam-diam agar saat user buka tab cell, langsung login
+    fetch('/api/auth/sso-ticket')
+      .then(r => r.json())
+      .then(d => {
+        if (d.success && d.sso_token) {
+          try { localStorage.setItem('unifras_sso_token', d.sso_token); } catch {}
+          const targets = ['http://cell.localhost/api/sso/handshake', 'http://localhost:3010/api/sso/handshake'];
+          targets.forEach(url => {
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sso_token: d.sso_token })
+            }).catch(() => {});
+          });
+        }
+      })
+      .catch(() => {});
   };
   initAuthState();
 
