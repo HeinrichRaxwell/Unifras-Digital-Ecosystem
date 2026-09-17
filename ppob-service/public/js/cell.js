@@ -78,6 +78,9 @@
     receiptSnBox: document.getElementById('receipt-sn-box'),
     receiptSn: document.getElementById('receipt-sn'),
     btnCopySn: document.getElementById('btn-copy-sn'),
+    receiptQrisBox: document.getElementById('receipt-qris-box'),
+    receiptQrisImg: document.getElementById('receipt-qris-img'),
+    receiptQrisMeta: document.getElementById('receipt-qris-meta'),
     // Check Status Modal
     btnOpenStatus: document.getElementById('btn-open-status'),
     statusModal: document.getElementById('status-modal'),
@@ -996,6 +999,20 @@
       el.receiptSn.innerHTML = `<a href="${payment.paymentUrl}" target="_blank" style="color: var(--brand-accent); font-weight: 700;">Buka Link Pembayaran Gateway &rarr;</a>`;
     } else {
       el.receiptSnBox.style.display = 'none';
+    }
+
+    // Tampilkan QRIS Dinamis jika tagihan berformat QRIS
+    const instruksi = payment?.instruksi || tx?.instruksi;
+    if (instruksi && (instruksi.tipe === 'qris' || instruksi.qr_image)) {
+      if (el.receiptQrisBox && el.receiptQrisImg) {
+        el.receiptQrisImg.src = instruksi.qr_image;
+        if (el.receiptQrisMeta) {
+          el.receiptQrisMeta.textContent = `NMID: ${instruksi.nmid || 'ID1026582967224'} • Nominal: Rp ${Number(tx.amount).toLocaleString('id-ID')}`;
+        }
+        el.receiptQrisBox.style.display = 'block';
+      }
+    } else if (el.receiptQrisBox) {
+      el.receiptQrisBox.style.display = 'none';
     }
 
     // Rekam transaksi di browser (Anti-Data-Loss untuk sesi lokal maupun tamu)

@@ -418,6 +418,17 @@
           </div>
         </div>
 
+        <!-- Dynamic QRIS Display Container -->
+        <div id="receipt-qris-box" style="display: none; margin-top: 16px; text-align: center; background: #FAFBFD; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 16px;">
+          <div style="font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 4px;">Pindai QRIS untuk Menyelesaikan Pembayaran</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;">Mendukung BCA, Livin, GoPay, OVO, DANA, ShopeePay, dan Seluruh M-Banking</div>
+          <div style="display: inline-block; padding: 10px; background: #FFFFFF; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+            <img id="receipt-qris-img" src="" alt="QRIS Dinamis UNIFRAS" style="width: 220px; height: 220px; display: block; margin: 0 auto;" />
+          </div>
+          <div style="margin-top: 10px; font-size: 11px; font-weight: 600; color: var(--brand-primary); font-family: var(--font-mono);" id="receipt-qris-meta">NMID: ID1026582967224 • A01</div>
+          <div style="margin-top: 6px; font-size: 10.5px; color: var(--text-muted); line-height: 1.4;">Nominal harga sudah otomatis terkunci di kode QR. Silakan periksa nama <strong>Unifras Digital Ekosistem</strong> saat scan.</div>
+        </div>
+
         <div style="margin-top: 20px; display: flex; gap: 10px;">
           <button type="button" onclick="window.print()" class="btn-primary" style="background-color: var(--surface); color: var(--brand-primary); border: 1px solid var(--line); font-size: 13px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
