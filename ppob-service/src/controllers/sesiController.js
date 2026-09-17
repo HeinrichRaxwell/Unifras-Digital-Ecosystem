@@ -15,6 +15,15 @@ const registri = require('../payments/registri');
  * Dilindungi authMiddleware, jadi kalau sampai sini sesi sudah sah.
  */
 exports.saya = async (req, res) => {
+  if (!req.user) {
+    return res.json({
+      success: false,
+      authenticated: false,
+      user: null,
+      message: 'Belum masuk'
+    });
+  }
+
   try {
     const [dompet] = await db.query(
       'SELECT balance FROM users.wallets WHERE user_id = ?',

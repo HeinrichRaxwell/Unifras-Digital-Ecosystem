@@ -17,8 +17,8 @@ router.post('/products/sync', productController.syncProducts);
 // Public Status & Readiness
 router.get('/kesiapan', sesiController.kesiapan);
 
-// Protected Sesi & User Info (Requires SSO Auth Cookie)
-router.get('/me', authMiddleware, sesiController.saya);
+// Sesi & User Info (Optional Auth: Tamu dapat respons 200 user=null, Member terautentikasi dapat profil)
+router.get('/me', optionalAuth, sesiController.saya);
 router.get('/riwayat', authMiddleware, sesiController.riwayat);
 router.post('/riwayat/claim', authMiddleware, sesiController.klaimTransaksiTamu);
 
