@@ -254,6 +254,55 @@
   };
   initMobileNav();
 
+  /* Sinkronisasi Status Pengguna Masuk (SSO Navbar Greeting) */
+  const initAuthState = () => {
+    let user = null;
+    try {
+      const match = document.cookie.match(/(^|;)\s*unifras_user=([^;]+)/);
+      if (match) {
+        user = JSON.parse(decodeURIComponent(match[2]));
+      }
+    } catch {}
+
+    if (!user || (!user.name && !user.email)) return;
+
+    const firstName = (user.name || user.email || 'Pengguna').split(' ')[0];
+    const initial = (firstName[0] || 'U').toUpperCase();
+
+    // 1. Desktop Navbar Greeting
+    const navLoginBtn = document.getElementById('nav-login-btn');
+    if (navLoginBtn && navLoginBtn.parentElement) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex items-center gap-2 px-2';
+      wrapper.innerHTML = `
+        <div class="size-6 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-[10px] shadow">
+          ${user.picture ? `<img src="${user.picture}" alt="" class="size-full rounded-full object-cover">` : initial}
+        </div>
+        <span class="text-[13px] font-medium text-white max-w-[90px] truncate">${firstName}</span>
+        <a href="/api/auth/logout" class="text-[11px] text-slate-400 hover:text-rose-400 transition-colors" title="Keluar dari akun">Keluar</a>
+      `;
+      navLoginBtn.replaceWith(wrapper);
+    }
+
+    // 2. Mobile Menu Greeting
+    const mobileLoginBtn = document.getElementById('mobile-login-btn');
+    if (mobileLoginBtn) {
+      const mobileCard = document.createElement('div');
+      mobileCard.className = 'w-full py-2.5 px-3 rounded-xl bg-white/[0.08] border border-white/15 flex items-center justify-between text-xs';
+      mobileCard.innerHTML = `
+        <div class="flex items-center gap-2 truncate">
+          <div class="size-6 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+            ${initial}
+          </div>
+          <span class="font-medium text-white truncate">${user.name || user.email}</span>
+        </div>
+        <a href="/api/auth/logout" class="text-rose-400 font-semibold shrink-0 ml-2 hover:underline">Keluar</a>
+      `;
+      mobileLoginBtn.replaceWith(mobileCard);
+    }
+  };
+  initAuthState();
+
   /* Reveal on view, sekali saja */
   const revealables = document.querySelectorAll('.reveal');
   if (reduceMotion || !('IntersectionObserver' in window)) {

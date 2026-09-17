@@ -8,6 +8,8 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const express = require('express');
+const cookieParser = require('cookie-parser');
+const jwt = require('jsonwebtoken');
 const compression = require('compression');
 const helmet = require('helmet');
 
@@ -18,6 +20,7 @@ const { getDailyPick, getSignalHistory } = require('./src/dailyPick');
 const { resolveViewer } = require('./src/viewer');
 
 const app = express();
+app.use(cookieParser());
 const PORT = process.env.PORT || 3001;
 const HOST = process.env.HOST || '0.0.0.0';
 const NODE_ENV = process.env.NODE_ENV || 'development';
@@ -758,7 +761,7 @@ app.post('/api/auth/:aksi', bodyJson, async (req, res) => {
 });
 
 /* ============================================================
-   GOOGLE OAUTH 2.0 (SSO) FLOW
+   GOOGLE OAUTH 2.0 (SSO) FLOW & SESSION MANAGEMENT
    ============================================================ */
 app.get('/api/auth/google', (req, res) => {
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -773,6 +776,11 @@ app.get('/api/auth/google', (req, res) => {
       </body>
     `);
   }
+
+  // Simpan tujuan pengalihan asal (default: '/' halaman beranda)
+  const returnTo = req.query.redirect || req.get('Referer') || '/';
+  res.cookie('unifras_auth_return', returnTo, { httpOnly: true, maxAge: 10 * 60 * 1000, path: '/' });
+
   const redirectUri = process.env.GOOGLE_CALLBACK_URL || `${req.protocol}://${req.get('host')}/api/auth/google/callback`;
   const scope = encodeURIComponent('openid email profile');
   const googleAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=${scope}&access_type=offline&prompt=consent`;
@@ -815,14 +823,78 @@ app.get('/api/auth/google/callback', async (req, res) => {
       registerEmailLocally(userProfile.email);
     }
 
-    const targetUrl = process.env.NODE_ENV === 'production'
-      ? 'https://cell.unifras.com'
-      : 'http://cell.localhost:3010';
-    res.redirect(targetUrl);
+    // 1. Buat Token Sesi JWT Resmi UNIFRAS
+    const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const payload = {
+      id: userProfile.id || 'google_' + Date.now(),
+      name: userProfile.name || userProfile.email.split('@')[0],
+      email: userProfile.email,
+      picture: userProfile.picture || null,
+      role: 'user'
+    };
+    const token = jwt.sign(payload, jwtSecret, { expiresIn: '7d' });
+
+    // 2. Tulis Kuki SSO Global (7 Hari)
+    const domain = (process.env.COOKIE_DOMAIN || '').trim();
+    const layakDomain = domain && !/localhost|127\.0\.0\.1/.test(domain) && domain.includes('.');
+    const cookieOpts = {
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      ...(layakDomain ? { domain } : {})
+    };
+
+    // Kuki auth_token untuk otentikasi backend/SSO
+    res.cookie('auth_token', token, { ...cookieOpts, httpOnly: true });
+
+    // Kuki unifras_user agar frontend navbar langsung tahu nama pengguna
+    res.cookie('unifras_user', JSON.stringify({
+      name: payload.name,
+      email: payload.email,
+      picture: payload.picture
+    }), { ...cookieOpts, httpOnly: false });
+
+    // 3. Tentukan Tujuan Pengalihan yang Tepat
+    // Jika tidak ada permintaan spesifik ke layanan tertentu, KEMBALI KE BERANDA ('/').
+    let returnUrl = req.cookies?.unifras_auth_return || '/';
+    res.clearCookie('unifras_auth_return');
+
+    // Hindari redirect berulang ke form login/register
+    if (returnUrl.includes('/login') || returnUrl.includes('/register') || returnUrl.includes('/masuk') || returnUrl.includes('/daftar')) {
+      returnUrl = '/?login_success=true';
+    }
+
+    res.redirect(returnUrl);
   } catch (err) {
     console.error('[Google OAuth Error]:', err);
     res.redirect('/login?error=google_failed');
   }
+});
+
+/* Cek Status Sesi Pengguna Aktif */
+app.get('/api/auth/me', (req, res) => {
+  const token = req.cookies?.auth_token;
+  if (!token) {
+    return res.json({ authenticated: false });
+  }
+  try {
+    const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const decoded = jwt.verify(token, jwtSecret);
+    return res.json({ authenticated: true, user: decoded });
+  } catch {
+    return res.json({ authenticated: false });
+  }
+});
+
+/* Keluar Sesi Akun (Logout) */
+app.get('/api/auth/logout', (req, res) => {
+  const domain = (process.env.COOKIE_DOMAIN || '').trim();
+  const layakDomain = domain && !/localhost|127\.0\.0\.1/.test(domain) && domain.includes('.');
+  const clearOpts = { path: '/', ...(layakDomain ? { domain } : {}) };
+  res.clearCookie('auth_token', clearOpts);
+  res.clearCookie('unifras_user', clearOpts);
+  res.redirect('/?logged_out=true');
 });
 
 /* /about dan /contact disajikan langsung oleh express.static (extensions:['html'])
