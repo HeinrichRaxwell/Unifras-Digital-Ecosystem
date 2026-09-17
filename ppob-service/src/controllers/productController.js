@@ -30,7 +30,7 @@ exports.getAllProducts = async (req, res) => {
 
   } catch (error) {
     // Fallback katalog produk resmi ketika koneksi database lokal sedang offline
-    const fallbackProducts = [
+    let list = [
       { product_code: 'TSEL5', product_name: 'Telkomsel 5.000', brand: 'TELKOMSEL', category: 'pulsa', selling_price: 5950, status: 'active' },
       { product_code: 'TSEL10', product_name: 'Telkomsel 10.000', brand: 'TELKOMSEL', category: 'pulsa', selling_price: 10850, status: 'active' },
       { product_code: 'TSEL25', product_name: 'Telkomsel 25.000', brand: 'TELKOMSEL', category: 'pulsa', selling_price: 24850, status: 'active' },
@@ -41,7 +41,13 @@ exports.getAllProducts = async (req, res) => {
       { product_code: 'XL10', product_name: 'XL 10.000', brand: 'XL', category: 'pulsa', selling_price: 10800, status: 'active' },
       { product_code: 'XL25', product_name: 'XL 25.000', brand: 'XL', category: 'pulsa', selling_price: 24800, status: 'active' }
     ];
-    return res.json({ success: true, count: fallbackProducts.length, products: fallbackProducts });
+    if (category) {
+      list = list.filter(p => p.category.toLowerCase() === String(category).toLowerCase());
+    }
+    if (brand) {
+      list = list.filter(p => p.brand.toLowerCase() === String(brand).toLowerCase());
+    }
+    return res.json({ success: true, count: list.length, products: list });
   }
 };
 

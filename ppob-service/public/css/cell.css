@@ -495,7 +495,7 @@ body {
   font-size: 15px;
   font-family: var(--font-mono);
   padding: 12px 14px;
-  padding-right: 90px;
+  padding-right: 145px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background-color: var(--surface);
@@ -648,6 +648,7 @@ body {
 .product-card-badge-top {
   font-size: 10px;
   font-weight: 800;
+  text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 3px 9px;
   border-radius: 999px;
@@ -657,6 +658,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* TOP HEMAT / PROMO (Electric Blue Gradient - Best Value Magnet) */
@@ -689,6 +692,8 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .product-card-badge-promo::before {
   content: '';
@@ -707,6 +712,8 @@ body {
   background-color: #F1F5F9;
   color: var(--text-body);
   border: 1px solid var(--line);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .product-card-top {

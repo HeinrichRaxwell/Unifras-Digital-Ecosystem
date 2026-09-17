@@ -247,11 +247,15 @@ document.addEventListener('DOMContentLoaded', () => {
             try { localStorage.setItem('unifras_sso_token', data.token); } catch {}
           }
           showAlert('Berhasil masuk. Mengalihkan...', 'success');
-          // Kembalikan ke redirect asal jika ada; jika dari landing page, kembali ke '/'
-          const dest = redirectParam || data.redirect || '/';
+          // Kembalikan ke redirect asal jika ada; sertakan sso_token untuk layanan ekosistem (cell)
+          let dest = redirectParam || data.redirect || '/';
+          if (data.token && (dest.includes(':3010') || dest.includes('cell.'))) {
+            const sep = dest.includes('?') ? '&' : '?';
+            dest = `${dest}${sep}sso_token=${encodeURIComponent(data.token)}`;
+          }
           setTimeout(() => {
             window.location.href = dest;
-          }, 800);
+          }, 600);
         } else {
           showAlert(data.message || 'Kombinasi email atau kata sandi tidak cocok.', 'error');
         }

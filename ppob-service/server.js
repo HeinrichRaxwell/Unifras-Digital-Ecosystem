@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
+const jwt = require('jsonwebtoken');
 const path = require('path');
 const os = require('os');
 require('dotenv').config();
@@ -110,6 +111,7 @@ app.post('/api/sso/handshake', express.json(), (req, res) => {
     });
     return res.json({ success: true, user: decoded });
   } catch (err) {
+    console.error('[HANDSHAKE ERROR]:', err.message);
     return res.status(401).json({ success: false, message: 'Token SSO tidak valid' });
   }
 });
