@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profil Akun — UNIFRAS</title>
-  <meta name="description" content="Pusat kontrol akun terpadu ekosistem digital UNIFRAS. Kelola identitas, akses layanan UnifrasCell, dan keamanan sesi SSO Anda.">
+  <meta name="description" content="Pusat kontrol akun terpadu ekosistem digital UNIFRAS. Kelola identitas, nomor telepon, keamanan kata sandi, dan akses layanan terpadu Anda.">
   <meta name="theme-color" content="#000018">
   <link rel="stylesheet" href="/css/app.css">
 </head>
@@ -31,16 +31,25 @@
   </header>
 
   <!-- Main Profile Content -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
     
-    <!-- User Hero Card -->
-    <div class="auth-card-navy p-6 sm:p-8 relative overflow-hidden mb-6">
+    <!-- Global Notification Alert -->
+    <div id="profile-global-alert" class="hidden p-3 rounded-2xl text-xs font-medium text-center transition-all" role="alert"></div>
+
+    <!-- 1. User Hero Card (Identity & Avatar Customization) -->
+    <div class="auth-card-navy p-6 sm:p-8 relative overflow-hidden">
       <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 relative z-10">
-        <!-- Avatar -->
-        <div class="relative shrink-0">
-          <div id="user-avatar-box" class="size-20 sm:size-24 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-3xl shadow-xl overflow-hidden border-2 border-white/20">
+        
+        <!-- Avatar with Upload Button -->
+        <div class="relative shrink-0 group">
+          <div id="user-avatar-box" class="size-24 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-3xl shadow-xl overflow-hidden border-2 border-white/20">
             <span id="user-initial">U</span>
           </div>
+          <label for="input-avatar-file" class="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center cursor-pointer transition-opacity text-white text-[10px] font-semibold" title="Klik untuk mengganti foto profil">
+            <svg class="size-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Ubah
+          </label>
+          <input type="file" id="input-avatar-file" accept="image/*" class="hidden" />
           <span class="absolute bottom-0 right-0 size-5 rounded-full bg-emerald-500 border-2 border-[#000024]" title="Akun Aktif & Terverifikasi"></span>
         </div>
 
@@ -60,12 +69,12 @@
             </span>
             <span class="flex items-center gap-1.5">
               <svg class="size-3.5 text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              Enkripsi Sesi TLS 1.3
+              Enkripsi TLS 1.3
             </span>
           </div>
         </div>
 
-        <!-- Quick Action -->
+        <!-- Logout Action -->
         <div class="shrink-0 flex sm:flex-col gap-2.5">
           <a href="/api/auth/logout" class="px-4 py-2 rounded-full border border-rose-500/30 text-rose-300 hover:bg-rose-500/10 text-xs font-semibold transition-colors text-center">
             Keluar Sesi
@@ -74,13 +83,118 @@
       </div>
     </div>
 
-    <!-- Ecosystem Access Section -->
-    <h2 class="text-base font-bold text-white tracking-tight mb-4 flex items-center gap-2">
+    <!-- 2. Account Information & Phone Editor -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      
+      <!-- Box: Informasi Pribadi & Kontak -->
+      <div class="auth-card-navy p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-tight mb-1 flex items-center gap-2">
+            <svg class="size-4 text-[#38BDF8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Data Akun & Kontak
+          </h2>
+          <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+            Perbarui nama profil dan nomor WhatsApp untuk transaksi otomatis di UnifrasCell.
+          </p>
+
+          <form id="form-edit-profile" class="space-y-3">
+            <div>
+              <label for="input-profile-name" class="block text-[11px] font-semibold text-slate-400 mb-1">Nama Tampilan</label>
+              <input
+                type="text"
+                id="input-profile-name"
+                class="auth-input-navy w-full px-4 py-2 text-xs sm:text-sm font-sans"
+                placeholder="Nama Anda"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="input-profile-phone" class="block text-[11px] font-semibold text-slate-400 mb-1">Nomor Handphone / WhatsApp</label>
+              <input
+                type="tel"
+                id="input-profile-phone"
+                class="auth-input-navy w-full px-4 py-2 text-xs sm:text-sm font-sans"
+                placeholder="Contoh: 081234567890"
+              />
+              <span class="text-[10px] text-slate-500 block mt-1">Nomor ini otomatis digunakan saat Anda checkout di UnifrasCell.</span>
+            </div>
+
+            <button
+              type="submit"
+              id="btn-save-profile"
+              class="auth-btn-cobalt w-full py-2.5 text-xs font-semibold shadow transition-transform active:scale-[0.96] mt-2 cursor-pointer"
+            >
+              SIMPAN PERUBAHAN
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Box: Keamanan Kata Sandi dengan Verifikasi Email -->
+      <div class="auth-card-navy p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-white tracking-tight mb-1 flex items-center gap-2">
+            <svg class="size-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Ubah Kata Sandi (Verifikasi Email)
+          </h2>
+          <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+            Demi keamanan akun Anda, penggantian kata sandi memerlukan kode verifikasi 6 digit yang dikirim ke email.
+          </p>
+
+          <form id="form-change-password" class="space-y-3">
+            <div>
+              <label for="input-new-password" class="block text-[11px] font-semibold text-slate-400 mb-1">Kata Sandi Baru</label>
+              <input
+                type="password"
+                id="input-new-password"
+                class="auth-input-navy w-full px-4 py-2 text-xs sm:text-sm font-sans"
+                placeholder="Minimal 8 karakter"
+                required
+              />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="input-security-code" class="text-[11px] font-semibold text-slate-400">Kode Verifikasi Email</label>
+                <button
+                  type="button"
+                  id="btn-request-code"
+                  class="text-[11px] font-bold text-[#38BDF8] hover:underline focus:outline-none cursor-pointer"
+                >
+                  Kirim Kode ke Email
+                </button>
+              </div>
+              <input
+                type="text"
+                id="input-security-code"
+                class="auth-input-navy w-full px-4 py-2 text-xs sm:text-sm font-mono tracking-widest text-center"
+                placeholder="6 Digit Kode"
+                maxlength="6"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              id="btn-submit-change-pwd"
+              class="w-full py-2.5 rounded-full bg-slate-700 hover:bg-slate-600 text-white font-semibold text-xs transition-colors cursor-pointer active:scale-[0.96] mt-2"
+            >
+              KONFIRMASI GANTI KATA SANDI
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 3. Connected Ecosystem Services -->
+    <h2 class="text-base font-bold text-white tracking-tight pt-2 flex items-center gap-2">
       <span class="size-2 rounded-full bg-[#075AD2]"></span>
       Layanan Ekosistem Terhubung
     </h2>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
       
       <!-- Card 1: UnifrasCell Gateway -->
       <div class="auth-card-navy p-5 flex flex-col justify-between border-t-2 border-t-[#075AD2]">
@@ -135,7 +249,7 @@
 
     </div>
 
-    <!-- Security & Device Info Box -->
+    <!-- 4. Security & Device Info Box -->
     <div class="auth-card-navy p-5 text-xs text-slate-400">
       <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
         <span class="font-bold text-slate-200">Keamanan Sesi & Identitas Pengguna</span>
@@ -160,7 +274,7 @@
     PT UNIFRAS DIGITAL EKOSISTEM &copy; 2026. Semua hak cipta dilindungi undang-undang.
   </footer>
 
-  <!-- Script to load profile & handle auth redirect -->
+  <!-- Profile Controller Script (CSP Compliant) -->
   <script src="/js/profile.js" defer></script>
 </body>
 </html>

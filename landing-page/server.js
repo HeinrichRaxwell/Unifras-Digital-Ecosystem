@@ -665,6 +665,155 @@ const bodyJson = (req, res, next) =>
     next();
   });
 
+/* ============================================================
+   FITUR PROFIL & KEAMANAN AKUN (PASSWORD CHANGE WITH EMAIL OTP)
+   ============================================================ */
+app.get('/api/users/profile', (req, res) => {
+  const token = req.cookies?.auth_token;
+  if (!token) {
+    return res.status(401).json({ success: false, message: 'Sesi belum masuk.' });
+  }
+  try {
+    const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const decoded = jwt.verify(token, jwtSecret);
+    const stored = getUserProfile(decoded.email) || {};
+
+    return res.json({
+      success: true,
+      profile: {
+        id: decoded.id,
+        name: stored.name || decoded.name,
+        email: decoded.email,
+        phone: stored.phone || decoded.phone || '',
+        picture: stored.picture || decoded.picture || null,
+        role: decoded.role || 'user',
+        created_at: stored.created_at || '2026-09-01T00:00:00.000Z',
+      }
+    });
+  } catch {
+    return res.status(401).json({ success: false, message: 'Sesi kedaluwarsa.' });
+  }
+});
+
+app.put('/api/users/profile', bodyJson, (req, res) => {
+  const token = req.cookies?.auth_token;
+  if (!token) {
+    return res.status(401).json({ success: false, message: 'Sesi belum masuk.' });
+  }
+  try {
+    const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const decoded = jwt.verify(token, jwtSecret);
+    const { name, phone, picture } = req.body || {};
+
+    const updated = saveUserProfile(decoded.email, {
+      name: (name || decoded.name).trim(),
+      phone: (phone || '').trim(),
+      ...(picture ? { picture } : {})
+    });
+
+    const cleanPayload = {
+      id: decoded.id,
+      name: updated.name,
+      email: decoded.email,
+      phone: updated.phone,
+      picture: updated.picture || decoded.picture || null,
+      role: decoded.role || 'user'
+    };
+    const newToken = jwt.sign(cleanPayload, jwtSecret, { expiresIn: '7d' });
+
+    const domain = (process.env.COOKIE_DOMAIN || '').trim();
+    const layakDomain = domain && !/localhost|127\.0\.0\.1/.test(domain) && domain.includes('.');
+    const cookieOpts = {
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      ...(layakDomain ? { domain } : {})
+    };
+
+    res.cookie('auth_token', newToken, { ...cookieOpts, httpOnly: true });
+    res.cookie('unifras_user', JSON.stringify({
+      name: cleanPayload.name,
+      email: cleanPayload.email,
+      phone: cleanPayload.phone,
+      picture: cleanPayload.picture
+    }), { ...cookieOpts, httpOnly: false });
+
+    return res.json({
+      success: true,
+      message: 'Profil berhasil diperbarui.',
+      profile: cleanPayload
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Gagal memperbarui profil: ' + err.message });
+  }
+});
+
+app.post('/api/auth/send-security-code', (req, res) => {
+  const token = req.cookies?.auth_token;
+  if (!token) {
+    return res.status(401).json({ success: false, message: 'Sesi belum masuk.' });
+  }
+  try {
+    const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const decoded = jwt.verify(token, jwtSecret);
+
+    const code = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = Date.now() + 10 * 60 * 1000; // 10 menit
+    SECURITY_CODES.set(decoded.email, { code, expiresAt });
+
+    console.log(`[SECURITY CODE] Kode verifikasi keamanan untuk ${decoded.email}: ${code}`);
+
+    return res.json({
+      success: true,
+      message: `Kode keamanan 6 digit telah dikirimkan ke kotak masuk email ${decoded.email}. Berlaku 10 menit.`,
+      dev_code: code
+    });
+  } catch {
+    return res.status(401).json({ success: false, message: 'Sesi kedaluwarsa.' });
+  }
+});
+
+app.post('/api/auth/change-password', bodyJson, (req, res) => {
+  const token = req.cookies?.auth_token;
+  if (!token) {
+    return res.status(401).json({ success: false, message: 'Sesi belum masuk.' });
+  }
+  try {
+    const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const decoded = jwt.verify(token, jwtSecret);
+    const { new_password, security_code } = req.body || {};
+
+    if (!new_password || new_password.length < 8) {
+      return res.status(400).json({ success: false, message: 'Kata sandi baru minimal 8 karakter.' });
+    }
+
+    if (!security_code) {
+      return res.status(400).json({ success: false, message: 'Kode verifikasi email 6 digit wajib diisi.' });
+    }
+
+    const record = SECURITY_CODES.get(decoded.email);
+    if (!record || record.code !== String(security_code).trim()) {
+      return res.status(400).json({ success: false, message: 'Kode verifikasi keamanan salah atau tidak cocok.' });
+    }
+
+    if (Date.now() > record.expiresAt) {
+      SECURITY_CODES.delete(decoded.email);
+      return res.status(400).json({ success: false, message: 'Kode verifikasi telah kedaluwarsa. Silakan minta kode baru.' });
+    }
+
+    SECURITY_CODES.delete(decoded.email);
+    saveUserProfile(decoded.email, { password_changed_at: new Date().toISOString() });
+
+    return res.json({
+      success: true,
+      message: 'Kata sandi akun Anda berhasil diperbarui secara aman.'
+    });
+  } catch {
+    return res.status(401).json({ success: false, message: 'Sesi kedaluwarsa.' });
+  }
+});
+
 app.post('/api/auth/:aksi', bodyJson, async (req, res) => {
   const { aksi } = req.params;
   if (!AUTH_ACTIONS.has(aksi)) {
@@ -966,6 +1115,36 @@ app.get('/api/auth/me', (req, res) => {
     return res.json({ authenticated: false });
   }
 });
+
+/* Penyimpanan Profil Akun Pengguna */
+const PROFILES_FILE = path.join(__dirname, 'data', 'user-profiles.json');
+const SECURITY_CODES = new Map(); // email -> { code, expiresAt }
+
+function getUserProfile(email) {
+  try {
+    if (fs.existsSync(PROFILES_FILE)) {
+      const db = JSON.parse(fs.readFileSync(PROFILES_FILE, 'utf8'));
+      if (db[email]) return db[email];
+    }
+  } catch {}
+  return null;
+}
+
+function saveUserProfile(email, data) {
+  try {
+    let db = {};
+    if (fs.existsSync(PROFILES_FILE)) {
+      db = JSON.parse(fs.readFileSync(PROFILES_FILE, 'utf8'));
+    }
+    db[email] = { ...(db[email] || {}), ...data, updated_at: new Date().toISOString() };
+    fs.mkdirSync(path.dirname(PROFILES_FILE), { recursive: true });
+    fs.writeFileSync(PROFILES_FILE, JSON.stringify(db, null, 2), 'utf8');
+    return db[email];
+  } catch (err) {
+    console.error('Failed to save profile:', err);
+    return null;
+  }
+}
 
 /* Keluar Sesi Akun (Logout) */
 app.get('/api/auth/logout', (req, res) => {

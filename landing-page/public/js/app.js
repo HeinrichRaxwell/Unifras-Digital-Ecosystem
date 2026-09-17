@@ -269,36 +269,35 @@
     const firstName = (user.name || user.email || 'Pengguna').split(' ')[0];
     const initial = (firstName[0] || 'U').toUpperCase();
 
-    // 1. Desktop Navbar Greeting
+    // 1. Desktop Navbar Greeting (Avatar Only — Minimalist Luxury)
     const navLoginBtn = document.getElementById('nav-login-btn');
     if (navLoginBtn && navLoginBtn.parentElement) {
       const wrapper = document.createElement('div');
-      wrapper.className = 'flex items-center gap-2 px-2';
+      wrapper.className = 'flex items-center gap-2 px-1';
       wrapper.innerHTML = `
-        <a href="/profile" class="flex items-center gap-1.5 hover:opacity-90 transition-opacity" title="Buka Profil Akun">
-          <div class="size-6 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-[10px] shadow overflow-hidden">
+        <a href="/profile" id="nav-profile-btn" class="relative group block rounded-full focus:outline-none" title="Buka Profil Akun (${user.name || user.email})">
+          <div class="size-8 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-xs shadow-md overflow-hidden border border-white/20 ring-2 ring-transparent group-hover:ring-[#38BDF8] transition-all">
             ${user.picture ? `<img src="${user.picture}" alt="" class="size-full object-cover">` : initial}
           </div>
-          <span class="text-[13px] font-medium text-white max-w-[90px] truncate">${firstName}</span>
+          <span class="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-500 border-2 border-[#000028]"></span>
         </a>
-        <a href="/api/auth/logout" class="text-[11px] text-slate-400 hover:text-rose-400 transition-colors ml-1" title="Keluar dari akun">Keluar</a>
       `;
       navLoginBtn.replaceWith(wrapper);
     }
 
-    // 2. Mobile Menu Greeting
+    // 2. Mobile Menu Greeting (Avatar Only with Direct Profile Action)
     const mobileLoginBtn = document.getElementById('mobile-login-btn');
     if (mobileLoginBtn) {
       const mobileCard = document.createElement('div');
-      mobileCard.className = 'w-full py-2.5 px-3 rounded-xl bg-white/[0.08] border border-white/15 flex items-center justify-between text-xs';
+      mobileCard.className = 'w-full py-2.5 px-3.5 rounded-xl bg-white/[0.08] border border-white/15 flex items-center justify-between text-xs';
       mobileCard.innerHTML = `
-        <a href="/profile" class="flex items-center gap-2 truncate hover:opacity-90 transition-opacity">
-          <div class="size-6 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-[10px] shrink-0 overflow-hidden">
+        <a href="/profile" class="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
+          <div class="size-7 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden border border-white/20 shadow">
             ${user.picture ? `<img src="${user.picture}" alt="" class="size-full object-cover">` : initial}
           </div>
-          <span class="font-medium text-white truncate">${user.name || user.email}</span>
+          <span class="font-medium text-white">Profil Saya ↗</span>
         </a>
-        <a href="/api/auth/logout" class="text-rose-400 font-semibold shrink-0 ml-2 hover:underline">Keluar</a>
+        <a href="/api/auth/logout" class="text-rose-400 font-semibold hover:underline">Keluar</a>
       `;
       mobileLoginBtn.replaceWith(mobileCard);
     }

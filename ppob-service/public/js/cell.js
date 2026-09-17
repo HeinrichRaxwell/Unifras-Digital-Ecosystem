@@ -969,8 +969,8 @@
       el.receiptSnBox.style.display = 'none';
     }
 
-    // Rekam transaksi tamu lokal jika pengguna belum login
-    if (!state.user && tx && tx.reference_id) {
+    // Rekam transaksi di browser (Anti-Data-Loss untuk sesi lokal maupun tamu)
+    if (tx && tx.reference_id) {
       try {
         const list = getGuestOrders();
         if (!list.some(o => o.reference_id === tx.reference_id)) {

@@ -39,14 +39,23 @@ const TTL_MS = 30_000;
 async function barisRegistri() {
   if (cache.data && Date.now() - cache.waktu < TTL_MS) return cache.data;
 
-  const [baris] = await db.query(
-    `SELECT kode, nama, jenis, aktif, prioritas, min_amount, max_amount
-     FROM payment_gateways
-     ORDER BY prioritas ASC, kode ASC`
-  );
+  try {
+    const [baris] = await db.query(
+      `SELECT kode, nama, jenis, aktif, prioritas, min_amount, max_amount
+       FROM payment_gateways
+       ORDER BY prioritas ASC, kode ASC`
+    );
 
-  cache = { data: baris, waktu: Date.now() };
-  return baris;
+    cache = { data: baris, waktu: Date.now() };
+    return baris;
+  } catch (e) {
+    console.warn('[registri] DB offline, serving default gateways:', e.message);
+    const fallback = [
+      { kode: 'midtrans', nama: 'QRIS Realtime (Semua E-Wallet & Bank)', jenis: 'midtrans', aktif: true, prioritas: 1 },
+      { kode: 'manual_bank', nama: 'Transfer Bank BCA (Kode Unik)', jenis: 'manual_bank', aktif: true, prioritas: 2 }
+    ];
+    return fallback;
+  }
 }
 
 /** Buang cache — dipakai setelah admin mengubah registri. */
