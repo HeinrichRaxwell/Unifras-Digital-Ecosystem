@@ -109,6 +109,65 @@ app.get(/^\/([a-z0-9-]+)\.html$/, (req, res) => {
   res.redirect(301, nama === 'index' ? '/' : `/${nama}`);
 });
 
+/* Gerbang Navigasi SSO Antar-Layanan (ADR D8 & auth-implementation-patterns)
+   Meneruskan sesi aktif pengguna secara aman dari portal utama ke UnifrasCell */
+app.get(['/transaksi', '/cell'], (req, res) => {
+  const token = req.cookies?.auth_token;
+  const cellUrl = NODE_ENV === 'production'
+    ? (process.env.URL_PPOB || 'https://cell.unifras.com')
+    : 'http://localhost:3010';
+
+  if (token) {
+    try {
+      const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+      jwt.verify(token, jwtSecret);
+      const sep = cellUrl.includes('?') ? '&' : '?';
+      return res.redirect(`${cellUrl}${sep}sso_token=${encodeURIComponent(token)}`);
+    } catch {}
+  }
+  return res.redirect(cellUrl);
+});
+
+/* Halaman Autentikasi Cerdas (SSO Identity Provider Pattern)
+   Jika pengguna sudah memiliki sesi sah di portal utama, jangan paksa login ulang!
+   Harus berada SEBELUM express.static agar tidak disalip oleh login.html statis. */
+app.get('/login', (req, res) => {
+  const token = req.cookies?.auth_token;
+  const redirect = req.query.redirect;
+  if (token) {
+    try {
+      const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+      jwt.verify(token, jwtSecret);
+      if (redirect) {
+        let dest = String(redirect);
+        if (dest.includes(':3010') || dest.includes('cell.')) {
+          const sep = dest.includes('?') ? '&' : '?';
+          dest = `${dest}${sep}sso_token=${encodeURIComponent(token)}`;
+        }
+        return res.redirect(dest);
+      }
+      return res.redirect('/');
+    } catch {}
+  }
+  return res.sendFile(path.join(PUBLIC_DIR, 'login.html'));
+});
+
+app.get('/register', (req, res) => {
+  const token = req.cookies?.auth_token;
+  if (token) {
+    try {
+      const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+      jwt.verify(token, jwtSecret);
+      return res.redirect('/');
+    } catch {}
+  }
+  return res.sendFile(path.join(PUBLIC_DIR, 'register.html'));
+});
+
+app.get(['/profile', '/akun'], (req, res) => {
+  return res.sendFile(path.join(PUBLIC_DIR, 'profile.html'));
+});
+
 /* ------------------------------------------------------------------
  * Static assets
  * ------------------------------------------------------------------ */
@@ -621,13 +680,6 @@ const BRIEF_SLUGS = ['berita', 'market', 'saas'];
 app.get(`/produk/:slug(${BRIEF_SLUGS.join('|')})`, (req, res) =>
   res.sendFile(path.join(PUBLIC_DIR, `produk-${req.params.slug}.html`))
 );
-
-/* Login, daftar & profil akun: halaman disajikan di sini, submit-nya diteruskan ke SSO
-   Central Brain. */
-const AUTH_PAGES = { '/login': 'login', '/register': 'register', '/profile': 'profile', '/akun': 'profile' };
-for (const [route, file] of Object.entries(AUTH_PAGES)) {
-  app.get(route, (_req, res) => res.sendFile(path.join(PUBLIC_DIR, `${file}.html`)));
-}
 
 /* Penerusan autentikasi ke Central Brain.
    Kalau CENTRAL_BRAIN_URL kosong atau layanannya mati, jawabannya 503 dengan

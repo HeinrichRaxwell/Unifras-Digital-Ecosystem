@@ -270,7 +270,7 @@
     const initial = (firstName[0] || 'U').toUpperCase();
 
     // 1. Desktop Navbar Greeting (Avatar Only — Minimalist Luxury)
-    const navLoginBtn = document.getElementById('nav-login-btn');
+    const navLoginBtn = document.getElementById('nav-login-btn') || document.querySelector('nav a[href="/login"], nav a[href="/masuk"]');
     if (navLoginBtn && navLoginBtn.parentElement) {
       const wrapper = document.createElement('div');
       wrapper.className = 'flex items-center gap-2 px-1';
@@ -286,7 +286,7 @@
     }
 
     // 2. Mobile Menu Greeting (Avatar Only with Direct Profile Action)
-    const mobileLoginBtn = document.getElementById('mobile-login-btn');
+    const mobileLoginBtn = document.getElementById('mobile-login-btn') || document.querySelector('#mobile-menu a[href="/login"], .mobile-nav a[href="/login"]');
     if (mobileLoginBtn) {
       const mobileCard = document.createElement('div');
       mobileCard.className = 'w-full py-2.5 px-3.5 rounded-xl bg-white/[0.08] border border-white/15 flex items-center justify-between text-xs';
