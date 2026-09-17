@@ -1159,7 +1159,7 @@
       }
 
       // Serahkan ke UnifrasCell; checkout & pembayaran ditangani di sana.
-      const base = (links && links.ppob) || 'http://localhost:3010';
+      const base = (links && links.ppob) || 'http://cell.localhost';
       try {
         const url = new URL('/checkout', base);
         url.searchParams.set('product', nominal.value);
@@ -1168,7 +1168,7 @@
         msg.textContent = 'Mengalihkan ke UnifrasCell…';
         window.location.assign(url.toString());
       } catch (_err) {
-        window.location.assign('http://localhost:3010/checkout?product=' + encodeURIComponent(nominal.value) + '&phone=' + digits);
+        window.location.assign('http://cell.localhost/checkout?product=' + encodeURIComponent(nominal.value) + '&phone=' + digits);
       }
     };
 

@@ -51,7 +51,7 @@ async function barisRegistri() {
   } catch (e) {
     console.warn('[registri] DB offline, serving default gateways:', e.message);
     const fallback = [
-      { kode: 'midtrans', nama: 'QRIS Realtime (Semua E-Wallet & Bank)', jenis: 'midtrans', aktif: true, prioritas: 1 },
+      { kode: 'qris_unifras', nama: 'QRIS Dinamis (BCA, Mandiri, GoPay, OVO, DANA, ShopeePay)', jenis: 'qris', aktif: true, prioritas: 1 },
       { kode: 'manual_bank', nama: 'Transfer Bank BCA (Kode Unik)', jenis: 'manual_bank', aktif: true, prioritas: 2 }
     ];
     return fallback;

@@ -177,6 +177,15 @@
       console.warn('Auth check skipped (guest mode):', e.message);
     }
 
+    // Jika belum login di host ini, lakukan silent bounce ke portal utama untuk memeriksa sesi aktif
+    if (!urlParams.get('guest') && !urlParams.get('sso_token')) {
+      const bounceUrl = window.location.hostname.includes('unifras.com')
+        ? 'https://unifras.com/api/auth/sso-bounce?return=' + encodeURIComponent(window.location.href)
+        : 'http://localhost/api/auth/sso-bounce?return=' + encodeURIComponent(window.location.href);
+      window.location.replace(bounceUrl);
+      return;
+    }
+
     renderGuestAuth();
   }
 
@@ -287,7 +296,7 @@
     if (!el.walletDisplay) return;
     el.userGreeting.textContent = 'Akun Tamu';
     el.walletAmount.textContent = 'Masuk';
-    el.walletDisplay.href = 'http://localhost:3001/login?redirect=' + encodeURIComponent(window.location.href);
+    el.walletDisplay.href = 'http://localhost/login?redirect=' + encodeURIComponent(window.location.href);
     el.walletDisplay.onclick = null;
   }
 
@@ -946,7 +955,7 @@
       const data = await res.json();
 
       if (res.status === 401) {
-        window.location.href = 'http://localhost:3001/login?redirect=' + encodeURIComponent(window.location.href);
+        window.location.href = 'http://localhost/login?redirect=' + encodeURIComponent(window.location.href);
         return;
       }
 
@@ -1078,7 +1087,7 @@
     el.historyModal.classList.add('active');
     el.historyModalBody.innerHTML = '<div class="state-box">Memuat riwayat transaksi kamu...</div>';
 
-    const loginUrl = 'http://localhost:3001/login?redirect=' + encodeURIComponent(window.location.href);
+    const loginUrl = 'http://localhost/login?redirect=' + encodeURIComponent(window.location.href);
 
     try {
       const res = await fetch('/api/riwayat');

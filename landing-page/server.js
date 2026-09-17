@@ -115,7 +115,7 @@ app.get(['/transaksi', '/cell'], (req, res) => {
   const token = req.cookies?.auth_token;
   const cellUrl = NODE_ENV === 'production'
     ? (process.env.URL_PPOB || 'https://cell.unifras.com')
-    : 'http://localhost:3010';
+    : 'http://cell.localhost';
 
   if (token) {
     try {
@@ -126,6 +126,22 @@ app.get(['/transaksi', '/cell'], (req, res) => {
     } catch {}
   }
   return res.redirect(cellUrl);
+});
+
+/* Silent SSO Synchronizer Bounce (Otomatis deteksi sesi portal utama saat user membuka cell langsung) */
+app.get('/api/auth/sso-bounce', (req, res) => {
+  const token = req.cookies?.auth_token;
+  const returnUrl = req.query.return || 'http://cell.localhost/';
+  if (token) {
+    try {
+      const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+      jwt.verify(token, jwtSecret);
+      const sep = returnUrl.includes('?') ? '&' : '?';
+      return res.redirect(`${returnUrl}${sep}sso_token=${encodeURIComponent(token)}`);
+    } catch {}
+  }
+  const sep = returnUrl.includes('?') ? '&' : '?';
+  return res.redirect(`${returnUrl}${sep}guest=1`);
 });
 
 /* Halaman Autentikasi Cerdas (SSO Identity Provider Pattern)
@@ -272,7 +288,7 @@ app.get('/api/config', (_req, res) => {
   res.json({
     env: NODE_ENV,
     links: {
-      ppob: NODE_ENV === 'production' ? (process.env.URL_PPOB || 'https://cell.unifras.com') : 'http://localhost:3010',
+      ppob: NODE_ENV === 'production' ? (process.env.URL_PPOB || 'https://cell.unifras.com') : 'http://cell.localhost',
       news: process.env.URL_NEWS || 'https://news.unifras.com',
       market: process.env.URL_MARKET || 'https://market.unifras.com',
       app1: process.env.URL_APP1 || 'https://app1.unifras.com',
