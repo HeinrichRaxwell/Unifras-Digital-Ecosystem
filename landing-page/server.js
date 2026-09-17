@@ -213,7 +213,7 @@ app.get('/api/config', (_req, res) => {
   res.json({
     env: NODE_ENV,
     links: {
-      ppob: NODE_ENV === 'production' ? (process.env.URL_PPOB || 'https://cell.unifras.com') : 'http://cell.localhost:3010',
+      ppob: NODE_ENV === 'production' ? (process.env.URL_PPOB || 'https://cell.unifras.com') : 'http://localhost:3010',
       news: process.env.URL_NEWS || 'https://news.unifras.com',
       market: process.env.URL_MARKET || 'https://market.unifras.com',
       app1: process.env.URL_APP1 || 'https://app1.unifras.com',
@@ -609,7 +609,7 @@ app.get('/sitemap.xml', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'sitemap.xml'));
 });
 
-const LEGAL_SLUGS = ['kebijakan-privasi', 'syarat-ketentuan', 'kebijakan-refund', 'contact'];
+const LEGAL_SLUGS = ['about', 'contact', 'kebijakan-privasi', 'syarat-ketentuan', 'kebijakan-refund'];
 app.get(`/:slug(${LEGAL_SLUGS.join('|')})`, (req, res) =>
   res.sendFile(path.join(PUBLIC_DIR, `${req.params.slug}.html`))
 );
@@ -1136,14 +1136,14 @@ app.get('/api/auth/me', (req, res) => {
 app.get('/api/auth/sso-ticket', (req, res) => {
   const token = req.cookies?.auth_token;
   if (!token) {
-    return res.status(401).json({ success: false, message: 'Belum terautentikasi' });
+    return res.json({ success: false, authenticated: false, message: 'Belum terautentikasi' });
   }
   try {
     const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
     const decoded = jwt.verify(token, jwtSecret);
-    return res.json({ success: true, sso_token: token, user: decoded });
+    return res.json({ success: true, authenticated: true, sso_token: token, user: decoded });
   } catch {
-    return res.status(401).json({ success: false, message: 'Token tidak valid' });
+    return res.json({ success: false, authenticated: false, message: 'Token tidak valid' });
   }
 });
 
