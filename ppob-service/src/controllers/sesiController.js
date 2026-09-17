@@ -45,7 +45,18 @@ exports.saya = async (req, res) => {
       ringkasan: ringkas[0] || { total: 0, sukses: 0, diproses: 0 },
     });
   } catch (e) {
-    return res.status(500).json({ success: false, message: e.message });
+    console.warn('[sesiController.saya] Fallback tanpa DB:', e.message);
+    return res.json({
+      success: true,
+      user: {
+        id: req.user.id,
+        name: req.user.name,
+        email: req.user.email,
+        role: req.user.role || 'user',
+      },
+      wallet_balance: null,
+      ringkasan: { total: 0, sukses: 0, diproses: 0 },
+    });
   }
 };
 

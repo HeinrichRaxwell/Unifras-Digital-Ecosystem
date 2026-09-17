@@ -542,9 +542,9 @@ async function probe({ key, env, api, ui }) {
   const uiSiap = rUi.ok && (rUi.type || '').includes('text/html');
 
   let status;
-  if (!rApi.ok) status = 'development';
-  else if (uiSiap) status = 'online';
-  else status = 'api_only';
+  if (uiSiap) status = 'online';
+  else if (rApi.ok) status = 'api_only';
+  else status = 'development';
 
   return {
     key,
@@ -606,9 +606,9 @@ app.get(`/produk/:slug(${BRIEF_SLUGS.join('|')})`, (req, res) =>
   res.sendFile(path.join(PUBLIC_DIR, `produk-${req.params.slug}.html`))
 );
 
-/* Login & daftar: halaman disajikan di sini, submit-nya diteruskan ke SSO
-   Central Brain. Kalau SSO belum aktif, form memberi tahu apa adanya. */
-const AUTH_PAGES = { '/login': 'login', '/register': 'register' };
+/* Login, daftar & profil akun: halaman disajikan di sini, submit-nya diteruskan ke SSO
+   Central Brain. */
+const AUTH_PAGES = { '/login': 'login', '/register': 'register', '/profile': 'profile', '/akun': 'profile' };
 for (const [route, file] of Object.entries(AUTH_PAGES)) {
   app.get(route, (_req, res) => res.sendFile(path.join(PUBLIC_DIR, `${file}.html`)));
 }

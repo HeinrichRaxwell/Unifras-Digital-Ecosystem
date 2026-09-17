@@ -1,8 +1,10 @@
 const axios = require('axios');
+const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 const AUTH_API_URL = process.env.AUTH_API_URL || 'http://127.0.0.1:4000';
-const URL_MASUK = process.env.URL_MASUK || 'http://localhost:3001/masuk';
+const JWT_SECRET = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+const URL_MASUK = process.env.URL_MASUK || 'http://localhost:3001/login';
 
 /** Atribut kuki harus identik dengan yang dipakai Central Brain saat menulis,
  *  kalau tidak penghapusan sesi tidak berefek di peramban. */
@@ -78,7 +80,27 @@ async function verifySSO(req, res, next) {
       return res.redirect(`${URL_MASUK}?redirect=${encodeURIComponent(alamatPenuh(req))}`);
     }
 
-    console.error('[SSO] layanan auth tidak merespons:', error.message);
+    console.error('[SSO] Central Brain offline, verifikasi kriptografis JWT lokal aktif:', error.message);
+    // Fallback: Verifikasi Kriptografis JWT Lokal (ADR D8 & Single Sign-On.md Section 3)
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      if (decoded && decoded.id) {
+        req.user = {
+          id: decoded.id,
+          name: decoded.name,
+          email: decoded.email,
+          role: decoded.role || 'user',
+        };
+        return next();
+      }
+    } catch (_jwtErr) {
+      res.clearCookie('auth_token', opsiKuki());
+      if (mintaJson(req)) {
+        return res.status(401).json({ success: false, message: 'Token otentikasi tidak valid.', code: 'TOKEN_INVALID' });
+      }
+      return res.redirect(`${URL_MASUK}?redirect=${encodeURIComponent(alamatPenuh(req))}`);
+    }
+
     if (mintaJson(req)) {
       return res.status(503).json({
         success: false,
@@ -107,17 +129,30 @@ async function optionalAuth(req, res, next) {
     const response = await axios.post(
       `${AUTH_API_URL}/api/auth/verify`,
       { token },
-      { timeout: 5000 }
+      { timeout: 3000 }
     );
 
     if (response.data && response.data.valid) {
       req.user = response.data.user;
-    } else {
-      req.user = null;
+      return next();
     }
   } catch (_err) {
-    req.user = null;
+    // Fallback verifikasi lokal jika Central Brain offline
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      if (decoded && decoded.id) {
+        req.user = {
+          id: decoded.id,
+          name: decoded.name,
+          email: decoded.email,
+          role: decoded.role || 'user',
+        };
+        return next();
+      }
+    } catch {}
   }
+
+  req.user = null;
   return next();
 }
 
