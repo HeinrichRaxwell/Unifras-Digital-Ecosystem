@@ -255,7 +255,7 @@
   initMobileNav();
 
   /* Sinkronisasi Status Pengguna Masuk (SSO Navbar Greeting) */
-  const initAuthState = () => {
+  const initAuthState = async () => {
     let user = null;
     try {
       const match = document.cookie.match(/(^|;)\s*unifras_user=([^;]+)/);
@@ -264,43 +264,69 @@
       }
     } catch {}
 
-    if (!user || (!user.name && !user.email)) return;
+    const renderNavbarUser = (u) => {
+      if (!u || (!u.name && !u.email)) return;
+      const firstName = (u.name || u.email || 'Pengguna').split(' ')[0];
+      const initial = (firstName[0] || 'U').toUpperCase();
 
-    const firstName = (user.name || user.email || 'Pengguna').split(' ')[0];
-    const initial = (firstName[0] || 'U').toUpperCase();
+      // 1. Desktop Navbar Greeting (Avatar Only — Minimalist Luxury)
+      const navLoginBtn = document.getElementById('nav-login-btn') || document.querySelector('nav a[href="/login"], nav a[href="/masuk"]');
+      if (navLoginBtn && navLoginBtn.parentElement) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex items-center gap-2 px-1';
+        wrapper.innerHTML = `
+          <a href="/profile" id="nav-profile-btn" class="relative group block rounded-full focus:outline-none" title="Buka Profil Akun (${u.name || u.email})">
+            <div class="size-8 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-xs shadow-md overflow-hidden border border-white/20 ring-2 ring-transparent group-hover:ring-[#38BDF8] transition-all">
+              ${u.picture ? `<img src="${u.picture}" alt="" class="size-full object-cover">` : initial}
+            </div>
+            <span class="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-500 border-2 border-[#000028]"></span>
+          </a>
+        `;
+        navLoginBtn.replaceWith(wrapper);
+      } else {
+        // Jika sudah di-render sebelumnya tapi foto/inisial perlu di-update
+        const existingAvatarBox = document.querySelector('#nav-profile-btn div');
+        if (existingAvatarBox) {
+          existingAvatarBox.innerHTML = u.picture ? `<img src="${u.picture}" alt="" class="size-full object-cover">` : initial;
+        }
+      }
 
-    // 1. Desktop Navbar Greeting (Avatar Only — Minimalist Luxury)
-    const navLoginBtn = document.getElementById('nav-login-btn') || document.querySelector('nav a[href="/login"], nav a[href="/masuk"]');
-    if (navLoginBtn && navLoginBtn.parentElement) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'flex items-center gap-2 px-1';
-      wrapper.innerHTML = `
-        <a href="/profile" id="nav-profile-btn" class="relative group block rounded-full focus:outline-none" title="Buka Profil Akun (${user.name || user.email})">
-          <div class="size-8 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-xs shadow-md overflow-hidden border border-white/20 ring-2 ring-transparent group-hover:ring-[#38BDF8] transition-all">
-            ${user.picture ? `<img src="${user.picture}" alt="" class="size-full object-cover">` : initial}
-          </div>
-          <span class="absolute bottom-0 right-0 size-2.5 rounded-full bg-emerald-500 border-2 border-[#000028]"></span>
-        </a>
-      `;
-      navLoginBtn.replaceWith(wrapper);
-    }
+      // 2. Mobile Menu Greeting (Avatar Only with Direct Profile Action)
+      const mobileLoginBtn = document.getElementById('mobile-login-btn') || document.querySelector('#mobile-menu a[href="/login"], .mobile-nav a[href="/login"]');
+      if (mobileLoginBtn) {
+        const mobileCard = document.createElement('div');
+        mobileCard.className = 'w-full py-2.5 px-3.5 rounded-xl bg-white/[0.08] border border-white/15 flex items-center justify-between text-xs';
+        mobileCard.innerHTML = `
+          <a href="/profile" class="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
+            <div class="size-7 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden border border-white/20 shadow">
+              ${u.picture ? `<img src="${u.picture}" alt="" class="size-full object-cover">` : initial}
+            </div>
+            <span class="font-medium text-white">Profil Saya ↗</span>
+          </a>
+          <a href="/api/auth/logout" class="text-rose-400 font-semibold hover:underline">Keluar</a>
+        `;
+        mobileLoginBtn.replaceWith(mobileCard);
+      }
+    };
 
-    // 2. Mobile Menu Greeting (Avatar Only with Direct Profile Action)
-    const mobileLoginBtn = document.getElementById('mobile-login-btn') || document.querySelector('#mobile-menu a[href="/login"], .mobile-nav a[href="/login"]');
-    if (mobileLoginBtn) {
-      const mobileCard = document.createElement('div');
-      mobileCard.className = 'w-full py-2.5 px-3.5 rounded-xl bg-white/[0.08] border border-white/15 flex items-center justify-between text-xs';
-      mobileCard.innerHTML = `
-        <a href="/profile" class="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
-          <div class="size-7 rounded-full bg-[#075AD2] text-white flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden border border-white/20 shadow">
-            ${user.picture ? `<img src="${user.picture}" alt="" class="size-full object-cover">` : initial}
-          </div>
-          <span class="font-medium text-white">Profil Saya ↗</span>
-        </a>
-        <a href="/api/auth/logout" class="text-rose-400 font-semibold hover:underline">Keluar</a>
-      `;
-      mobileLoginBtn.replaceWith(mobileCard);
-    }
+    // Render instan dari kuki lokal jika ada
+    if (user) renderNavbarUser(user);
+
+    // Verifikasi dan sinkronisasi sesi presisi dari /api/auth/me
+    try {
+      const res = await fetch('/api/auth/me');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          user = data.user;
+          renderNavbarUser(user);
+          // Segarkan kuki unifras_user
+          document.cookie = `unifras_user=${encodeURIComponent(JSON.stringify(user))}; path=/; max-age=604800; samesite=lax`;
+        }
+      }
+    } catch {}
+
+    if (!user) return;
 
     // 3. Proactive Cross-Domain SSO Synchronizer (ADR D8 & auth-implementation-patterns)
     // Tanamkan kuki sesi ke domain cell secara diam-diam agar saat user buka tab cell, langsung login
