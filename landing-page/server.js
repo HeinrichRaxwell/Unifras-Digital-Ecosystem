@@ -110,13 +110,58 @@ app.get(/^\/([a-z0-9-]+)\.html$/, (req, res) => {
   res.redirect(301, nama === 'index' ? '/' : `/${nama}`);
 });
 
+/* Destinasi pengalihan pasca-login hanya boleh menuju origin ekosistem sendiri.
+   Tanpa ini, ?redirect=https://situs-lain membawa sso_token keluar dari Unifras. */
+function tujuanSah(raw) {
+  const nilai = String(raw || '');
+  if (!nilai) return null;
+
+  if (nilai.startsWith('/')) {
+    return nilai.startsWith('//') ? null : nilai;
+  }
+
+  let url;
+  try {
+    url = new URL(nilai);
+  } catch {
+    return null;
+  }
+  if (!/^https?:$/.test(url.protocol)) return null;
+
+  const host = url.hostname;
+  const originSah =
+    host === 'unifras.com'
+    || host.endsWith('.unifras.com')
+    || host === 'localhost'
+    || host === '127.0.0.1'
+    || host.endsWith('.localhost');
+
+  if (!originSah) return null;
+
+  if (process.env.URL_PPOB) {
+    try {
+      if (url.origin === new URL(process.env.URL_PPOB).origin) return url.toString();
+    } catch {}
+  }
+  return originSah ? url.toString() : null;
+}
+
+/* Token tangan hanya untuk tujuan di host lain (cell), bukan tautan internal portal. */
+function butuhTokenTangan(dest, hostPermintaan) {
+  if (!dest || dest.startsWith('/')) return false;
+  try {
+    return new URL(dest).host !== hostPermintaan;
+  } catch {
+    return false;
+  }
+}
+
 /* Gerbang Navigasi SSO Antar-Layanan (ADR D8 & auth-implementation-patterns)
    Meneruskan sesi aktif pengguna secara aman dari portal utama ke UnifrasCell */
 app.get(['/transaksi', '/cell'], (req, res) => {
   const token = req.cookies?.auth_token;
-  const cellUrl = NODE_ENV === 'production'
-    ? (process.env.URL_PPOB || 'https://cell.unifras.com')
-    : 'http://cell.localhost';
+  const cellUrl = process.env.URL_PPOB
+    || (NODE_ENV === 'production' ? 'https://cell.unifras.com' : 'http://cell.localhost');
 
   if (token) {
     try {
@@ -132,7 +177,9 @@ app.get(['/transaksi', '/cell'], (req, res) => {
 /* Silent SSO Synchronizer Bounce (Otomatis deteksi sesi portal utama saat user membuka cell langsung) */
 app.get('/api/auth/sso-bounce', (req, res) => {
   const token = req.cookies?.auth_token;
-  const returnUrl = req.query.return || 'http://cell.localhost/';
+  const returnUrl = tujuanSah(req.query.return)
+    || process.env.URL_PPOB
+    || 'http://cell.localhost/';
   if (token) {
     try {
       const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
@@ -145,8 +192,8 @@ app.get('/api/auth/sso-bounce', (req, res) => {
   return res.redirect(`${returnUrl}${sep}guest=1`);
 });
 
-/* Halaman Autentikasi Cerdas (SSO Identity Provider Pattern)
-   Jika pengguna sudah memiliki sesi sah di portal utama, jangan paksa login ulang!
+/* Interseptor Login Sesi Aktif: Jika user yang sudah login membuka /login,
+   langsung kembalikan ke redirect destination atau halaman beranda.
    Harus berada SEBELUM express.static agar tidak disalip oleh login.html statis. */
 app.get('/login', (req, res) => {
   const token = req.cookies?.auth_token;
@@ -156,12 +203,13 @@ app.get('/login', (req, res) => {
       const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
       jwt.verify(token, jwtSecret);
       if (redirect) {
-        let dest = String(redirect);
-        if (dest.includes(':3010') || dest.includes('cell.')) {
-          const sep = dest.includes('?') ? '&' : '?';
-          dest = `${dest}${sep}sso_token=${encodeURIComponent(token)}`;
+        const dest = tujuanSah(redirect);
+        if (dest) {
+          const akhir = butuhTokenTangan(dest, req.headers.host)
+            ? `${dest}${dest.includes('?') ? '&' : '?'}sso_token=${encodeURIComponent(token)}`
+            : dest;
+          return res.redirect(akhir);
         }
-        return res.redirect(dest);
       }
       return res.redirect('/');
     } catch {}
@@ -220,9 +268,8 @@ app.use((req, res, next) => {
 
 /* Route kanonikal /cell -> dialihkan ke subdomain resmi */
 app.get('/cell', (_req, res) => {
-  const target = NODE_ENV === 'production'
-    ? 'https://cell.unifras.com'
-    : 'http://cell.localhost:3010';
+  const target = process.env.URL_PPOB
+    || (NODE_ENV === 'production' ? 'https://cell.unifras.com' : 'http://cell.localhost:3010');
   res.redirect(302, target);
 });
 
@@ -289,7 +336,8 @@ app.get('/api/config', (_req, res) => {
   res.json({
     env: NODE_ENV,
     links: {
-      ppob: NODE_ENV === 'production' ? (process.env.URL_PPOB || 'https://cell.unifras.com') : 'http://cell.localhost',
+      ppob: process.env.URL_PPOB
+        || (NODE_ENV === 'production' ? 'https://cell.unifras.com' : 'http://cell.localhost'),
       news: process.env.URL_NEWS || 'https://news.unifras.com',
       market: process.env.URL_MARKET || 'https://market.unifras.com',
       app1: process.env.URL_APP1 || 'https://app1.unifras.com',
@@ -1169,7 +1217,7 @@ app.get('/api/auth/google/callback', async (req, res) => {
     }
 
     // Jika dialihkan ke portal cell (PPOB), selipkan sso_token agar sesi di domain/port cell langsung terpasang
-    if (returnUrl.includes('cell.') || returnUrl.includes(':3010')) {
+    if (butuhTokenTangan(returnUrl, req.headers.host)) {
       const sep = returnUrl.includes('?') ? '&' : '?';
       returnUrl = `${returnUrl}${sep}sso_token=${encodeURIComponent(token)}`;
     }

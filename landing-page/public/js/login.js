@@ -256,11 +256,15 @@ document.addEventListener('DOMContentLoaded', () => {
             });
           }
           showAlert('Berhasil masuk. Mengalihkan...', 'success');
-          // Kembalikan ke redirect asal jika ada; sertakan sso_token untuk layanan ekosistem (cell)
+          // Kembalikan ke redirect asal; sso_token hanya untuk host lain (cell), bukan tautan internal
           let dest = redirectParam || data.redirect || '/';
-          if (data.token && (dest.includes(':3010') || dest.includes('cell.'))) {
-            const sep = dest.includes('?') ? '&' : '?';
-            dest = `${dest}${sep}sso_token=${encodeURIComponent(data.token)}`;
+          if (data.token && dest.startsWith('http')) {
+            try {
+              if (new URL(dest).host !== window.location.host) {
+                const sep = dest.includes('?') ? '&' : '?';
+                dest = `${dest}${sep}sso_token=${encodeURIComponent(data.token)}`;
+              }
+            } catch {}
           }
           setTimeout(() => {
             window.location.href = dest;

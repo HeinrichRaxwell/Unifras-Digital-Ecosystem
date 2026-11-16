@@ -40,12 +40,19 @@ app.use((req, res, next) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production'
+      secure: req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env.NODE_ENV === 'production'
     });
     const cleanUrl = req.path;
     return res.redirect(cleanUrl);
   }
   next();
+});
+
+// Dynamic config endpoint agar frontend cell tahu alamat portal landing page
+app.get('/config.js', (_req, res) => {
+  res.type('application/javascript');
+  const portalUrl = process.env.URL_PORTAL || (process.env.NODE_ENV === 'production' ? 'https://unifras.com' : 'http://localhost');
+  res.send(`window.PORTAL_URL = ${JSON.stringify(portalUrl)};`);
 });
 
 // Static Files: Layanan Web UI UnifrasCell
@@ -103,7 +110,7 @@ app.post('/api/sso/handshake', express.json(), (req, res) => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
       httpOnly: true,
       sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production'
+      secure: req.secure || req.headers['x-forwarded-proto'] === 'https' || process.env.NODE_ENV === 'production'
     });
     res.cookie('unifras_user', JSON.stringify({ name: decoded.name, email: decoded.email }), {
       path: '/',

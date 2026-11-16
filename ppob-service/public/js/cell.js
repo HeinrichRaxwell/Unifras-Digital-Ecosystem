@@ -126,6 +126,19 @@
     }
   }
 
+  function getPortalBase() {
+    if (window.PORTAL_URL) return window.PORTAL_URL;
+    if (window.location.hostname.includes('unifras.com')) return 'https://unifras.com';
+    return 'http://localhost';
+  }
+
+  function syncPortalLinks() {
+    const base = getPortalBase();
+    document.querySelectorAll('a[href^="http://localhost"]').forEach((a) => {
+      a.href = a.href.replace('http://localhost', base);
+    });
+  }
+
   // 1. Check Auth & User Wallet (Cross-Subdomain SSO Aware — ADR D8 & Single Sign-On.md)
   async function checkAuth() {
     // 0. Cek sso_token dari URL (Direct SSO Navigation antar-subdomain)
@@ -179,9 +192,8 @@
 
     // Jika belum login di host ini, lakukan silent bounce ke portal utama untuk memeriksa sesi aktif
     if (!urlParams.get('guest') && !urlParams.get('sso_token')) {
-      const bounceUrl = window.location.hostname.includes('unifras.com')
-        ? 'https://unifras.com/api/auth/sso-bounce?return=' + encodeURIComponent(window.location.href)
-        : 'http://localhost/api/auth/sso-bounce?return=' + encodeURIComponent(window.location.href);
+      const portalBase = getPortalBase();
+      const bounceUrl = portalBase + '/api/auth/sso-bounce?return=' + encodeURIComponent(window.location.href);
       window.location.replace(bounceUrl);
       return;
     }
@@ -202,6 +214,12 @@
     } catch {
       return [];
     }
+  }
+
+  function setGuestOrders(list) {
+    try {
+      localStorage.setItem('unifras_guest_orders', JSON.stringify(list));
+    } catch {}
   }
 
   async function claimGuestTransactions() {
@@ -301,7 +319,7 @@
     if (!el.walletDisplay) return;
     el.userGreeting.textContent = 'Akun Tamu';
     el.walletAmount.textContent = 'Masuk';
-    el.walletDisplay.href = 'http://localhost/login?redirect=' + encodeURIComponent(window.location.href);
+    el.walletDisplay.href = getPortalBase() + '/login?redirect=' + encodeURIComponent(window.location.href);
     el.walletDisplay.onclick = null;
   }
 
@@ -960,7 +978,8 @@
       const data = await res.json();
 
       if (res.status === 401) {
-        window.location.href = 'http://localhost/login?redirect=' + encodeURIComponent(window.location.href);
+        const portalBase = getPortalBase();
+        window.location.href = portalBase + '/login?redirect=' + encodeURIComponent(window.location.href);
         return;
       }
 
@@ -1092,7 +1111,8 @@
     el.historyModal.classList.add('active');
     el.historyModalBody.innerHTML = '<div class="state-box">Memuat riwayat transaksi kamu...</div>';
 
-    const loginUrl = 'http://localhost/login?redirect=' + encodeURIComponent(window.location.href);
+    const portalBase = getPortalBase();
+    const loginUrl = portalBase + '/login?redirect=' + encodeURIComponent(window.location.href);
 
     try {
       const res = await fetch('/api/riwayat');
@@ -1281,6 +1301,9 @@
 
     // Render Recent Saved Numbers
     renderSavedNumbers();
+
+    // Sync portal links in header & footer
+    syncPortalLinks();
   }
 
   // Run
