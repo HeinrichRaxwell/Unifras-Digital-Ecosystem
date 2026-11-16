@@ -1,0 +1,569 @@
+/**
+ * UNIFRAS Landing Page — Cloudflare Worker.
+ * Port dari landing-page/server.js (Express). Halaman statis dilayani dari
+ * ./public lewat aset binding; rute /api tetap di sini.
+ *
+ * Perbedaan dari versi Express:
+ *   - data/users-auth.json & user-profiles.json -> KV (UNIFRAS_KV)
+ *   - fs.readFileSync katalog -> import JSON saat build
+ *   - scrypt -> WebCrypto PBKDF2 (scrypt tidak ada di Workers)
+ */
+import KATALOG_SUMBER from './sumber-map.json';
+
+const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
+
+const json = (body, status = 200, extra = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
+
+/* ---------------------------------------------------------------- JWT (HS256) */
+
+const enc = new TextEncoder();
+
+function b64url(bytes) {
+  let s = '';
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function b64urlDecode(str) {
+  const s = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+async function hmacKey(secret) {
+  return crypto.subtle.importKey(
+    'raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']
+  );
+}
+
+async function signJwt(payload, secret, expiresInSec = 7 * 24 * 3600) {
+  const header = { alg: 'HS256', typ: 'JWT' };
+  const now = Math.floor(Date.now() / 1000);
+  const body = { ...payload, iat: now, exp: now + expiresInSec };
+  const data = `${b64url(enc.encode(JSON.stringify(header)))}.${b64url(enc.encode(JSON.stringify(body)))}`;
+  const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret), enc.encode(data));
+  return `${data}.${b64url(sig)}`;
+}
+
+async function verifyJwt(token, secret) {
+  try {
+    const [h, p, s] = String(token).split('.');
+    if (!h || !p || !s) return null;
+    const ok = await crypto.subtle.verify(
+      'HMAC', await hmacKey(secret), b64urlDecode(s), enc.encode(`${h}.${p}`)
+    );
+    if (!ok) return null;
+    const payload = JSON.parse(new TextDecoder().decode(b64urlDecode(p)));
+    if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/* ------------------------------------------------------- cookie helpers */
+
+function parseCookies(header) {
+  const out = {};
+  for (const part of String(header || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+
+function cookie(name, value, { maxAge, httpOnly = true, domain } = {}) {
+  let c = `${name}=${encodeURIComponent(value)}; Path=/; SameSite=Lax`;
+  if (maxAge) c += `; Max-Age=${maxAge}`;
+  if (httpOnly) c += '; HttpOnly';
+  c += '; Secure';
+  if (domain) c += `; Domain=${domain}`;
+  return c;
+}
+
+/* ---------------------------------------------------------- password hash */
+
+/* PBKDF2-SHA256 100k iterasi — scrypt tidak tersedia di Workers runtime. */
+async function hashPassword(password, saltHex) {
+  const salt = saltHex ? hexToBytes(saltHex) : crypto.getRandomValues(new Uint8Array(16));
+  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', salt, iterations: 100_000, hash: 'SHA-256' }, key, 512
+  );
+  return `pbkdf2:${bytesToHex(salt)}:${bytesToHex(new Uint8Array(bits))}`;
+}
+
+async function verifyPassword(password, stored) {
+  if (!stored) return false;
+  if (!String(stored).startsWith('pbkdf2:')) return password === stored;
+  const [, saltHex, hashHex] = String(stored).split(':');
+  const calc = await hashPassword(password, saltHex);
+  const got = hexToBytes(hashHex);
+  const want = hexToBytes(calc.split(':')[2]);
+  if (got.length !== want.length) return false;
+  let diff = 0;
+  for (let i = 0; i < got.length; i++) diff |= got[i] ^ want[i];
+  return diff === 0;
+}
+
+const hexToBytes = (hex) =>
+  new Uint8Array(String(hex).match(/.{1,2}/g)?.map((b) => parseInt(b, 16)) || []);
+
+const bytesToHex = (bytes) =>
+  [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/* ------------------------------------------------------------- market data */
+
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
+const YAHOO = 'https://query1.finance.yahoo.com/v8/finance/chart';
+
+async function fetchQuote(symbol) {
+  const r = await fetch(`${YAHOO}/${encodeURIComponent(symbol)}?interval=1d&range=5d`, {
+    headers: { 'User-Agent': UA, Accept: 'application/json' },
+  });
+  if (!r.ok) throw new Error(`yahoo ${r.status}`);
+  const meta = (await r.json())?.chart?.result?.[0]?.meta;
+  const price = meta?.regularMarketPrice;
+  const prev = meta?.chartPreviousClose ?? meta?.previousClose;
+  if (typeof price !== 'number') throw new Error('harga tidak ada di respons');
+  return {
+    symbol,
+    price,
+    previous_close: typeof prev === 'number' ? prev : null,
+    change: typeof prev === 'number' ? price - prev : null,
+    change_pct: typeof prev === 'number' && prev !== 0
+      ? ((price - prev) / prev) * 100
+      : null,
+  };
+}
+
+async function getMarketSnapshot() {
+  const rows = await Promise.allSettled([fetchQuote('^JKSE'), fetchQuote('USDIDR=X')]);
+  const out = {};
+  const labels = ['ihsg', 'usdidr'];
+  rows.forEach((r, i) => {
+    out[labels[i]] = r.status === 'fulfilled'
+      ? r.value
+      : { unavailable: true, reason: r.reason?.message || 'gagal' };
+  });
+  return { fetched_at: new Date().toISOString(), ...out };
+}
+
+/* --------------------------------------------------------------- routing */
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const cookies = parseCookies(request.headers.get('Cookie'));
+    const secret = env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const cookieDomain = (env.COOKIE_DOMAIN || '').trim();
+    const layakDomain = cookieDomain && !/localhost|127\.0\.0\.1/.test(cookieDomain) && cookieDomain.includes('.');
+
+    const cookieOpts = {
+      maxAge: 7 * 24 * 3600,
+      httpOnly: true,
+      ...(layakDomain ? { domain: cookieDomain } : {}),
+    };
+
+    /* ---------------------------------------------------------- /api/config */
+    if (path === '/api/config') {
+      return json({
+        env: env.NODE_ENV || 'production',
+        links: {
+          ppob: env.URL_PPOB || 'https://cell.unifras.com',
+          news: env.URL_NEWS || 'https://news.unifras.com',
+          market: env.URL_MARKET || 'https://market.unifras.com',
+          app1: env.URL_APP1 || 'https://app1.unifras.com',
+          about: env.URL_ABOUT || '/about',
+          login: env.URL_LOGIN || '/login',
+          register: env.URL_REGISTER || '/register',
+        },
+        contact: {
+          email: env.CONTACT_EMAIL || 'support@unifras.com',
+          whatsapp: env.CONTACT_WA || '',
+        },
+        stage: env.LAUNCH_STAGE || 'development',
+        authReady: Boolean(env.CENTRAL_BRAIN_URL),
+      }, 200, { 'Cache-Control': 'public, max-age=300' });
+    }
+
+    /* ----------------------------------------------------------- /api/stats */
+    if (path === '/api/stats') {
+      const brain = env.CENTRAL_BRAIN_URL;
+      if (!brain) {
+        return json({ available: false, reason: 'CENTRAL_BRAIN_URL belum diset — statistik nyata belum tersedia.' });
+      }
+      try {
+        const r = await fetch(`${brain.replace(/\/$/, '')}/api/public/stats`, {
+          headers: { Accept: 'application/json' },
+          signal: AbortSignal.timeout(2500),
+        });
+        if (!r.ok) throw new Error(`brain responded ${r.status}`);
+        return json({ available: true, ...(await r.json()) });
+      } catch (err) {
+        return json({ available: false, reason: `statistik publik belum tersedia: ${err.message}` });
+      }
+    }
+
+    /* ---------------------------------------------------------- /api/market */
+    if (path === '/api/market') {
+      try {
+        return json(await getMarketSnapshot(), 200, { 'Cache-Control': 'public, max-age=60' });
+      } catch (err) {
+        return json({ fetched_at: new Date().toISOString(), error: err.message });
+      }
+    }
+
+    /* --------------------------------------------------------- /api/services */
+    if (path === '/api/services') {
+      const probes = [
+        { key: 'cell', env: 'URL_PPOB', api: '/api/products', ui: '/' },
+        { key: 'news', env: 'URL_NEWS', api: '/healthz', ui: '/' },
+        { key: 'market', env: 'URL_MARKET', api: '/health', ui: '/' },
+        { key: 'app1', env: 'URL_APP1', api: '/healthz', ui: '/' },
+      ];
+
+      const ambil = async (target, terima, binding) => {
+        const mulai = Date.now();
+        try {
+          const r = binding
+            ? await binding.fetch(target)
+            : await fetch(target, {
+                headers: { Accept: terima, 'User-Agent': UA },
+                signal: AbortSignal.timeout(8000),
+              });
+          return {
+            ok: r.ok,
+            http: r.status,
+            type: (r.headers.get('content-type') || '').split(';')[0],
+            latency_ms: Date.now() - mulai,
+          };
+        } catch (err) {
+          return { ok: false, error: err.name || 'unreachable' };
+        }
+      };
+
+      const hasil = await Promise.all(probes.map(async ({ key, env: envKey, api, ui }) => {
+        const base = env[envKey];
+        if (!base) return { key, status: 'not_configured' };
+        const akar = String(base).replace(/\/$/, '');
+        const binding = key === 'cell' ? env.CELL : null;
+        const [rApi, rUi] = await Promise.all([
+          ambil(binding ? 'https://cell.internal/api/products' : akar + api, 'application/json', binding),
+          ambil(binding ? 'https://cell.internal/' : akar + ui, 'text/html', binding),
+        ]);
+        const uiSiap = rUi.ok && (rUi.type || '').includes('text/html');
+        const status = uiSiap ? 'online' : rApi.ok ? 'api_only' : 'development';
+        return {
+          key, status, http: rApi.http, latency_ms: rApi.latency_ms, error: rApi.error,
+          ui: { http: rUi.http, type: rUi.type, error: rUi.error, siap: uiSiap },
+        };
+      }));
+
+      return json({
+        checked_at: new Date().toISOString(),
+        services: hasil.reduce((acc, r) => { acc[r.key] = r; return acc; }, {}),
+      }, 200, { 'Cache-Control': 'no-store' });
+    }
+
+    /* ------------------------------------------------------ /api/sumber-map */
+    if (path === '/api/sumber-map') {
+      const j = KATALOG_SUMBER;
+      if (!j) return json({ tersedia: false, alasan: 'katalog sumber belum dibangun' });
+      const ringkas = url.searchParams.get('ringkas') === '1';
+      return json(ringkas ? { tersedia: true, dibuat: j.dibuat, ringkas: j.ringkas } : { tersedia: true, ...j },
+        200, { 'Cache-Control': 'public, max-age=3600' });
+    }
+
+    /* --------------------------------------------------------- /api/worldmap */
+    if (path === '/api/worldmap') {
+      const j = KATALOG_SUMBER;
+      if (j?.ringkas) {
+        const perKategori = Object.entries(j.ringkas.perKategori || {})
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([name, jumlah]) => ({ name, ok: true, status: jumlah }));
+        return json({
+          available: true,
+          asal: 'katalog-lokal',
+          total: j.ringkas.diuji,
+          healthy: j.ringkas.hidup,
+          feeds: j.ringkas.feedTerverifikasi,
+          avg_latency_ms: null,
+          sources: perKategori,
+          fetched_at: j.diujiPada || j.dibuat,
+        }, 200, { 'Cache-Control': 'public, max-age=600' });
+      }
+      return json({ available: false, reason: 'Katalog sumber belum dibangun (npm run katalog).' });
+    }
+
+    /* ------------------------------------------------------------- /api/pulsa */
+    if (path === '/api/pulsa') {
+      const base = env.URL_PPOB;
+      if (!base) return json({ available: false, reason: 'URL_PPOB belum diset.' });
+      const NOMINAL_HERO = [5000, 10000, 25000, 50000];
+      try {
+        /* Binding CELL menghindari fetch ke zone sendiri (530). */
+        const r = env.CELL
+          ? await env.CELL.fetch('https://cell.internal/api/products')
+          : await fetch(`${String(base).replace(/\/$/, '')}/api/products`, {
+              headers: { Accept: 'application/json', 'User-Agent': UA },
+              signal: AbortSignal.timeout(3000),
+            });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = await r.json();
+        const all = Array.isArray(data.products) ? data.products : [];
+
+        const best = new Map();
+        for (const p of all) {
+          if (String(p.category).toLowerCase() !== 'pulsa' || p.status !== 'active') continue;
+          const nominal = Number(String(p.product_name).replace(/[^\d]/g, ''));
+          if (!NOMINAL_HERO.includes(nominal)) continue;
+          const key = `${p.brand}|${nominal}`;
+          const price = Number(p.selling_price);
+          if (!best.has(key) || price < best.get(key).price) {
+            best.set(key, { code: p.product_code, brand: p.brand, nominal, price });
+          }
+        }
+        for (const key of [...best.keys()]) {
+          if (key.startsWith('by.U|')) best.delete(key);
+        }
+        const items = [...best.values()].sort(
+          (a, b) => a.brand.localeCompare(b.brand) || a.nominal - b.nominal
+        );
+        return json({
+          available: items.length > 0,
+          count: items.length,
+          brands: [...new Set(items.map((i) => i.brand))],
+          items,
+        }, 200, { 'Cache-Control': 'public, max-age=300' });
+      } catch (err) {
+        return json({ available: false, reason: err.message });
+      }
+    }
+
+    /* ------------------------------------------------------- /api/daily-pick */
+    if (path === '/api/daily-pick') {
+      const raw = await env.UNIFRAS_KV?.get('daily-pick', 'json');
+      if (!raw) return json({ tersedia: false, alasan: 'belum ada pick harian' });
+      const viewer = await resolveViewer(cookies, secret);
+      const penuh = viewer.role === 'admin' || viewer.role === 'member';
+      return json(penuh ? raw : stripPickNumbers(raw), 200, { 'Cache-Control': 'private, no-store' });
+    }
+
+    /* ---------------------------------------------------- /api/signal-history */
+    if (path === '/api/signal-history') {
+      const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit'), 10) || 8, 1), 50);
+      const rows = await env.UNIFRAS_KV?.get('signal-history', 'json') || [];
+      return json(Array.isArray(rows) ? rows.slice(0, limit) : [],
+        200, { 'Cache-Control': 'public, max-age=300' });
+    }
+
+    /* ---------------------------------------------------- /api/auth/sso-bounce */
+    if (path === '/api/auth/sso-bounce') {
+      const target = env.URL_PPOB || 'https://cell.unifras.com';
+      const token = cookies.auth_token;
+      if (!token) return redirectWithGuest(target);
+      const url2 = new URL(target);
+      url2.searchParams.set('sso_token', token);
+      return Response.redirect(url2.toString(), 302);
+    }
+
+    /* --------------------------------------------------------- /transaksi, /cell */
+    if (path === '/transaksi' || path === '/cell') {
+      const target = env.URL_PPOB || 'https://cell.unifras.com';
+      const token = cookies.auth_token;
+      if (!token) return Response.redirect(new URL(target).toString(), 302);
+      const url2 = new URL(target);
+      url2.searchParams.set('sso_token', token);
+      return Response.redirect(url2.toString(), 302);
+    }
+
+    /* ------------------------------------------------------------ /api/auth/* */
+    if (path === '/api/auth/me') {
+      const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
+      return json(decoded ? { authenticated: true, user: decoded } : { authenticated: false });
+    }
+
+    if (path === '/api/auth/sso-ticket') {
+      const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
+      if (!decoded) return json({ success: false, authenticated: false, message: 'Belum terautentikasi' });
+      return json({ success: true, authenticated: true, sso_token: cookies.auth_token, user: decoded });
+    }
+
+    if (path === '/api/auth/logout') {
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: {
+          ...JSON_HEADERS,
+          'Set-Cookie': [
+            cookie('auth_token', '', { maxAge: 0, ...(layakDomain ? { domain: cookieDomain } : {}) }),
+            cookie('unifras_user', '', { maxAge: 0, httpOnly: false, ...(layakDomain ? { domain: cookieDomain } : {}) }),
+          ].join(', '),
+        },
+      });
+    }
+
+    if (path === '/api/auth/login' && request.method === 'POST') {
+      return handleLogin(request, env, secret, cookieOpts);
+    }
+
+    if (path === '/api/auth/register' && request.method === 'POST') {
+      return handleRegister(request, env, secret, cookieOpts);
+    }
+
+    if (path === '/api/users/profile') {
+      const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
+      if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
+
+      if (request.method === 'GET') {
+        const stored = await env.UNIFRAS_KV?.get(`profile:${decoded.email}`, 'json') || {};
+        return json({
+          success: true,
+          profile: {
+            id: decoded.id,
+            name: stored.name || decoded.name,
+            email: decoded.email,
+            phone: stored.phone || decoded.phone || '',
+            picture: stored.picture || decoded.picture || null,
+            role: decoded.role || 'user',
+            created_at: stored.created_at || '2026-09-01T00:00:00.000Z',
+          },
+        });
+      }
+
+      if (request.method === 'PUT') {
+        const body = await request.json().catch(() => null);
+        if (!body) return json({ success: false, message: 'Format permintaan tidak valid.' }, 400);
+        const lama = await env.UNIFRAS_KV?.get(`profile:${decoded.email}`, 'json') || {};
+        const baru = {
+          ...lama,
+          name: (body.name || decoded.name || '').trim(),
+          phone: (body.phone || '').trim(),
+          ...(body.picture ? { picture: body.picture } : {}),
+          updated_at: new Date().toISOString(),
+        };
+        await env.UNIFRAS_KV?.put(`profile:${decoded.email}`, JSON.stringify(baru));
+        return json({ success: true, message: 'Profil berhasil diperbarui.', profile: { ...decoded, ...baru } });
+      }
+    }
+
+    /* ------------------------------------------------------------- static */
+    return env.ASSETS.fetch(request);
+  },
+};
+
+/* ------------------------------------------------------------- helpers */
+
+function redirectWithGuest(target) {
+  const u = new URL(target);
+  u.searchParams.set('guest', '1');
+  return Response.redirect(u.toString(), 302);
+}
+
+async function resolveViewer(cookies, secret) {
+  const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
+  return decoded || { role: 'guest' };
+}
+
+/* Tamu hanya melihat arah & persentase; entry/SL/TP ditahan. */
+function stripPickNumbers(pick) {
+  const salin = JSON.parse(JSON.stringify(pick));
+  const tahan = (o) => {
+    if (!o || typeof o !== 'object') return;
+    for (const k of ['entry', 'sl', 'tp', 'tp1', 'tp2', 'target']) {
+      if (k in o) delete o[k];
+    }
+    for (const v of Object.values(o)) tahan(v);
+  };
+  tahan(salin);
+  return salin;
+}
+
+async function handleLogin(request, env, secret, cookieOpts) {
+  const body = await request.json().catch(() => null);
+  if (!body?.email || !body?.password) {
+    return json({ success: false, message: 'Email dan kata sandi wajib diisi.' }, 400);
+  }
+  const email = String(body.email).toLowerCase().trim();
+  const user = await env.UNIFRAS_KV?.get(`user:${email}`, 'json');
+  if (!user || !(await verifyPassword(body.password, user.password_hash))) {
+    return json({ success: false, message: 'Email atau kata sandi salah.' }, 401);
+  }
+  const payload = { id: user.id, name: user.name, email: user.email, role: user.role || 'user' };
+  const token = await signJwt(payload, secret);
+
+  const dest = tujuanSah(body.redirect, env) || '/';
+  const butuhToken = butuhTokenTangan(dest, new URL(request.url).host);
+
+  const headers = new Headers(JSON_HEADERS);
+  headers.append('Set-Cookie', cookie('auth_token', token, cookieOpts));
+  headers.append('Set-Cookie', cookie('unifras_user', JSON.stringify({ name: payload.name, email: payload.email }), { ...cookieOpts, httpOnly: false }));
+  return new Response(JSON.stringify({ success: true, redirect: butuhToken ? withToken(dest, token) : dest }), { status: 200, headers });
+}
+
+async function handleRegister(request, env, secret, cookieOpts) {
+  const body = await request.json().catch(() => null);
+  if (!body?.email || !body?.password) {
+    return json({ success: false, message: 'Email dan kata sandi wajib diisi.' }, 400);
+  }
+  if (String(body.password).length < 8) {
+    return json({ success: false, message: 'Kata sandi minimal 8 karakter.' }, 400);
+  }
+  const email = String(body.email).toLowerCase().trim();
+  if (await env.UNIFRAS_KV?.get(`user:${email}`)) {
+    return json({ success: false, message: 'Email sudah terdaftar.' }, 409);
+  }
+  const user = {
+    id: `user_${Date.now()}`,
+    email,
+    name: (body.name || email.split('@')[0]).trim(),
+    phone: (body.phone || '').trim(),
+    password_hash: await hashPassword(body.password),
+    role: 'user',
+    created_at: new Date().toISOString(),
+  };
+  await env.UNIFRAS_KV?.put(`user:${email}`, JSON.stringify(user));
+
+  const payload = { id: user.id, name: user.name, email: user.email, role: user.role };
+  const token = await signJwt(payload, secret);
+
+  const headers = new Headers(JSON_HEADERS);
+  headers.append('Set-Cookie', cookie('auth_token', token, cookieOpts));
+  headers.append('Set-Cookie', cookie('unifras_user', JSON.stringify({ name: user.name, email: user.email }), { ...cookieOpts, httpOnly: false }));
+  return new Response(JSON.stringify({ success: true, redirect: '/' }), { status: 200, headers });
+}
+
+/* Destinasi pengalihan hanya boleh origin ekosistem sendiri. */
+function tujuanSah(raw, env) {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw, 'https://unifras.com');
+    const sah = [
+      'unifras.com', 'www.unifras.com', 'cell.unifras.com',
+      'news.unifras.com', 'market.unifras.com', 'app1.unifras.com',
+    ];
+    if (u.hostname === 'unifras.com' || sah.includes(u.hostname)) return u.toString();
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function butuhTokenTangan(dest, hostPermintaan) {
+  try {
+    return new URL(dest, 'https://unifras.com').host !== hostPermintaan;
+  } catch {
+    return false;
+  }
+}
+
+function withToken(dest, token) {
+  const u = new URL(dest, 'https://unifras.com');
+  u.searchParams.set('sso_token', token);
+  return u.toString();
+}

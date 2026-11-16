@@ -1,0 +1,22 @@
+name = "unifras-cell"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+account_id = "a6897815f1699fdfbe5bdfc697c51da1"
+
+routes = [
+  { pattern = "cell.unifras.com/*", zone_name = "unifras.com" }
+]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "unifras-db"
+database_id = "042f13cd-5c46-459d-8eec-e5d6164c6779"
+
+[assets]
+directory = "../../ppob-service/public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[vars]
+NODE_ENV = "production"
+COOKIE_DOMAIN = ".unifras.com"

@@ -1,0 +1,349 @@
+/**
+ * UNIFRAS Cell — Cloudflare Worker + D1.
+ * Port dari ppob-service (Express + PostgreSQL). Selisih utama:
+ *   - pg pool -> env.DB (D1, SQLite)
+ *   - $1,$2 -> ?1,?2 (D1 positionals)
+ *   - cookie JWT lokal + verifikasi token dari landing page (HS256 sama)
+ */
+import PROVIDERS from './providers.js';
+
+const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
+
+const json = (body, status = 200, extra = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
+
+const enc = new TextEncoder();
+
+const b64url = (bytes) => {
+  let s = '';
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+
+const b64urlDecode = (str) => {
+  const s = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+};
+
+async function verifyJwt(token, secret) {
+  try {
+    const [h, p, s] = String(token).split('.');
+    if (!h || !p || !s) return null;
+    const key = await crypto.subtle.importKey(
+      'raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']
+    );
+    const ok = await crypto.subtle.verify('HMAC', key, b64urlDecode(s), enc.encode(`${h}.${p}`));
+    if (!ok) return null;
+    const payload = JSON.parse(new TextDecoder().decode(b64urlDecode(p)));
+    if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null;
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+const parseCookies = (header) => {
+  const out = {};
+  for (const part of String(header || '').split(';')) {
+    const i = part.indexOf('=');
+    if (i < 0) continue;
+    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+};
+
+/* Pelayat (viewer) sesi: token bisa datang dari kuki domain atau ?sso_token. */
+async function resolveViewer(request, env) {
+  const url = new URL(request.url);
+  const cookies = parseCookies(request.headers.get('Cookie'));
+  const secret = env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+  const token = url.searchParams.get('sso_token') || cookies.auth_token;
+  if (!token) return { token: null, user: null };
+  const user = await verifyJwt(token, secret);
+  return { token, user };
+}
+
+const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const buatReference = () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  return 'UNF' + [...bytes].map((b) => REF_ALPHABET[b % REF_ALPHABET.length]).join('');
+};
+
+/* Margin emas UNIFRAS: pulsa/data flat Rp500, PLN/pasca Rp1.500, game 5%. */
+function hargaJual(kategori, biaya) {
+  const k = String(kategori || '').toLowerCase();
+  if (k.includes('pln') || k.includes('pasca')) return biaya + 1500;
+  if (k.includes('game')) return Math.round(biaya * 1.05);
+  return biaya + 500;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const pathApi = url.pathname.replace(/^\/api/, '') || '/';
+    const path = url.pathname.startsWith('/api') ? pathApi : url.pathname;
+    const method = request.method;
+    const db = env.DB;
+
+    if (method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': request.headers.get('Origin') || '*',
+          'Access-Control-Allow-Credentials': 'true',
+          'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type,Authorization',
+        },
+      });
+    }
+
+    /* ------------------------------------------------------------ GET /products */
+    if (pathApi === '/products' && method === 'GET') {
+      const kategori = url.searchParams.get('category');
+      const brand = url.searchParams.get('brand');
+      let sql = "SELECT * FROM products WHERE status = 'active'";
+      const binds = [];
+      if (kategori) { sql += ' AND LOWER(category) = ?'; binds.push(kategori.toLowerCase()); }
+      if (brand) { sql += ' AND LOWER(brand) = ?'; binds.push(brand.toLowerCase()); }
+      sql += ' ORDER BY selling_price ASC';
+
+      try {
+        const { results } = await db.prepare(sql).bind(...binds).all();
+        return json({ success: true, count: results.length, products: results });
+      } catch (err) {
+        return json({ success: false, message: 'Gagal membaca katalog produk.', error: err.message }, 500);
+      }
+    }
+
+    /* --------------------------------------------------------- GET /providers */
+    if (pathApi === '/providers' && method === 'GET') {
+      const { results } = await db
+        .prepare("SELECT LOWER(brand) AS brand, COUNT(*) AS count FROM products WHERE status = 'active' GROUP BY LOWER(brand)")
+        .all();
+      const countMap = new Map((results || []).map((r) => [r.brand, Number(r.count)]));
+      const list = PROVIDERS.map((p) => {
+        const aktif = countMap.get(String(p.brand).toLowerCase()) || 0;
+        return { ...p, productCount: aktif, isAvailable: aktif > 0 };
+      });
+      return json({ success: true, count: list.length, providers: list });
+    }
+
+    /* -------------------------------------------------------------- GET /me */
+    if (pathApi === '/me' && method === 'GET') {
+      const { user } = await resolveViewer(request, env);
+      if (!user) return json({ success: true, user: null, message: 'Tamu' });
+      const saldo = await db
+        .prepare('SELECT balance FROM wallets WHERE user_id = ?')
+        .bind(user.id)
+        .first();
+      return json({
+        success: true,
+        user: { id: user.id, name: user.name, email: user.email, role: user.role || 'user' },
+        balance: Number(saldo?.balance ?? 0),
+      });
+    }
+
+    /* ---------------------------------------------------------- GET /kesiapan */
+    if (pathApi === '/kesiapan' && method === 'GET') {
+      const cek = async (sql) => {
+        try { return { ok: true, rows: (await db.prepare(sql).first())?.n ?? 0 }; }
+        catch (err) { return { ok: false, error: err.message }; }
+      };
+      const produk = await cek("SELECT COUNT(*) AS n FROM products WHERE status = 'active'");
+      return json({
+        success: true,
+        database: produk.ok,
+        products_active: produk.rows,
+        gateway: {
+          midtrans: Boolean(env.MIDTRANS_SERVER_KEY),
+          digiflazz: Boolean(env.DIGIFLAZZ_USERNAME && env.DIGIFLAZZ_API_KEY),
+        },
+        checked_at: new Date().toISOString(),
+      });
+    }
+
+    /* ------------------------------------------------------ GET /riwayat */
+    if (pathApi === '/riwayat' && method === 'GET') {
+      const { user } = await resolveViewer(request, env);
+      if (!user) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
+      const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit'), 10) || 20, 1), 100);
+      const { results } = await db
+        .prepare('SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT ?')
+        .bind(user.id, limit)
+        .all();
+      return json({ success: true, count: results.length, transactions: results });
+    }
+
+    /* -------------------------------------- GET /transactions/:referenceId */
+    if (pathApi.startsWith('/transactions/') && method === 'GET') {
+      const ref = decodeURIComponent(path.slice('/transactions/'.length));
+      const row = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(ref).first();
+      if (!row) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+      return json({ success: true, transaction: row });
+    }
+
+    /* ------------------------------------------- GET /payment-methods */
+    if (pathApi === '/payment-methods' && method === 'GET') {
+      const metode = [
+        { id: 'qris', name: 'QRIS', type: 'ewallet', fee_pct: 0.7, enabled: Boolean(env.MIDTRANS_SERVER_KEY) },
+        { id: 'bank_transfer', name: 'Transfer Bank', type: 'bank', fee_pct: 0, enabled: true },
+        { id: 'saldo', name: 'Saldo UNIFRAS', type: 'balance', fee_pct: 0, enabled: true },
+      ];
+      return json({ success: true, methods: metode });
+    }
+
+    /* ------------------------------------------------------- POST /checkout */
+    if (pathApi === '/checkout' && method === 'POST') {
+      const body = await request.json().catch(() => null);
+      if (!body) return json({ success: false, message: 'Format permintaan tidak valid.' }, 400);
+
+      const { user } = await resolveViewer(request, env);
+      const target = String(body.target_number || '').trim();
+      const kode = String(body.product_code || '').trim();
+      const metode = String(body.payment_method || 'qris').trim();
+
+      if (!/^\d{6,20}$/.test(target)) {
+        return json({ success: false, message: 'Nomor tujuan tidak valid.' }, 400);
+      }
+      if (!kode) return json({ success: false, message: 'Produk belum dipilih.' }, 400);
+
+      const produk = await db
+        .prepare("SELECT * FROM products WHERE product_code = ? AND status = 'active'")
+        .bind(kode)
+        .first();
+      if (!produk) return json({ success: false, message: 'Produk tidak tersedia.' }, 404);
+
+      const nominal = Number(produk.selling_price);
+
+      if (metode === 'saldo') {
+        if (!user) return json({ success: false, message: 'Masuk dulu untuk membayar dengan saldo.' }, 401);
+        const dompet = await db.prepare('SELECT balance FROM wallets WHERE user_id = ?').bind(user.id).first();
+        if (Number(dompet?.balance ?? 0) < nominal) {
+          return json({ success: false, message: 'Saldo tidak cukup.' }, 400);
+        }
+      }
+
+      const reference = buatReference();
+      const id = `trx_${Date.now()}`;
+
+      if (metode === 'saldo') {
+        const potong = await db
+          .prepare('UPDATE wallets SET balance = balance - ?1, updated_at = datetime(\'now\') WHERE user_id = ?2 AND balance >= ?1')
+          .bind(nominal, user.id)
+          .run();
+        if (!potong.meta.changes) {
+          return json({ success: false, message: 'Saldo tidak cukup.' }, 400);
+        }
+      }
+
+      await db
+        .prepare(`INSERT INTO transactions (id, reference_id, user_id, target_number, product_code, amount, payment_status, payment_method, created_at)
+                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'PENDING', ?7, datetime('now'))`)
+        .bind(id, reference, user?.id || 'guest', target, kode, nominal, metode)
+        .run();
+
+      if (metode === 'saldo') {
+        await db
+          .prepare(`INSERT INTO wallet_transactions (id, user_id, reference_id, amount, type, description, created_at)
+                    VALUES (?1, ?2, ?3, ?4, 'DEBIT', ?5, datetime('now'))`)
+          .bind(`wt_${Date.now()}`, user.id, reference, nominal, `Pembelian ${produk.product_name}`)
+          .run();
+      }
+
+      return json({
+        success: true,
+        reference_id: reference,
+        amount: nominal,
+        status: 'PENDING',
+        payment_method: metode,
+        product: { code: produk.product_code, name: produk.product_name },
+      });
+    }
+
+    /* --------------------------------------------- POST /products/sync (admin) */
+    if (pathApi === '/products/sync' && method === 'POST') {
+      const { user } = await resolveViewer(request, env);
+      if (user?.role !== 'admin') {
+        return json({ success: false, message: 'Hanya admin.' }, 403);
+      }
+      if (!env.DIGIFLAZZ_USERNAME || !env.DIGIFLAZZ_API_KEY) {
+        return json({ success: false, message: 'Kredensial Digiflazz belum diset.' }, 400);
+      }
+
+      const sign = await crypto.subtle.digest(
+        'MD5', enc.encode(env.DIGIFLAZZ_USERNAME + env.DIGIFLAZZ_API_KEY + 'pricelist')
+      );
+      const signature = [...new Uint8Array(sign)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+      const r = await fetch('https://api.digiflazz.com/v1/price-list', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cmd: 'prepaid', username: env.DIGIFLAZZ_USERNAME, sign: signature }),
+      });
+      const hasil = await r.json().catch(() => null);
+      const daftar = hasil?.data;
+      if (!Array.isArray(daftar)) {
+        return json({ success: false, message: hasil?.data?.message || 'Respons Digiflazz tidak dikenal.' }, 429);
+      }
+
+      const stmt = db.prepare(
+        `INSERT INTO products (product_code, product_name, category, brand, cost_price, selling_price, status)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+         ON CONFLICT (product_code) DO UPDATE SET
+           product_name = excluded.product_name,
+           cost_price = excluded.cost_price,
+           selling_price = excluded.selling_price,
+           status = excluded.status`
+      );
+
+      const batch = [];
+      for (const item of daftar) {
+        const biaya = parseFloat(item.price);
+        if (!Number.isFinite(biaya)) continue;
+        const kategori = String(item.category || '').toLowerCase();
+        batch.push(
+          stmt.bind(
+            item.buyer_sku_code,
+            item.product_name,
+            kategori,
+            item.brand || '',
+            biaya,
+            hargaJual(kategori, biaya),
+            item.buyer_product_status && item.seller_product_status ? 'active' : 'inactive'
+          )
+        );
+      }
+
+      for (let i = 0; i < batch.length; i += 50) {
+        await db.batch(batch.slice(i, i + 50));
+      }
+
+      return json({ success: true, message: `Tersinkronisasi ${batch.length} produk.`, count: batch.length });
+    }
+
+    /* ------------------------------------------------- GET /health */
+    if (path === '/health' || pathApi === '/health' || path === '/healthz' || pathApi === '/healthz') {
+      let dbOk = false;
+      try { await db.prepare('SELECT 1').first(); dbOk = true; } catch {}
+      return json({ status: dbOk ? 'ok' : 'degraded', database: dbOk, time: new Date().toISOString() });
+    }
+
+    /* -------------------------------------------------- GET /config.js */
+    if (path === '/config.js') {
+      const portal = env.URL_PORTAL || 'https://unifras.com';
+      return new Response(`window.PORTAL_URL = ${JSON.stringify(portal)};`, {
+        headers: { 'Content-Type': 'application/javascript; charset=utf-8' },
+      });
+    }
+
+    if (path === '/') {
+      return env.ASSETS ? env.ASSETS.fetch(new Request(new URL('/', url), request)) : json({ service: 'unifras-cell' });
+    }
+
+    return env.ASSETS
+      ? env.ASSETS.fetch(request)
+      : json({ success: false, message: `Rute ${path} tidak ada.` }, 404);
+  },
+};

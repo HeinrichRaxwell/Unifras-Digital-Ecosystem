@@ -29,3 +29,8 @@ landing-page/cache/
 */cache/edge-lighthouse*
 */cache/lighthouse*
 */cache/tmp-lighthouse/
+
+# hasil migrasi user (berisi hash sandi)
+cloudflare/landing-worker/out/
+cloudflare/landing-worker/src/sumber-map.json
+cloudflare/landing-worker/src/*.json.bak

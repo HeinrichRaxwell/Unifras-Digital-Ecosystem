@@ -1,0 +1,32 @@
+name = "unifras-landing"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+account_id = "a6897815f1699fdfbe5bdfc697c51da1"
+
+routes = [
+  { pattern = "unifras.com/*", zone_name = "unifras.com" },
+  { pattern = "www.unifras.com/*", zone_name = "unifras.com" }
+]
+
+[assets]
+directory = "../../landing-page/public"
+binding = "ASSETS"
+not_found_handling = "404-page"
+
+[[kv_namespaces]]
+binding = "UNIFRAS_KV"
+id = "9961bdb14344437ea92a93058dd23723"
+
+[[services]]
+binding = "CELL"
+service = "unifras-cell"
+
+[vars]
+NODE_ENV = "production"
+LAUNCH_STAGE = "production"
+URL_PPOB = "https://cell.unifras.com"
+URL_NEWS = "https://news.unifras.com"
+URL_MARKET = "https://market.unifras.com"
+URL_APP1 = "https://app1.unifras.com"
+CONTACT_EMAIL = "support@unifras.com"
+COOKIE_DOMAIN = ".unifras.com"
