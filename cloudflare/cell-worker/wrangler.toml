@@ -16,6 +16,7 @@ database_id = "042f13cd-5c46-459d-8eec-e5d6164c6779"
 directory = "../../ppob-service/public"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
+run_worker_first = true
 
 [vars]
 NODE_ENV = "production"

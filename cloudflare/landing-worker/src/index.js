@@ -370,17 +370,17 @@ export default {
       if (!token) return redirectWithGuest(target);
       const url2 = new URL(target);
       url2.searchParams.set('sso_token', token);
-      return Response.redirect(url2.toString(), 302);
+      return redirectNoStore(url2.toString());
     }
 
     /* --------------------------------------------------------- /transaksi, /cell */
     if (path === '/transaksi' || path === '/cell') {
       const target = env.URL_PPOB || 'https://cell.unifras.com';
       const token = cookies.auth_token;
-      if (!token) return Response.redirect(new URL(target).toString(), 302);
+      if (!token) return redirectNoStore(new URL(target).toString());
       const url2 = new URL(target);
       url2.searchParams.set('sso_token', token);
-      return Response.redirect(url2.toString(), 302);
+      return redirectNoStore(url2.toString());
     }
 
     /* ------------------------------------------------------------ /api/auth/* */
@@ -453,16 +453,37 @@ export default {
     }
 
     /* ------------------------------------------------------------- static */
+    /* /api/* tidak boleh jatuh ke aset statis: aset mengirim
+       Cache-Control: public, sehingga 404 dari rute API yang belum ada
+       tersimpan di cache edge dan terus disajikan walau rute sudah
+       ditambahkan (pernah terjadi pada /api/auth/sso-bounce). */
+    if (path.startsWith('/api/')) {
+      return json({ success: false, message: 'Endpoint tidak ditemukan.' }, 404, {
+        'Cache-Control': 'no-store, must-revalidate',
+      });
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
 
 /* ------------------------------------------------------------- helpers */
 
+/* Response.redirect tidak bisa membawa header tambahan, dan redirect yang
+   ikut ter-cache di edge membuat perubahan tujuan tidak pernah sampai ke
+   browser (pernah terjadi: /api/auth/sso-bounce tersimpan sebagai 404 dari
+   deploy lama lalu disajikan ke semua pengunjung). Redirect selalu no-store. */
+function redirectNoStore(target) {
+  return new Response(null, {
+    status: 302,
+    headers: { Location: String(target), 'Cache-Control': 'no-store, must-revalidate' },
+  });
+}
+
 function redirectWithGuest(target) {
   const u = new URL(target);
   u.searchParams.set('guest', '1');
-  return Response.redirect(u.toString(), 302);
+  return redirectNoStore(u.toString());
 }
 
 async function resolveViewer(cookies, secret) {
