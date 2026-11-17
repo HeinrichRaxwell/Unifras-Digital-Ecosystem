@@ -9,6 +9,7 @@ import PROVIDERS from './providers.js';
 import { buatPayloadDinamis } from './qris.js';
 import { renderQrPng } from './qr-png.js';
 import { buatSnapTransaction, snapBaseUrl, verifikasiSignature } from './midtrans.js';
+import { kirimOrder as digiflazzKirimOrder } from './digiflazz.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
@@ -187,6 +188,24 @@ export default {
       return json({ success: true, transaction: row });
     }
 
+    /* ---------------------------------------------- GET /egress-ip (admin) */
+    if (pathApi === '/egress-ip' && method === 'GET') {
+      const { user } = await resolveViewer(request, env);
+      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      let egressIp = null;
+      try {
+        const t = await fetch('https://www.cloudflare.com/cdn-cgi/trace', {
+          headers: { 'User-Agent': 'UNIFRAS-Cell/1.0' },
+        }).then((r) => r.text());
+        egressIp = t.match(/^ip=(.+)$/m)?.[1]?.trim() || null;
+      } catch { /* trace gagal, biarkan null */ }
+      return json({
+        success: true,
+        egress_ip: egressIp,
+        note: 'IP ini yang perlu di-whitelist di Digiflazz (Production IP).',
+      });
+    }
+
     /* ------------------------------------------- GET /payment-methods */
     /* Bentuk respons mengikuti kontrak ppob-service/src/payments/registri.js:
        { kode, nama, jenis, prioritas }. Frontend cell.js membaca field itu,
@@ -195,11 +214,13 @@ export default {
     if (pathApi === '/payment-methods' && method === 'GET') {
       const daftar = [];
       if (env.MIDTRANS_SERVER_KEY) {
-        daftar.push({ kode: 'midtrans', nama: 'Midtrans Snap (QRIS, GoPay, VA Bank)', jenis: 'redirect', prioritas: 1 });
+        daftar.push({ kode: 'ewallet', nama: 'E-Wallet', jenis: 'ewallet', deskripsi: 'GoPay, OVO, DANA, ShopeePay', prioritas: 1, biaya_label: 'Gratis' });
+        daftar.push({ kode: 'qris', nama: 'QRIS', jenis: 'qris', deskripsi: 'Semua aplikasi berlogo QRIS', prioritas: 2, biaya_label: 'Gratis' });
+        daftar.push({ kode: 'va', nama: 'Virtual Account', jenis: 'va', deskripsi: 'BCA, BNI, BRI, Mandiri, Permata', prioritas: 3, biaya_label: 'Gratis' });
       }
-      daftar.push({ kode: 'manual_bank', nama: 'Transfer Bank (Kode Unik)', jenis: 'manual_bank', prioritas: 2 });
+      daftar.push({ kode: 'manual_bank', nama: 'Transfer Bank (Kode Unik)', jenis: 'manual_bank', deskripsi: 'Transfer manual dengan kode unik', prioritas: 4, biaya_label: 'Gratis' });
       if (env.WALLET_ENABLED === 'true') {
-        daftar.push({ kode: 'wallet', nama: 'Saldo UNIFRAS', jenis: 'wallet', prioritas: 3 });
+        daftar.push({ kode: 'wallet', nama: 'Saldo UNIFRAS', jenis: 'wallet', deskripsi: 'Bayar langsung dengan saldo', prioritas: 5, biaya_label: 'Gratis' });
       }
       return json({ success: true, methods: daftar });
     }
@@ -261,10 +282,13 @@ export default {
           .run();
       }
 
-      if (metode === 'midtrans') {
+      const gatewayMidtrans = ['midtrans', 'ewallet', 'va'].includes(metode);
+
+      if (gatewayMidtrans) {
         if (!env.MIDTRANS_SERVER_KEY) {
-          return json({ success: false, message: 'Gateway Midtrans belum aktif.' }, 503);
+          return json({ success: false, message: 'Gateway pembayaran belum aktif.' }, 503);
         }
+        const enabledPayments = { midtrans: null, ewallet: ['gopay', 'shopeepay', 'dana', 'ovo'], va: ['bca', 'bni', 'bri', 'mandiri', 'permata'] }[metode];
         let snap;
         try {
           snap = await buatSnapTransaction(env, {
@@ -272,9 +296,10 @@ export default {
             grossAmount: nominal,
             productName: produk.product_name,
             customer: user ? { first_name: user.name, email: user.email } : {},
+            enabledPayments,
           });
         } catch (err) {
-          return json({ success: false, message: `Gagal membuat tagihan Midtrans: ${err.message}` }, 502);
+          return json({ success: false, message: `Gagal membuat tagihan: ${err.message}` }, 502);
         }
         const transaksi = {
           reference_id: reference,
@@ -284,8 +309,8 @@ export default {
           product_code: produk.product_code,
           product_name: produk.product_name,
           target_number: target,
-          payment_gateway: 'midtrans',
-          payment_method: 'midtrans',
+          payment_gateway: metode,
+          payment_method: metode,
           serial_number: null,
           instruksi: { tipe: 'snap', snap_url: snap.redirect_url, snap_token: snap.token },
         };
@@ -449,14 +474,34 @@ export default {
       if (!upd.meta.changes) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
 
       if (status === 'PAID') {
-        // Kirim ulang ke Digiflazz hanya kalau ppob_status masih null
-        const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(orderId).first();
-        if (trx && !trx.ppob_status) {
-          // TODO: kirim order Digiflazz. Butuh kredensial + endpoint /api/orders.
-          ctx.waitUntil(db
-            .prepare("UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now') WHERE reference_id = ?1")
-            .bind(orderId)
-            .run());
+        const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(orderId).first();
+        if (trx && (trx.ppob_status == null || trx.ppob_status === 'QUEUED') && env.DIGIFLAZZ_USERNAME && env.DIGIFLAZZ_API_KEY) {
+          ctx.waitUntil((async () => {
+            try {
+              await db.prepare("UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now') WHERE reference_id = ?1").bind(orderId).run();
+              const res = await digiflazzKirimOrder(env, {
+                refId: orderId,
+                sku: trx.product_code,
+                customerNo: trx.target_number,
+              });
+              const data = res?.data || {};
+              const rc = String(data.status || '');
+              const mapRc = { Sukses: 'SUCCESS', Gagal: 'FAILED', Pending: 'PENDING' };
+              const ppobStatus = mapRc[rc] || (rc ? 'PENDING' : 'FAILED');
+              await db.prepare(
+                "UPDATE transactions SET ppob_status = ?1, serial_number = ?2, provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now') WHERE reference_id = ?6"
+              ).bind(
+                ppobStatus,
+                data.serial_number || null,
+                data.status || null,
+                data.rc || null,
+                data.message || null,
+                orderId
+              ).run();
+            } catch (err) {
+              await db.prepare("UPDATE transactions SET ppob_status = 'FAILED', provider_message = ?1, updated_at = datetime('now') WHERE reference_id = ?2").bind(String(err.message || 'order_error'), orderId).run();
+            }
+          })());
         }
       }
 

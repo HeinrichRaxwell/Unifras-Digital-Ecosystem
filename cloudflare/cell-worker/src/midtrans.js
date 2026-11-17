@@ -21,7 +21,7 @@ export function snapBaseUrl(env) {
 }
 
 /* Buat token Snap. Return { token, redirect_url }. */
-export async function buatSnapTransaction(env, { reference, grossAmount, productName, customer }) {
+export async function buatSnapTransaction(env, { reference, grossAmount, productName, customer, enabledPayments = null }) {
   const cfg = midtransConfig(env);
   if (!cfg.serverKey) {
     throw new Error('MIDTRANS_SERVER_KEY belum diset.');
@@ -42,6 +42,9 @@ export async function buatSnapTransaction(env, { reference, grossAmount, product
     ],
     customer_details: customer || {},
   };
+  if (Array.isArray(enabledPayments) && enabledPayments.length > 0) {
+    payload.enabled_payments = enabledPayments;
+  }
 
   const auth = btoa(`${cfg.serverKey}:`);
   const r = await fetch(cfg.baseUrl, {

@@ -834,6 +834,12 @@
         return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>';
       case 'midtrans':
         return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 12h10M7 17h10"/></svg>';
+      case 'ewallet':
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>';
+      case 'qris':
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>';
+      case 'va':
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 9h20M6 14h6"/></svg>';
       case 'manual_bank':
         return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v4M12 14v4M16 14v4"/></svg>';
       default:
@@ -1019,6 +1025,12 @@
 
     el.receiptRef.textContent = tx.reference_id;
     el.receiptStatus.textContent = tx.ppob_status || tx.payment_status || 'PENDING';
+    {
+      const s = String(el.receiptStatus.textContent).toUpperCase();
+      const warna = { PAID: 'var(--success)', SUCCESS: 'var(--success)' }[s]
+        || (['FAILED', 'EXPIRED', 'CANCELLED'].includes(s) ? 'var(--danger)' : 'var(--warning)');
+      el.receiptStatus.style.color = warna;
+    }
     el.receiptProduct.textContent = tx.product_name || state.selectedProduct?.product_name || tx.product_code;
     el.receiptTarget.textContent = tx.target_number;
     el.receiptPrice.textContent = 'Rp ' + Number(tx.amount).toLocaleString('id-ID');
@@ -1030,7 +1042,7 @@
       el.receiptSn.textContent = tx.serial_number;
     } else if (instruksi?.tipe === 'snap' && instruksi?.snap_url) {
       el.receiptSnBox.style.display = 'block';
-      el.receiptSn.innerHTML = `<a href="${instruksi.snap_url}" target="_blank" rel="noopener" style="color: var(--brand-accent); font-weight: 700;">Bayar lewat Midtrans Snap &rarr;</a>`;
+      el.receiptSn.innerHTML = `<a href="${instruksi.snap_url}" target="_blank" rel="noopener" style="color: var(--brand-accent); font-weight: 700;">Lanjutkan ke Halaman Pembayaran &rarr;</a>`;
     } else if (payment?.paymentUrl) {
       el.receiptSnBox.style.display = 'block';
       el.receiptSn.innerHTML = `<a href="${payment.paymentUrl}" target="_blank" style="color: var(--brand-accent); font-weight: 700;">Buka Link Pembayaran Gateway &rarr;</a>`;
