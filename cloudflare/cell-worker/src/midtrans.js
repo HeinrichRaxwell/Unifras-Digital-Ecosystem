@@ -1,0 +1,77 @@
+/* Klien Midtrans Snap — sandbox atau production, dipilih dari awalan kunci.
+ * Kunci sandbox resmi berawalan "SB-Mid-server-..."; tanpa "SB-" berarti
+ * production. Kita paksa sandbox kalau MIDTRANS_ENV=sandbox agar tak salah env.
+ */
+
+const SNAP_PRODUCTION = 'https://app.midtrans.com/snap/v1/transactions';
+const SNAP_SANDBOX = 'https://app.sandbox.midtrans.com/snap/v1/transactions';
+
+function midtransConfig(env) {
+  const serverKey = env.MIDTRANS_SERVER_KEY || '';
+  const isSandbox = serverKey.startsWith('SB-') || env.MIDTRANS_ENV === 'sandbox';
+  return {
+    serverKey,
+    isSandbox,
+    baseUrl: isSandbox ? SNAP_SANDBOX : SNAP_PRODUCTION,
+  };
+}
+
+export function snapBaseUrl(env) {
+  return midtransConfig(env).baseUrl;
+}
+
+/* Buat token Snap. Return { token, redirect_url }. */
+export async function buatSnapTransaction(env, { reference, grossAmount, productName, customer }) {
+  const cfg = midtransConfig(env);
+  if (!cfg.serverKey) {
+    throw new Error('MIDTRANS_SERVER_KEY belum diset.');
+  }
+
+  const payload = {
+    transaction_details: {
+      order_id: reference,
+      gross_amount: Math.round(grossAmount),
+    },
+    item_details: [
+      {
+        id: reference,
+        price: Math.round(grossAmount),
+        quantity: 1,
+        name: String(productName || 'Tagihan UNIFRAS').slice(0, 50),
+      },
+    ],
+    customer_details: customer || {},
+  };
+
+  const auth = btoa(`${cfg.serverKey}:`);
+  const r = await fetch(cfg.baseUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'Authorization': `Basic ${auth}`,
+      'User-Agent': 'UNIFRAS-Cell/1.0 (Workers)',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data?.token) {
+    const msg = data?.error_messages?.join('; ') || data?.message || `HTTP ${r.status}`;
+    throw new Error(`Midtrans: ${msg}`);
+  }
+  return { token: data.token, redirect_url: data.redirect_url };
+}
+
+/* Verifikasi signature_key dari webhook Midtrans.
+   formula = sha512(order_id + status_code + gross_amount + serverKey) */
+export async function verifikasiSignature(env, { orderId, statusCode, grossAmount, signatureKey }) {
+  const cfg = midtransConfig(env);
+  if (!cfg.serverKey || !signatureKey) return false;
+  const raw = `${orderId}${statusCode}${grossAmount}${cfg.serverKey}`;
+  const digest = await crypto.subtle.digest('SHA-512', enc.encode(raw));
+  const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex === String(signatureKey).toLowerCase();
+}
+
+const enc = new TextEncoder();

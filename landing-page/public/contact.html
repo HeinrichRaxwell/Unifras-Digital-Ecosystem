@@ -24,7 +24,95 @@
   
   <!-- Tailwind Compiled Styles (Including Self-Hosted Switzer Fonts) -->
   <link href="/css/app.css" rel="stylesheet">
-</head>
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://unifras.com/#organization",
+      "name": "PT Unifras Digital Ekosistem",
+      "alternateName": "UNIFRAS",
+      "url": "https://unifras.com/",
+      "logo": "https://unifras.com/apple-touch-icon.png",
+      "description": "Ekosistem transaksi digital Indonesia: pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan dengan harga transparan.",
+      "email": "support@unifras.com",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "JAKARTA BARAT",
+        "postalCode": "11650",
+        "addressCountry": "ID"
+      },
+      "sameAs": []
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://unifras.com/#website",
+      "url": "https://unifras.com/",
+      "name": "UNIFRAS",
+      "description": "Satu ekosistem transaksi digital dan intelijen pasar Indonesia.",
+      "publisher": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "inLanguage": "id-ID"
+    },
+    {
+      "@type": "Service",
+      "@id": "https://cell.unifras.com/#service",
+      "name": "UnifrasCell",
+      "serviceType": "PPOB — Payment Point Online Bank",
+      "url": "https://cell.unifras.com/",
+      "description": "Beli pulsa, paket data, token listrik PLN, voucher game, dan bayar tagihan dengan harga grosir transparan. Dana kembali otomatis ke saldo jika pengisian gagal.",
+      "provider": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Pulsa All Operator"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Paket Data Internet"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Token Listrik PLN"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Voucher Game"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Pembayaran Tagihan"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  </head>
 <body class="min-h-screen text-[#000036] font-sans antialiased flex flex-col justify-between selection:bg-[#075AD2] selection:text-white relative bg-[#E8EEF5]">
 
   <!-- Floating Pill Navbar (Tokenforge Modern) -->

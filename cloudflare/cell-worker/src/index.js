@@ -8,6 +8,7 @@
 import PROVIDERS from './providers.js';
 import { buatPayloadDinamis } from './qris.js';
 import { renderQrPng } from './qr-png.js';
+import { buatSnapTransaction, snapBaseUrl, verifikasiSignature } from './midtrans.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
@@ -260,7 +261,38 @@ export default {
           .run();
       }
 
-      if (metode === 'qris' || metode === 'midtrans') {
+      if (metode === 'midtrans') {
+        if (!env.MIDTRANS_SERVER_KEY) {
+          return json({ success: false, message: 'Gateway Midtrans belum aktif.' }, 503);
+        }
+        let snap;
+        try {
+          snap = await buatSnapTransaction(env, {
+            reference,
+            grossAmount: nominal,
+            productName: produk.product_name,
+            customer: user ? { first_name: user.name, email: user.email } : {},
+          });
+        } catch (err) {
+          return json({ success: false, message: `Gagal membuat tagihan Midtrans: ${err.message}` }, 502);
+        }
+        const transaksi = {
+          reference_id: reference,
+          amount: nominal,
+          payment_status: 'PENDING',
+          ppob_status: null,
+          product_code: produk.product_code,
+          product_name: produk.product_name,
+          target_number: target,
+          payment_gateway: 'midtrans',
+          payment_method: 'midtrans',
+          serial_number: null,
+          instruksi: { tipe: 'snap', snap_url: snap.redirect_url, snap_token: snap.token },
+        };
+        return json({ success: true, transaction: transaksi, snap: snap });
+      }
+
+      if (metode === 'qris') {
         const payload = buatPayloadDinamis(nominal, reference);
         const transaksi = {
           reference_id: reference,
@@ -385,6 +417,52 @@ export default {
     }
 
     /* ------------------------------------------------- GET /health */
+    /* ----------------------------------------- POST /webhook/midtrans */
+    if (pathApi === '/webhook/midtrans' && method === 'POST') {
+      const body = await request.json().catch(() => null);
+      if (!body) return json({ success: false, message: 'Payload tidak valid.' }, 400);
+
+      const orderId = String(body.order_id || '');
+      const statusCode = String(body.status_code || '');
+      const grossAmount = String(body.gross_amount || '');
+      const signature = String(body.signature_key || '');
+
+      const valid = await verifikasiSignature(env, {
+        orderId, statusCode, grossAmount, signatureKey: signature,
+      });
+      if (!valid) return json({ success: false, message: 'Signature tidak valid.' }, 403);
+
+      const map = {
+        capture: 'PAID',
+        settlement: 'PAID',
+        pending: 'PENDING',
+        deny: 'FAILED',
+        expire: 'EXPIRED',
+        cancel: 'CANCELLED',
+      };
+      const status = map[String(body.transaction_status || '').toLowerCase()] || 'UNKNOWN';
+
+      const upd = await db
+        .prepare("UPDATE transactions SET payment_status = ?1, updated_at = datetime('now') WHERE reference_id = ?2")
+        .bind(status, orderId)
+        .run();
+      if (!upd.meta.changes) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+
+      if (status === 'PAID') {
+        // Kirim ulang ke Digiflazz hanya kalau ppob_status masih null
+        const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(orderId).first();
+        if (trx && !trx.ppob_status) {
+          // TODO: kirim order Digiflazz. Butuh kredensial + endpoint /api/orders.
+          ctx.waitUntil(db
+            .prepare("UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now') WHERE reference_id = ?1")
+            .bind(orderId)
+            .run());
+        }
+      }
+
+      return json({ success: true, status });
+    }
+
     if (path === '/health' || pathApi === '/health' || path === '/healthz' || pathApi === '/healthz') {
       let dbOk = false;
       try { await db.prepare('SELECT 1').first(); dbOk = true; } catch {}

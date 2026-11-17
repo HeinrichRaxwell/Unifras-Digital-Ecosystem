@@ -1023,11 +1023,15 @@
     el.receiptTarget.textContent = tx.target_number;
     el.receiptPrice.textContent = 'Rp ' + Number(tx.amount).toLocaleString('id-ID');
     el.receiptGateway.textContent = formatGatewayName(tx.payment_gateway || state.selectedPaymentMethod);
+    const instruksi = payment?.instruksi || tx?.instruksi;
 
     if (tx.serial_number) {
       el.receiptSnBox.style.display = 'block';
       el.receiptSn.textContent = tx.serial_number;
-    } else if (payment && payment.paymentUrl) {
+    } else if (instruksi?.tipe === 'snap' && instruksi?.snap_url) {
+      el.receiptSnBox.style.display = 'block';
+      el.receiptSn.innerHTML = `<a href="${instruksi.snap_url}" target="_blank" rel="noopener" style="color: var(--brand-accent); font-weight: 700;">Bayar lewat Midtrans Snap &rarr;</a>`;
+    } else if (payment?.paymentUrl) {
       el.receiptSnBox.style.display = 'block';
       el.receiptSn.innerHTML = `<a href="${payment.paymentUrl}" target="_blank" style="color: var(--brand-accent); font-weight: 700;">Buka Link Pembayaran Gateway &rarr;</a>`;
     } else {
@@ -1035,7 +1039,6 @@
     }
 
     // Tampilkan QRIS Dinamis jika tagihan berformat QRIS
-    const instruksi = payment?.instruksi || tx?.instruksi;
     if (instruksi && (instruksi.tipe === 'qris' || instruksi.qr_image)) {
       if (el.receiptQrisBox && el.receiptQrisImg) {
         el.receiptQrisImg.src = instruksi.qr_image;
