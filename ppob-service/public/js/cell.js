@@ -304,10 +304,10 @@
       : `<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:var(--brand-primary);color:#fff;font-size:10px;font-weight:700;margin-right:5px;vertical-align:middle;">${initial}</span>`;
 
     el.userGreeting.innerHTML = avatarBadge + (state.user.name || 'Member');
-    const balanceStr = state.walletBalance !== null
-      ? 'Rp ' + Number(state.walletBalance).toLocaleString('id-ID')
-      : 'Rp 0';
-    el.walletAmount.textContent = balanceStr;
+    // Saldo wajib angka valid — fallback ke Rp 0 jika null/undefined/NaN
+    const balance = Number(state.walletBalance);
+    const safeBalance = Number.isFinite(balance) && balance >= 0 ? balance : 0;
+    el.walletAmount.textContent = 'Rp ' + safeBalance.toLocaleString('id-ID');
     el.walletDisplay.href = '#riwayat';
     el.walletDisplay.onclick = (e) => {
       e.preventDefault();

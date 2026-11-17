@@ -2390,3 +2390,41 @@ footer .text-label-sm {
   #panda-pupils, #pupils-group {
     transition: transform 0.12s ease-out;
   }
+
+
+/* ---------- Mobile touch ergonomics (WCAG 2.5.5 Target Size) ----------
+   Elemen interaktif di layar sentuh wajib punya area tap >= 32x32px agar
+   mudah dijangkau ibu jari. Aturan ini menaikkan tinggi minimum link kecil
+   di navbar & footer tanpa mengubah tampilan visual di desktop. */
+
+@media (hover: none) and (pointer: coarse) {
+  nav a,
+  footer a,
+  .nav-link,
+  a[href^="/"],
+  a[href^="http"] {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  button,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  input[type="tel"],
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  select,
+  textarea {
+    min-height: 44px;
+    font-size: 16px; /* Cegah zoom otomatis di iOS Safari */
+  }
+}

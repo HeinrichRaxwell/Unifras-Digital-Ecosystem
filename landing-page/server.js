@@ -833,16 +833,19 @@ const bodyJson = (req, res, next) =>
    ============================================================ */
 app.get('/api/users/profile', (req, res) => {
   const token = req.cookies?.auth_token;
+  // Kepatuhan auth-implementation-patterns: endpoint status pasif merespons 200
+  // untuk tamu agar tidak mencemari console browser dengan 401.
   if (!token) {
-    return res.status(401).json({ success: false, message: 'Sesi belum masuk.' });
+    return res.status(200).json({ success: true, profile: null, authenticated: false });
   }
   try {
     const jwtSecret = process.env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
     const decoded = jwt.verify(token, jwtSecret);
     const stored = getUserProfile(decoded.email) || {};
 
-    return res.json({
+    return res.status(200).json({
       success: true,
+      authenticated: true,
       profile: {
         id: decoded.id,
         name: stored.name || decoded.name,
@@ -854,7 +857,8 @@ app.get('/api/users/profile', (req, res) => {
       }
     });
   } catch {
-    return res.status(401).json({ success: false, message: 'Sesi kedaluwarsa.' });
+    // Token kedaluwarsa/tidak valid dianggap tamu (200), bukan 401.
+    return res.status(200).json({ success: true, profile: null, authenticated: false });
   }
 });
 
