@@ -128,7 +128,7 @@
         <ul class="hidden md:flex items-center gap-1 text-[13px] font-medium text-slate-300">
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" aria-current="page" href="#hero">Beranda</a></li>
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="#ekosistem">Ekosistem</a></li>
-          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="#radar">Data Pasar</a></li>
+          <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/produk-market">Data Pasar</a></li>
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/about">Tentang Kami</a></li>
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="#faq">Bantuan</a></li>
           <li><a class="nav-link rounded-full px-3.5 py-1.5 transition-colors hover:text-white hover:bg-white/10" href="/contact">Kontak</a></li>
@@ -168,7 +168,7 @@
         <ul class="flex flex-col gap-1 text-sm font-medium text-slate-200">
           <li><a class="mobile-nav-link block py-2.5 px-4 rounded-xl hover:bg-white/10 hover:text-white transition-colors" href="#hero">Beranda</a></li>
           <li><a class="mobile-nav-link block py-2.5 px-4 rounded-xl hover:bg-white/10 hover:text-white transition-colors" href="#ekosistem">Ekosistem</a></li>
-          <li><a class="mobile-nav-link block py-2.5 px-4 rounded-xl hover:bg-white/10 hover:text-white transition-colors" href="#radar">Data Pasar</a></li>
+          <li><a class="mobile-nav-link block py-2.5 px-4 rounded-xl hover:bg-white/10 hover:text-white transition-colors" href="/produk-market">Data Pasar</a></li>
           <li><a class="mobile-nav-link block py-2.5 px-4 rounded-xl hover:bg-white/10 hover:text-white transition-colors" href="/about">Tentang Kami</a></li>
           <li><a class="mobile-nav-link block py-2.5 px-4 rounded-xl hover:bg-white/10 hover:text-white transition-colors" href="#faq">Bantuan</a></li>
           <li><a class="mobile-nav-link block py-2.5 px-4 rounded-xl hover:bg-white/10 hover:text-white transition-colors" href="/contact">Kontak</a></li>
@@ -485,20 +485,20 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   
                   <div data-quote="usdidr" class="rounded-[10px] border border-white/15 bg-white/5 p-4">
-                    <span class="text-[10px] font-mono uppercase text-slate-400 block">USD / IDR (Kurs Valas)</span>
-                    <span data-price class="text-2xl font-bold font-mono text-white block mt-1.5 tabular-nums">Memuat...</span>
-                    <span data-change class="text-[11px] font-mono text-slate-300 block mt-1">—</span>
+                    <span class="text-[10px] uppercase text-slate-400 block">USD / IDR (Kurs Valas)</span>
+                    <span data-price class="text-2xl font-bold text-white block mt-1.5 tabular-nums">Memuat...</span>
+                    <span data-change class="text-[11px] text-slate-300 block mt-1">—</span>
                   </div>
 
                   <div data-quote="ihsg" class="rounded-[10px] border border-white/15 bg-white/5 p-4">
-                    <span class="text-[10px] font-mono uppercase text-slate-400 block">IHSG (Indeks Bursa)</span>
-                    <span data-price class="text-2xl font-bold font-mono text-[#34D399] block mt-1.5 tabular-nums">Memuat...</span>
-                    <span data-change class="text-[11px] font-mono text-[#34D399] block mt-1">—</span>
+                    <span class="text-[10px] uppercase text-slate-400 block">IHSG (Indeks Bursa)</span>
+                    <span data-price class="text-2xl font-bold text-[#34D399] block mt-1.5 tabular-nums">Memuat...</span>
+                    <span data-change class="text-[11px] text-[#34D399] block mt-1">—</span>
                   </div>
 
                 </div>
 
-                <div class="rounded-[10px] border border-white/10 bg-white/5 p-4 text-xs font-mono text-slate-300 space-y-1.5">
+                <div class="rounded-[10px] border border-white/10 bg-white/5 p-4 text-xs text-slate-300 space-y-1.5">
                   <div class="flex justify-between">
                     <span>Status Pasar:</span>
                     <span class="text-white font-semibold">Bursa Efek Indonesia (IDX)</span>
@@ -557,7 +557,7 @@
                 <h4 class="text-base font-semibold text-white tracking-tight mb-1">
                   Arsitektur Sistem Sedang Dibangun
                 </h4>
-                <p class="text-xs text-slate-400 max-w-sm font-mono">
+                <p class="text-xs text-slate-400 max-w-sm ">
                   Engine mutasi perbankan dan alur subscription sedang difinalisasi oleh tim rekayasa perangkat lunak UNIFRAS.
                 </p>
 
@@ -573,88 +573,6 @@
     <!-- ============================================================
          5. ROUTE RADAR & 3D DOT GLOBE (Tokenforge Light Surface)
          ============================================================ -->
-    <section class="bg-[#F2F4F8] py-24 px-4 relative border-t border-[#E5E7EB]" id="radar">
-      <div class="container-max max-w-6xl mx-auto">
-        
-        <div class="mb-12 reveal-on-scroll">
-          <span class="text-[11px] font-medium uppercase tracking-wider text-[#075AD2] block mb-1">
-            Data Intelijen Pasar
-          </span>
-          <h2 class="text-2xl sm:text-3xl md:text-4xl font-medium text-[#000036] tracking-tight">
-            <span data-words>Route Radar dan Jaringan Global</span>
-          </h2>
-          <p class="text-[#5B6B84] text-xs sm:text-sm max-w-xl mt-1.5 leading-relaxed">
-            Visualisasi geospasial bola dunia 3D dan pemantauan data primer resmi dari 590 sumber ekonomi di seluruh dunia.
-          </p>
-        </div>
-
-        <!-- 2 Kolom: Route Radar Kiri + 3D Dot Globe Kanan -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch reveal-on-scroll">
-          
-          <!-- Kartu Kiri: Route Radar Intelijen -->
-          <div class="lg:col-span-5 rounded-[14px] bg-white border border-[#E5E7EB] shadow-[0_4px_20px_rgba(0,0,54,0.04)] p-7 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-4">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#12805C]/10 text-[#12805C] border border-[#12805C]/20">
-                  <span class="size-1.5 rounded-full bg-[#12805C] animate-pulse"></span>
-                  AKTIF
-                </span>
-                <span class="text-xs text-[#5B6B84] font-mono">Pembaruan: Realtime</span>
-              </div>
-
-              <h3 class="text-xl font-semibold text-[#000036] tracking-tight mb-2">
-                Route Radar Intelijen Pasar
-              </h3>
-
-              <p class="text-xs text-[#5B6B84] leading-relaxed mb-6">
-                Pemantauan 590 sumber resmi dunia, indeks bursa saham, dan indikator ekonomi makro dalam format data terverifikasi tanpa manipulasi informasi.
-              </p>
-            </div>
-
-            <div class="pt-6 border-t border-[#E5E7EB] flex items-center justify-between">
-              <a href="/produk/market" class="inline-flex items-center justify-center rounded-[8px] bg-[#075AD2] text-white hover:bg-[#064cb3] text-xs font-medium px-4 py-2 transition-all">
-                <span>Eksplorasi Data</span>
-                <span class="ml-1 notranslate" translate="no">↗</span>
-              </a>
-              <span class="text-xs text-[#5B6B84] font-mono">Node 1 dari 4 Aktif</span>
-            </div>
-          </div>
-
-          <!-- Kartu Kanan: Three.js 3D Dot Globe WebGL -->
-          <div class="lg:col-span-7 rounded-[14px] bg-white border border-[#E5E7EB] shadow-[0_4px_20px_rgba(0,0,54,0.04)] p-7 flex flex-col justify-between min-h-[420px]">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2">
-                <svg class="size-4 text-[#075AD2] notranslate" translate="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                </svg>
-                <span class="text-[13px] font-semibold text-[#000036]">World Intelligence Map</span>
-              </div>
-              <span class="text-[11px] px-2.5 py-0.5 rounded-[4px] bg-[#EAF1FF] text-[#075AD2] font-mono font-medium">
-                590 Titik Sumber Resmi
-              </span>
-            </div>
-
-            <div class="relative w-full flex items-center justify-center my-auto min-h-[320px]">
-              <div class="globe-wrap relative size-[280px] sm:size-[320px] mx-auto flex items-center justify-center" id="globe-wrap">
-                <canvas class="globe-canvas size-full rounded-full" id="globe-canvas" aria-label="Visualisasi bola dunia 3D interaktif"></canvas>
-              </div>
-            </div>
-            <p class="globe-note hidden text-center text-[11px] text-[#5B6B84]" id="globe-note"></p>
-
-            <div class="flex flex-wrap items-center gap-2 pt-4 border-t border-[#E5E7EB] text-[11px]">
-              <span class="text-[#5B6B84] font-medium">Filter Data:</span>
-              <button type="button" class="px-2.5 py-1 rounded-[6px] bg-[#EAF1FF] text-[#075AD2] font-mono font-medium">Semua (590)</button>
-              <button type="button" class="px-2.5 py-1 rounded-[6px] bg-[#F2F4F8] text-[#5B6B84] hover:text-[#000036] font-mono">Bank Sentral</button>
-              <button type="button" class="px-2.5 py-1 rounded-[6px] bg-[#F2F4F8] text-[#5B6B84] hover:text-[#000036] font-mono">Komoditas</button>
-              <button type="button" class="px-2.5 py-1 rounded-[6px] bg-[#F2F4F8] text-[#5B6B84] hover:text-[#000036] font-mono">Kebencanaan</button>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
-    </section>
 
     <!-- ============================================================
          6. TATA KELOLA & KEPATUHAN (Tokenforge Unified Canvas)
@@ -680,13 +598,13 @@
           <!-- Card 1: Distribusi Resmi -->
           <div class="rounded-[12px] bg-white border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
             <div>
-              <span class="text-[10px] font-mono uppercase text-[#075AD2] font-semibold block mb-2">Konektivitas Resmi</span>
+              <span class="text-[10px] uppercase text-[#075AD2] font-semibold block mb-2">Konektivitas Resmi</span>
               <h3 class="text-base font-semibold text-[#000036] mb-2">6 Operator Seluler &amp; Bank Utama</h3>
               <p class="text-xs text-[#5B6B84] leading-relaxed">
                 Integrasi langsung ke jalur distribusi pulsa seluruh operator seluler dan dukungan pembayaran QRIS serta transfer bank otomatis.
               </p>
             </div>
-            <div class="pt-4 border-t border-[#E5E7EB] mt-6 flex items-center justify-between text-[11px] text-[#5B6B84] font-mono">
+            <div class="pt-4 border-t border-[#E5E7EB] mt-6 flex items-center justify-between text-[11px] text-[#5B6B84] ">
               <span>Jangkauan Nasional</span>
               <span class="text-[#12805C] font-semibold">100% Terhubung</span>
             </div>
@@ -695,7 +613,7 @@
           <!-- Card 2: Integritas Data -->
           <div class="rounded-[12px] bg-white border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
             <div>
-              <span class="text-[10px] font-mono uppercase text-[#075AD2] font-semibold block mb-2">Integritas Data</span>
+              <span class="text-[10px] uppercase text-[#075AD2] font-semibold block mb-2">Integritas Data</span>
               <h3 class="text-base font-semibold text-[#000036] mb-2">Transparansi Data Nyata</h3>
               <p class="text-xs text-[#5B6B84] leading-relaxed mb-4">
                 Seluruh harga produk grosir, kuotasi nilai tukar pasar, dan indeks saham bersumber langsung dari sistem aktif tanpa rekayasa angka.
@@ -721,12 +639,12 @@
           <!-- Card 3: Badan Hukum Resmi -->
           <div class="rounded-[12px] bg-white border border-[#E5E7EB] p-7 flex flex-col justify-between shadow-sm">
             <div>
-              <span class="text-[10px] font-mono uppercase text-[#075AD2] font-semibold block mb-2">Badan Hukum</span>
+              <span class="text-[10px] uppercase text-[#075AD2] font-semibold block mb-2">Badan Hukum</span>
               <h3 class="text-base font-semibold text-[#000036] mb-2">Entitas Perseroan Terbatas Resmi</h3>
               <p class="text-xs text-[#5B6B84] leading-relaxed mb-4">
                 PT Unifras Digital Ekosistem beroperasi secara sah berdasarkan hukum Republik Indonesia dengan tata kelola perseroan yang akuntabel.
               </p>
-              <div class="space-y-2 text-[11px] font-mono">
+              <div class="space-y-2 text-[11px] ">
                 <div class="rounded-[6px] border border-[#E5E7EB] bg-white p-2.5">
                   <span class="text-[9px] text-[#5B6B84] block">NAMA ENTITAS</span>
                   <span class="font-bold text-[#000036]">PT UNIFRAS DIGITAL EKOSISTEM</span>
@@ -900,7 +818,7 @@
           <p class="text-slate-300 text-xs leading-relaxed max-w-sm mb-4">
             PT Unifras Digital Ekosistem — Membangun infrastruktur transaksi digital, perangkat lunak solusi bisnis, dan agregator data pasar finansial yang transparan dan terpercaya.
           </p>
-          <span class="text-[11px] text-slate-400 font-mono">Entitas Badan Hukum Resmi Republik Indonesia</span>
+          <span class="text-[11px] text-slate-400 ">Entitas Badan Hukum Resmi Republik Indonesia</span>
         </div>
 
         <div class="md:col-span-3 flex flex-col gap-2">
@@ -940,7 +858,6 @@
   </footer>
 
   <!-- Scripts -->
-  <script type="module" src="/js/globe.js" defer></script>
   <script src="/js/app.js?v=20261117" defer></script>
 </body>
 </html>
