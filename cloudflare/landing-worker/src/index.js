@@ -396,15 +396,26 @@ export default {
     }
 
     if (path === '/api/auth/logout') {
+      /* Tautan logout dipakai sebagai navigasi biasa (bukan fetch), jadi
+         balas redirect 303 ke beranda setelah cookie sesi dihapus agar
+         browser kembali ke halaman web, bukan menampilkan JSON mentah.
+         Setiap cookie harus jadi header Set-Cookie terpisah — digabung
+         koma membuat browser menolak penghapusan (hapus sesi gagal). */
+      const hapusKuki = (nama, httpOnly = true) =>
+        cookie(nama, '', { maxAge: 0, httpOnly, ...(layakDomain ? { domain: cookieDomain } : {}) });
+      const headers = new Headers({
+        'Cache-Control': 'no-store',
+      });
+      headers.append('Set-Cookie', hapusKuki('auth_token'));
+      headers.append('Set-Cookie', hapusKuki('unifras_user', false));
+
+      if (request.method === 'GET') {
+        headers.set('Location', new URL('/', url).toString());
+        return new Response(null, { status: 303, headers });
+      }
       return new Response(JSON.stringify({ success: true }), {
         status: 200,
-        headers: {
-          ...JSON_HEADERS,
-          'Set-Cookie': [
-            cookie('auth_token', '', { maxAge: 0, ...(layakDomain ? { domain: cookieDomain } : {}) }),
-            cookie('unifras_user', '', { maxAge: 0, httpOnly: false, ...(layakDomain ? { domain: cookieDomain } : {}) }),
-          ].join(', '),
-        },
+        headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' },
       });
     }
 
