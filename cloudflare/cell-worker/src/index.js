@@ -62,7 +62,7 @@ const parseCookies = (header) => {
 async function resolveViewer(request, env) {
   const url = new URL(request.url);
   const cookies = parseCookies(request.headers.get('Cookie'));
-  const secret = env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+  const secret = env.JWT_SECRET;
   const token = url.searchParams.get('sso_token') || cookies.auth_token;
   if (!token) return { token: null, user: null };
   const user = await verifyJwt(token, secret);

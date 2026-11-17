@@ -159,7 +159,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     const cookies = parseCookies(request.headers.get('Cookie'));
-    const secret = env.JWT_SECRET || 'unifras-canonical-jwt-secret-2026';
+    const secret = env.JWT_SECRET;
     const cookieDomain = (env.COOKIE_DOMAIN || '').trim();
     const layakDomain = cookieDomain && !/localhost|127\.0\.0\.1/.test(cookieDomain) && cookieDomain.includes('.');
 
