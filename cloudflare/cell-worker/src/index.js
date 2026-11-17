@@ -262,21 +262,17 @@ export default {
 
       if (metode === 'qris' || metode === 'midtrans') {
         const payload = buatPayloadDinamis(nominal, reference);
-        return json({
-          success: true,
+        const transaksi = {
           reference_id: reference,
           amount: nominal,
-          status: 'PENDING',
+          payment_status: 'PENDING',
+          ppob_status: null,
+          product_code: produk.product_code,
+          product_name: produk.product_name,
+          target_number: target,
+          payment_gateway: 'qris',
           payment_method: metode,
-          product: { code: produk.product_code, name: produk.product_name },
-          qris: {
-            payload,
-            nominal,
-            merchant: 'UNIFRAS DIGITAL EKOSISTEM',
-            nmid: 'ID1026582967224',
-            image_url: `/api/qris/${reference}.png`,
-            kedaluwarsa_menit: 30,
-          },
+          serial_number: null,
           instruksi: {
             tipe: 'qris',
             qr_image: `/api/qris/${reference}.png`,
@@ -284,21 +280,27 @@ export default {
             nominal,
             pesan: `Scan QRIS, nominal Rp ${nominal.toLocaleString('id-ID')} terisi otomatis.`,
           },
-        });
+        };
+        return json({ success: true, transaction: transaksi, qris: { payload, nominal } });
       }
 
-      return json({
-        success: true,
+      const transaksi = {
         reference_id: reference,
         amount: nominal,
-        status: 'PENDING',
+        payment_status: 'PENDING',
+        ppob_status: null,
+        product_code: produk.product_code,
+        product_name: produk.product_name,
+        target_number: target,
+        payment_gateway: 'manual_bank',
         payment_method: metode,
-        product: { code: produk.product_code, name: produk.product_name },
+        serial_number: null,
         instruksi: {
           tipe: 'manual_bank',
           pesan: `Transfer tepat Rp ${nominal.toLocaleString('id-ID')} ke rekening UNIFRAS.`,
         },
-      });
+      };
+      return json({ success: true, transaction: transaksi });
     }
 
     /* ----------------------------------------- GET /qris/:ref.png */
