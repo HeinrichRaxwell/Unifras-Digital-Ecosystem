@@ -15,7 +15,7 @@ const PROVIDERS = [
     brandColor: '#EC1C24',
     badgeText: 'Telkomsel Halo / Pra',
     inputType: 'phone',
-    inputPlaceholder: 'Contoh: 081234567890',
+    inputPlaceholder: 'Masukkan nomor HP tujuan',
     inputLabel: 'Nomor HP Telkomsel',
     prefixes: ['0811', '0812', '0813', '0821', '0822', '0823', '0851', '0852', '0853']
   },
@@ -29,7 +29,7 @@ const PROVIDERS = [
     brandColor: '#ED1C24',
     badgeText: 'IM3 Ooredoo',
     inputType: 'phone',
-    inputPlaceholder: 'Contoh: 085712345678',
+    inputPlaceholder: 'Masukkan nomor HP tujuan',
     inputLabel: 'Nomor HP Indosat IM3',
     prefixes: ['0814', '0815', '0816', '0855', '0856', '0857', '0858']
   },
@@ -43,7 +43,7 @@ const PROVIDERS = [
     brandColor: '#004F9F',
     badgeText: 'XL Prabayar',
     inputType: 'phone',
-    inputPlaceholder: 'Contoh: 087812345678',
+    inputPlaceholder: 'Masukkan nomor HP tujuan',
     inputLabel: 'Nomor HP XL Axiata',
     prefixes: ['0817', '0818', '0819', '0859', '0877', '0878']
   },
@@ -57,7 +57,7 @@ const PROVIDERS = [
     brandColor: '#662D91',
     badgeText: 'AXIS Irit',
     inputType: 'phone',
-    inputPlaceholder: 'Contoh: 083812345678',
+    inputPlaceholder: 'Masukkan nomor HP tujuan',
     inputLabel: 'Nomor HP AXIS',
     prefixes: ['0831', '0832', '0833', '0838']
   },
@@ -71,7 +71,7 @@ const PROVIDERS = [
     brandColor: '#111827',
     badgeText: 'Tri Hutchison',
     inputType: 'phone',
-    inputPlaceholder: 'Contoh: 089612345678',
+    inputPlaceholder: 'Masukkan nomor HP tujuan',
     inputLabel: 'Nomor HP Tri',
     prefixes: ['0895', '0896', '0897', '0898', '0899']
   },
@@ -85,7 +85,7 @@ const PROVIDERS = [
     brandColor: '#E60000',
     badgeText: 'Smartfren 4G/5G',
     inputType: 'phone',
-    inputPlaceholder: 'Contoh: 088212345678',
+    inputPlaceholder: 'Masukkan nomor HP tujuan',
     inputLabel: 'Nomor HP Smartfren',
     prefixes: ['0881', '0882', '0883', '0884', '0885', '0886', '0887', '0888', '0889']
   },
@@ -99,7 +99,7 @@ const PROVIDERS = [
     brandColor: '#00A3E0',
     badgeText: 'by.U Telkomsel',
     inputType: 'phone',
-    inputPlaceholder: 'Contoh: 085154123456',
+    inputPlaceholder: 'Masukkan nomor HP tujuan',
     inputLabel: 'Nomor HP by.U',
     prefixes: ['085154', '085155', '085156', '085157', '085158']
   },
@@ -131,7 +131,7 @@ const PROVIDERS = [
     brandColor: '#232B3E',
     badgeText: 'Diamonds & Pass',
     inputType: 'game_id_zone',
-    inputPlaceholder: 'Contoh: 12345678 (2123)',
+    inputPlaceholder: 'Masukkan ID pelanggan atau nomor meter',
     inputLabel: 'User ID & Zone ID',
     prefixes: []
   },
@@ -187,7 +187,7 @@ const PROVIDERS = [
     brandColor: '#FD4556',
     badgeText: 'Riot Points (VP)',
     inputType: 'riot_id',
-    inputPlaceholder: 'Riot ID#TAG (Contoh: Player#ID1)',
+    inputPlaceholder: 'Masukkan Riot ID beserta #TAG',
     inputLabel: 'Riot ID & Tagline',
     prefixes: []
   },

@@ -1246,3 +1246,22 @@ body {
   color: var(--brand-primary);
   text-decoration: underline;
 }
+
+/* Target sentuh minimum 44px untuk perangkat sentuh (tablet & HP). */
+@media (hover: none) and (pointer: coarse) {
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [role='button'] {
+    min-height: 44px;
+  }
+  .payment-option-btn,
+  .provider-chip,
+  .btn-primary,
+  .btn-outline,
+  input.form-input {
+    min-height: 44px;
+  }
+}

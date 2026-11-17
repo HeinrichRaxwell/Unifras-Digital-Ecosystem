@@ -171,7 +171,11 @@ export default {
     /* ------------------------------------------------------ GET /riwayat */
     if (pathApi === '/riwayat' && method === 'GET') {
       const { user } = await resolveViewer(request, env);
-      if (!user) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
+      /* Endpoint status pasif: tamu tak boleh kena 401, balas 200
+         authenticated:false agar frontend memakai riwayat lokal tamu. */
+      if (!user) {
+        return json({ success: true, authenticated: false, transactions: [] });
+      }
       const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit'), 10) || 20, 1), 100);
       const { results } = await db
         .prepare('SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT ?')
@@ -523,11 +527,33 @@ export default {
     }
 
     if (path === '/') {
-      return env.ASSETS ? env.ASSETS.fetch(new Request(new URL('/', url), request)) : json({ service: 'unifras-cell' });
+      if (!env.ASSETS) return json({ service: 'unifras-cell' });
+      const resp = await env.ASSETS.fetch(new Request(new URL('/', url), request));
+      const headers = new Headers(resp.headers);
+      headers.set('Cache-Control', 'no-store');
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+      return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
     }
 
-    return env.ASSETS
-      ? env.ASSETS.fetch(request)
-      : json({ success: false, message: `Rute ${path} tidak ada.` }, 404);
+    /* ---------------------------------------------------- aset statis */
+    if (env.ASSETS) {
+      const resp = await env.ASSETS.fetch(request);
+      /* HTML dan API selalu divalidasi ke origin; aset statis dicache
+         setahun karena dibawa query-string versi (?v=YYYYMMDD). */
+      const isAsset = /\.(css|js|woff2?|svg|png|jpe?g|webp|ico)$/i.test(url.pathname);
+      const type = resp.headers.get('Content-Type') || '';
+      const headers = new Headers(resp.headers);
+      if (isAsset || type.startsWith('font/') || type.startsWith('image/')) {
+        headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        headers.set('Cache-Control', 'no-store');
+      }
+      headers.set('X-Content-Type-Options', 'nosniff');
+      headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+      return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+    }
+
+    return json({ success: false, message: `Rute ${path} tidak ada.` }, 404);
   },
 };

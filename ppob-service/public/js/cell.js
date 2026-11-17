@@ -177,7 +177,8 @@
         const data = await res.json();
         if (data.success && data.user) {
           state.user = data.user;
-          state.walletBalance = data.wallet_balance;
+          const bal = Number(data.balance ?? data.wallet_balance);
+          state.walletBalance = Number.isFinite(bal) ? bal : null;
           if (state.walletBalance > 0) {
             state.selectedPaymentMethod = 'wallet';
           }
@@ -452,7 +453,7 @@
 
     if (!p) {
       el.targetLabel.textContent = 'Nomor Handphone Tujuan';
-      el.targetInput.placeholder = 'Contoh: 081234567890';
+      el.targetInput.placeholder = 'Masukkan nomor HP tujuan';
       el.targetInput.type = 'tel';
       el.targetHelperText.textContent = 'Operator terdeteksi otomatis dari nomor handphone yang kamu masukkan.';
       el.targetExtraGroup.style.display = 'none';
@@ -480,14 +481,14 @@
     // Specific Extra Form for games with Server/Zone
     if (p.inputType === 'game_id_zone') {
       el.targetLabel.textContent = 'User ID Game';
-      el.targetInput.placeholder = 'Contoh: 12345678';
+      el.targetInput.placeholder = 'Masukkan User ID game';
       el.targetExtraGroup.style.display = 'block';
       el.targetExtraLabel.textContent = 'Zone ID (Server)';
-      el.targetExtraInput.placeholder = 'Contoh: 2123';
+      el.targetExtraInput.placeholder = 'Masukkan Zone ID (Server)';
       el.targetExtraHelper.textContent = 'Zone ID berada di dalam kurung di samping User ID profil akun kamu.';
     } else if (p.inputType === 'genshin_uid') {
       el.targetLabel.textContent = 'UID Akun Genshin Impact';
-      el.targetInput.placeholder = 'Contoh: 812345678';
+      el.targetInput.placeholder = 'Masukkan UID akun game';
       el.targetExtraGroup.style.display = 'block';
       el.targetExtraLabel.textContent = 'Server Wilayah';
       el.targetExtraInput.placeholder = 'Asia / America / Europe / TW_HK_MO';
