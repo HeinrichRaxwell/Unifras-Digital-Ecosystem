@@ -6,6 +6,8 @@
  *   - cookie JWT lokal + verifikasi token dari landing page (HS256 sama)
  */
 import PROVIDERS from './providers.js';
+import { buatPayloadDinamis } from './qris.js';
+import { renderQrPng } from './qr-png.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
@@ -185,13 +187,20 @@ export default {
     }
 
     /* ------------------------------------------- GET /payment-methods */
+    /* Bentuk respons mengikuti kontrak ppob-service/src/payments/registri.js:
+       { kode, nama, jenis, prioritas }. Frontend cell.js membaca field itu,
+       bukan { id, name, type } — versi sebelumnya membuat daftar metode
+       tampil sebagai "undefined Rp 0". */
     if (pathApi === '/payment-methods' && method === 'GET') {
-      const metode = [
-        { id: 'qris', name: 'QRIS', type: 'ewallet', fee_pct: 0.7, enabled: Boolean(env.MIDTRANS_SERVER_KEY) },
-        { id: 'bank_transfer', name: 'Transfer Bank', type: 'bank', fee_pct: 0, enabled: true },
-        { id: 'saldo', name: 'Saldo UNIFRAS', type: 'balance', fee_pct: 0, enabled: true },
-      ];
-      return json({ success: true, methods: metode });
+      const daftar = [];
+      if (env.MIDTRANS_SERVER_KEY) {
+        daftar.push({ kode: 'midtrans', nama: 'Midtrans Snap (QRIS, GoPay, VA Bank)', jenis: 'redirect', prioritas: 1 });
+      }
+      daftar.push({ kode: 'manual_bank', nama: 'Transfer Bank (Kode Unik)', jenis: 'manual_bank', prioritas: 2 });
+      if (env.WALLET_ENABLED === 'true') {
+        daftar.push({ kode: 'wallet', nama: 'Saldo UNIFRAS', jenis: 'wallet', prioritas: 3 });
+      }
+      return json({ success: true, methods: daftar });
     }
 
     /* ------------------------------------------------------- POST /checkout */
@@ -202,7 +211,7 @@ export default {
       const { user } = await resolveViewer(request, env);
       const target = String(body.target_number || '').trim();
       const kode = String(body.product_code || '').trim();
-      const metode = String(body.payment_method || 'qris').trim();
+      const metode = String(body.payment_method || body.payment_gateway || 'midtrans').trim();
 
       if (!/^\d{6,20}$/.test(target)) {
         return json({ success: false, message: 'Nomor tujuan tidak valid.' }, 400);
@@ -227,7 +236,6 @@ export default {
 
       const reference = buatReference();
       const id = `trx_${Date.now()}`;
-
       if (metode === 'saldo') {
         const potong = await db
           .prepare('UPDATE wallets SET balance = balance - ?1, updated_at = datetime(\'now\') WHERE user_id = ?2 AND balance >= ?1')
@@ -252,6 +260,33 @@ export default {
           .run();
       }
 
+      if (metode === 'qris' || metode === 'midtrans') {
+        const payload = buatPayloadDinamis(nominal, reference);
+        return json({
+          success: true,
+          reference_id: reference,
+          amount: nominal,
+          status: 'PENDING',
+          payment_method: metode,
+          product: { code: produk.product_code, name: produk.product_name },
+          qris: {
+            payload,
+            nominal,
+            merchant: 'UNIFRAS DIGITAL EKOSISTEM',
+            nmid: 'ID1026582967224',
+            image_url: `/api/qris/${reference}.png`,
+            kedaluwarsa_menit: 30,
+          },
+          instruksi: {
+            tipe: 'qris',
+            qr_image: `/api/qris/${reference}.png`,
+            nmid: 'ID1026582967224',
+            nominal,
+            pesan: `Scan QRIS, nominal Rp ${nominal.toLocaleString('id-ID')} terisi otomatis.`,
+          },
+        });
+      }
+
       return json({
         success: true,
         reference_id: reference,
@@ -259,6 +294,30 @@ export default {
         status: 'PENDING',
         payment_method: metode,
         product: { code: produk.product_code, name: produk.product_name },
+        instruksi: {
+          tipe: 'manual_bank',
+          pesan: `Transfer tepat Rp ${nominal.toLocaleString('id-ID')} ke rekening UNIFRAS.`,
+        },
+      });
+    }
+
+    /* ----------------------------------------- GET /qris/:ref.png */
+    if (pathApi.startsWith('/qris/') && method === 'GET') {
+      const ref = pathApi.slice('/qris/'.length).replace(/\.png$/, '');
+      if (!ref) return json({ success: false, message: 'Referensi kosong.' }, 400);
+
+      const trx = await db
+        .prepare('SELECT reference_id, amount, payment_status FROM transactions WHERE reference_id = ?')
+        .bind(ref)
+        .first();
+      if (!trx) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+
+      const png = renderQrPng(buatPayloadDinamis(Number(trx.amount), trx.reference_id));
+      return new Response(png, {
+        headers: {
+          'Content-Type': 'image/png',
+          'Cache-Control': 'no-store, must-revalidate',
+        },
       });
     }
 
