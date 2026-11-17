@@ -56,7 +56,18 @@ app.get('/config.js', (_req, res) => {
 });
 
 // Static Files: Layanan Web UI UnifrasCell
-app.use(express.static(path.join(__dirname, 'public')));
+// HTML = selalu segar (Cloudflare wajib validasi ke origin tiap request).
+// CSS/JS/font/gambar = cache 1 tahun immutable; perubahan versi lewat ?v= di tag HTML.
+app.use(express.static(path.join(__dirname, 'public'), {
+  extensions: ['html'],
+  setHeaders(res, filePath) {
+    if (/\.(css|js|woff2?|svg|png|jpe?g|webp|ico)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+  },
+}));
 
 // Fallback rute /checkout agar tautan dari Landing Page mendarat mulus
 app.get('/checkout', (req, res) => {
