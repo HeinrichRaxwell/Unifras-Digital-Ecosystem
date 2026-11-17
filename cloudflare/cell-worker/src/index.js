@@ -149,6 +149,46 @@ export default {
       });
     }
 
+    /* ----------------------------------------- POST /sso/handshake */
+    /* Frontend cell mengirim sso_token dari URL (dibawa oleh sso-bounce).
+       Validasi token, balas data user. Kuki domain .unifras.com sudah
+       dibawa otomatis oleh browser, jadi ini hanya memastikan token sah. */
+    if (pathApi === '/sso/handshake' && method === 'POST') {
+      const body = await request.json().catch(() => null);
+      const token = body?.sso_token;
+      if (!token) return json({ success: false, message: 'sso_token wajib.' }, 400);
+      const decoded = await verifyJwt(token, env.JWT_SECRET);
+      if (!decoded) return json({ success: false, message: 'Token tidak valid.' }, 401);
+      const saldo = await db
+        .prepare('SELECT balance FROM wallets WHERE user_id = ?')
+        .bind(decoded.id)
+        .first();
+      return json({
+        success: true,
+        user: { id: decoded.id, name: decoded.name, email: decoded.email, role: decoded.role || 'user' },
+        balance: Number(saldo?.balance ?? 0),
+      });
+    }
+
+    /* ----------------------------------------- GET|POST /logout (cell) */
+    /* Logout dari cell juga menghapus cookie auth_token. Tanpa ini,
+       keluar dari cell hanya membersihkan state JS, cookie tetap hidup. */
+    if (pathApi === '/logout' && (method === 'GET' || method === 'POST')) {
+      const domain = (env.COOKIE_DOMAIN || '').trim();
+      const pakaiDomain = domain && !/localhost|127\.0\.0\.1/.test(domain) && domain.includes('.');
+      const headers = new Headers({ 'Cache-Control': 'no-store' });
+      headers.append('Set-Cookie', `auth_token=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax${pakaiDomain ? `; Domain=${domain}` : ''}`);
+      headers.append('Set-Cookie', `unifras_user=; Path=/; Max-Age=0; SameSite=Lax${pakaiDomain ? `; Domain=${domain}` : ''}`);
+      if (method === 'GET') {
+        headers.set('Location', env.URL_PORTAL || 'https://unifras.com');
+        return new Response(null, { status: 303, headers });
+      }
+      return new Response(JSON.stringify({ success: true }), {
+        status: 200,
+        headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    }
+
     /* ---------------------------------------------------------- GET /kesiapan */
     if (pathApi === '/kesiapan' && method === 'GET') {
       const cek = async (sql) => {

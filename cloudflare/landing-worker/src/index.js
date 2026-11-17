@@ -396,18 +396,16 @@ export default {
     }
 
     if (path === '/api/auth/logout') {
-      /* Tautan logout dipakai sebagai navigasi biasa (bukan fetch), jadi
-         balas redirect 303 ke beranda setelah cookie sesi dihapus agar
-         browser kembali ke halaman web, bukan menampilkan JSON mentah.
-         Setiap cookie harus jadi header Set-Cookie terpisah — digabung
-         koma membuat browser menolak penghapusan (hapus sesi gagal). */
-      const hapusKuki = (nama, httpOnly = true) =>
-        cookie(nama, '', { maxAge: 0, httpOnly, ...(layakDomain ? { domain: cookieDomain } : {}) });
-      const headers = new Headers({
-        'Cache-Control': 'no-store',
-      });
-      headers.append('Set-Cookie', hapusKuki('auth_token'));
-      headers.append('Set-Cookie', hapusKuki('unifras_user', false));
+      /* Tautan logout dipakai sebagai navigasi biasa, jadi balas redirect 303
+         ke beranda setelah sesi dihapus agar browser kembali ke halaman web.
+         Frontend menulis unifras_user sebagai host-only (tanpa Domain), sedangkan
+         auth_token ber-Domain. Hapus KEDUA varian unifras_user — hanya menghapus
+         varian ber-Domain membuat cookie host-only selamat dan UI tetap tampak
+         "masih login" setelah logout. */
+      const headers = new Headers({ 'Cache-Control': 'no-store' });
+      headers.append('Set-Cookie', cookie('auth_token', '', { maxAge: 0, ...(layakDomain ? { domain: cookieDomain } : {}) }));
+      headers.append('Set-Cookie', cookie('unifras_user', '', { maxAge: 0, httpOnly: false, ...(layakDomain ? { domain: cookieDomain } : {}) }));
+      headers.append('Set-Cookie', 'unifras_user=; Path=/; Max-Age=0; SameSite=Lax');
 
       if (request.method === 'GET') {
         headers.set('Location', new URL('/', url).toString());
