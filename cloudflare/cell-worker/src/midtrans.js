@@ -41,6 +41,14 @@ export async function buatSnapTransaction(env, { reference, grossAmount, product
       },
     ],
     customer_details: customer || {},
+    /* Kembalikan pembayar ke halaman Cell setelah selesai/batal/error,
+       membawa referensi agar frontend bisa menampilkan status terkini.
+       Tanpa ini, Midtrans Sandbox memakai default example.com. */
+    callbacks: {
+      finish: `https://cell.unifras.com/?status=selesai&ref=${encodeURIComponent(reference)}`,
+      unfinish: `https://cell.unifras.com/?status=belum&ref=${encodeURIComponent(reference)}`,
+      error: `https://cell.unifras.com/?status=gagal&ref=${encodeURIComponent(reference)}`,
+    },
   };
   if (Array.isArray(enabledPayments) && enabledPayments.length > 0) {
     payload.enabled_payments = enabledPayments;

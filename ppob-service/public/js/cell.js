@@ -124,6 +124,15 @@
       // Pulihkan draf input sebelumnya jika tidak ada parameter khusus di URL
       setTimeout(restoreFormDraft, 200);
     }
+
+    // Kembali dari Midtrans: tampilkan status pembayaran berdasarkan ?status & ?ref.
+    const paramStatus = urlParams.get('status');
+    const paramRef = urlParams.get('ref');
+    if (paramStatus && paramRef) {
+      // Bersihkan URL agar refresh tak memicu ulang notifikasi.
+      window.history.replaceState({}, document.title, window.location.pathname);
+      showPaymentReturnNotice(paramStatus, paramRef);
+    }
   }
 
   function getPortalBase() {
@@ -1369,6 +1378,37 @@
 
     clearFormDraft();
     el.receiptModal.classList.add('active');
+  }
+
+  // 13b. Notifikasi kembali dari Midtrans (?status=selesai|belum|gagal&ref=XXX)
+  async function showPaymentReturnNotice(status, ref) {
+    const cfg = {
+      selesai: { pesan: 'Pembayaran diterima. Kami sedang memproses pesananmu.', bg: 'var(--success-soft)', fg: 'var(--success)' },
+      gagal:   { pesan: 'Pembayaran gagal atau dibatalkan.', bg: 'var(--danger-soft)', fg: 'var(--danger)' },
+      belum:   { pesan: 'Pembayaran belum selesai. Kamu bisa melanjutkan atau cek statusnya.', bg: 'rgba(255,191,0,0.12)', fg: '#B45309' },
+    }[status] || { pesan: 'Status pembayaran tidak diketahui.', bg: 'var(--surface-muted)', fg: 'var(--text-main)' };
+
+    const box = el.checkoutError;
+    box.style.display = 'block';
+    box.style.backgroundColor = cfg.bg;
+    box.style.color = cfg.fg;
+    box.textContent = `${cfg.pesan} (Ref: ${ref})`;
+
+    // Ambil status terkini dari server agar user melihat keadaan nyata.
+    try {
+      const res = await fetch(`/api/transactions/${encodeURIComponent(ref)}`);
+      const data = await res.json();
+      if (data.success && data.transaction) {
+        const t = data.transaction;
+        if (t.ppob_status === 'SUCCESS') {
+          box.style.backgroundColor = 'var(--success-soft)';
+          box.style.color = 'var(--success)';
+          box.textContent = `Pembayaran berhasil! Pesanan diproses. SN/Token: ${t.serial_number || 'diproses'}. Ref: ${ref}`;
+        } else {
+          box.textContent = `${cfg.pesan} Status saat ini: ${t.payment_status}${t.ppob_status ? ' / ' + t.ppob_status : ''}. Ref: ${ref}`;
+        }
+      }
+    } catch (e) { /* biarkan pesan awal tampil */ }
   }
 
   // 14. Check Status Feature
