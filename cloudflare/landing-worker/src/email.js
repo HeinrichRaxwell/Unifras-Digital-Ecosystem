@@ -11,7 +11,7 @@
 const RESEND_API = "https://api.resend.com/emails";
 
 /** Bungkus konten dalam layout email konsisten UNIFRAS. */
-function emailShell({ judul, preview, isiHTML, footer }) {
+export function emailShell({ judul, preview, isiHTML, footer }) {
   const footerHTML = footer ?? `Email ini dikirim otomatis oleh sistem UNIFRAS.
     Jika Anda tidak melakukan permintaan ini, abaikan email ini.
     Butuh bantuan? Hubungi <a href="https://unifras.com/contact" style="color:#075AD2;">Pusat Bantuan UNIFRAS</a>.`;

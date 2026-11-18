@@ -9,7 +9,7 @@
  *   - scrypt -> WebCrypto PBKDF2 (scrypt tidak ada di Workers)
  */
 import KATALOG_SUMBER from './sumber-map.json';
-import { kirimEmail, templateResetSandi } from './email.js';
+import { kirimEmail, templateResetSandi, emailShell } from './email.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
@@ -438,6 +438,10 @@ export default {
       return handleChangePassword(request, env, secret);
     }
 
+    if (path === '/api/auth/send-security-code' && request.method === 'POST') {
+      return handleSendSecurityCode(request, env, secret);
+    }
+
     if (path === '/api/users/profile') {
       const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
       if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
@@ -649,9 +653,9 @@ async function handleChangePassword(request, env, secret) {
   if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
 
   const body = await request.json().catch(() => null);
-  const lama = String(body?.old_password || '');
+  const kode = String(body?.security_code || '').trim();
   const baru = String(body?.new_password || '');
-  if (!lama || !baru) return json({ success: false, message: 'Kata sandi lama dan baru wajib diisi.' }, 400);
+  if (!kode || !baru) return json({ success: false, message: 'Kode verifikasi dan kata sandi baru wajib diisi.' }, 400);
   if (baru.length < 8) return json({ success: false, message: 'Kata sandi baru minimal 8 karakter.' }, 400);
 
   const email = String(decoded.email).toLowerCase();
@@ -659,13 +663,89 @@ async function handleChangePassword(request, env, secret) {
   if (!raw) return json({ success: false, message: 'Akun tidak ditemukan.' }, 404);
 
   const user = JSON.parse(raw);
-  if (!user.password_hash || !(await verifyPassword(lama, user.password_hash))) {
-    return json({ success: false, message: 'Kata sandi lama salah.' }, 401);
+
+  // Verifikasi kode keamanan yang dikirim ke email.
+  const kodeRaw = await env.UNIFRAS_KV?.get(`seccode:${email}`);
+  if (!kodeRaw) return json({ success: false, message: 'Kode verifikasi kedaluwarsa. Minta kode baru.' }, 401);
+  const kodeData = JSON.parse(kodeRaw);
+  if (Date.now() > kodeData.exp) {
+    await env.UNIFRAS_KV?.delete(`seccode:${email}`);
+    return json({ success: false, message: 'Kode verifikasi kedaluwarsa. Minta kode baru.' }, 401);
   }
+  if (!(await verifyPassword(kode, kodeData.hash))) {
+    return json({ success: false, message: 'Kode verifikasi salah.' }, 401);
+  }
+  await env.UNIFRAS_KV?.delete(`seccode:${email}`);
 
   user.password_hash = await hashPassword(baru);
   await env.UNIFRAS_KV?.put(`user:${email}`, JSON.stringify(user));
   return json({ success: true, message: 'Kata sandi berhasil diubah.' });
+}
+
+/* Kirim kode keamanan 6 digit ke email user (untuk konfirmasi ganti sandi). */
+async function handleSendSecurityCode(request, env, secret) {
+  const parsedCookies = parseCookies(request.headers.get('Cookie') || '');
+  const decoded = parsedCookies.auth_token ? await verifyJwt(parsedCookies.auth_token, secret) : null;
+  if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
+
+  const email = String(decoded.email).toLowerCase();
+  const raw = await env.UNIFRAS_KV?.get(`user:${email}`);
+  if (!raw) return json({ success: false, message: 'Akun tidak ditemukan.' }, 404);
+  const user = JSON.parse(raw);
+
+  // Batasi pengiriman: maksimal 1 kode per 60 detik.
+  const throttleKey = `seccode:throttle:${email}`;
+  const lastSent = await env.UNIFRAS_KV?.get(throttleKey);
+  if (lastSent) return json({ success: false, message: 'Tunggu sebentar sebelum meminta kode baru.' }, 429);
+
+  // Buat kode 6 digit.
+  const bytes = crypto.getRandomValues(new Uint8Array(3));
+  const kode = Array.from(bytes).map((b) => String(b % 10)).join('');
+
+  // Simpan hash kode + masa berlaku 10 menit.
+  const kodeHash = await hashPassword(kode);
+  await env.UNIFRAS_KV?.put(`seccode:${email}`, JSON.stringify({ hash: kodeHash, exp: Date.now() + 10 * 60 * 1000 }));
+  await env.UNIFRAS_KV?.put(throttleKey, '1', { expirationTtl: 60 });
+
+  try {
+    await kirimEmail(env, {
+      kepada: email,
+      subjek: 'Kode Verifikasi UNIFRAS',
+      html: kodeVerifikasiShell({
+        nama: user.name,
+        kode,
+      }),
+    });
+  } catch (err) {
+    console.error('Gagal kirim kode keamanan:', err.message);
+    return json({ success: false, message: 'Gagal mengirim kode. Coba lagi nanti.' }, 502);
+  }
+
+  return json({ success: true, message: `Kode verifikasi dikirim ke ${email}.` });
+}
+
+/* Template email kode verifikasi. */
+function kodeVerifikasiShell({ nama, kode }) {
+  const digitBox = kode.split('').map((d) =>
+    `<td style="width:46px; height:56px; background-color:#F2F4F8; border-radius:10px; text-align:center; font-size:24px; font-weight:700; color:#000036;">${d}</td>`
+  ).join('');
+
+  return emailShell({
+    judul: 'Kode Verifikasi UNIFRAS',
+    preview: 'Gunakan kode berikut untuk mengubah kata sandi akun Anda.',
+    isiHTML: `
+      <p style="margin:0 0 12px; font-size:14px; color:#1F2937; line-height:1.65;">Halo <strong>${nama ?? 'Pengguna'}</strong>,</p>
+      <p style="margin:0 0 20px; font-size:14px; color:#5B6B84; line-height:1.65;">
+        Masukkan kode verifikasi di bawah ini di halaman profil untuk melanjutkan pengubahan kata sandi.
+      </p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;">
+        <tr align="center">${digitBox}</tr>
+      </table>
+      <p style="margin:0; font-size:13px; color:#5B6B84; line-height:1.6;">
+        Kode berlaku <strong>10 menit</strong>. Jangan bagikan kode ini kepada siapa pun, termasuk pihak yang mengaku petugas UNIFRAS.
+      </p>
+    `,
+  });
 }
 
 /* Destinasi pengalihan hanya boleh origin ekosistem sendiri. */

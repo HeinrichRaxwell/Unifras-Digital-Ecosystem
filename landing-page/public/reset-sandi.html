@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atur Ulang Kata Sandi — UNIFRAS</title>
+  <meta name="description" content="Atur ulang kata sandi akun UNIFRAS Anda dengan tautan aman yang dikirim ke email.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/app.css?v=20261118">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebPage","name":"Atur Ulang Kata Sandi","url":"https://unifras.com/reset-sandi"}
+  </script>
+</head>
+<body class="bg-[#000018] text-white font-sans antialiased min-h-screen flex flex-col">
+
+  <main class="flex-1 flex items-center justify-center px-4 py-12">
+    <div class="auth-card-navy w-full max-w-[390px] p-6 sm:p-7 shadow-2xl">
+      <!-- Logo -->
+      <div class="flex items-center justify-center gap-2 mb-6">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#38BDF8" stroke-width="1.5"/>
+          <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
+        </svg>
+        <span class="font-semibold tracking-[-0.03em] text-[17px] text-white">UNIFRAS<span class="text-[#38BDF8]">.</span></span>
+      </div>
+
+      <h1 class="text-lg sm:text-xl font-bold text-white tracking-tight text-center mb-2">Atur Ulang Kata Sandi</h1>
+      <p id="reset-desc" class="text-xs text-slate-400 text-center mb-5 leading-relaxed">
+        Masukkan kata sandi baru untuk akun Anda.
+      </p>
+
+      <div id="reset-alert" class="hidden mb-4 p-2.5 rounded-xl text-xs font-medium text-center" role="alert"></div>
+
+      <!-- Form hanya tampil jika token valid -->
+      <form id="form-reset" class="space-y-3 hidden">
+        <div>
+          <label for="pwd1" class="block text-[11px] font-medium text-slate-300 mb-1.5">Kata Sandi Baru</label>
+          <input
+            type="password"
+            id="pwd1"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="Minimal 8 karakter"
+            class="auth-input-navy w-full px-4 py-2.5 text-xs sm:text-sm font-sans"
+          />
+        </div>
+        <div>
+          <label for="pwd2" class="block text-[11px] font-medium text-slate-300 mb-1.5">Ulangi Kata Sandi Baru</label>
+          <input
+            type="password"
+            id="pwd2"
+            required
+            minlength="8"
+            autocomplete="new-password"
+            placeholder="Ulangi kata sandi"
+            class="auth-input-navy w-full px-4 py-2.5 text-xs sm:text-sm font-sans"
+          />
+        </div>
+        <button
+          type="submit"
+          id="btn-reset"
+          class="auth-btn-cobalt w-full py-2.5 text-xs sm:text-sm font-semibold shadow-lg cursor-pointer active:scale-[0.96] transition-transform"
+        >
+          SIMPAN KATA SANDI
+        </button>
+      </form>
+
+      <div id="reset-success" class="hidden text-center">
+        <div class="inline-flex items-center justify-center size-12 rounded-full bg-[#12805C]/20 mb-3">
+          <svg class="size-6 text-[#34D399]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 6L9 17l-5-5"/>
+          </svg>
+        </div>
+        <p class="text-sm font-semibold text-white mb-1">Kata sandi berhasil diubah</p>
+        <p class="text-xs text-slate-400 mb-5">Silakan masuk dengan kata sandi baru Anda.</p>
+        <a href="/login" class="auth-btn-cobalt inline-block px-8 py-2.5 text-xs font-semibold shadow-lg">MASUK</a>
+      </div>
+
+      <p class="text-center text-[11px] text-slate-500 mt-5">
+        <a href="/login" class="hover:text-white transition-colors">← Kembali ke halaman masuk</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="/js/reset-sandi.js" defer></script>
+</body>
+</html>
