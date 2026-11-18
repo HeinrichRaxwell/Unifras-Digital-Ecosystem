@@ -230,9 +230,11 @@ export default {
       let row = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(ref).first();
       if (!row) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
 
-      /* Jika masih PENDING dan dibayar via gateway, tarik status terbaru dari
-         Midtrans agar status tak bergantung sepenuhnya pada webhook. */
-      if (row.payment_status === 'PENDING' && env.MIDTRANS_SERVER_KEY) {
+      /* Jika masih PENDING dan dibayar via Midtrans Snap (e-wallet), tarik status
+         terbaru dari Midtrans agar tak bergantung sepenuhnya pada webhook. QRIS
+         statik UNIFRAS tidak lewat Midtrans sehingga dilewati. */
+      const gw = String(row.payment_gateway || row.payment_method || '').toLowerCase();
+      if (row.payment_status === 'PENDING' && (gw === 'ewallet' || gw === 'midtrans' || gw === 'va') && env.MIDTRANS_SERVER_KEY) {
         try {
           const mt = await ambilStatusMidtrans(env, { orderId: ref });
           const ts = String(mt?.transaction_status || '').toLowerCase();
