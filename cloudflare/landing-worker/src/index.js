@@ -9,6 +9,7 @@
  *   - scrypt -> WebCrypto PBKDF2 (scrypt tidak ada di Workers)
  */
 import KATALOG_SUMBER from './sumber-map.json';
+import { kirimEmail, templateResetSandi } from './email.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
@@ -425,6 +426,18 @@ export default {
       return handleRegister(request, env, secret, cookieOpts);
     }
 
+    if (path === '/api/auth/forgot-password' && request.method === 'POST') {
+      return handleForgotPassword(request, env);
+    }
+
+    if (path === '/api/auth/reset-password' && request.method === 'POST') {
+      return handleResetPassword(request, env);
+    }
+
+    if (path === '/api/auth/change-password' && request.method === 'POST') {
+      return handleChangePassword(request, env, secret);
+    }
+
     if (path === '/api/users/profile') {
       const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
       if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
@@ -566,6 +579,93 @@ async function handleRegister(request, env, secret, cookieOpts) {
   headers.append('Set-Cookie', cookie('auth_token', token, cookieOpts));
   headers.append('Set-Cookie', cookie('unifras_user', JSON.stringify({ name: user.name, email: user.email }), { ...cookieOpts, httpOnly: false }));
   return new Response(JSON.stringify({ success: true, redirect: '/' }), { status: 200, headers });
+}
+
+/* Permintaan reset kata sandi: kirim link reset via email (Resend).
+   Selalu balas 200 agar tidak membocorkan apakah email terdaftar. */
+async function handleForgotPassword(request, env) {
+  const body = await request.json().catch(() => null);
+  const email = String(body?.email || '').toLowerCase().trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json({ success: false, message: 'Alamat email tidak valid.' }, 400);
+  }
+
+  const userRaw = await env.UNIFRAS_KV?.get(`user:${email}`);
+  if (userRaw) {
+    const user = JSON.parse(userRaw);
+    const token = await signJwt(
+      { id: user.id, email, purpose: 'reset' },
+      env.JWT_SECRET,
+      60 * 60 // 1 jam
+    );
+    const link = `https://unifras.com/reset-sandi?token=${encodeURIComponent(token)}`;
+    try {
+      await kirimEmail(env, {
+        kepada: email,
+        subjek: 'Reset Kata Sandi UNIFRAS',
+        html: templateResetSandi({ nama: user.name, linkReset: link, kedaluwarsaMenit: 60 }),
+      });
+    } catch (err) {
+      console.error('Gagal kirim email reset:', err.message);
+      return json({ success: false, message: 'Gagal mengirim email. Coba lagi nanti.' }, 502);
+    }
+  }
+
+  return json({
+    success: true,
+    message: 'Jika email terdaftar, tautan reset sudah dikirim. Periksa kotak masuk Anda.',
+  });
+}
+
+/* Terapkan kata sandi baru memakai token reset dari email. */
+async function handleResetPassword(request, env) {
+  const body = await request.json().catch(() => null);
+  const token = String(body?.token || '');
+  const password = String(body?.password || '');
+  if (!token) return json({ success: false, message: 'Tautan reset tidak valid.' }, 400);
+  if (password.length < 8) return json({ success: false, message: 'Kata sandi minimal 8 karakter.' }, 400);
+
+  const payload = await verifyJwt(token, env.JWT_SECRET);
+  if (!payload || payload.purpose !== 'reset') {
+    return json({ success: false, message: 'Tautan reset kedaluwarsa atau tidak valid.' }, 401);
+  }
+
+  const email = String(payload.email).toLowerCase();
+  const raw = await env.UNIFRAS_KV?.get(`user:${email}`);
+  if (!raw) return json({ success: false, message: 'Akun tidak ditemukan.' }, 404);
+
+  const user = JSON.parse(raw);
+  user.password_hash = await hashPassword(password);
+  await env.UNIFRAS_KV?.put(`user:${email}`, JSON.stringify(user));
+
+  return json({ success: true, message: 'Kata sandi berhasil diatur ulang. Silakan masuk.' });
+}
+
+/* Ubah kata sandi akun yang sedang masuk (perlu sandi lama). */
+async function handleChangePassword(request, env, secret) {
+  const parsedCookies = parseCookies(request.headers.get('Cookie') || '');
+  const token = parsedCookies.auth_token;
+  const decoded = token ? await verifyJwt(token, secret) : null;
+  if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
+
+  const body = await request.json().catch(() => null);
+  const lama = String(body?.old_password || '');
+  const baru = String(body?.new_password || '');
+  if (!lama || !baru) return json({ success: false, message: 'Kata sandi lama dan baru wajib diisi.' }, 400);
+  if (baru.length < 8) return json({ success: false, message: 'Kata sandi baru minimal 8 karakter.' }, 400);
+
+  const email = String(decoded.email).toLowerCase();
+  const raw = await env.UNIFRAS_KV?.get(`user:${email}`);
+  if (!raw) return json({ success: false, message: 'Akun tidak ditemukan.' }, 404);
+
+  const user = JSON.parse(raw);
+  if (!user.password_hash || !(await verifyPassword(lama, user.password_hash))) {
+    return json({ success: false, message: 'Kata sandi lama salah.' }, 401);
+  }
+
+  user.password_hash = await hashPassword(baru);
+  await env.UNIFRAS_KV?.put(`user:${email}`, JSON.stringify(user));
+  return json({ success: true, message: 'Kata sandi berhasil diubah.' });
 }
 
 /* Destinasi pengalihan hanya boleh origin ekosistem sendiri. */

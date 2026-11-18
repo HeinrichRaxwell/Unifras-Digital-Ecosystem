@@ -260,7 +260,6 @@ export default {
       if (env.MIDTRANS_SERVER_KEY) {
         daftar.push({ kode: 'ewallet', nama: 'E-Wallet', jenis: 'ewallet', deskripsi: 'GoPay, OVO, DANA, ShopeePay', prioritas: 1, biaya_label: 'Gratis' });
         daftar.push({ kode: 'qris', nama: 'QRIS', jenis: 'qris', deskripsi: 'Semua aplikasi berlogo QRIS', prioritas: 2, biaya_label: 'Gratis' });
-        daftar.push({ kode: 'va', nama: 'Virtual Account', jenis: 'va', deskripsi: 'BCA, BNI, BRI, Mandiri, Permata', prioritas: 3, biaya_label: 'Gratis' });
       }
       daftar.push({ kode: 'manual_bank', nama: 'Transfer Bank (Kode Unik)', jenis: 'manual_bank', deskripsi: 'Transfer manual dengan kode unik', prioritas: 4, biaya_label: 'Gratis' });
       if (env.WALLET_ENABLED === 'true') {
