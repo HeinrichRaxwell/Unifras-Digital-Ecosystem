@@ -596,6 +596,18 @@ async function handleForgotPassword(request, env) {
 
   const userRaw = await env.UNIFRAS_KV?.get(`user:${email}`);
   if (userRaw) {
+    // Batasi permintaan reset: maksimal 3 per 10 menit per email, cegah spam email.
+    const rlKey = `pwreset:rl:${email}`;
+    const hitRaw = await env.UNIFRAS_KV?.get(rlKey);
+    const hit = hitRaw ? parseInt(hitRaw, 10) : 0;
+    if (hit >= 3) {
+      return json({
+        success: true,
+        message: 'Jika email terdaftar, tautan reset sudah dikirim. Periksa kotak masuk Anda.',
+      });
+    }
+    await env.UNIFRAS_KV?.put(rlKey, String(hit + 1), { expirationTtl: 600 });
+
     const user = JSON.parse(userRaw);
     const token = await signJwt(
       { id: user.id, email, purpose: 'reset' },
