@@ -86,12 +86,16 @@ export async function verifikasiSignature(env, { orderId, statusCode, grossAmoun
 }
 
 /* Ambil status transaksi terbaru langsung dari Midtrans (sinkronisasi).
-   Dipakai saat user kembali dari Snap agar status tak bergantung webhook. */
+   Dipakai saat user kembali dari Snap agar status tak bergantung pada webhook.
+   Endpoint status berbeda dari endpoint buat token Snap. */
 export async function ambilStatusMidtrans(env, { orderId }) {
   const cfg = midtransConfig(env);
   if (!cfg.serverKey) throw new Error('MIDTRANS_SERVER_KEY belum diset.');
+  const base = cfg.isSandbox
+    ? 'https://api.sandbox.midtrans.com/v2'
+    : 'https://api.midtrans.com/v2';
   const auth = btoa(`${cfg.serverKey}:`);
-  const url = `${cfg.baseUrl}/${encodeURIComponent(orderId)}/status`;
+  const url = `${base}/${encodeURIComponent(orderId)}/status`;
   const r = await fetch(url, {
     method: 'GET',
     headers: {
