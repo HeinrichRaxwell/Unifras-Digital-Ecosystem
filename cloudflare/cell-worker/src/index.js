@@ -261,7 +261,6 @@ export default {
         daftar.push({ kode: 'ewallet', nama: 'E-Wallet', jenis: 'ewallet', deskripsi: 'GoPay, OVO, DANA, ShopeePay', prioritas: 1, biaya_label: 'Gratis' });
         daftar.push({ kode: 'qris', nama: 'QRIS', jenis: 'qris', deskripsi: 'Semua aplikasi berlogo QRIS', prioritas: 2, biaya_label: 'Gratis' });
       }
-      daftar.push({ kode: 'manual_bank', nama: 'Transfer Bank (Kode Unik)', jenis: 'manual_bank', deskripsi: 'Transfer manual dengan kode unik', prioritas: 4, biaya_label: 'Gratis' });
       if (env.WALLET_ENABLED === 'true') {
         daftar.push({ kode: 'wallet', nama: 'Saldo UNIFRAS', jenis: 'wallet', deskripsi: 'Bayar langsung dengan saldo', prioritas: 5, biaya_label: 'Gratis' });
       }
