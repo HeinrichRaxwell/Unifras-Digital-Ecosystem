@@ -1341,6 +1341,15 @@
       const snVal = document.getElementById('pp-sn-value')?.textContent || '';
       copyToClipboard(snVal, this, 'Tersalin');
     });
+
+    // Delegasi: tombol "Salin" kode transaksi pada daftar riwayat (tahan re-render).
+    el.historyModalBody.addEventListener('click', function (ev) {
+      const btn = ev.target.closest('.hist-copy-btn');
+      if (!btn) return;
+      const kode = btn.dataset.copy || '';
+      if (!kode) return;
+      copyToClipboard(kode, btn, 'Tersalin');
+    });
     document.querySelectorAll('.pp-copy-btn[data-copy]').forEach(btn => {
       btn.addEventListener('click', function () {
         copyToClipboard(this.dataset.copy, this, 'Tersalin');
@@ -1471,6 +1480,10 @@
               <div class="history-item-card">
                 <div>
                   <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
+                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span>Kode: <span class="font-mono" style="font-weight: 600; color: var(--text-main);">${t.reference_id || '-'}</span></span>
+                    <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
+                  </div>
                   <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
                 </div>
                 <div style="text-align: right;">
@@ -1519,6 +1532,10 @@
             <div class="history-item-card">
               <div>
                 <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span>Kode: <span class="font-mono" style="font-weight: 600; color: var(--text-main);">${t.reference_id || '-'}</span></span>
+                  <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
+                </div>
                 <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
               </div>
               <div style="text-align: right;">
@@ -1543,6 +1560,10 @@
             <div class="history-item-card">
               <div>
                 <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
+                <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span>Kode: <span class="font-mono" style="font-weight: 600; color: var(--text-main);">${t.reference_id || '-'}</span></span>
+                  <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
+                </div>
                 <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
               </div>
               <div style="text-align: right;">

@@ -989,16 +989,23 @@ body {
   position: fixed;
   inset: 0;
   background-color: rgba(10, 17, 40, 0.65);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  display: none;
+  /* backdrop-filter blur mahal di GPU & jadi biang patah-patah saat modal
+     muncul bersama konten berat (QR/struk). Dihapus; dimensi tetap serupa. */
+  display: flex;
   align-items: center;
   justify-content: center;
   z-index: 50;
   padding: 16px;
+  /* Fade halus via opacity+visibility alih-alih display none->flex (hindari reflow). */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
 }
 .modal-overlay.active {
-  display: flex;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 .modal-card {
   background-color: var(--surface);
@@ -1011,8 +1018,7 @@ body {
   box-shadow: var(--shadow-xl);
   overflow: hidden;
   animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  /* Naikkan ke layer komposit sendiri agar backdrop-filter di overlay
-     tidak memicu repaint layar penuh tiap frame animasi (anti patah-patah). */
+  /* Naikkan ke layer komposit sendiri agar animasi tak memicu repaint layar penuh. */
   will-change: transform, opacity;
   transform: translateZ(0);
 }
@@ -1022,6 +1028,7 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .modal-card { animation: none; }
+  .modal-overlay { transition: none; }
 }
 
 .modal-header {

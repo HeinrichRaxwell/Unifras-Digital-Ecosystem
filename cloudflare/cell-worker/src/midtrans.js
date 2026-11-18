@@ -85,4 +85,24 @@ export async function verifikasiSignature(env, { orderId, statusCode, grossAmoun
   return hex === String(signatureKey).toLowerCase();
 }
 
+/* Ambil status transaksi terbaru langsung dari Midtrans (sinkronisasi).
+   Dipakai saat user kembali dari Snap agar status tak bergantung webhook. */
+export async function ambilStatusMidtrans(env, { orderId }) {
+  const cfg = midtransConfig(env);
+  if (!cfg.serverKey) throw new Error('MIDTRANS_SERVER_KEY belum diset.');
+  const auth = btoa(`${cfg.serverKey}:`);
+  const url = `${cfg.baseUrl}/${encodeURIComponent(orderId)}/status`;
+  const r = await fetch(url, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Basic ${auth}`,
+      'User-Agent': 'UNIFRAS-Cell/1.0 (Workers)',
+    },
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok) return null;
+  return data;
+}
+
 const enc = new TextEncoder();

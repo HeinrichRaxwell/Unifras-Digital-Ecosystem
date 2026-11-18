@@ -8,7 +8,7 @@
 import PROVIDERS from './providers.js';
 import { buatPayloadDinamis } from './qris.js';
 import { renderQrPng } from './qr-png.js';
-import { buatSnapTransaction, snapBaseUrl, verifikasiSignature } from './midtrans.js';
+import { buatSnapTransaction, snapBaseUrl, verifikasiSignature, ambilStatusMidtrans } from './midtrans.js';
 import { kirimOrder as digiflazzKirimOrder } from './digiflazz.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
@@ -227,8 +227,27 @@ export default {
     /* -------------------------------------- GET /transactions/:referenceId */
     if (pathApi.startsWith('/transactions/') && method === 'GET') {
       const ref = decodeURIComponent(path.slice('/transactions/'.length));
-      const row = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(ref).first();
+      let row = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(ref).first();
       if (!row) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+
+      /* Jika masih PENDING dan dibayar via gateway, tarik status terbaru dari
+         Midtrans agar status tak bergantung sepenuhnya pada webhook. */
+      if (row.payment_status === 'PENDING' && env.MIDTRANS_SERVER_KEY) {
+        try {
+          const mt = await ambilStatusMidtrans(env, { orderId: ref });
+          const ts = String(mt?.transaction_status || '').toLowerCase();
+          const map = { capture: 'PAID', settlement: 'PAID', pending: 'PENDING', deny: 'FAILED', expire: 'EXPIRED', cancel: 'CANCELLED' };
+          const baru = map[ts];
+          if (baru && baru !== 'PENDING') {
+            await db.prepare("UPDATE transactions SET payment_status = ?1, updated_at = datetime('now') WHERE reference_id = ?2")
+              .bind(baru, ref).run();
+            row = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(ref).first();
+          }
+        } catch (err) {
+          console.error('Sinkronisasi Midtrans gagal:', err.message);
+        }
+      }
+
       return json({ success: true, transaction: row });
     }
 
