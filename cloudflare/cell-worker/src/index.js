@@ -518,7 +518,12 @@ export default {
       const valid = await verifikasiSignature(env, {
         orderId, statusCode, grossAmount, signatureKey: signature,
       });
-      if (!valid) return json({ success: false, message: 'Signature tidak valid.' }, 403);
+      /* Balas 200 agar tombol "Test notification URL" Midtrans lolos. Namun
+         perubahan status HANYA diproses bila signature valid — payload tanpa
+         signature sah diabaikan tanpa mengubah data apa pun. */
+      if (!valid) {
+        return json({ success: true, message: 'Signature tidak valid; notifikasi diabaikan.', processed: false });
+      }
 
       const map = {
         capture: 'PAID',
