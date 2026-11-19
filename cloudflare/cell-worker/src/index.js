@@ -10,6 +10,8 @@ import { buatPayloadDinamis } from './qris.js';
 import { renderQrPng } from './qr-png.js';
 import { buatSnapTransaction, snapBaseUrl, verifikasiSignature, ambilStatusMidtrans } from './midtrans.js';
 import { kirimOrder as digiflazzKirimOrder } from './digiflazz.js';
+import { md5Hex } from './md5.js';
+import { verifikasiWebhookDigiflazz, petakanStatusDigiflazz } from './digiflazz-webhook.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
@@ -17,6 +19,41 @@ const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
 
 const enc = new TextEncoder();
+
+/* Kirim order ke Digiflazz untuk transaksi yang sudah PAID. Idempoten:
+ * hanya jalan bila ppob_status masih null/QUEUED. Dipakai oleh webhook
+ * Midtrans, konfirmasi manual admin (QRIS), dan sinkronisasi status.
+ * Field serial number Digiflazz = `sn` (bukan serial_number). */
+async function fulfilDigiflazz(env, db, orderId) {
+  if (!env.DIGIFLAZZ_USERNAME || !env.DIGIFLAZZ_API_KEY) return;
+  const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(orderId).first();
+  if (!trx) return;
+  if (trx.ppob_status != null && trx.ppob_status !== 'QUEUED') return;
+  try {
+    await db.prepare("UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now') WHERE reference_id = ?1").bind(orderId).run();
+    const res = await digiflazzKirimOrder(env, {
+      refId: orderId,
+      sku: trx.product_code,
+      customerNo: trx.target_number,
+    });
+    const data = res?.data || {};
+    const rc = String(data.status || '');
+    const mapRc = { Sukses: 'SUCCESS', Gagal: 'FAILED', Pending: 'PENDING' };
+    const ppobStatus = mapRc[rc] || (rc ? 'PENDING' : 'FAILED');
+    await db.prepare(
+      "UPDATE transactions SET ppob_status = ?1, serial_number = COALESCE(?2, serial_number), provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now') WHERE reference_id = ?6"
+    ).bind(
+      ppobStatus,
+      data.sn || null,
+      data.status || null,
+      data.rc || null,
+      data.message || null,
+      orderId
+    ).run();
+  } catch (err) {
+    await db.prepare("UPDATE transactions SET ppob_status = 'FAILED', provider_message = ?1, updated_at = datetime('now') WHERE reference_id = ?2").bind(String(err.message || 'order_error'), orderId).run();
+  }
+}
 
 const b64url = (bytes) => {
   let s = '';
@@ -453,10 +490,7 @@ export default {
         return json({ success: false, message: 'Kredensial Digiflazz belum diset.' }, 400);
       }
 
-      const sign = await crypto.subtle.digest(
-        'MD5', enc.encode(env.DIGIFLAZZ_USERNAME + env.DIGIFLAZZ_API_KEY + 'pricelist')
-      );
-      const signature = [...new Uint8Array(sign)].map((b) => b.toString(16).padStart(2, '0')).join('');
+      const signature = md5Hex(env.DIGIFLAZZ_USERNAME + env.DIGIFLAZZ_API_KEY + 'pricelist');
 
       const r = await fetch('https://api.digiflazz.com/v1/price-list', {
         method: 'POST',
@@ -542,38 +576,54 @@ export default {
       if (!upd.meta.changes) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
 
       if (status === 'PAID') {
-        const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(orderId).first();
-        if (trx && (trx.ppob_status == null || trx.ppob_status === 'QUEUED') && env.DIGIFLAZZ_USERNAME && env.DIGIFLAZZ_API_KEY) {
-          ctx.waitUntil((async () => {
-            try {
-              await db.prepare("UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now') WHERE reference_id = ?1").bind(orderId).run();
-              const res = await digiflazzKirimOrder(env, {
-                refId: orderId,
-                sku: trx.product_code,
-                customerNo: trx.target_number,
-              });
-              const data = res?.data || {};
-              const rc = String(data.status || '');
-              const mapRc = { Sukses: 'SUCCESS', Gagal: 'FAILED', Pending: 'PENDING' };
-              const ppobStatus = mapRc[rc] || (rc ? 'PENDING' : 'FAILED');
-              await db.prepare(
-                "UPDATE transactions SET ppob_status = ?1, serial_number = ?2, provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now') WHERE reference_id = ?6"
-              ).bind(
-                ppobStatus,
-                data.serial_number || null,
-                data.status || null,
-                data.rc || null,
-                data.message || null,
-                orderId
-              ).run();
-            } catch (err) {
-              await db.prepare("UPDATE transactions SET ppob_status = 'FAILED', provider_message = ?1, updated_at = datetime('now') WHERE reference_id = ?2").bind(String(err.message || 'order_error'), orderId).run();
-            }
-          })());
-        }
+        ctx.waitUntil(fulfilDigiflazz(env, db, orderId));
       }
 
       return json({ success: true, status });
+    }
+
+    /* ----------------------------------------- POST /webhook/digiflazz */
+    if (pathApi === '/webhook/digiflazz' && method === 'POST') {
+      const rawBody = await request.text();
+      const sigHeader = request.headers.get('X-Hub-Signature') || '';
+      const { valid, checked } = await verifikasiWebhookDigiflazz(env, rawBody, sigHeader);
+      if (!valid) {
+        return json({ success: false, message: 'Signature webhook tidak valid.' }, 403);
+      }
+      let payload;
+      try { payload = JSON.parse(rawBody); } catch { return json({ success: false, message: 'Payload bukan JSON.' }, 400); }
+      const data = payload?.data || {};
+      const refId = String(data.ref_id || '');
+      if (!refId) return json({ success: false, message: 'ref_id kosong.' }, 400);
+
+      const ppobStatus = petakanStatusDigiflazz(data.status);
+      const sn = data.sn ? String(data.sn) : null;
+
+      const upd = await db.prepare(
+        "UPDATE transactions SET ppob_status = ?1, serial_number = COALESCE(?2, serial_number), provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now') WHERE reference_id = ?6"
+      ).bind(ppobStatus, sn, data.status || null, data.rc || null, data.message || null, refId).run();
+
+      if (!upd.meta.changes) {
+        return json({ success: true, message: 'ref_id tidak dikenal; diabaikan.', processed: false });
+      }
+      return json({ success: true, ref_id: refId, ppob_status: ppobStatus, signature_checked: checked });
+    }
+
+    /* ------------------------- POST /admin/konfirmasi-bayar (admin, QRIS manual) */
+    if (pathApi === '/admin/konfirmasi-bayar' && method === 'POST') {
+      const { user } = await resolveViewer(request, env);
+      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const body = await request.json().catch(() => null);
+      const refId = String(body?.reference_id || body?.ref || '').trim();
+      if (!refId) return json({ success: false, message: 'reference_id wajib.' }, 400);
+      const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(refId).first();
+      if (!trx) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+      if (trx.payment_status === 'PAID') {
+        return json({ success: true, message: 'Sudah PAID sebelumnya.', reference_id: refId, idempotent: true });
+      }
+      await db.prepare("UPDATE transactions SET payment_status = 'PAID', updated_at = datetime('now') WHERE reference_id = ?1").bind(refId).run();
+      ctx.waitUntil(fulfilDigiflazz(env, db, refId));
+      return json({ success: true, message: 'Pembayaran dikonfirmasi; produk diproses.', reference_id: refId });
     }
 
     if (path === '/health' || pathApi === '/health' || path === '/healthz' || pathApi === '/healthz') {

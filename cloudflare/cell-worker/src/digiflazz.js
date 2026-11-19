@@ -1,16 +1,12 @@
-/* Klien Digiflazz — price list, top-up, cek status. Signature = MD5(username+key+ref). */
+/* Klien Digiflazz — price list, top-up, cek status. Signature = MD5(username+key+ref).
+ * MD5 pakai implementasi murni JS (md5.js) karena Web Crypto Workers tak dukung MD5. */
+
+import { md5Hex } from './md5.js';
 
 const BASE = 'https://api.digiflazz.com/v1';
 
-function md5(str) {
-  const b = new Uint8Array([...str].map((c) => c.charCodeAt(0)));
-  return crypto.subtle.digest('MD5', b).then((buf) =>
-    [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('')
-  );
-}
-
 async function sign(username, key, refId) {
-  return md5(`${username}${key}${refId}`);
+  return md5Hex(`${username}${key}${refId}`);
 }
 
 const UA = 'UNIFRAS-Cell/1.0 (Cloudflare Workers)';
