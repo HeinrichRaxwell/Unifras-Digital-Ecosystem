@@ -1092,6 +1092,18 @@
     document.body.removeChild(ta);
   }
 
+  // Label status gabungan pembayaran + pengiriman produk (ppob_status bisa null).
+  function statusTransaksi(t) {
+    const bayar = String(t.payment_status || 'PENDING').toUpperCase();
+    const order = String(t.ppob_status || '').toUpperCase();
+    if (bayar === 'REFUNDED') return { cls: 'failed', label: 'Gagal - dana dikembalikan ke saldo' };
+    if (order === 'SUCCESS') return { cls: 'success', label: 'Sukses' };
+    if (order === 'FAILED') return { cls: 'failed', label: bayar === 'PAID' ? 'Gagal - menunggu refund' : 'Gagal' };
+    if (['FAILED', 'EXPIRED', 'CANCELLED'].includes(bayar)) return { cls: 'failed', label: 'Pembayaran ' + bayar.toLowerCase() };
+    if (bayar === 'PAID') return { cls: 'pending', label: 'Diproses' };
+    return { cls: 'pending', label: 'Menunggu pembayaran' };
+  }
+
   function escapeHtml(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1414,7 +1426,7 @@
           box.style.color = 'var(--success)';
           box.textContent = `Pembayaran berhasil! Pesanan diproses. SN/Token: ${t.serial_number || 'diproses'}. Ref: ${ref}`;
         } else {
-          box.textContent = `${cfg.pesan} Status saat ini: ${t.payment_status}${t.ppob_status ? ' / ' + t.ppob_status : ''}. Ref: ${ref}`;
+          box.textContent = `${cfg.pesan} Status saat ini: ${statusTransaksi(t).label}. Ref: ${ref}`;
         }
       }
     } catch (e) { /* biarkan pesan awal tampil */ }
@@ -1434,12 +1446,12 @@
 
       if (data.success && data.transaction) {
         const t = data.transaction;
-        const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
+        const st = statusTransaksi(t);
         el.statusResultBox.innerHTML = `
           <div class="receipt-box" style="margin-top: 10px;">
             <div class="summary-row"><span>Ref ID:</span><span class="summary-val font-mono">${t.reference_id}</span></div>
             <div class="summary-row"><span>Status Pembayaran:</span><span class="summary-val">${t.payment_status}</span></div>
-            <div class="summary-row"><span>Status PPOB:</span><span class="status-pill ${statusClass}">${t.ppob_status}</span></div>
+            <div class="summary-row"><span>Status PPOB:</span><span class="status-pill ${st.cls}">${st.label}</span></div>
             <div class="summary-row"><span>Nominal:</span><span class="summary-val font-mono">Rp ${Number(t.amount).toLocaleString('id-ID')}</span></div>
             ${t.serial_number ? `<div class="summary-row"><span>SN / Token:</span><span class="summary-val font-mono" style="color: var(--success); font-weight: 800;">${t.serial_number}</span></div>` : ''}
           </div>
@@ -1474,7 +1486,7 @@
             </div>
           `;
           guestOrders.forEach(t => {
-            const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
+            const st = statusTransaksi(t);
             const dateStr = new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
             html += `
               <div class="history-item-card">
@@ -1488,7 +1500,7 @@
                 </div>
                 <div style="text-align: right;">
                   <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>
-                  <span class="status-pill ${statusClass}" style="margin-top: 4px;">${t.ppob_status}</span>
+                  <span class="status-pill ${st.cls}" style="margin-top: 4px;">${st.label}</span>
                 </div>
               </div>
             `;
@@ -1526,7 +1538,7 @@
       if (allTxs.length > 0) {
         let html = '';
         allTxs.forEach(t => {
-          const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
+          const st = statusTransaksi(t);
           const dateStr = new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
           html += `
             <div class="history-item-card">
@@ -1540,7 +1552,7 @@
               </div>
               <div style="text-align: right;">
                 <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>
-                <span class="status-pill ${statusClass}" style="margin-top: 4px;">${t.ppob_status}</span>
+                <span class="status-pill ${st.cls}" style="margin-top: 4px;">${st.label}</span>
               </div>
             </div>
           `;
@@ -1554,7 +1566,7 @@
       if (guestOrders.length > 0) {
         let html = '';
         guestOrders.forEach(t => {
-          const statusClass = (t.ppob_status === 'SUCCESS') ? 'success' : ((t.ppob_status === 'PENDING') ? 'pending' : 'failed');
+          const st = statusTransaksi(t);
           const dateStr = new Date(t.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
           html += `
             <div class="history-item-card">
@@ -1568,7 +1580,7 @@
               </div>
               <div style="text-align: right;">
                 <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>
-                <span class="status-pill ${statusClass}" style="margin-top: 4px;">${t.ppob_status}</span>
+                <span class="status-pill ${st.cls}" style="margin-top: 4px;">${st.label}</span>
               </div>
             </div>
           `;

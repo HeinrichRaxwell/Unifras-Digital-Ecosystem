@@ -20,6 +20,28 @@ export function snapBaseUrl(env) {
   return midtransConfig(env).baseUrl;
 }
 
+export function isMidtransSandbox(env) {
+  return midtransConfig(env).isSandbox;
+}
+
+/* Petakan notifikasi / status Midtrans ke payment_status internal.
+   null = status yang tidak mengubah apa pun (refund, authorize, dll). */
+const STATUS_MIDTRANS = {
+  capture: 'PAID',
+  settlement: 'PAID',
+  pending: 'PENDING',
+  deny: 'FAILED',
+  failure: 'FAILED',
+  expire: 'EXPIRED',
+  cancel: 'CANCELLED',
+};
+
+export function petakanStatusMidtrans(body) {
+  const ts = String(body?.transaction_status || '').toLowerCase();
+  if (ts === 'capture' && String(body?.fraud_status || '').toLowerCase() === 'challenge') return 'PENDING';
+  return STATUS_MIDTRANS[ts] || null;
+}
+
 /* Buat token Snap. Return { token, redirect_url }. */
 export async function buatSnapTransaction(env, { reference, grossAmount, productName, customer, enabledPayments = null }) {
   const cfg = midtransConfig(env);

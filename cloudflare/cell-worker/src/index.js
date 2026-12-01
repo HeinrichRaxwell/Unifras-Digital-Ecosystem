@@ -8,10 +8,20 @@
 import PROVIDERS from './providers.js';
 import { buatPayloadDinamis } from './qris.js';
 import { renderQrPng } from './qr-png.js';
-import { buatSnapTransaction, snapBaseUrl, verifikasiSignature, ambilStatusMidtrans } from './midtrans.js';
-import { kirimOrder as digiflazzKirimOrder } from './digiflazz.js';
-import { md5Hex } from './md5.js';
-import { verifikasiWebhookDigiflazz, petakanStatusDigiflazz } from './digiflazz-webhook.js';
+import { buatSnapTransaction, verifikasiSignature, ambilStatusMidtrans, petakanStatusMidtrans } from './midtrans.js';
+import { verifikasiWebhookDigiflazz } from './digiflazz-webhook.js';
+import { sinkronProduk } from './katalog.js';
+import { normalisasiTujuan } from './tujuan.js';
+import {
+  METODE_MIDTRANS,
+  terapkanStatusBayar,
+  terapkanHasilDigiflazz,
+  prosesOrder,
+  refundKeSaldo,
+  cekPembayaranMenggantung,
+  cekOrderMenggantung,
+  daftarBermasalah,
+} from './pesanan.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
@@ -20,40 +30,13 @@ const json = (body, status = 200, extra = {}) =>
 
 const enc = new TextEncoder();
 
-/* Kirim order ke Digiflazz untuk transaksi yang sudah PAID. Idempoten:
- * hanya jalan bila ppob_status masih null/QUEUED. Dipakai oleh webhook
- * Midtrans, konfirmasi manual admin (QRIS), dan sinkronisasi status.
- * Field serial number Digiflazz = `sn` (bukan serial_number). */
-async function fulfilDigiflazz(env, db, orderId) {
-  if (!env.DIGIFLAZZ_USERNAME || !env.DIGIFLAZZ_API_KEY) return;
-  const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(orderId).first();
-  if (!trx) return;
-  if (trx.ppob_status != null && trx.ppob_status !== 'QUEUED') return;
-  try {
-    await db.prepare("UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now') WHERE reference_id = ?1").bind(orderId).run();
-    const res = await digiflazzKirimOrder(env, {
-      refId: orderId,
-      sku: trx.product_code,
-      customerNo: trx.target_number,
-    });
-    const data = res?.data || {};
-    const rc = String(data.status || '');
-    const mapRc = { Sukses: 'SUCCESS', Gagal: 'FAILED', Pending: 'PENDING' };
-    const ppobStatus = mapRc[rc] || (rc ? 'PENDING' : 'FAILED');
-    await db.prepare(
-      "UPDATE transactions SET ppob_status = ?1, serial_number = COALESCE(?2, serial_number), provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now') WHERE reference_id = ?6"
-    ).bind(
-      ppobStatus,
-      data.sn || null,
-      data.status || null,
-      data.rc || null,
-      data.message || null,
-      orderId
-    ).run();
-  } catch (err) {
-    await db.prepare("UPDATE transactions SET ppob_status = 'FAILED', provider_message = ?1, updated_at = datetime('now') WHERE reference_id = ?2").bind(String(err.message || 'order_error'), orderId).run();
-  }
-}
+/* Jadwal Cron Trigger (lihat wrangler.toml [triggers]). */
+const CRON_KATALOG = '*/30 * * * *';
+
+const METODE_DIDUKUNG = ['ewallet', 'qris', 'wallet', ...METODE_MIDTRANS];
+
+const SELECT_TRX_DENGAN_NAMA = `SELECT t.*, p.product_name FROM transactions t
+  LEFT JOIN products p ON p.product_code = t.product_code`;
 
 const b64url = (bytes) => {
   let s = '';
@@ -112,15 +95,27 @@ const buatReference = () => {
   return 'UNF' + [...bytes].map((b) => REF_ALPHABET[b % REF_ALPHABET.length]).join('');
 };
 
-/* Margin emas UNIFRAS: pulsa/data flat Rp500, PLN/pasca Rp1.500, game 5%. */
-function hargaJual(kategori, biaya) {
-  const k = String(kategori || '').toLowerCase();
-  if (k.includes('pln') || k.includes('pasca')) return biaya + 1500;
-  if (k.includes('game')) return Math.round(biaya * 1.05);
-  return biaya + 500;
-}
-
 export default {
+  /* Cron Trigger: katalog disinkron tiap 30 menit; pembayaran & order yang
+     menggantung dicek ulang tiap 5 menit. */
+  async scheduled(event, env, ctx) {
+    const db = env.DB;
+    if (event.cron === CRON_KATALOG) {
+      ctx.waitUntil(
+        sinkronProduk(env, db)
+          .then((r) => console.log('Sinkron katalog', JSON.stringify(r)))
+          .catch((err) => console.error('Sinkron katalog gagal:', err.message))
+      );
+      return;
+    }
+    ctx.waitUntil(
+      (async () => {
+        await cekPembayaranMenggantung(env, db);
+        await cekOrderMenggantung(env, db);
+      })().catch((err) => console.error('Cek pesanan menggantung gagal:', err.message))
+    );
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const pathApi = url.pathname.replace(/^\/api/, '') || '/';
@@ -245,6 +240,26 @@ export default {
       });
     }
 
+    /* ------------------------------------------------ POST /riwayat/claim */
+    /* Kaitkan transaksi tamu (tersimpan di localStorage) ke akun setelah login.
+       Hanya baris ber-user_id 'guest' yang bisa diklaim. */
+    if (pathApi === '/riwayat/claim' && method === 'POST') {
+      const { user } = await resolveViewer(request, env);
+      if (!user) return json({ success: false, message: 'Masuk dulu.' }, 401);
+      const body = await request.json().catch(() => null);
+      const refs = (Array.isArray(body?.reference_ids) ? body.reference_ids : [])
+        .map((r) => String(r || '').trim())
+        .filter((r) => /^UNF[A-Z0-9]{12}$/.test(r))
+        .slice(0, 50);
+      if (refs.length === 0) return json({ success: true, claimed: 0 });
+      const upd = await db
+        .prepare(`UPDATE transactions SET user_id = ?1, updated_at = datetime('now')
+                  WHERE user_id = 'guest' AND reference_id IN (SELECT value FROM json_each(?2))`)
+        .bind(user.id, JSON.stringify(refs))
+        .run();
+      return json({ success: true, claimed: upd.meta.changes || 0 });
+    }
+
     /* ------------------------------------------------------ GET /riwayat */
     if (pathApi === '/riwayat' && method === 'GET') {
       const { user } = await resolveViewer(request, env);
@@ -255,7 +270,7 @@ export default {
       }
       const limit = Math.min(Math.max(parseInt(url.searchParams.get('limit'), 10) || 20, 1), 100);
       const { results } = await db
-        .prepare('SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT ?')
+        .prepare(`${SELECT_TRX_DENGAN_NAMA} WHERE t.user_id = ? ORDER BY t.created_at DESC LIMIT ?`)
         .bind(user.id, limit)
         .all();
       return json({ success: true, count: results.length, transactions: results });
@@ -264,23 +279,24 @@ export default {
     /* -------------------------------------- GET /transactions/:referenceId */
     if (pathApi.startsWith('/transactions/') && method === 'GET') {
       const ref = decodeURIComponent(path.slice('/transactions/'.length));
-      let row = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(ref).first();
+      const ambil = () => db.prepare(`${SELECT_TRX_DENGAN_NAMA} WHERE t.reference_id = ?`).bind(ref).first();
+      let row = await ambil();
       if (!row) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
 
       /* Jika masih PENDING dan dibayar via Midtrans Snap (e-wallet), tarik status
          terbaru dari Midtrans agar tak bergantung sepenuhnya pada webhook. QRIS
-         statik UNIFRAS tidak lewat Midtrans sehingga dilewati. */
+         statik UNIFRAS tidak lewat Midtrans sehingga dilewati. Begitu PAID,
+         order langsung dikirim ke Digiflazz (dulu hanya status yang diubah). */
       const gw = String(row.payment_gateway || row.payment_method || '').toLowerCase();
-      if (row.payment_status === 'PENDING' && (gw === 'ewallet' || gw === 'midtrans' || gw === 'va') && env.MIDTRANS_SERVER_KEY) {
+      if (row.payment_status === 'PENDING' && METODE_MIDTRANS.includes(gw) && env.MIDTRANS_SERVER_KEY) {
         try {
           const mt = await ambilStatusMidtrans(env, { orderId: ref });
-          const ts = String(mt?.transaction_status || '').toLowerCase();
-          const map = { capture: 'PAID', settlement: 'PAID', pending: 'PENDING', deny: 'FAILED', expire: 'EXPIRED', cancel: 'CANCELLED' };
-          const baru = map[ts];
+          const baru = petakanStatusMidtrans(mt);
           if (baru && baru !== 'PENDING') {
-            await db.prepare("UPDATE transactions SET payment_status = ?1, updated_at = datetime('now') WHERE reference_id = ?2")
-              .bind(baru, ref).run();
-            row = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?').bind(ref).first();
+            if (await terapkanStatusBayar(db, ref, baru)) {
+              ctx.waitUntil(prosesOrder(env, db, ref));
+            }
+            row = await ambil();
           }
         } catch (err) {
           console.error('Sinkronisasi Midtrans gagal:', err.message);
@@ -331,41 +347,83 @@ export default {
       if (!body) return json({ success: false, message: 'Format permintaan tidak valid.' }, 400);
 
       const { user } = await resolveViewer(request, env);
-      const target = String(body.target_number || '').trim();
       const kode = String(body.product_code || '').trim();
-      const metode = String(body.payment_method || body.payment_gateway || 'midtrans').trim();
+      let metode = String(body.payment_method || body.payment_gateway || 'midtrans').trim().toLowerCase();
+      /* Frontend mengirim 'wallet'; dulu backend hanya mengenal 'saldo', sehingga
+         bayar pakai saldo jatuh ke jalur transfer manual dan tak pernah diproses. */
+      if (metode === 'saldo') metode = 'wallet';
 
-      if (!/^\d{6,20}$/.test(target)) {
-        return json({ success: false, message: 'Nomor tujuan tidak valid.' }, 400);
-      }
       if (!kode) return json({ success: false, message: 'Produk belum dipilih.' }, 400);
+      if (!METODE_DIDUKUNG.includes(metode)) {
+        return json({ success: false, message: 'Metode pembayaran tidak dikenal.' }, 400);
+      }
 
       const produk = await db
         .prepare("SELECT * FROM products WHERE product_code = ? AND status = 'active'")
         .bind(kode)
         .first();
-      if (!produk) return json({ success: false, message: 'Produk tidak tersedia.' }, 404);
+      if (!produk) return json({ success: false, message: 'Produk sedang tidak tersedia. Pilih nominal lain.' }, 404);
+
+      const tujuan = normalisasiTujuan(produk, body.target_number);
+      if (!tujuan.ok) return json({ success: false, message: tujuan.pesan }, 400);
+      const target = tujuan.nilai;
 
       const nominal = Number(produk.selling_price);
+      const reference = buatReference();
+      const id = crypto.randomUUID();
+      const ringkasan = (extra) => ({
+        reference_id: reference,
+        amount: nominal,
+        payment_status: 'PENDING',
+        ppob_status: null,
+        product_code: produk.product_code,
+        product_name: produk.product_name,
+        target_number: target,
+        payment_method: metode,
+        serial_number: null,
+        ...extra,
+      });
 
-      if (metode === 'saldo') {
+      if (metode === 'wallet') {
+        if (env.WALLET_ENABLED !== 'true') {
+          return json({ success: false, message: 'Pembayaran dengan saldo belum aktif.' }, 400);
+        }
         if (!user) return json({ success: false, message: 'Masuk dulu untuk membayar dengan saldo.' }, 401);
-        const dompet = await db.prepare('SELECT balance FROM wallets WHERE user_id = ?').bind(user.id).first();
-        if (Number(dompet?.balance ?? 0) < nominal) {
+
+        /* Satu batch D1 = satu transaksi: transaksi hanya tercatat bila saldo
+           cukup, dan saldo hanya terpotong bila transaksi tercatat. Dulu saldo
+           dipotong lebih dulu, lalu INSERT terpisah — gagal di tengah = uang hilang. */
+        const sudahTercatat = 'EXISTS (SELECT 1 FROM transactions WHERE reference_id = ?2)';
+        const hasil = await db.batch([
+          db.prepare(`INSERT INTO transactions (id, reference_id, user_id, target_number, product_code, amount, payment_status, payment_method, created_at)
+                      SELECT ?1, ?2, ?3, ?4, ?5, ?6, 'PAID', 'wallet', datetime('now')
+                      WHERE EXISTS (SELECT 1 FROM wallets WHERE user_id = ?3 AND balance >= ?6)`)
+            .bind(id, reference, user.id, target, kode, nominal),
+          db.prepare(`UPDATE wallets SET balance = balance - ?3, updated_at = datetime('now')
+                      WHERE user_id = ?1 AND ${sudahTercatat}`)
+            .bind(user.id, reference, nominal),
+          db.prepare(`INSERT INTO wallet_transactions (id, user_id, reference_id, amount, type, description, created_at)
+                      SELECT ?3, ?1, ?2, ?4, 'PAYMENT', ?5, datetime('now') WHERE ${sudahTercatat}`)
+            .bind(user.id, reference, crypto.randomUUID(), -nominal, `Pembelian ${produk.product_name}`),
+        ]);
+        if (!hasil[0].meta.changes) {
           return json({ success: false, message: 'Saldo tidak cukup.' }, 400);
         }
+        ctx.waitUntil(prosesOrder(env, db, reference));
+        return json({
+          success: true,
+          transaction: ringkasan({
+            payment_status: 'PAID',
+            ppob_status: 'QUEUED',
+            payment_gateway: 'wallet',
+            instruksi: { tipe: 'wallet' },
+          }),
+        });
       }
 
-      const reference = buatReference();
-      const id = `trx_${Date.now()}`;
-      if (metode === 'saldo') {
-        const potong = await db
-          .prepare('UPDATE wallets SET balance = balance - ?1, updated_at = datetime(\'now\') WHERE user_id = ?2 AND balance >= ?1')
-          .bind(nominal, user.id)
-          .run();
-        if (!potong.meta.changes) {
-          return json({ success: false, message: 'Saldo tidak cukup.' }, 400);
-        }
+      const gatewayMidtrans = METODE_MIDTRANS.includes(metode);
+      if (gatewayMidtrans && !env.MIDTRANS_SERVER_KEY) {
+        return json({ success: false, message: 'Gateway pembayaran belum aktif.' }, 503);
       }
 
       await db
@@ -374,20 +432,7 @@ export default {
         .bind(id, reference, user?.id || 'guest', target, kode, nominal, metode)
         .run();
 
-      if (metode === 'saldo') {
-        await db
-          .prepare(`INSERT INTO wallet_transactions (id, user_id, reference_id, amount, type, description, created_at)
-                    VALUES (?1, ?2, ?3, ?4, 'DEBIT', ?5, datetime('now'))`)
-          .bind(`wt_${Date.now()}`, user.id, reference, nominal, `Pembelian ${produk.product_name}`)
-          .run();
-      }
-
-      const gatewayMidtrans = ['midtrans', 'ewallet', 'va'].includes(metode);
-
       if (gatewayMidtrans) {
-        if (!env.MIDTRANS_SERVER_KEY) {
-          return json({ success: false, message: 'Gateway pembayaran belum aktif.' }, 503);
-        }
         const enabledPayments = { midtrans: null, ewallet: ['gopay', 'shopeepay', 'dana', 'ovo'], va: ['bca', 'bni', 'bri', 'mandiri', 'permata'] }[metode];
         let snap;
         try {
@@ -399,37 +444,27 @@ export default {
             enabledPayments,
           });
         } catch (err) {
+          /* Tagihan tak pernah terbit: tandai gagal agar tidak menggantung PENDING. */
+          await db.prepare("UPDATE transactions SET payment_status = 'FAILED', updated_at = datetime('now') WHERE reference_id = ?1")
+            .bind(reference).run();
           return json({ success: false, message: `Gagal membuat tagihan: ${err.message}` }, 502);
         }
-        const transaksi = {
-          reference_id: reference,
-          amount: nominal,
-          payment_status: 'PENDING',
-          ppob_status: null,
-          product_code: produk.product_code,
-          product_name: produk.product_name,
-          target_number: target,
-          payment_gateway: metode,
-          payment_method: metode,
-          serial_number: null,
-          instruksi: { tipe: 'snap', snap_url: snap.redirect_url, snap_token: snap.token },
-        };
-        return json({ success: true, transaction: transaksi, snap: snap });
+        return json({
+          success: true,
+          transaction: ringkasan({
+            payment_gateway: metode,
+            instruksi: { tipe: 'snap', snap_url: snap.redirect_url, snap_token: snap.token },
+          }),
+          snap,
+        });
       }
 
-      if (metode === 'qris') {
-        const payload = buatPayloadDinamis(nominal, reference);
-        const transaksi = {
-          reference_id: reference,
-          amount: nominal,
-          payment_status: 'PENDING',
-          ppob_status: null,
-          product_code: produk.product_code,
-          product_name: produk.product_name,
-          target_number: target,
+      /* metode === 'qris': QRIS statik UNIFRAS, dikonfirmasi admin lewat /admin/konfirmasi-bayar. */
+      const payload = buatPayloadDinamis(nominal, reference);
+      return json({
+        success: true,
+        transaction: ringkasan({
           payment_gateway: 'qris',
-          payment_method: metode,
-          serial_number: null,
           instruksi: {
             tipe: 'qris',
             qr_image: `/api/qris/${reference}.png`,
@@ -437,27 +472,9 @@ export default {
             nominal,
             pesan: `Scan QRIS, nominal Rp ${nominal.toLocaleString('id-ID')} terisi otomatis.`,
           },
-        };
-        return json({ success: true, transaction: transaksi, qris: { payload, nominal } });
-      }
-
-      const transaksi = {
-        reference_id: reference,
-        amount: nominal,
-        payment_status: 'PENDING',
-        ppob_status: null,
-        product_code: produk.product_code,
-        product_name: produk.product_name,
-        target_number: target,
-        payment_gateway: 'manual_bank',
-        payment_method: metode,
-        serial_number: null,
-        instruksi: {
-          tipe: 'manual_bank',
-          pesan: `Transfer tepat Rp ${nominal.toLocaleString('id-ID')} ke rekening UNIFRAS.`,
-        },
-      };
-      return json({ success: true, transaction: transaksi });
+        }),
+        qris: { payload, nominal },
+      });
     }
 
     /* ----------------------------------------- GET /qris/:ref.png */
@@ -481,76 +498,35 @@ export default {
     }
 
     /* --------------------------------------------- POST /products/sync (admin) */
+    /* Sinkron manual; versi otomatis jalan lewat Cron Trigger tiap 30 menit. */
     if (pathApi === '/products/sync' && method === 'POST') {
       const { user } = await resolveViewer(request, env);
       if (user?.role !== 'admin') {
         return json({ success: false, message: 'Hanya admin.' }, 403);
       }
-      if (!env.DIGIFLAZZ_USERNAME || !env.DIGIFLAZZ_API_KEY) {
-        return json({ success: false, message: 'Kredensial Digiflazz belum diset.' }, 400);
+      try {
+        const r = await sinkronProduk(env, db);
+        return json({
+          success: true,
+          message: `Tersinkronisasi ${r.total} produk (${r.aktif} aktif, ${r.nonaktif_karena_hilang} dinonaktifkan karena hilang dari price list).`,
+          ...r,
+        });
+      } catch (err) {
+        return json({ success: false, message: err.message }, 502);
       }
-
-      const signature = md5Hex(env.DIGIFLAZZ_USERNAME + env.DIGIFLAZZ_API_KEY + 'pricelist');
-
-      const r = await fetch('https://api.digiflazz.com/v1/price-list', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cmd: 'prepaid', username: env.DIGIFLAZZ_USERNAME, sign: signature }),
-      });
-      const hasil = await r.json().catch(() => null);
-      const daftar = hasil?.data;
-      if (!Array.isArray(daftar)) {
-        return json({ success: false, message: hasil?.data?.message || 'Respons Digiflazz tidak dikenal.' }, 429);
-      }
-
-      const stmt = db.prepare(
-        `INSERT INTO products (product_code, product_name, category, brand, cost_price, selling_price, status)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-         ON CONFLICT (product_code) DO UPDATE SET
-           product_name = excluded.product_name,
-           cost_price = excluded.cost_price,
-           selling_price = excluded.selling_price,
-           status = excluded.status`
-      );
-
-      const batch = [];
-      for (const item of daftar) {
-        const biaya = parseFloat(item.price);
-        if (!Number.isFinite(biaya)) continue;
-        const kategori = String(item.category || '').toLowerCase();
-        batch.push(
-          stmt.bind(
-            item.buyer_sku_code,
-            item.product_name,
-            kategori,
-            item.brand || '',
-            biaya,
-            hargaJual(kategori, biaya),
-            item.buyer_product_status && item.seller_product_status ? 'active' : 'inactive'
-          )
-        );
-      }
-
-      for (let i = 0; i < batch.length; i += 50) {
-        await db.batch(batch.slice(i, i + 50));
-      }
-
-      return json({ success: true, message: `Tersinkronisasi ${batch.length} produk.`, count: batch.length });
     }
 
-    /* ------------------------------------------------- GET /health */
     /* ----------------------------------------- POST /webhook/midtrans */
     if (pathApi === '/webhook/midtrans' && method === 'POST') {
       const body = await request.json().catch(() => null);
       if (!body) return json({ success: false, message: 'Payload tidak valid.' }, 400);
 
       const orderId = String(body.order_id || '');
-      const statusCode = String(body.status_code || '');
-      const grossAmount = String(body.gross_amount || '');
-      const signature = String(body.signature_key || '');
-
       const valid = await verifikasiSignature(env, {
-        orderId, statusCode, grossAmount, signatureKey: signature,
+        orderId,
+        statusCode: String(body.status_code || ''),
+        grossAmount: String(body.gross_amount || ''),
+        signatureKey: String(body.signature_key || ''),
       });
       /* Balas 200 agar tombol "Test notification URL" Midtrans lolos. Namun
          perubahan status HANYA diproses bila signature valid — payload tanpa
@@ -559,26 +535,17 @@ export default {
         return json({ success: true, message: 'Signature tidak valid; notifikasi diabaikan.', processed: false });
       }
 
-      const map = {
-        capture: 'PAID',
-        settlement: 'PAID',
-        pending: 'PENDING',
-        deny: 'FAILED',
-        expire: 'EXPIRED',
-        cancel: 'CANCELLED',
-      };
-      const status = map[String(body.transaction_status || '').toLowerCase()] || 'UNKNOWN';
+      const ada = await db.prepare('SELECT reference_id FROM transactions WHERE reference_id = ?1').bind(orderId).first();
+      if (!ada) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
 
-      const upd = await db
-        .prepare("UPDATE transactions SET payment_status = ?1, updated_at = datetime('now') WHERE reference_id = ?2")
-        .bind(status, orderId)
-        .run();
-      if (!upd.meta.changes) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+      /* Status tak dikenal (refund, authorize, dll) diabaikan; dulu ditulis
+         'UNKNOWN' dan menimpa transaksi yang sudah PAID. */
+      const status = petakanStatusMidtrans(body);
+      if (!status) return json({ success: true, message: 'Status diabaikan.', processed: false });
 
-      if (status === 'PAID') {
-        ctx.waitUntil(fulfilDigiflazz(env, db, orderId));
+      if (await terapkanStatusBayar(db, orderId, status)) {
+        ctx.waitUntil(prosesOrder(env, db, orderId));
       }
-
       return json({ success: true, status });
     }
 
@@ -596,16 +563,15 @@ export default {
       const refId = String(data.ref_id || '');
       if (!refId) return json({ success: false, message: 'ref_id kosong.' }, 400);
 
-      const ppobStatus = petakanStatusDigiflazz(data.status);
-      const sn = data.sn ? String(data.sn) : null;
+      const ada = await db.prepare('SELECT reference_id FROM transactions WHERE reference_id = ?1').bind(refId).first();
+      if (!ada) return json({ success: true, message: 'ref_id tidak dikenal; diabaikan.', processed: false });
 
-      const upd = await db.prepare(
-        "UPDATE transactions SET ppob_status = ?1, serial_number = COALESCE(?2, serial_number), provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now') WHERE reference_id = ?6"
-      ).bind(ppobStatus, sn, data.status || null, data.rc || null, data.message || null, refId).run();
-
-      if (!upd.meta.changes) {
-        return json({ success: true, message: 'ref_id tidak dikenal; diabaikan.', processed: false });
-      }
+      /* Tanpa DIGIFLAZZ_WEBHOOK_SECRET, isi webhook tidak bisa dipercaya (bisa
+         dipalsukan untuk memicu refund). Webhook hanya jadi pemicu: status
+         ditanyakan ulang langsung ke Digiflazz dengan ref_id yang sama. */
+      const ppobStatus = checked
+        ? await terapkanHasilDigiflazz(db, refId, data)
+        : await prosesOrder(env, db, refId);
       return json({ success: true, ref_id: refId, ppob_status: ppobStatus, signature_checked: checked });
     }
 
@@ -618,14 +584,54 @@ export default {
       if (!refId) return json({ success: false, message: 'reference_id wajib.' }, 400);
       const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(refId).first();
       if (!trx) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
-      if (trx.payment_status === 'PAID') {
-        return json({ success: true, message: 'Sudah PAID sebelumnya.', reference_id: refId, idempotent: true });
+      if (trx.payment_status !== 'PENDING') {
+        return json({ success: true, message: `Status sudah ${trx.payment_status}; tidak diubah.`, reference_id: refId, idempotent: true });
       }
-      await db.prepare("UPDATE transactions SET payment_status = 'PAID', updated_at = datetime('now') WHERE reference_id = ?1").bind(refId).run();
-      ctx.waitUntil(fulfilDigiflazz(env, db, refId));
+      await terapkanStatusBayar(db, refId, 'PAID');
+      ctx.waitUntil(prosesOrder(env, db, refId));
       return json({ success: true, message: 'Pembayaran dikonfirmasi; produk diproses.', reference_id: refId });
     }
 
+    /* ----------------------------- GET /admin/transaksi-bermasalah (admin) */
+    /* Sudah dibayar tapi order gagal / menggantung > 30 menit. Yang dibayar
+       pakai saldo sudah di-refund otomatis; sisanya perlu ditangani di sini. */
+    if (pathApi === '/admin/transaksi-bermasalah' && method === 'GET') {
+      const { user } = await resolveViewer(request, env);
+      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const daftar = await daftarBermasalah(db);
+      return json({ success: true, count: daftar.length, transactions: daftar });
+    }
+
+    /* ------------------------------- POST /admin/proses-ulang (admin) */
+    /* aksi 'cek'    : tanya ulang status ke Digiflazz (ref_id sama, aman).
+       aksi 'refund' : order FAILED -> kembalikan dana ke saldo UNIFRAS pembeli
+                       (pembeli harus punya akun; tamu di-refund manual di luar sistem). */
+    if (pathApi === '/admin/proses-ulang' && method === 'POST') {
+      const { user } = await resolveViewer(request, env);
+      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const body = await request.json().catch(() => null);
+      const refId = String(body?.reference_id || '').trim();
+      const aksi = String(body?.aksi || 'cek');
+      if (!refId) return json({ success: false, message: 'reference_id wajib.' }, 400);
+      const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(refId).first();
+      if (!trx) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+
+      if (aksi === 'refund') {
+        if (trx.payment_status !== 'PAID' || trx.ppob_status !== 'FAILED') {
+          return json({ success: false, message: 'Refund hanya untuk transaksi PAID dengan order FAILED.' }, 400);
+        }
+        if (trx.user_id === 'guest') {
+          return json({ success: false, message: 'Pembeli tamu tidak punya saldo; refund manual lewat transfer.' }, 400);
+        }
+        const ok = await refundKeSaldo(db, trx, `Refund admin: ${trx.provider_message || 'order gagal'}`);
+        return json({ success: ok, message: ok ? 'Dana dikembalikan ke saldo pembeli.' : 'Refund tidak dilakukan (dompet tidak ada / sudah di-refund).' }, ok ? 200 : 409);
+      }
+
+      const status = await prosesOrder(env, db, refId);
+      return json({ success: true, reference_id: refId, ppob_status: status });
+    }
+
+    /* ------------------------------------------------- GET /health */
     if (path === '/health' || pathApi === '/health' || path === '/healthz' || pathApi === '/healthz') {
       let dbOk = false;
       try { await db.prepare('SELECT 1').first(); dbOk = true; } catch {}

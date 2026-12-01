@@ -1,0 +1,179 @@
+/* Siklus hidup pesanan setelah dibayar: kirim ke Digiflazz, terapkan hasil,
+ * refund otomatis ke saldo, dan pemeriksaan ulang berkala (Cron Trigger).
+ *
+ * Status yang dipakai:
+ *   payment_status: PENDING -> PAID | FAILED | EXPIRED | CANCELLED, PAID -> REFUNDED
+ *   ppob_status:    NULL/QUEUED/PENDING (belum final) -> SUCCESS | FAILED */
+import { kirimOrder, tafsirkanHasil } from './digiflazz.js';
+import { ambilStatusMidtrans, isMidtransSandbox, petakanStatusMidtrans } from './midtrans.js';
+
+export const METODE_MIDTRANS = ['midtrans', 'ewallet', 'va'];
+
+const BELUM_FINAL = "(ppob_status IS NULL OR ppob_status IN ('QUEUED', 'PENDING'))";
+
+const adaKredensial = (env) => Boolean(env.DIGIFLAZZ_USERNAME && env.DIGIFLAZZ_API_KEY);
+const dibayarPakaiSaldo = (trx) => ['wallet', 'saldo'].includes(String(trx?.payment_method || '').toLowerCase());
+
+/* Pembayaran Midtrans sandbox itu uang mainan. Order dari sana dikirim ke
+ * Digiflazz dalam mode testing agar tidak memotong deposit sungguhan. */
+export function perluModeTesting(env, trx) {
+  return METODE_MIDTRANS.includes(String(trx?.payment_method || '').toLowerCase()) && isMidtransSandbox(env);
+}
+
+/* PENDING -> status baru. Tidak pernah menurunkan transaksi yang sudah
+ * PAID/REFUNDED. Return true bila transaksi baru saja menjadi PAID. */
+export async function terapkanStatusBayar(db, ref, baru) {
+  if (!baru || baru === 'PENDING') return false;
+  const upd = await db
+    .prepare("UPDATE transactions SET payment_status = ?1, updated_at = datetime('now') WHERE reference_id = ?2 AND payment_status = 'PENDING'")
+    .bind(baru, ref)
+    .run();
+  return upd.meta.changes > 0 && baru === 'PAID';
+}
+
+/* Kembalikan dana ke saldo UNIFRAS secara atomik (satu batch = satu transaksi
+ * D1). Setiap statement bersyarat pada keadaan PAID + FAILED, sehingga refund
+ * ganda mustahil walau dipanggil berulang. Return true bila refund terjadi. */
+export async function refundKeSaldo(db, trx, keterangan) {
+  const ref = trx.reference_id;
+  const syarat = `EXISTS (SELECT 1 FROM transactions WHERE reference_id = ?1 AND payment_status = 'PAID' AND ppob_status = 'FAILED')
+    AND EXISTS (SELECT 1 FROM wallets WHERE user_id = ?3)`;
+  const hasil = await db.batch([
+    db.prepare(`UPDATE wallets SET balance = balance + ?2, updated_at = datetime('now') WHERE user_id = ?3 AND ${syarat}`)
+      .bind(ref, Number(trx.amount), trx.user_id),
+    db.prepare(`INSERT INTO wallet_transactions (id, user_id, reference_id, amount, type, description, created_at)
+                SELECT ?4, ?3, ?5, ?2, 'REFUND', ?6, datetime('now') WHERE ${syarat}`)
+      .bind(ref, Number(trx.amount), trx.user_id, crypto.randomUUID(), `REFUND-${ref}`, keterangan || `Refund ${ref}`),
+    db.prepare(`UPDATE transactions SET payment_status = 'REFUNDED', updated_at = datetime('now')
+                WHERE reference_id = ?1 AND payment_status = 'PAID' AND ppob_status = 'FAILED'
+                  AND EXISTS (SELECT 1 FROM wallets WHERE user_id = ?2)`)
+      .bind(ref, trx.user_id),
+  ]);
+  return (hasil[2]?.meta?.changes ?? 0) > 0;
+}
+
+/* Terapkan jawaban Digiflazz (respons order atau webhook bertanda tangan).
+ * Gagal + dibayar pakai saldo -> saldo langsung dikembalikan.
+ * Gagal + dibayar via Midtrans/QRIS -> tetap PAID+FAILED, muncul di
+ * GET /admin/transaksi-bermasalah untuk refund manual. */
+export async function terapkanHasilDigiflazz(db, ref, data) {
+  const h = tafsirkanHasil(data);
+  if (!h.status) {
+    await db
+      .prepare(`UPDATE transactions SET provider_message = ?1, updated_at = datetime('now')
+                WHERE reference_id = ?2 AND payment_status = 'PAID' AND ${BELUM_FINAL}`)
+      .bind(h.pesan || 'Belum ada jawaban pasti dari Digiflazz; dicek ulang otomatis.', ref)
+      .run();
+    return null;
+  }
+
+  const upd = await db
+    .prepare(`UPDATE transactions SET ppob_status = ?1, serial_number = COALESCE(?2, serial_number),
+                provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now')
+              WHERE reference_id = ?6 AND payment_status = 'PAID' AND COALESCE(ppob_status, '') <> 'SUCCESS'`)
+    .bind(h.status, h.sn, h.statusMentah, h.rc, h.pesan, ref)
+    .run();
+
+  if (h.status === 'FAILED' && upd.meta.changes > 0) {
+    const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(ref).first();
+    if (dibayarPakaiSaldo(trx)) {
+      try {
+        await refundKeSaldo(db, trx, `Refund otomatis: ${h.pesan || 'order gagal'}`);
+      } catch (err) {
+        console.error('Refund otomatis gagal', ref, err.message);
+      }
+    }
+  }
+  return h.status;
+}
+
+/* Kirim (atau cek ulang) order untuk transaksi PAID yang belum final. */
+export async function prosesOrder(env, db, ref) {
+  if (!adaKredensial(env)) return null;
+  const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(ref).first();
+  if (!trx || trx.payment_status !== 'PAID') return null;
+  if (trx.ppob_status === 'SUCCESS' || trx.ppob_status === 'FAILED') return trx.ppob_status;
+
+  await db
+    .prepare("UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now') WHERE reference_id = ?1 AND ppob_status IS NULL")
+    .bind(ref)
+    .run();
+
+  let res = null;
+  try {
+    res = await kirimOrder(env, {
+      refId: ref,
+      sku: trx.product_code,
+      customerNo: trx.target_number,
+      testing: perluModeTesting(env, trx),
+    });
+  } catch (err) {
+    console.error('Kirim order Digiflazz gagal (jaringan)', ref, err.message);
+  }
+  return terapkanHasilDigiflazz(db, ref, res?.data);
+}
+
+/* Cron: tarik status Midtrans untuk tagihan e-wallet yang belum terbayar,
+ * jaga-jaga webhook tidak sampai. Paling lama 1 hari ke belakang. */
+export async function cekPembayaranMenggantung(env, db, batas = 10) {
+  if (!env.MIDTRANS_SERVER_KEY) return 0;
+  const { results } = await db
+    .prepare(`SELECT reference_id FROM transactions
+              WHERE payment_status = 'PENDING' AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va')
+                AND created_at < datetime('now', '-2 minutes') AND created_at > datetime('now', '-1 day')
+              ORDER BY COALESCE(updated_at, created_at) ASC LIMIT ?1`)
+    .bind(batas)
+    .all();
+  for (const { reference_id: ref } of results || []) {
+    try {
+      const mt = await ambilStatusMidtrans(env, { orderId: ref });
+      if (await terapkanStatusBayar(db, ref, petakanStatusMidtrans(mt))) {
+        await prosesOrder(env, db, ref);
+      } else {
+        await db
+          .prepare("UPDATE transactions SET updated_at = datetime('now') WHERE reference_id = ?1 AND payment_status = 'PENDING'")
+          .bind(ref)
+          .run();
+      }
+    } catch (err) {
+      console.error('Cek Midtrans gagal', ref, err.message);
+    }
+  }
+  return results?.length || 0;
+}
+
+/* Cron: order PAID yang belum final (belum terkirim, terputus, atau Pending di
+ * Digiflazz) dikirim ulang dengan ref_id sama = cek status. */
+export async function cekOrderMenggantung(env, db, batas = 10) {
+  if (!adaKredensial(env)) return 0;
+  const { results } = await db
+    .prepare(`SELECT reference_id FROM transactions
+              WHERE payment_status = 'PAID' AND ${BELUM_FINAL}
+                AND COALESCE(updated_at, created_at) < datetime('now', '-3 minutes')
+                AND created_at > datetime('now', '-1 day')
+              ORDER BY COALESCE(updated_at, created_at) ASC LIMIT ?1`)
+    .bind(batas)
+    .all();
+  for (const { reference_id: ref } of results || []) {
+    try {
+      await prosesOrder(env, db, ref);
+    } catch (err) {
+      console.error('Cek ulang order gagal', ref, err.message);
+    }
+  }
+  return results?.length || 0;
+}
+
+/* Sudah dibayar tapi gagal, atau menggantung > 30 menit. */
+export async function daftarBermasalah(db) {
+  const { results } = await db
+    .prepare(`SELECT t.*, p.product_name FROM transactions t
+              LEFT JOIN products p ON p.product_code = t.product_code
+              WHERE t.payment_status = 'PAID'
+                AND (t.ppob_status = 'FAILED'
+                     OR ((t.ppob_status IS NULL OR t.ppob_status IN ('QUEUED', 'PENDING'))
+                         AND t.created_at < datetime('now', '-30 minutes')))
+              ORDER BY t.created_at DESC LIMIT 100`)
+    .all();
+  return results || [];
+}

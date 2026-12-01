@@ -31,19 +31,48 @@ export async function ambilPriceList(env, cmd = 'prepaid') {
   return r.json().catch(() => null);
 }
 
-/* Kirim order top-up / pembelian produk digital. */
-export async function kirimOrder(env, { refId, sku, customerNo }) {
+/* Kirim order top-up. Mengirim ulang dengan ref_id yang sama tidak membuat
+ * order baru: Digiflazz membalas status order tersebut (begitulah cara cek
+ * status prabayar). `testing: true` = mode simulasi Digiflazz. */
+export async function kirimOrder(env, { refId, sku, customerNo, testing = false }) {
   const signature = await sign(env.DIGIFLAZZ_USERNAME, env.DIGIFLAZZ_API_KEY, refId);
+  const payload = {
+    username: env.DIGIFLAZZ_USERNAME,
+    buyer_sku_code: sku,
+    customer_no: customerNo,
+    ref_id: refId,
+    sign: signature,
+  };
+  if (testing) payload.testing = true;
   const r = await fetch(`${BASE}/transaction`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
-    body: JSON.stringify({
-      username: env.DIGIFLAZZ_USERNAME,
-      buyer_sku_code: sku,
-      customer_no: customerNo,
-      ref_id: refId,
-      sign: signature,
-    }),
+    body: JSON.stringify(payload),
   });
   return r.json().catch(() => null);
+}
+
+/* Tafsirkan `data` dari respons transaksi / webhook Digiflazz.
+ * status: 'SUCCESS' | 'FAILED' | 'PENDING' | null. null berarti belum ada
+ * jawaban pasti (jaringan putus, respons bukan JSON) — order JANGAN dianggap
+ * gagal karena bisa saja sudah diproses di Digiflazz.
+ * RC 00 = sukses, 03/99 = pending, RC lain = gagal. */
+export function tafsirkanHasil(data) {
+  const d = data && typeof data === 'object' ? data : {};
+  const s = String(d.status || '').toLowerCase();
+  const rc = d.rc == null || d.rc === '' ? null : String(d.rc);
+  let status = null;
+  if (s === 'sukses') status = 'SUCCESS';
+  else if (s === 'gagal') status = 'FAILED';
+  else if (s === 'pending') status = 'PENDING';
+  else if (rc === '00') status = 'SUCCESS';
+  else if (rc === '03' || rc === '99') status = 'PENDING';
+  else if (rc) status = 'FAILED';
+  return {
+    status,
+    sn: d.sn ? String(d.sn) : null,
+    rc,
+    statusMentah: d.status ? String(d.status) : null,
+    pesan: d.message ? String(d.message) : null,
+  };
 }
