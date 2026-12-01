@@ -3,12 +3,13 @@
  * Dulu backend hanya menerima 6-20 digit, sehingga semua checkout game
  * (ID|Zone, Riot ID, username, email) ditolak "Nomor tujuan tidak valid". */
 import PROVIDERS from './providers.js';
+import { kunciBrand } from './katalog.js';
 
 const POLA_BEBAS = /^[A-Za-z0-9@._#+\- ]{3,64}$/;
 
 function cariProvider(brand) {
-  const b = String(brand || '').trim().toLowerCase();
-  return PROVIDERS.find((p) => String(p.brand).toLowerCase() === b) || null;
+  const b = kunciBrand(brand);
+  return PROVIDERS.find((p) => kunciBrand(p.brand) === b) || null;
 }
 
 function normalisasiHp(teks) {

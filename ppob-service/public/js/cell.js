@@ -411,10 +411,11 @@
 
   function renderProvidersForCategory(cat) {
     el.providerGrid.innerHTML = '';
-    const filtered = state.providers.filter(p => p.category === cat);
+    // Provider tanpa produk aktif (mis. belum diatur di Digiflazz) tidak ditampilkan.
+    const filtered = state.providers.filter(p => p.category === cat && p.isAvailable !== false);
 
     if (filtered.length === 0) {
-      el.providerGrid.innerHTML = '<div class="state-box">Tidak ada provider di kategori ini.</div>';
+      el.providerGrid.innerHTML = '<div class="state-box">Belum ada produk di kategori ini.</div>';
       return;
     }
 
@@ -537,12 +538,17 @@
     }
 
     if (digitsOnly.length >= 4) {
-      const prefix4 = digitsOnly.substring(0, 4);
-      const prefix6 = digitsOnly.substring(0, 6);
-
-      const matched = state.providers.find(p => {
-        if (p.category !== 'pulsa') return false;
-        return (p.prefixes || []).some(pre => prefix6.startsWith(pre) || prefix4 === pre);
+      // Prefix terpanjang menang: by.U (085154..) tidak boleh terbaca Telkomsel (0851).
+      let matched = null;
+      let panjangTerbaik = 0;
+      state.providers.forEach(p => {
+        if (p.category !== 'pulsa') return; // tetap deteksi walau kosong: nomor by.U tak boleh dijual pulsa Telkomsel
+        (p.prefixes || []).forEach(pre => {
+          if (digitsOnly.startsWith(pre) && pre.length > panjangTerbaik) {
+            matched = p;
+            panjangTerbaik = pre.length;
+          }
+        });
       });
 
       if (matched && (!state.selectedProvider || state.selectedProvider.id !== matched.id)) {
@@ -614,46 +620,9 @@
     });
   }
 
-  // Bandingkan HANYA produk yang memang memiliki promo/diskon riil vs harga acuan standar
-  function getMarketComparison(p) {
-    if (!p) return null;
-    const sell = Number(p.selling_price);
-    const name = (p.product_name || '').toLowerCase();
-    const cat = (p.category || '').toLowerCase();
-
-    // 1. Pulsa 50.000 (Harga standar ritel/konter: Rp 52.000)
-    if (cat.includes('pulsa') && (name.includes('50.000') || name.includes('50000')) && sell < 50000) {
-      return {
-        benchmarkPrice: 52000,
-        badge: 'Promo'
-      };
-    }
-
-    // 2. Pulsa 100.000 (Harga standar ritel/konter: Rp 102.000)
-    if (cat.includes('pulsa') && (name.includes('100.000') || name.includes('100000')) && sell < 100000) {
-      return {
-        benchmarkPrice: 102000,
-        badge: 'Promo'
-      };
-    }
-
-    // 3. Mobile Legends 86 Diamonds (Tarif resmi in-game store Google Play: Rp 24.200)
-    if (name.includes('86 diamond') || name.includes('86 dm')) {
-      return {
-        benchmarkPrice: 24200,
-        badge: 'Promo'
-      };
-    }
-
-    // 4. Free Fire 70 Diamonds (Tarif resmi in-game store: Rp 12.500)
-    if (name.includes('70 diamond') || name.includes('70 dm')) {
-      return {
-        benchmarkPrice: 12500,
-        badge: 'Promo'
-      };
-    }
-
-    // Default: Tanpa coret & tanpa lencana buatan (harga grosir bersih transparan)
+  // Harga coret 'Hemat Rp ...' dihapus: harga acuan sebelumnya angka karangan
+  // (bukan data pasar), sehingga klaim hemat tidak bisa dipertanggungjawabkan.
+  function getMarketComparison() {
     return null;
   }
 

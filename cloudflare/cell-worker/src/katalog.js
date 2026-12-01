@@ -2,6 +2,12 @@
  * Dipanggil oleh POST /products/sync (admin) dan Cron Trigger. */
 import { ambilPriceList } from './digiflazz.js';
 
+/* Kunci brand: Digiflazz menulis "GO PAY", "SHOPEE PAY", "by.U"; katalog
+ * provider menulis "GoPay", "ShopeePay". Bandingkan tanpa huruf besar, spasi,
+ * titik, dan tanda hubung. BRAND_SQL harus menghasilkan kunci yang sama. */
+export const kunciBrand = (s) => String(s || '').toLowerCase().replace(/[\s.\-]/g, '');
+export const BRAND_SQL = "REPLACE(REPLACE(REPLACE(LOWER(brand), ' ', ''), '.', ''), '-', '')";
+
 /* Margin UNIFRAS: pulsa/data flat Rp500, PLN/pasca Rp1.500, game 5%. */
 export function hargaJual(kategori, biaya) {
   const k = String(kategori || '').toLowerCase();

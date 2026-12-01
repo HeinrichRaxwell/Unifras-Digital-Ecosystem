@@ -8,9 +8,10 @@
 import PROVIDERS from './providers.js';
 import { buatPayloadDinamis } from './qris.js';
 import { renderQrPng } from './qr-png.js';
-import { buatSnapTransaction, verifikasiSignature, ambilStatusMidtrans, petakanStatusMidtrans } from './midtrans.js';
+import { buatSnapTransaction, verifikasiSignature, ambilStatusMidtrans, petakanStatusMidtrans, isMidtransSandbox } from './midtrans.js';
+import { cekSaldo } from './digiflazz.js';
 import { verifikasiWebhookDigiflazz } from './digiflazz-webhook.js';
-import { sinkronProduk } from './katalog.js';
+import { sinkronProduk, kunciBrand, BRAND_SQL } from './katalog.js';
 import { normalisasiTujuan } from './tujuan.js';
 import {
   METODE_MIDTRANS,
@@ -143,7 +144,7 @@ export default {
       let sql = "SELECT * FROM products WHERE status = 'active'";
       const binds = [];
       if (kategori) { sql += ' AND LOWER(category) = ?'; binds.push(kategori.toLowerCase()); }
-      if (brand) { sql += ' AND LOWER(brand) = ?'; binds.push(brand.toLowerCase()); }
+      if (brand) { sql += ` AND ${BRAND_SQL} = ?`; binds.push(kunciBrand(brand)); }
       sql += ' ORDER BY selling_price ASC';
 
       try {
@@ -157,11 +158,11 @@ export default {
     /* --------------------------------------------------------- GET /providers */
     if (pathApi === '/providers' && method === 'GET') {
       const { results } = await db
-        .prepare("SELECT LOWER(brand) AS brand, COUNT(*) AS count FROM products WHERE status = 'active' GROUP BY LOWER(brand)")
+        .prepare(`SELECT ${BRAND_SQL} AS brand, COUNT(*) AS count FROM products WHERE status = 'active' GROUP BY 1`)
         .all();
       const countMap = new Map((results || []).map((r) => [r.brand, Number(r.count)]));
       const list = PROVIDERS.map((p) => {
-        const aktif = countMap.get(String(p.brand).toLowerCase()) || 0;
+        const aktif = countMap.get(kunciBrand(p.brand)) || 0;
         return { ...p, productCount: aktif, isAvailable: aktif > 0 };
       });
       return json({ success: true, count: list.length, providers: list });
@@ -496,6 +497,24 @@ export default {
           'Cache-Control': 'no-store, must-revalidate',
         },
       });
+    }
+
+    /* ---------------------------------------------- GET /admin/diagnosa (admin) */
+    /* Cek kesehatan integrasi tanpa membuka kredensial: saldo deposit
+       Digiflazz, ringkasan price list, mode Midtrans, dan antrean pesanan. */
+    if (pathApi === '/admin/diagnosa' && method === 'GET') {
+      const { user } = await resolveViewer(request, env);
+      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const hasil = { midtrans: { aktif: Boolean(env.MIDTRANS_SERVER_KEY), sandbox: isMidtransSandbox(env) } };
+      try {
+        const s = await cekSaldo(env);
+        hasil.digiflazz_saldo = s?.data?.deposit ?? null;
+        hasil.digiflazz_pesan = s?.data?.message || null;
+      } catch (err) { hasil.digiflazz_pesan = err.message; }
+      hasil.antrean = (await db.prepare(
+        `SELECT payment_status, ppob_status, COUNT(*) n FROM transactions GROUP BY 1, 2`
+      ).all()).results;
+      return json({ success: true, ...hasil });
     }
 
     /* --------------------------------------------- POST /products/sync (admin) */
