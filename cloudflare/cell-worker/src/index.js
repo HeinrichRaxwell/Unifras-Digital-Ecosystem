@@ -35,7 +35,8 @@ const CRON_KATALOG = '*/30 * * * *';
 
 const METODE_DIDUKUNG = ['ewallet', 'qris', 'wallet', ...METODE_MIDTRANS];
 
-const SELECT_TRX_DENGAN_NAMA = `SELECT t.*, p.product_name FROM transactions t
+/* Kolom SN di D1 bernama sn_code; frontend membaca serial_number. */
+const SELECT_TRX_DENGAN_NAMA = `SELECT t.*, t.sn_code AS serial_number, p.product_name FROM transactions t
   LEFT JOIN products p ON p.product_code = t.product_code`;
 
 const b64url = (bytes) => {

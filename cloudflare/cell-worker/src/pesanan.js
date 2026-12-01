@@ -44,7 +44,7 @@ export async function refundKeSaldo(db, trx, keterangan) {
     db.prepare(`INSERT INTO wallet_transactions (id, user_id, reference_id, amount, type, description, created_at)
                 SELECT ?4, ?3, ?5, ?2, 'REFUND', ?6, datetime('now') WHERE ${syarat}`)
       .bind(ref, Number(trx.amount), trx.user_id, crypto.randomUUID(), `REFUND-${ref}`, keterangan || `Refund ${ref}`),
-    db.prepare(`UPDATE transactions SET payment_status = 'REFUNDED', updated_at = datetime('now')
+    db.prepare(`UPDATE transactions SET payment_status = 'REFUNDED', refund_status = 'SUCCESS', updated_at = datetime('now')
                 WHERE reference_id = ?1 AND payment_status = 'PAID' AND ppob_status = 'FAILED'
                   AND EXISTS (SELECT 1 FROM wallets WHERE user_id = ?2)`)
       .bind(ref, trx.user_id),
@@ -68,7 +68,7 @@ export async function terapkanHasilDigiflazz(db, ref, data) {
   }
 
   const upd = await db
-    .prepare(`UPDATE transactions SET ppob_status = ?1, serial_number = COALESCE(?2, serial_number),
+    .prepare(`UPDATE transactions SET ppob_status = ?1, sn_code = COALESCE(?2, sn_code),
                 provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now')
               WHERE reference_id = ?6 AND payment_status = 'PAID' AND COALESCE(ppob_status, '') <> 'SUCCESS'`)
     .bind(h.status, h.sn, h.statusMentah, h.rc, h.pesan, ref)
@@ -94,8 +94,11 @@ export async function prosesOrder(env, db, ref) {
   if (!trx || trx.payment_status !== 'PAID') return null;
   if (trx.ppob_status === 'SUCCESS' || trx.ppob_status === 'FAILED') return trx.ppob_status;
 
+  /* Di D1 ppob_status default 'PENDING' (bukan NULL). Order yang belum pernah
+     dapat jawaban Digiflazz (provider_status kosong) ditandai QUEUED. */
   await db
-    .prepare("UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now') WHERE reference_id = ?1 AND ppob_status IS NULL")
+    .prepare(`UPDATE transactions SET ppob_status = 'QUEUED', updated_at = datetime('now')
+              WHERE reference_id = ?1 AND (ppob_status IS NULL OR ppob_status = 'PENDING') AND provider_status IS NULL`)
     .bind(ref)
     .run();
 
@@ -167,7 +170,7 @@ export async function cekOrderMenggantung(env, db, batas = 10) {
 /* Sudah dibayar tapi gagal, atau menggantung > 30 menit. */
 export async function daftarBermasalah(db) {
   const { results } = await db
-    .prepare(`SELECT t.*, p.product_name FROM transactions t
+    .prepare(`SELECT t.*, t.sn_code AS serial_number, p.product_name FROM transactions t
               LEFT JOIN products p ON p.product_code = t.product_code
               WHERE t.payment_status = 'PAID'
                 AND (t.ppob_status = 'FAILED'

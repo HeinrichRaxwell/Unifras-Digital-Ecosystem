@@ -10,16 +10,12 @@ import { tafsirkanHasil } from './src/digiflazz.js';
 /* ---------------------------------------------------------- tiruan D1 */
 function buatD1() {
   const raw = new DatabaseSync(':memory:');
+  /* Disalin dari schema D1 production (sqlite_master). */
   raw.exec(`
-    CREATE TABLE products (product_code TEXT PRIMARY KEY, product_name TEXT, category TEXT, brand TEXT,
-      cost_price REAL, selling_price REAL, status TEXT DEFAULT 'active', updated_at TEXT);
-    CREATE TABLE transactions (id TEXT PRIMARY KEY, reference_id TEXT UNIQUE, user_id TEXT, target_number TEXT,
-      product_code TEXT, amount REAL, payment_status TEXT DEFAULT 'PENDING', payment_method TEXT,
-      payment_gateway TEXT, ppob_status TEXT, serial_number TEXT, provider_status TEXT, provider_rc TEXT,
-      provider_message TEXT, created_at TEXT, updated_at TEXT);
-    CREATE TABLE wallets (user_id TEXT PRIMARY KEY, balance REAL, updated_at TEXT);
-    CREATE TABLE wallet_transactions (id TEXT PRIMARY KEY, user_id TEXT, reference_id TEXT UNIQUE, amount REAL,
-      type TEXT, description TEXT, created_at TEXT);`);
+    CREATE TABLE products (product_code TEXT PRIMARY KEY, product_name TEXT NOT NULL, category TEXT NOT NULL, brand TEXT NOT NULL, cost_price REAL NOT NULL DEFAULT 0, selling_price REAL NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'active', updated_at TEXT NOT NULL DEFAULT (datetime('now')));
+    CREATE TABLE transactions (id TEXT PRIMARY KEY, reference_id TEXT UNIQUE NOT NULL, user_id TEXT NOT NULL, target_number TEXT NOT NULL, product_code TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, payment_status TEXT NOT NULL DEFAULT 'PENDING', ppob_status TEXT NOT NULL DEFAULT 'PENDING', sn_code TEXT, provider_status TEXT, provider_rc TEXT, provider_message TEXT, refund_status TEXT NOT NULL DEFAULT 'NONE', created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), payment_method TEXT NOT NULL DEFAULT 'qris');
+    CREATE TABLE wallets (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT (datetime('now')));
+    CREATE TABLE wallet_transactions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, reference_id TEXT UNIQUE NOT NULL, amount REAL NOT NULL, type TEXT NOT NULL, description TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
   const stmt = (sql, args = []) => ({
     sql, args,
     bind: (...a) => stmt(sql, a),
@@ -109,7 +105,7 @@ priceList = [
   item('ml86', 'MOBILE LEGENDS', 'Games', 20000),
   item('xl10', 'XL', 'Pulsa', 10300, { unlimited_stock: false, stock: 0 }),
 ];
-db.raw.exec("INSERT INTO products VALUES ('lama1','Lama','pulsa','XL',1,2,'active',NULL)");
+db.raw.exec("INSERT INTO products (product_code, product_name, category, brand) VALUES ('lama1','Lama','pulsa','XL')");
 t('sync ditolak non-admin', (await panggil('POST', '/products/sync', null, USER)).status === 403);
 let r = await panggil('POST', '/products/sync', null, ADMIN);
 t('sync admin sukses', r.data.success && r.data.total === 4 && r.data.aktif === 2);
@@ -136,12 +132,12 @@ t('kosong = belum pasti', tafsirkanHasil(undefined).status === null);
 t('rc 03 = pending', tafsirkanHasil({ rc: '03' }).status === 'PENDING');
 
 // --- bayar pakai saldo (frontend kirim 'wallet')
-db.raw.exec("INSERT INTO wallets VALUES ('u1', 50000, NULL)");
+db.raw.exec("INSERT INTO wallets (id, user_id, balance) VALUES ('w1', 'u1', 50000)");
 r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'wallet' }, USER);
 const refW = r.data.transaction?.reference_id;
 t('checkout wallet sukses', r.data.success && r.data.transaction.payment_status === 'PAID');
 t('saldo terpotong 10700', saldo() === 50000 - 10700);
-t('order wallet terkirim & SUCCESS', trx(refW).ppob_status === 'SUCCESS' && trx(refW).serial_number === 'SN-' + refW);
+t('order wallet terkirim & SUCCESS', trx(refW).ppob_status === 'SUCCESS' && trx(refW).sn_code === 'SN-' + refW);
 t('mutasi PAYMENT negatif tercatat', db.raw.prepare("SELECT amount FROM wallet_transactions WHERE reference_id = ?").get(refW)?.amount === -10700);
 
 // --- saldo tidak cukup: tidak ada yang berubah
@@ -215,13 +211,15 @@ await worker.fetch(new Request('https://cell.unifras.com/api/webhook/digiflazz',
   method: 'POST', body: raw, headers: { 'X-Hub-Signature': 'sha1=' + createHmac('sha1', 's3').update(raw).digest('hex') },
 }), envSecret, ctx);
 await selesai();
-t('webhook bertanda tangan -> SUCCESS + SN', trx(refD).ppob_status === 'SUCCESS' && trx(refD).serial_number === 'TOKEN-1');
+t('webhook bertanda tangan -> SUCCESS + SN', trx(refD).ppob_status === 'SUCCESS' && trx(refD).sn_code === 'TOKEN-1');
 
 // --- klaim riwayat tamu
 r = await panggil('POST', '/riwayat/claim', { reference_ids: [refM, 'bukan-ref'] }, USER);
 t('klaim transaksi tamu', r.data.claimed === 1 && trx(refM).user_id === 'u1');
 r = await panggil('GET', '/riwayat', null, USER);
 t('riwayat menyertakan product_name', r.data.transactions.every((x) => x.product_name));
+t('riwayat memetakan sn_code -> serial_number', r.data.transactions.some((x) => x.serial_number === 'SN-' + refW));
+t('refund mengisi refund_status', trx(refG).refund_status === 'SUCCESS');
 
 // --- daftar bermasalah
 db.raw.exec(`UPDATE transactions SET ppob_status = 'FAILED' WHERE reference_id = '${refQ}'`);
