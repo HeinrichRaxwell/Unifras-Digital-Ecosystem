@@ -1271,10 +1271,23 @@
     const order = String(t.ppob_status || '').toUpperCase();
     if (bayar === 'REFUNDED') return { cls: 'failed', label: 'Gagal - dana dikembalikan ke saldo' };
     if (order === 'SUCCESS') return { cls: 'success', label: 'Sukses' };
-    if (order === 'FAILED') return { cls: 'failed', label: bayar === 'PAID' ? 'Gagal - menunggu refund' : 'Gagal' };
+    if (order === 'FAILED') return { cls: 'failed', label: 'Pengisian gagal' };
     if (['FAILED', 'EXPIRED', 'CANCELLED'].includes(bayar)) return { cls: 'failed', label: 'Pembayaran ' + bayar.toLowerCase() };
     if (bayar === 'PAID') return { cls: 'pending', label: 'Diproses' };
     return { cls: 'pending', label: 'Menunggu pembayaran' };
+  }
+
+  function statusRefund(t) {
+    const refund = String(t.refund_status || 'NONE').toUpperCase();
+    if (refund === 'SUCCESS' || String(t.payment_status).toUpperCase() === 'REFUNDED') return 'Selesai';
+    if (['PENDING', 'PROCESSING', 'QUEUED', 'REQUESTED'].includes(refund)) return 'Sedang diproses';
+    if (refund === 'FAILED') return 'Belum berhasil - hubungi bantuan';
+    return 'Belum diproses';
+  }
+
+  function alasanPengisianGagal(t) {
+    if (String(t.provider_rc) === '45') return 'Koneksi server belum diizinkan oleh penyedia produk (kode 45).';
+    return 'Penyedia produk belum berhasil menyelesaikan pengisian. Hubungi bantuan dengan kode referensi transaksi.';
   }
 
   function escapeHtml(str) {
@@ -1641,7 +1654,10 @@
             break;
           }
           if (payment === 'REFUNDED' || ['FAILED', 'EXPIRED', 'CANCELLED'].includes(payment) || product === 'FAILED') {
-            show(`Status transaksi: ${statusTransaksi(latest).label}.`, 'error');
+            const message = payment === 'PAID' && product === 'FAILED'
+              ? `Pembayaran terkonfirmasi. ${alasanPengisianGagal(latest)} Status refund: ${statusRefund(latest).toLowerCase()}.`
+              : `Status transaksi: ${statusTransaksi(latest).label}.`;
+            show(message, 'error');
             break;
           }
           if (payment === 'PAID') {
@@ -1713,6 +1729,7 @@
             <div class="summary-row"><span>Status Pembayaran</span><span class="summary-val">${escapeHtml(t.payment_status)}</span></div>
             ${data.payment_verification?.state === 'unavailable' ? '<p>Konfirmasi Midtrans belum bisa diperiksa. Jangan bayar ulang dulu; coba cek kembali sebentar lagi.</p>' : ''}
             <div class="summary-row"><span>Status Pengisian</span><span class="status-pill ${escapeHtml(st.cls)}">${escapeHtml(st.label)}</span></div>
+            ${String(t.ppob_status).toUpperCase() === 'FAILED' ? `<div class="summary-row"><span>Status Refund</span><span class="summary-val">${escapeHtml(statusRefund(t))}</span></div><p>${escapeHtml(alasanPengisianGagal(t))}</p>` : ''}
             <div class="summary-row"><span>Nominal</span><span class="summary-val font-mono">Rp ${Number(t.amount).toLocaleString('id-ID')}</span></div>
             ${t.serial_number ? `<div class="summary-row"><span>SN / Token</span><span class="summary-val font-mono status-serial">${escapeHtml(t.serial_number)}</span></div>` : ''}
           </div>

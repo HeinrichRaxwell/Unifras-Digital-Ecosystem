@@ -115,17 +115,38 @@ export async function verifikasiSignature(env, { orderId, statusCode, grossAmoun
 /* Ambil status transaksi terbaru langsung dari Midtrans (sinkronisasi).
    Dipakai saat user kembali dari Snap agar status tak bergantung pada webhook.
    Endpoint status berbeda dari endpoint buat token Snap. */
-export async function ambilStatusMidtrans(env, { orderId }) {
+export async function ambilStatusMidtrans(env, { orderId, transactionId = null, snapToken = null, referenceVerified = false, expectedAmount }) {
   const cfg = midtransConfig(env);
   if (!cfg.serverKey) throw new Error('MIDTRANS_SERVER_KEY belum diset.');
+  let lookupId = transactionId || orderId;
+  let boundId = referenceVerified && transactionId ? String(transactionId) : null;
+
+  /* DANA / BI SNAP harus dicek dengan transaction_id, bukan order_id.
+     Ambil identitasnya dari sesi Snap milik invoice ini, lalu tetap verifikasi
+     status dengan Server Key. Respons browser/redirect tidak menjadi bukti bayar. */
+  if (!boundId && snapToken) {
+    let snap = null;
+    try {
+      const response = await fetch(`${cfg.baseUrl}/${encodeURIComponent(snapToken)}/status`, {
+        headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(4000),
+      });
+      if (response.ok) snap = await response.json().catch(() => null);
+    } catch { /* Core API / webhook masih bisa digunakan jika sesi Snap tak tersedia. */ }
+    if (snap?.transaction_id) {
+      if (String(snap.order_id) !== String(orderId)) throw new Error('Order sesi Snap tidak cocok.');
+      if (transactionId && String(transactionId) !== String(snap.transaction_id)) throw new Error('ID sesi Snap tidak cocok.');
+      lookupId = snap.transaction_id;
+      boundId = String(snap.transaction_id);
+    }
+  }
   const base = cfg.isSandbox
     ? 'https://api.sandbox.midtrans.com/v2'
     : 'https://api.midtrans.com/v2';
   const auth = btoa(`${cfg.serverKey}:`);
-  const url = `${base}/${encodeURIComponent(orderId)}/status`;
+  const url = `${base}/${encodeURIComponent(lookupId)}/status`;
   const r = await fetch(url, {
     method: 'GET',
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(7000),
     headers: {
       Accept: 'application/json',
       Authorization: `Basic ${auth}`,
@@ -136,6 +157,19 @@ export async function ambilStatusMidtrans(env, { orderId }) {
   if (!r.ok || !data?.transaction_status || Number(data.status_code) >= 400) {
     throw new Error(`Cek status Midtrans gagal (HTTP ${r.status}, kode ${data?.status_code || 'tidak tersedia'}).`);
   }
+  /* Core API DANA dapat mengisi order_id dengan ID internal DANA itu sendiri.
+     Alias ini hanya sah jika ikatan ID -> order merchant sudah dibuktikan oleh
+     respons Snap server atau webhook bertanda tangan, bukan petunjuk klien. */
+  const exactOrder = String(data.order_id) === String(orderId);
+  const boundAlias = boundId === String(lookupId) && String(data.transaction_id) === String(lookupId)
+    && String(data.order_id) === String(lookupId);
+  if (!exactOrder && !boundAlias) throw new Error('Order Midtrans tidak cocok.');
+  if (transactionId && String(data.transaction_id) !== String(transactionId)) throw new Error('ID Midtrans tidak cocok.');
+  if (expectedAmount !== undefined && (!Number.isFinite(Number(data.gross_amount))
+    || Math.round(Number(data.gross_amount) * 100) !== Math.round(Number(expectedAmount) * 100))) {
+    throw new Error('Nominal Midtrans tidak cocok.');
+  }
+  if (data.currency && data.currency !== 'IDR') throw new Error('Mata uang Midtrans tidak cocok.');
   return data;
 }
 

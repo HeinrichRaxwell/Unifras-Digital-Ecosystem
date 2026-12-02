@@ -6,13 +6,14 @@
  *   - cookie JWT lokal + verifikasi token dari landing page (HS256 sama)
  */
 import PROVIDERS from './providers.js';
-import { buatSnapTransaction, verifikasiSignature, ambilStatusMidtrans, petakanStatusMidtrans, isMidtransSandbox, MASA_BAYAR_MENIT } from './midtrans.js';
+import { buatSnapTransaction, verifikasiSignature, petakanStatusMidtrans, isMidtransSandbox, MASA_BAYAR_MENIT } from './midtrans.js';
 import { cekSaldo, inquiryPln } from './digiflazz.js';
 import { verifikasiWebhookDigiflazz } from './digiflazz-webhook.js';
 import { sinkronProduk, kunciBrand, BRAND_SQL } from './katalog.js';
 import { normalisasiTujuan } from './tujuan.js';
 import {
   METODE_MIDTRANS,
+  ambilPembayaranMidtrans,
   terapkanStatusBayar,
   terapkanHasilDigiflazz,
   prosesOrder,
@@ -284,8 +285,21 @@ export default {
     }
 
     /* -------------------------------------- GET /transactions/:referenceId */
-    if (pathApi.startsWith('/transactions/') && method === 'GET') {
-      const ref = decodeURIComponent(path.slice('/transactions/'.length));
+    const statusMatch = pathApi.match(/^\/transactions\/([^/]+)(\/sync)?$/);
+    if (statusMatch && ((!statusMatch[2] && method === 'GET') || (statusMatch[2] && method === 'POST'))) {
+      const ref = decodeURIComponent(statusMatch[1]);
+      const transactionId = url.searchParams.get('transaction_id');
+      if (transactionId && !/^[A-Za-z0-9_-]{8,128}$/.test(transactionId)) {
+        return json({ success: false, message: 'ID transaksi pembayaran tidak valid.' }, 400);
+      }
+      let snapToken = null;
+      if (method === 'POST') {
+        const body = await request.json().catch(() => null);
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(body?.snap_token || ''))) {
+          return json({ success: false, message: 'Sesi pembayaran tidak valid.' }, 400);
+        }
+        snapToken = body.snap_token;
+      }
       const ambil = () => db.prepare(`${SELECT_TRX_DENGAN_NAMA} WHERE t.reference_id = ?`).bind(ref).first();
       let row = await ambil();
       if (!row) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
@@ -298,7 +312,7 @@ export default {
       const gw = String(row.payment_gateway || row.payment_method || '').toLowerCase();
       if (row.payment_status === 'PENDING' && METODE_MIDTRANS.includes(gw) && env.MIDTRANS_SERVER_KEY) {
         try {
-          const mt = await ambilStatusMidtrans(env, { orderId: ref });
+          const mt = await ambilPembayaranMidtrans(env, db, row, { transactionId, snapToken });
           const baru = petakanStatusMidtrans(mt);
           paymentVerification = { state: baru ? 'verified' : 'unavailable' };
           if (baru && baru !== 'PENDING') {
@@ -475,6 +489,7 @@ export default {
             customer: user ? { first_name: user.name, email: user.email } : {},
             enabledPayments,
           });
+          await catatMeta(db, `midtrans:${reference}`, { snap_token: snap.token });
         } catch (err) {
           /* Tagihan tak pernah terbit: tandai gagal agar tidak menggantung PENDING. */
           await db.prepare("UPDATE transactions SET payment_status = 'FAILED', updated_at = datetime('now') WHERE reference_id = ?1")
@@ -556,8 +571,16 @@ export default {
         return json({ success: true, message: 'Signature tidak valid; notifikasi diabaikan.', processed: false });
       }
 
-      const ada = await db.prepare('SELECT reference_id FROM transactions WHERE reference_id = ?1').bind(orderId).first();
+      const ada = await db.prepare('SELECT reference_id, amount FROM transactions WHERE reference_id = ?1').bind(orderId).first();
       if (!ada) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+      if (!Number.isFinite(Number(body.gross_amount))
+        || Math.round(Number(body.gross_amount) * 100) !== Math.round(Number(ada.amount) * 100)) {
+        return json({ success: false, message: 'Nominal pembayaran tidak cocok.' }, 400);
+      }
+      if (body.transaction_id) {
+        const key = `midtrans:${orderId}`;
+        await catatMeta(db, key, { ...await bacaMeta(db, key), transaction_id: String(body.transaction_id), order_reference_verified: true });
+      }
 
       /* Status tak dikenal (refund, authorize, dll) diabaikan; dulu ditulis
          'UNKNOWN' dan menimpa transaksi yang sudah PAID. */

@@ -116,20 +116,41 @@ export async function prosesOrder(env, db, ref) {
   return terapkanHasilDigiflazz(db, ref, res?.data);
 }
 
+/* Simpan identitas provider hanya setelah Server Key memverifikasi order dan
+ * nominal. Metadata invoice juga menyimpan token Snap agar DANA tetap bisa
+ * disinkronkan walaupun webhook tidak sampai. */
+export async function ambilPembayaranMidtrans(env, db, trx, hints = {}) {
+  const key = `midtrans:${trx.reference_id}`;
+  const meta = await bacaMeta(db, key);
+  const transactionId = hints.transactionId || meta?.transaction_id;
+  const result = await ambilStatusMidtrans(env, {
+    orderId: trx.reference_id,
+    expectedAmount: trx.amount,
+    transactionId,
+    referenceVerified: transactionId === meta?.transaction_id && meta?.order_reference_verified === true,
+    snapToken: hints.snapToken || meta?.snap_token,
+  });
+  if (result.transaction_id && (result.transaction_id !== meta?.transaction_id || !meta?.order_reference_verified || hints.snapToken)) {
+    await catatMeta(db, key, { ...meta, ...(hints.snapToken ? { snap_token: hints.snapToken } : {}), transaction_id: result.transaction_id, order_reference_verified: true });
+  }
+  return result;
+}
+
 /* Cron: tarik status Midtrans untuk tagihan e-wallet yang belum terbayar,
  * jaga-jaga webhook tidak sampai. Paling lama 1 hari ke belakang. */
 export async function cekPembayaranMenggantung(env, db, batas = 10) {
   if (!env.MIDTRANS_SERVER_KEY) return 0;
   const { results } = await db
-    .prepare(`SELECT reference_id FROM transactions
+    .prepare(`SELECT reference_id, amount FROM transactions
               WHERE payment_status = 'PENDING' AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va', 'qris')
                 AND created_at < datetime('now', '-2 minutes') AND created_at > datetime('now', '-1 day')
               ORDER BY COALESCE(updated_at, created_at) ASC LIMIT ?1`)
     .bind(batas)
     .all();
-  for (const { reference_id: ref } of results || []) {
+  for (const trx of results || []) {
+    const ref = trx.reference_id;
     try {
-      const mt = await ambilStatusMidtrans(env, { orderId: ref });
+      const mt = await ambilPembayaranMidtrans(env, db, trx);
       if (await terapkanStatusBayar(db, ref, petakanStatusMidtrans(mt))) {
         await prosesOrder(env, db, ref);
       } else {

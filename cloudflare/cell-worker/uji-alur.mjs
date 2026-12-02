@@ -2,7 +2,7 @@
  *   node cloudflare/cell-worker/uji-alur.mjs
  * D1 ditiru dengan node:sqlite (in-memory), fetch ke Digiflazz/Midtrans dipalsukan. */
 import { DatabaseSync } from 'node:sqlite';
-import { createHmac } from 'node:crypto';
+import { createHmac, createHash } from 'node:crypto';
 import worker from './src/index.js';
 import { normalisasiTujuan } from './src/tujuan.js';
 import { tafsirkanHasil } from './src/digiflazz.js';
@@ -42,6 +42,7 @@ const jawabanDigiflazz = new Map(); // ref_id -> data | 'THROW'
 let priceList = [];
 const order = [];
 let terakhirSnap = null;
+const snapInvoices = new Map();
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   const body = init.body ? JSON.parse(init.body) : {};
@@ -59,8 +60,21 @@ globalThis.fetch = async (url, init = {}) => {
       ? { rc: '61', message: 'Nomor meter tidak terdaftar' }
       : { rc: '00', name: 'BUDI', segment_power: 'R1 /000001300' } }));
   }
-  if (u.includes('midtrans.com/snap')) { terakhirSnap = JSON.parse(init.body); return new Response(JSON.stringify({ token: 'tok', redirect_url: 'https://snap/x' }), { status: 201 }); }
-  if (u.includes('midtrans.com/v2/')) return resp({ transaction_status: 'settlement' });
+  if (u.endsWith('midtrans.com/snap/v1/transactions')) {
+    terakhirSnap = JSON.parse(init.body);
+    const ref = terakhirSnap.transaction_details.order_id;
+    const token = `tok-${ref}`;
+    snapInvoices.set(token, { order_id: ref, transaction_id: `mt-${ref}`, gross_amount: String(terakhirSnap.transaction_details.gross_amount), currency: 'IDR', transaction_status: 'settlement', status_code: '200' });
+    return new Response(JSON.stringify({ token, redirect_url: `https://snap/x/${token}` }), { status: 201 });
+  }
+  if (u.includes('midtrans.com/snap/v1/transactions/') && u.endsWith('/status')) {
+    const token = decodeURIComponent(u.split('/transactions/')[1].split('/status')[0]);
+    return resp(snapInvoices.get(token) || { status_code: '404' });
+  }
+  if (u.includes('midtrans.com/v2/')) {
+    const id = decodeURIComponent(u.split('/v2/')[1].split('/status')[0]);
+    return resp([...snapInvoices.values()].find((p) => p.order_id === id || p.transaction_id === id) || { status_code: '404' });
+  }
   throw new Error('fetch tak terduga: ' + u);
 };
 
@@ -205,12 +219,111 @@ for (const [httpStatus, providerBody, expected] of [
   const refCheck = r.data.transaction.reference_id;
   const countBefore = order.length;
   globalThis.fetch = async (url, init) => String(url).includes('midtrans.com/v2/')
-    ? new Response(JSON.stringify(providerBody), { status: httpStatus }) : fetchNormal(url, init);
+    ? new Response(JSON.stringify({ order_id: refCheck, gross_amount: '10700', ...providerBody }), { status: httpStatus }) : fetchNormal(url, init);
   r = await panggil('GET', `/transactions/${refCheck}`);
   t(`verifikasi Midtrans HTTP ${httpStatus} kode ${providerBody.status_code}: ${expected}`, r.data.payment_verification?.state === expected);
   t('tanpa pembayaran sah tidak memicu pengisian', trx(refCheck).payment_status === 'PENDING' && order.length === countBefore);
   globalThis.fetch = fetchNormal;
 }
+
+// --- DANA: hanya transaction_id diterima Core API, order_id mengembalikan 404
+let coreLookups = [];
+globalThis.fetch = async (url, init) => {
+  const u = String(url);
+  if (u.includes('midtrans.com/v2/')) {
+    const id = decodeURIComponent(u.split('/v2/')[1].split('/status')[0]);
+    coreLookups.push(id);
+    if (!id.startsWith('mt-')) return new Response(JSON.stringify({ status_code: '404' }));
+    const response = await fetchNormal(url, init);
+    const data = await response.json();
+    return new Response(JSON.stringify({ ...data, order_id: id }));
+  }
+  return fetchNormal(url, init);
+};
+r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+const refDana = r.data.transaction.reference_id;
+const metaDana = () => JSON.parse(db.raw.prepare('SELECT value FROM app_meta WHERE key = ?').get(`midtrans:${refDana}`).value);
+t('invoice menyimpan token Snap untuk rekonsiliasi DANA', metaDana().snap_token === r.data.snap.token);
+const danaOrderBefore = order.length;
+r = await panggil('GET', `/transactions/${refDana}`);
+t('DANA settlement terkonfirmasi lewat transaction_id', r.data.transaction.payment_status === 'PAID' && coreLookups.at(-1) === `mt-${refDana}`);
+t('identitas DANA tersimpan setelah verifikasi Server Key', metaDana().transaction_id === `mt-${refDana}`);
+t('pengisian DANA sandbox tetap testing', order.at(-1).ref_id === refDana && order.at(-1).testing === true);
+await panggil('GET', `/transactions/${refDana}`);
+t('poll ulang DANA tidak menggandakan pengisian', order.length === danaOrderBefore + 1);
+
+// --- invoice lama tanpa metadata bisa dipulihkan dengan petunjuk ID,
+//     tetapi ID tersebut harus diverifikasi Core API dan cocok order + nominal.
+r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+const refLegacy = r.data.transaction.reference_id;
+db.raw.prepare('DELETE FROM app_meta WHERE key = ?').run(`midtrans:${refLegacy}`);
+r = await panggil('GET', `/transactions/${refLegacy}`);
+t('invoice DANA lama belum boleh PAID jika hanya order_id tersedia', trx(refLegacy).payment_status === 'PENDING' && r.data.payment_verification.state === 'unavailable');
+r = await panggil('GET', `/transactions/${refLegacy}?transaction_id=mt-${refDana}`);
+t('ID pembayaran order lain ditolak tanpa mengubah transaksi', trx(refLegacy).payment_status === 'PENDING' && r.data.payment_verification.state === 'unavailable');
+r = await panggil('GET', `/transactions/${refLegacy}?transaction_id=mt-${refLegacy}`);
+t('alias ID DANA tanpa bukti ikatan ke order belum boleh PAID', trx(refLegacy).payment_status === 'PENDING' && r.data.payment_verification.state === 'unavailable');
+const recoveryToken = '00000000-0000-4000-8000-000000000001';
+snapInvoices.set(recoveryToken, snapInvoices.get(`tok-${refLegacy}`));
+r = await panggil('POST', `/transactions/${refLegacy}/sync`, { snap_token: recoveryToken });
+t('invoice DANA lama pulih setelah sesi Snap dan Core API terverifikasi', r.data.transaction.payment_status === 'PAID' && trx(refLegacy).ppob_status === 'SUCCESS');
+t('pemulihan menyimpan bukti ikatan ID ke order merchant', JSON.parse(db.raw.prepare('SELECT value FROM app_meta WHERE key = ?').get(`midtrans:${refLegacy}`).value).order_reference_verified === true);
+r = await panggil('GET', `/transactions/${refLegacy}?transaction_id=bad!`);
+t('petunjuk ID dengan karakter ilegal ditolak', r.status === 400);
+
+// --- cron memakai jalur identitas yang sama walaupun webhook tidak sampai
+r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+const refDanaCron = r.data.transaction.reference_id;
+db.raw.prepare("UPDATE transactions SET created_at = datetime('now','-5 minutes') WHERE reference_id = ?").run(refDanaCron);
+await worker.scheduled({ cron: '*/5 * * * *' }, env, ctx); await selesai();
+t('cron memulihkan DANA dengan token Snap tersimpan', trx(refDanaCron).payment_status === 'PAID' && trx(refDanaCron).ppob_status === 'SUCCESS');
+globalThis.fetch = fetchNormal;
+
+for (const [field, wrongValue] of [['gross_amount', '1.00'], ['currency', 'USD']]) {
+  r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+  const refMismatch = r.data.transaction.reference_id;
+  snapInvoices.get(`tok-${refMismatch}`)[field] = wrongValue;
+  const countBefore = order.length;
+  r = await panggil('GET', `/transactions/${refMismatch}`);
+  t(`DANA ${field} salah tidak dikonfirmasi atau dikirim`, trx(refMismatch).payment_status === 'PENDING' && order.length === countBefore && r.data.payment_verification.state === 'unavailable');
+  snapInvoices.get(`tok-${refMismatch}`)[field] = field === 'gross_amount' ? '10700' : 'IDR';
+}
+
+// --- webhook DANA menjaga token Snap dan menyimpan ID untuk lookup berikutnya
+r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+const refDanaWebhook = r.data.transaction.reference_id;
+const metaWebhook = () => JSON.parse(db.raw.prepare('SELECT value FROM app_meta WHERE key = ?').get(`midtrans:${refDanaWebhook}`).value);
+await panggil('POST', '/webhook/midtrans', { order_id: refDanaWebhook, transaction_id: 'mt-palsu', status_code: '201', gross_amount: '10700.00', transaction_status: 'pending' });
+t('webhook tanpa signature tidak boleh mengisi ID provider', !metaWebhook().transaction_id);
+const sigPending = createHash('sha512').update(`${refDanaWebhook}20110700.00${env.MIDTRANS_SERVER_KEY}`).digest('hex');
+await panggil('POST', '/webhook/midtrans', { order_id: refDanaWebhook, transaction_id: `mt-${refDanaWebhook}`, status_code: '201', gross_amount: '10700.00', signature_key: sigPending, transaction_status: 'pending' });
+t('webhook DANA valid menyimpan ID dan mempertahankan token Snap', metaWebhook().transaction_id === `mt-${refDanaWebhook}` && metaWebhook().snap_token === `tok-${refDanaWebhook}`);
+let snapStatusCalls = 0;
+globalThis.fetch = async (url, init) => {
+  if (String(url).includes('midtrans.com/snap/') && String(url).endsWith('/status')) snapStatusCalls++;
+  if (String(url).includes('midtrans.com/v2/')) {
+    const response = await fetchNormal(url, init);
+    const data = await response.json();
+    return new Response(JSON.stringify({ ...data, order_id: data.transaction_id }));
+  }
+  return fetchNormal(url, init);
+};
+r = await panggil('GET', `/transactions/${refDanaWebhook}`);
+t('ID webhook dipakai langsung tanpa tergantung sesi Snap', r.data.transaction.payment_status === 'PAID' && snapStatusCalls === 0);
+globalThis.fetch = fetchNormal;
+
+r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+const refBadAmount = r.data.transaction.reference_id;
+const sigBadAmount = createHash('sha512').update(`${refBadAmount}2001.00${env.MIDTRANS_SERVER_KEY}`).digest('hex');
+r = await panggil('POST', '/webhook/midtrans', { order_id: refBadAmount, transaction_id: `mt-${refBadAmount}`, status_code: '200', gross_amount: '1.00', signature_key: sigBadAmount, transaction_status: 'settlement' });
+t('webhook bertanda tangan dengan nominal salah tetap ditolak', r.status === 400 && trx(refBadAmount).payment_status === 'PENDING');
+
+// --- sesi Snap order lain dan input sesi palsu tidak bisa mengonfirmasi order
+snapInvoices.set(recoveryToken, snapInvoices.get(`tok-${refDanaWebhook}`));
+r = await panggil('POST', `/transactions/${refBadAmount}/sync`, { snap_token: recoveryToken });
+t('sesi Snap milik order lain ditolak sebelum konfirmasi', trx(refBadAmount).payment_status === 'PENDING' && r.data.payment_verification.state === 'unavailable');
+r = await panggil('POST', `/transactions/${refBadAmount}/sync`, { snap_token: 'invalid' });
+t('input sesi Snap tidak valid ditolak', r.status === 400);
 
 // --- jaringan putus saat kirim order: tetap belum final, cron mengulang
 r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'qris' });
@@ -224,7 +337,6 @@ await worker.scheduled({ cron: '*/5 * * * *' }, env, ctx); await selesai();
 t('cron kirim ulang -> SUCCESS', trx(refQ).ppob_status === 'SUCCESS');
 
 // --- webhook Midtrans status tak dikenal tidak menimpa PAID
-const { createHash } = await import('node:crypto');
 const sig = createHash('sha512').update(`${refQ}20010700.00${env.MIDTRANS_SERVER_KEY}`).digest('hex');
 await panggil('POST', '/webhook/midtrans', { order_id: refQ, status_code: '200', gross_amount: '10700.00', signature_key: sig, transaction_status: 'refund' });
 t('webhook status asing tidak menimpa PAID', trx(refQ).payment_status === 'PAID');
