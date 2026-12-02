@@ -603,6 +603,9 @@ export default {
       }
       let payload;
       try { payload = JSON.parse(rawBody); } catch { return json({ success: false, message: 'Payload bukan JSON.' }, 400); }
+      if (request.headers.get('X-Digiflazz-Event') === 'ping') {
+        return json({ success: true, message: 'Webhook Digiflazz aktif.', signature_checked: checked });
+      }
       const data = payload?.data || {};
       const refId = String(data.ref_id || '');
       if (!refId) return json({ success: false, message: 'ref_id kosong.' }, 400);

@@ -98,8 +98,8 @@ let tunggu = [];
 const ctx = { waitUntil: (p) => tunggu.push(p) };
 const selesai = async () => { const t = tunggu; tunggu = []; await Promise.all(t); };
 
-async function panggil(method, path, body, token) {
-  const headers = { 'Content-Type': 'application/json' };
+async function panggil(method, path, body, token, extraHeaders = {}) {
+  const headers = { 'Content-Type': 'application/json', ...extraHeaders };
   if (token) headers.Cookie = `auth_token=${token}`;
   const res = await worker.fetch(new Request('https://cell.unifras.com/api' + path, {
     method, headers, body: body ? JSON.stringify(body) : undefined,
@@ -404,6 +404,17 @@ priceList = [item('tsel10', 'TELKOMSEL', 'Pulsa', 10200)];
 await worker.scheduled({ cron: '*/30 * * * *' }, env, ctx); await selesai();
 const meta = db.raw.prepare("SELECT value FROM app_meta WHERE key='sinkron_katalog'").get();
 t('cron katalog mencatat hasil', meta && JSON.parse(meta.value).ok === true);
+
+// --- ping setup webhook: diverifikasi, tanpa mengubah transaksi atau mengirim order
+const pingBody = { sed: 'ping-test', hook_id: 'hook-test', hook: { type: 'application/json' } };
+env.DIGIFLAZZ_WEBHOOK_SECRET = 'wh-ping-test';
+const pingSignature = 'sha1=' + createHmac('sha1', env.DIGIFLAZZ_WEBHOOK_SECRET).update(JSON.stringify(pingBody)).digest('hex');
+const beforePing = order.length;
+r = await panggil('POST', '/webhook/digiflazz', pingBody, null, { 'X-Digiflazz-Event': 'ping', 'X-Hub-Signature': pingSignature });
+t('ping webhook valid mendapat HTTP 200 tanpa ref_id', r.status === 200 && r.data.success && r.data.signature_checked === true);
+t('ping webhook tidak mengirim order', order.length === beforePing);
+r = await panggil('POST', '/webhook/digiflazz', pingBody, null, { 'X-Digiflazz-Event': 'ping', 'X-Hub-Signature': 'sha1=invalid' });
+t('ping webhook dengan signature salah tetap ditolak', r.status === 403);
 
 console.log(`\nHASIL: ${lulus} lulus, ${gagal} gagal`);
 process.exit(gagal ? 1 : 0);
