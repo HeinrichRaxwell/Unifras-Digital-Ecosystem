@@ -12,12 +12,18 @@ function cariProvider(brand) {
   return PROVIDERS.find((p) => kunciBrand(p.brand) === b) || null;
 }
 
-/* Prefix hanya berlaku untuk produk operator seluler (kategori pulsa).
- * by.U memakai blok nomor Telkomsel 0851, jadi cukup dicek 4 digit. */
+/* Prefix hanya berlaku untuk produk operator seluler (kategori pulsa). */
 function prefixOperator(provider) {
   if (!provider || provider.category !== 'pulsa') return [];
-  if (kunciBrand(provider.brand) === 'byu') return ['0851'];
+  /* Gunakan blok by.U yang benar-benar terdaftar. Memakai seluruh 0851
+   * membuat nomor Telkomsel lain salah lolos sebagai nomor by.U. */
+  if (kunciBrand(provider.brand) === 'byu') return provider.prefixes || [];
   return provider.prefixes || [];
+}
+
+function nomorByu(teks) {
+  const byu = PROVIDERS.find((p) => kunciBrand(p.brand) === 'byu');
+  return (byu?.prefixes || []).some((prefix) => teks.startsWith(prefix));
 }
 
 function normalisasiHp(teks) {
@@ -44,6 +50,12 @@ export function normalisasiTujuan(produk, mentah) {
       const prefix = prefixOperator(provider);
       if (prefix.length && !prefix.some((p) => hp.startsWith(p))) {
         return gagal(`Nomor ${hp} bukan nomor ${provider.name}. Periksa nomor atau pilih operator yang sesuai.`);
+      }
+      /* Blok khusus by.U berada di dalam rentang 0851 milik Telkomsel.
+       * Tolak blok itu untuk SKU Telkomsel agar pulsa tidak terkirim ke SKU
+       * yang salah; nomor by.U hanya diterima oleh provider by.U. */
+      if (kunciBrand(provider?.brand) === 'telkomsel' && nomorByu(hp)) {
+        return gagal(`Nomor ${hp} terdaftar sebagai by.U. Pilih provider by.U.`);
       }
       return { ok: true, nilai: hp };
     }

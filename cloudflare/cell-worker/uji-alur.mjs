@@ -236,6 +236,9 @@ t('transaksi bermasalah terdaftar', r.data.transactions.some((x) => x.reference_
 // --- operator harus cocok dengan nomor
 t('nomor Indosat ditolak untuk produk Telkomsel', !normalisasiTujuan(tsel, '085612345678').ok);
 t('by.U menerima 0851', normalisasiTujuan({ brand: 'by.U' }, '085155512345').ok);
+t('blok by.U ditolak untuk produk Telkomsel', !normalisasiTujuan(tsel, '085155512345').ok);
+t('nomor 0851 non-by.U tetap Telkomsel', normalisasiTujuan(tsel, '085112345678').ok);
+t('by.U menolak blok 0851 non-by.U', !normalisasiTujuan({ brand: 'by.U' }, '085112345678').ok);
 t('e-wallet tidak dicek prefix', normalisasiTujuan({ brand: 'DANA' }, '089912345678').ok);
 r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '085612345678', payment_method: 'qris' });
 t('checkout salah operator -> 400', r.status === 400);
