@@ -6,10 +6,8 @@
  *   - cookie JWT lokal + verifikasi token dari landing page (HS256 sama)
  */
 import PROVIDERS from './providers.js';
-import { buatPayloadDinamis } from './qris.js';
-import { renderQrPng } from './qr-png.js';
-import { buatSnapTransaction, verifikasiSignature, ambilStatusMidtrans, petakanStatusMidtrans, isMidtransSandbox } from './midtrans.js';
-import { cekSaldo } from './digiflazz.js';
+import { buatSnapTransaction, verifikasiSignature, ambilStatusMidtrans, petakanStatusMidtrans, isMidtransSandbox, MASA_BAYAR_MENIT } from './midtrans.js';
+import { cekSaldo, inquiryPln } from './digiflazz.js';
 import { verifikasiWebhookDigiflazz } from './digiflazz-webhook.js';
 import { sinkronProduk, kunciBrand, BRAND_SQL } from './katalog.js';
 import { normalisasiTujuan } from './tujuan.js';
@@ -22,6 +20,9 @@ import {
   cekPembayaranMenggantung,
   cekOrderMenggantung,
   daftarBermasalah,
+  tutupTagihanKedaluwarsa,
+  catatMeta,
+  bacaMeta,
 } from './pesanan.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
@@ -105,8 +106,11 @@ export default {
     if (event.cron === CRON_KATALOG) {
       ctx.waitUntil(
         sinkronProduk(env, db)
-          .then((r) => console.log('Sinkron katalog', JSON.stringify(r)))
-          .catch((err) => console.error('Sinkron katalog gagal:', err.message))
+          .then((r) => catatMeta(db, 'sinkron_katalog', { ok: true, ...r }))
+          .catch(async (err) => {
+            console.error('Sinkron katalog gagal:', err.message);
+            await catatMeta(db, 'sinkron_katalog', { ok: false, error: err.message }).catch(() => {});
+          })
       );
       return;
     }
@@ -114,6 +118,7 @@ export default {
       (async () => {
         await cekPembayaranMenggantung(env, db);
         await cekOrderMenggantung(env, db);
+        await tutupTagihanKedaluwarsa(db);
       })().catch((err) => console.error('Cek pesanan menggantung gagal:', err.message))
     );
   },
@@ -326,6 +331,16 @@ export default {
       });
     }
 
+    /* --------------------------------------- GET /inquiry-pln?no=... */
+    if (pathApi === '/inquiry-pln' && method === 'GET') {
+      const no = String(url.searchParams.get('no') || '').replace(/\D/g, '');
+      if (!/^\d{6,20}$/.test(no)) return json({ success: false, message: 'Nomor meter tidak valid.' }, 400);
+      const cek = await inquiryPln(env, no).catch(() => null);
+      if (!cek) return json({ success: false, message: 'Data pelanggan belum bisa dicek. Coba lagi.' }, 502);
+      if (!cek.ok) return json({ success: false, message: cek.pesan }, 404);
+      return json({ success: true, nama: cek.nama, daya: cek.daya });
+    }
+
     /* ------------------------------------------- GET /payment-methods */
     /* Bentuk respons mengikuti kontrak ppob-service/src/payments/registri.js:
        { kode, nama, jenis, prioritas }. Frontend cell.js membaca field itu,
@@ -369,6 +384,13 @@ export default {
       const tujuan = normalisasiTujuan(produk, body.target_number);
       if (!tujuan.ok) return json({ success: false, message: tujuan.pesan }, 400);
       const target = tujuan.nilai;
+
+      /* PLN: pastikan nomor meter terdaftar sebelum pelanggan membayar.
+         Jawaban tidak pasti (jaringan) tidak memblokir; penolakan tegas memblokir. */
+      if (kunciBrand(produk.brand) === 'pln') {
+        const cek = await inquiryPln(env, target).catch(() => null);
+        if (cek && !cek.ok) return json({ success: false, message: cek.pesan }, 400);
+      }
 
       const nominal = Number(produk.selling_price);
       const reference = buatReference();
@@ -435,7 +457,12 @@ export default {
         .run();
 
       if (gatewayMidtrans) {
-        const enabledPayments = { midtrans: null, ewallet: ['gopay', 'shopeepay', 'dana', 'ovo'], va: ['bca', 'bni', 'bri', 'mandiri', 'permata'] }[metode];
+        const enabledPayments = {
+          midtrans: null,
+          ewallet: ['gopay', 'shopeepay', 'dana', 'ovo'],
+          va: ['bca_va', 'bni_va', 'bri_va', 'echannel', 'permata_va'],
+          qris: ['other_qris'],
+        }[metode];
         let snap;
         try {
           snap = await buatSnapTransaction(env, {
@@ -455,48 +482,18 @@ export default {
           success: true,
           transaction: ringkasan({
             payment_gateway: metode,
-            instruksi: { tipe: 'snap', snap_url: snap.redirect_url, snap_token: snap.token },
+            instruksi: {
+              tipe: 'snap',
+              snap_url: snap.redirect_url,
+              snap_token: snap.token,
+              expires_at: new Date(Date.now() + MASA_BAYAR_MENIT * 60 * 1000).toISOString(),
+            },
           }),
           snap,
         });
       }
 
-      /* metode === 'qris': QRIS statik UNIFRAS, dikonfirmasi admin lewat /admin/konfirmasi-bayar. */
-      const payload = buatPayloadDinamis(nominal, reference);
-      return json({
-        success: true,
-        transaction: ringkasan({
-          payment_gateway: 'qris',
-          instruksi: {
-            tipe: 'qris',
-            qr_image: `/api/qris/${reference}.png`,
-            nmid: 'ID1026582967224',
-            nominal,
-            pesan: `Scan QRIS, nominal Rp ${nominal.toLocaleString('id-ID')} terisi otomatis.`,
-          },
-        }),
-        qris: { payload, nominal },
-      });
-    }
-
-    /* ----------------------------------------- GET /qris/:ref.png */
-    if (pathApi.startsWith('/qris/') && method === 'GET') {
-      const ref = pathApi.slice('/qris/'.length).replace(/\.png$/, '');
-      if (!ref) return json({ success: false, message: 'Referensi kosong.' }, 400);
-
-      const trx = await db
-        .prepare('SELECT reference_id, amount, payment_status FROM transactions WHERE reference_id = ?')
-        .bind(ref)
-        .first();
-      if (!trx) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
-
-      const png = renderQrPng(buatPayloadDinamis(Number(trx.amount), trx.reference_id));
-      return new Response(png, {
-        headers: {
-          'Content-Type': 'image/png',
-          'Cache-Control': 'no-store, must-revalidate',
-        },
-      });
+      return json({ success: false, message: 'Metode pembayaran tidak dikenal.' }, 400);
     }
 
     /* ---------------------------------------------- GET /admin/diagnosa (admin) */
@@ -511,6 +508,7 @@ export default {
         hasil.digiflazz_saldo = s?.data?.deposit ?? null;
         hasil.digiflazz_pesan = s?.data?.message || null;
       } catch (err) { hasil.digiflazz_pesan = err.message; }
+      hasil.sinkron_katalog_terakhir = await bacaMeta(db, 'sinkron_katalog');
       hasil.antrean = (await db.prepare(
         `SELECT payment_status, ppob_status, COUNT(*) n FROM transactions GROUP BY 1, 2`
       ).all()).results;

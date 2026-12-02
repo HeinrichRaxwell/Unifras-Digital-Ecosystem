@@ -19,7 +19,7 @@
     selectedProduct: null,
     paymentMethods: [],
     selectedPaymentMethod: 'qris',
-    uniqueCode: Math.floor(100 + Math.random() * 899),
+    plnCek: { no: '', nama: '', error: '', memuat: false },
     targetNumber: '',
     targetExtra: '' // e.g. Zone ID for MLBB, Server for Genshin
   };
@@ -729,8 +729,6 @@
 
   function selectProduct(product) {
     state.selectedProduct = product;
-    // Generate new unique code for bank transfer
-    state.uniqueCode = Math.floor(100 + Math.random() * 899);
     renderProducts();
     renderPaymentMethods();
     updateSummary();
@@ -740,6 +738,22 @@
     if (window.innerWidth < 960) {
       document.querySelector('.checkout-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }
+
+  async function cekPelangganPln(no) {
+    state.plnCek = { no, nama: '', error: '', memuat: true };
+    try {
+      const res = await fetch('/api/inquiry-pln?no=' + encodeURIComponent(no));
+      const data = await res.json();
+      if (state.plnCek.no !== no) return;
+      state.plnCek = data.success
+        ? { no, nama: data.nama + (data.daya ? ' (' + data.daya + ')' : ''), error: '', memuat: false }
+        /* 502 = belum bisa dicek: jangan blokir, server tetap memeriksa saat checkout. */
+        : { no, nama: '', error: res.status === 404 ? data.message : '', memuat: false };
+    } catch {
+      if (state.plnCek.no === no) state.plnCek = { no, nama: '', error: '', memuat: false };
+    }
+    updateSummary();
   }
 
   // 10. Render Payment Methods List
@@ -851,32 +865,33 @@
         el.summarySavingsRow.style.display = 'none';
       }
 
-      // If manual_bank selected, show unique code box
-      if (state.selectedPaymentMethod === 'manual_bank') {
-        const transferTotal = totalAmount + state.uniqueCode;
-        el.bankTransferBox.style.display = 'block';
-        el.bankTransferAmount.textContent = 'Rp ' + transferTotal.toLocaleString('id-ID');
-        el.summaryTotal.textContent = 'Rp ' + transferTotal.toLocaleString('id-ID');
-      } else {
-        el.bankTransferBox.style.display = 'none';
-        el.summaryTotal.textContent = 'Rp ' + totalAmount.toLocaleString('id-ID');
-      }
+      if (el.bankTransferBox) el.bankTransferBox.style.display = 'none';
+      el.summaryTotal.textContent = 'Rp ' + totalAmount.toLocaleString('id-ID');
     } else {
       el.summaryProductName.textContent = 'Belum dipilih';
       el.summaryPrice.textContent = 'Rp 0';
       el.summaryTotal.textContent = 'Rp 0';
       el.summaryAnchorRow.style.display = 'none';
       el.summarySavingsRow.style.display = 'none';
-      el.bankTransferBox.style.display = 'none';
+      if (el.bankTransferBox) el.bankTransferBox.style.display = 'none';
     }
 
     let fullTarget = state.targetNumber || '-';
     if (state.targetExtra) {
       fullTarget += ` (${state.targetExtra})`;
     }
+    const isMeter = state.selectedProvider?.inputType === 'meter';
+    const noMeter = state.targetNumber.replace(/\D/g, '');
+    if (isMeter && noMeter.length >= 11) {
+      if (state.plnCek.no !== noMeter) cekPelangganPln(noMeter);
+      if (state.plnCek.memuat) fullTarget += ' - mengecek nama pelanggan...';
+      else if (state.plnCek.nama) fullTarget += ' - ' + state.plnCek.nama;
+      else if (state.plnCek.error) fullTarget += ' - ' + state.plnCek.error;
+    }
     el.summaryTargetNumber.textContent = fullTarget;
 
-    const isValid = p && state.targetNumber.length >= 4;
+    const plnDitolak = isMeter && state.plnCek.no === noMeter && Boolean(state.plnCek.error);
+    const isValid = p && state.targetNumber.length >= 4 && !plnDitolak;
     el.btnPay.disabled = !isValid;
     el.checkoutError.style.display = 'none';
   }
@@ -1004,10 +1019,14 @@
     }
   }
 
-  function startPaymentTimer(targetEl) {
+  function startPaymentTimer(targetEl, expiresAt) {
     stopPaymentTimer();
     if (!targetEl) return;
-    const deadline = Date.now() + 30 * 60 * 1000; // 30 menit
+    const deadline = Date.parse(expiresAt || '');
+    if (!Number.isFinite(deadline)) {
+      targetEl.closest('.pp-timer-row')?.remove();
+      return;
+    }
     const tick = () => {
       const msLeft = deadline - Date.now();
       if (msLeft <= 0) {
@@ -1119,7 +1138,7 @@
         <div class="pp-method-sub">Buka aplikasi e-wallet atau m-banking (GoPay, OVO, DANA, ShopeePay, BCA, Livin, dll), pilih menu <strong>Scan QR</strong>, lalu arahkan kamera ke kode di bawah.</div>
         <div class="pp-timer-row">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-          <span id="pp-countdown" class="pp-timer-text font-mono">Bayar dalam 30:00</span>
+          <span id="pp-countdown" class="pp-timer-text font-mono">Menghitung batas waktu...</span>
         </div>
         <div class="pp-qr-wrap">
           <img src="${escapeHtml(qr)}" alt="Kode QRIS Pembayaran UNIFRAS" class="pp-qr-img" />
@@ -1140,7 +1159,7 @@
         <div class="pp-method-sub">Nomor Virtual Account di bawah ini hanya berlaku untuk transaksi ini. Salin, lalu buka m-banking / ATM dan pilih menu Transfer ke Virtual Account.</div>
         <div class="pp-timer-row">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-          <span id="pp-countdown" class="pp-timer-text font-mono">Bayar dalam 30:00</span>
+          <span id="pp-countdown" class="pp-timer-text font-mono">Menghitung batas waktu...</span>
         </div>
         <div class="pp-va-box">
           <div class="pp-va-bank">${escapeHtml(bankLabel)}</div>
@@ -1162,7 +1181,7 @@
         <div class="pp-method-sub">Klik tombol di bawah untuk membuka halaman pembayaran. Kamu akan diarahkan ke aplikasi/situs penyedia e-wallet pada tab yang sama. Selesaikan pembayaran sebelum waktu habis.</div>
         <div class="pp-timer-row">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-          <span id="pp-countdown" class="pp-timer-text font-mono">Bayar dalam 30:00</span>
+          <span id="pp-countdown" class="pp-timer-text font-mono">Menghitung batas waktu...</span>
         </div>
         <a href="${escapeHtml(snapUrl)}" target="_self" class="pp-btn-pay" rel="noopener">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="13 6 19 12 13 18"/></svg>
@@ -1193,7 +1212,7 @@
         <div class="pp-method-sub">Transfer <strong>tepat</strong> sebesar nominal di atas (termasuk kode unik) ke rekening berikut agar transaksi terverifikasi otomatis.</div>
         <div class="pp-timer-row">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-          <span id="pp-countdown" class="pp-timer-text font-mono">Bayar dalam 30:00</span>
+          <span id="pp-countdown" class="pp-timer-text font-mono">Menghitung batas waktu...</span>
         </div>
         <div class="pp-va-box">
           <div class="pp-va-bank">${escapeHtml(String(bank).toUpperCase())}</div>
@@ -1255,7 +1274,7 @@
     } else if (instruksi && (instruksi.tipe === 'snap' || instruksi.snap_url)) {
       sectionHtml = buildSnapSection(instruksi);
       needsTimer = true;
-      headerTitle = 'Pembayaran E-Wallet';
+      headerTitle = 'Lanjutkan Pembayaran';
       headerIcon = '➔';
     } else if (instruksi && (instruksi.tipe === 'manual_bank' || instruksi.account_number)) {
       sectionHtml = buildManualBankSection(tx, instruksi);
@@ -1343,7 +1362,7 @@
 
     // Mulai countdown untuk QRIS / VA / Snap / Manual Bank
     if (needsTimer) {
-      startPaymentTimer(document.getElementById('pp-countdown'));
+      startPaymentTimer(document.getElementById('pp-countdown'), instruksi?.expires_at);
     }
 
     // Rekam transaksi di browser (Anti-Data-Loss untuk sesi lokal maupun tamu)
@@ -1373,7 +1392,7 @@
   // 13b. Notifikasi kembali dari Midtrans (?status=selesai|belum|gagal&ref=XXX)
   async function showPaymentReturnNotice(status, ref) {
     const cfg = {
-      selesai: { pesan: 'Pembayaran diterima. Kami sedang memproses pesananmu.', bg: 'var(--success-soft)', fg: 'var(--success)' },
+      selesai: { pesan: 'Mengecek status pembayaran...', bg: 'var(--surface-muted)', fg: 'var(--text-main)' },
       gagal:   { pesan: 'Pembayaran gagal atau dibatalkan.', bg: 'var(--danger-soft)', fg: 'var(--danger)' },
       belum:   { pesan: 'Pembayaran belum selesai. Kamu bisa melanjutkan atau cek statusnya.', bg: 'rgba(255,191,0,0.12)', fg: '#B45309' },
     }[status] || { pesan: 'Status pembayaran tidak diketahui.', bg: 'var(--surface-muted)', fg: 'var(--text-main)' };
@@ -1395,7 +1414,7 @@
           box.style.color = 'var(--success)';
           box.textContent = `Pembayaran berhasil! Pesanan diproses. SN/Token: ${t.serial_number || 'diproses'}. Ref: ${ref}`;
         } else {
-          box.textContent = `${cfg.pesan} Status saat ini: ${statusTransaksi(t).label}. Ref: ${ref}`;
+          box.textContent = `Status pesanan: ${statusTransaksi(t).label}. Ref: ${ref}`;
         }
       }
     } catch (e) { /* biarkan pesan awal tampil */ }

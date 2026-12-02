@@ -3,6 +3,8 @@
  * production. Kita paksa sandbox kalau MIDTRANS_ENV=sandbox agar tak salah env.
  */
 
+export const MASA_BAYAR_MENIT = 60;
+
 const SNAP_PRODUCTION = 'https://app.midtrans.com/snap/v1/transactions';
 const SNAP_SANDBOX = 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
@@ -63,6 +65,9 @@ export async function buatSnapTransaction(env, { reference, grossAmount, product
       },
     ],
     customer_details: customer || {},
+    /* Masa berlaku tagihan ditentukan di sini (bukan dikarang di frontend);
+       frontend menampilkan hitung mundur dari expires_at yang dikembalikan. */
+    expiry: { unit: 'minutes', duration: MASA_BAYAR_MENIT },
     /* Kembalikan pembayar ke halaman Cell setelah selesai/batal/error,
        membawa referensi agar frontend bisa menampilkan status terkini.
        Tanpa ini, Midtrans Sandbox memakai default example.com. */

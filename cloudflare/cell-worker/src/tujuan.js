@@ -12,6 +12,14 @@ function cariProvider(brand) {
   return PROVIDERS.find((p) => kunciBrand(p.brand) === b) || null;
 }
 
+/* Prefix hanya berlaku untuk produk operator seluler (kategori pulsa).
+ * by.U memakai blok nomor Telkomsel 0851, jadi cukup dicek 4 digit. */
+function prefixOperator(provider) {
+  if (!provider || provider.category !== 'pulsa') return [];
+  if (kunciBrand(provider.brand) === 'byu') return ['0851'];
+  return provider.prefixes || [];
+}
+
 function normalisasiHp(teks) {
   let d = String(teks || '').replace(/\D/g, '');
   if (d.startsWith('62')) d = '0' + d.slice(2);
@@ -23,13 +31,21 @@ function normalisasiHp(teks) {
 export function normalisasiTujuan(produk, mentah) {
   const raw = String(mentah || '').trim();
   const [utama = '', ekstra = ''] = raw.split('|').map((s) => s.trim());
-  const tipe = cariProvider(produk?.brand)?.inputType || 'bebas';
+  const provider = cariProvider(produk?.brand);
+  const tipe = provider?.inputType || 'bebas';
   const gagal = (pesan) => ({ ok: false, pesan });
 
   switch (tipe) {
     case 'phone': {
       const hp = normalisasiHp(utama);
-      return hp ? { ok: true, nilai: hp } : gagal('Nomor HP tidak valid. Contoh: 081234567890.');
+      if (!hp) return gagal('Nomor HP tidak valid. Contoh: 081234567890.');
+      /* Pulsa/data hanya bisa masuk ke nomor operator yang sama; salah operator
+       * = order gagal di Digiflazz setelah pelanggan membayar. */
+      const prefix = prefixOperator(provider);
+      if (prefix.length && !prefix.some((p) => hp.startsWith(p))) {
+        return gagal(`Nomor ${hp} bukan nomor ${provider.name}. Periksa nomor atau pilih operator yang sesuai.`);
+      }
+      return { ok: true, nilai: hp };
     }
     case 'meter': {
       const d = utama.replace(/\D/g, '');

@@ -41,6 +41,7 @@ function buatD1() {
 const jawabanDigiflazz = new Map(); // ref_id -> data | 'THROW'
 let priceList = [];
 const order = [];
+let terakhirSnap = null;
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   const body = init.body ? JSON.parse(init.body) : {};
@@ -52,7 +53,13 @@ globalThis.fetch = async (url, init = {}) => {
     if (j === 'THROW') throw new Error('network down');
     return resp({ data: { ref_id: body.ref_id, ...j } });
   }
-  if (u.includes('midtrans.com/snap')) return new Response(JSON.stringify({ token: 'tok', redirect_url: 'https://snap/x' }), { status: 201 });
+  if (u.endsWith('/v1/inquiry-pln')) {
+    const b = JSON.parse(init.body);
+    return new Response(JSON.stringify({ data: b.customer_no === '99999999999'
+      ? { rc: '61', message: 'Nomor meter tidak terdaftar' }
+      : { rc: '00', name: 'BUDI', segment_power: 'R1 /000001300' } }));
+  }
+  if (u.includes('midtrans.com/snap')) { terakhirSnap = JSON.parse(init.body); return new Response(JSON.stringify({ token: 'tok', redirect_url: 'https://snap/x' }), { status: 201 }); }
   if (u.includes('midtrans.com/v2/')) return resp({ transaction_status: 'settlement' });
   throw new Error('fetch tak terduga: ' + u);
 };
@@ -225,6 +232,36 @@ t('refund mengisi refund_status', trx(refG).refund_status === 'SUCCESS');
 db.raw.exec(`UPDATE transactions SET ppob_status = 'FAILED' WHERE reference_id = '${refQ}'`);
 r = await panggil('GET', '/admin/transaksi-bermasalah', null, ADMIN);
 t('transaksi bermasalah terdaftar', r.data.transactions.some((x) => x.reference_id === refQ));
+
+// --- operator harus cocok dengan nomor
+t('nomor Indosat ditolak untuk produk Telkomsel', !normalisasiTujuan(tsel, '085612345678').ok);
+t('by.U menerima 0851', normalisasiTujuan({ brand: 'by.U' }, '085155512345').ok);
+t('e-wallet tidak dicek prefix', normalisasiTujuan({ brand: 'DANA' }, '089912345678').ok);
+r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '085612345678', payment_method: 'qris' });
+t('checkout salah operator -> 400', r.status === 400);
+
+// --- QRIS lewat Midtrans + masa berlaku dari server
+r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'qris' });
+t('QRIS memakai Snap other_qris', r.data.transaction.instruksi.tipe === 'snap' && terakhirSnap.enabled_payments[0] === 'other_qris');
+t('Snap punya expiry 60 menit', terakhirSnap.expiry?.duration === 60 && Date.parse(r.data.transaction.instruksi.expires_at) > Date.now());
+
+// --- PLN: meter dicek sebelum bayar
+db.raw.exec("INSERT INTO products (product_code, product_name, category, brand, cost_price, selling_price, status) VALUES ('pln20','PLN 20.000','pln','PLN',20000,21500,'active')");
+r = await panggil('POST', '/checkout', { product_code: 'pln20', target_number: '99999999999', payment_method: 'qris' });
+t('PLN meter tidak terdaftar ditolak', r.status === 400 && /tidak terdaftar/.test(r.data.message));
+r = await panggil('GET', '/inquiry-pln?no=12345678901');
+t('inquiry PLN mengembalikan nama', r.data.nama === 'BUDI');
+
+// --- tagihan basi ditutup EXPIRED oleh cron
+db.raw.exec("INSERT INTO transactions (id, reference_id, user_id, target_number, product_code, amount, payment_status, created_at) VALUES ('x9','UNFLAMA00000001','guest','081234567890','tsel10',10700,'PENDING',datetime('now','-2 days'))");
+await worker.scheduled({ cron: '*/5 * * * *' }, env, ctx); await selesai();
+t('PENDING > 25 jam -> EXPIRED', trx('UNFLAMA00000001').payment_status === 'EXPIRED');
+
+// --- hasil sinkron tercatat untuk diagnosa
+priceList = [item('tsel10', 'TELKOMSEL', 'Pulsa', 10200)];
+await worker.scheduled({ cron: '*/30 * * * *' }, env, ctx); await selesai();
+const meta = db.raw.prepare("SELECT value FROM app_meta WHERE key='sinkron_katalog'").get();
+t('cron katalog mencatat hasil', meta && JSON.parse(meta.value).ok === true);
 
 console.log(`\nHASIL: ${lulus} lulus, ${gagal} gagal`);
 process.exit(gagal ? 1 : 0);

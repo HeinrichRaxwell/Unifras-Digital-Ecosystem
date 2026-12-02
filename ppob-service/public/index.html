@@ -244,31 +244,6 @@
             <!-- Dynamic Payment Options -->
           </div>
 
-          <!-- Bank Transfer Detail (Visible if manual_bank selected) -->
-          <div id="bank-transfer-box" class="bank-transfer-info-box" style="display: none;">
-            <div class="bank-transfer-header">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-              <span>Transfer Bank Manual (Tanpa Biaya PG)</span>
-            </div>
-            <p style="font-size: 12px; color: var(--text-body); margin-bottom: 8px;">
-              Transfer tepat sesuai nominal + kode unik agar sistem memverifikasi otomatis dalam 1-5 menit.
-            </p>
-            <div class="copyable-row">
-              <div>
-                <div style="font-size: 11px; color: var(--text-muted);">Nomor Rekening BCA PT Unifras</div>
-                <div id="bank-account-number" class="font-mono" style="font-weight: 700; font-size: 14px; color: var(--brand-navy);">0000000000</div>
-              </div>
-              <button type="button" id="btn-copy-account" class="btn-inline-copy">Salin Rekening</button>
-            </div>
-            <div class="copyable-row">
-              <div>
-                <div style="font-size: 11px; color: var(--text-muted);">Total Transfer (Dengan Kode Unik)</div>
-                <div id="bank-transfer-amount" class="font-mono" style="font-weight: 800; font-size: 16px; color: var(--brand-primary);">Rp 0</div>
-              </div>
-              <button type="button" id="btn-copy-transfer-amount" class="btn-inline-copy">Salin Nominal</button>
-            </div>
-          </div>
-
           <div class="summary-row total-row">
             <span>Total Pembayaran</span>
             <span id="summary-total" class="summary-val total-val">Rp 0</span>

@@ -56,10 +56,11 @@ const UPSERT = `INSERT INTO products (product_code, product_name, category, bran
     brand = excluded.brand,
     cost_price = excluded.cost_price,
     selling_price = excluded.selling_price,
-    status = excluded.status`;
+    status = excluded.status,
+    updated_at = datetime('now')`;
 
 /* SKU yang sudah tidak muncul di price list (dihapus / seller dicabut) ikut dinonaktifkan. */
-const NONAKTIFKAN_YANG_HILANG = `UPDATE products SET status = 'inactive'
+const NONAKTIFKAN_YANG_HILANG = `UPDATE products SET status = 'inactive', updated_at = datetime('now')
   WHERE status = 'active' AND product_code NOT IN (SELECT value FROM json_each(?1))`;
 
 export async function sinkronProduk(env, db) {

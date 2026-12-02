@@ -7,7 +7,7 @@
 import { kirimOrder, tafsirkanHasil } from './digiflazz.js';
 import { ambilStatusMidtrans, isMidtransSandbox, petakanStatusMidtrans } from './midtrans.js';
 
-export const METODE_MIDTRANS = ['midtrans', 'ewallet', 'va'];
+export const METODE_MIDTRANS = ['midtrans', 'ewallet', 'va', 'qris'];
 
 const BELUM_FINAL = "(ppob_status IS NULL OR ppob_status IN ('QUEUED', 'PENDING'))";
 
@@ -122,7 +122,7 @@ export async function cekPembayaranMenggantung(env, db, batas = 10) {
   if (!env.MIDTRANS_SERVER_KEY) return 0;
   const { results } = await db
     .prepare(`SELECT reference_id FROM transactions
-              WHERE payment_status = 'PENDING' AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va')
+              WHERE payment_status = 'PENDING' AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va', 'qris')
                 AND created_at < datetime('now', '-2 minutes') AND created_at > datetime('now', '-1 day')
               ORDER BY COALESCE(updated_at, created_at) ASC LIMIT ?1`)
     .bind(batas)
@@ -179,4 +179,34 @@ export async function daftarBermasalah(db) {
               ORDER BY t.created_at DESC LIMIT 100`)
     .all();
   return results || [];
+}
+
+/* Cron: tagihan yang belum dibayar lewat 25 jam ditutup EXPIRED. Tagihan Snap
+ * berlaku 60 menit (dulu default Midtrans 24 jam), jadi
+ * setelah 25 jam tagihan itu pasti sudah tidak bisa dibayar. */
+export async function tutupTagihanKedaluwarsa(db) {
+  const r = await db
+    .prepare(`UPDATE transactions SET payment_status = 'EXPIRED', updated_at = datetime('now')
+              WHERE payment_status = 'PENDING' AND created_at < datetime('now', '-25 hours')`)
+    .run();
+  return r?.meta?.changes || 0;
+}
+
+/* Catatan operasional kecil (hasil sinkron katalog terakhir, dll) untuk /admin/diagnosa. */
+export async function catatMeta(db, kunci, nilai) {
+  await db.batch([
+    db.prepare('CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY, value TEXT, updated_at TEXT)'),
+    db.prepare(`INSERT INTO app_meta (key, value, updated_at) VALUES (?1, ?2, datetime('now'))
+                ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`)
+      .bind(kunci, JSON.stringify(nilai)),
+  ]);
+}
+
+export async function bacaMeta(db, kunci) {
+  try {
+    const row = await db.prepare('SELECT value, updated_at FROM app_meta WHERE key = ?1').bind(kunci).first();
+    return row ? { ...JSON.parse(row.value), dicatat: row.updated_at } : null;
+  } catch {
+    return null;
+  }
 }

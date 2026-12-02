@@ -76,3 +76,21 @@ export function tafsirkanHasil(data) {
     pesan: d.message ? String(d.message) : null,
   };
 }
+
+/* Cek nama pelanggan PLN prabayar sebelum bayar (endpoint inquiry-pln,
+ * sign = md5(username + key + customer_no)). Return { ok, nama, daya, pesan }
+ * atau null bila jawaban tidak pasti (jaringan / format tidak dikenal). */
+export async function inquiryPln(env, customerNo) {
+  const signature = await sign(env.DIGIFLAZZ_USERNAME, env.DIGIFLAZZ_API_KEY, customerNo);
+  const r = await fetch(`${BASE}/inquiry-pln`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
+    body: JSON.stringify({ username: env.DIGIFLAZZ_USERNAME, customer_no: customerNo, sign: signature }),
+  });
+  const res = await r.json().catch(() => null);
+  const d = res?.data;
+  if (!d || typeof d !== 'object') return null;
+  if (d.name) return { ok: true, nama: String(d.name), daya: d.segment_power ? String(d.segment_power) : null };
+  if (d.rc && d.rc !== '00') return { ok: false, pesan: String(d.message || 'Nomor meter tidak ditemukan.') };
+  return null;
+}
