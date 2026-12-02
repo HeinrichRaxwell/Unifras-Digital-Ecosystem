@@ -124,7 +124,14 @@
       document.body.classList.remove('modal-open');
     }
     const returnFocus = modalReturnFocus.get(modal);
-    if (returnFocus?.isConnected && !returnFocus.disabled) returnFocus.focus({ preventScroll: true });
+    if (returnFocus?.isConnected) {
+      window.setTimeout(() => {
+        const anotherModalOpen = modalElements.some((item) => item.classList.contains('active'));
+        if (!anotherModalOpen && returnFocus.isConnected && !returnFocus.disabled) {
+          returnFocus.focus({ preventScroll: true });
+        }
+      }, 220);
+    }
   }
 
   // Init Application
@@ -162,7 +169,10 @@
     const paramRef = urlParams.get('ref');
     if (paramStatus && paramRef) {
       // Bersihkan URL agar refresh tak memicu ulang notifikasi.
-      window.history.replaceState({}, document.title, window.location.pathname);
+      urlParams.delete('status');
+      urlParams.delete('ref');
+      const cleanQuery = urlParams.toString() ? `?${urlParams.toString()}` : '';
+      window.history.replaceState({}, document.title, window.location.pathname + cleanQuery + window.location.hash);
       showPaymentReturnNotice(paramStatus, paramRef);
     }
   }
@@ -262,6 +272,43 @@
     try {
       localStorage.setItem('unifras_guest_orders', JSON.stringify(list));
     } catch {}
+  }
+
+  function mergeGuestTransaction(transaction) {
+    const ref = transaction?.reference_id;
+    if (!ref) return getGuestOrders();
+    const orders = getGuestOrders();
+    const index = orders.findIndex((order) => order.reference_id === ref);
+    if (index < 0) return orders;
+    orders[index] = { ...orders[index], ...transaction };
+    setGuestOrders(orders);
+    return orders;
+  }
+
+  async function refreshGuestOrders() {
+    await refreshTransactions(getGuestOrders());
+    return getGuestOrders();
+  }
+
+  async function refreshTransactions(orders) {
+    const refreshed = new Map();
+    const unresolved = orders.filter((order) => {
+      const payment = String(order.payment_status || 'PENDING').toUpperCase();
+      const product = String(order.ppob_status || 'PENDING').toUpperCase();
+      return order.reference_id && (payment === 'PENDING' || (payment === 'PAID' && !['SUCCESS', 'FAILED'].includes(product)));
+    }).slice(0, 5);
+
+    await Promise.all(unresolved.map(async (order) => {
+      try {
+        const response = await fetch(`/api/transactions/${encodeURIComponent(order.reference_id)}`, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+        const data = await response.json();
+        if (response.ok && data.success && data.transaction) {
+          refreshed.set(order.reference_id, data.transaction);
+          mergeGuestTransaction(data.transaction);
+        }
+      } catch { /* Riwayat lokal tetap bisa ditampilkan jika status server tak tersedia. */ }
+    }));
+    return orders.map((order) => ({ ...order, ...refreshed.get(order.reference_id) }));
   }
 
   async function claimGuestTransactions() {
@@ -1539,35 +1586,98 @@
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[icon] || paths.receipt}</svg>`;
   }
 
+  let paymentReturnSequence = 0;
+
   // 13b. Notifikasi kembali dari Midtrans (?status=selesai|belum|gagal&ref=XXX)
   async function showPaymentReturnNotice(status, ref) {
-    const cfg = {
-      selesai: { pesan: 'Mengecek status pembayaran...', bg: 'var(--surface-muted)', fg: 'var(--text-main)' },
-      gagal:   { pesan: 'Pembayaran gagal atau dibatalkan.', bg: 'var(--danger-soft)', fg: 'var(--danger)' },
-      belum:   { pesan: 'Pembayaran belum selesai. Kamu bisa melanjutkan atau cek statusnya.', bg: 'rgba(255,191,0,0.12)', fg: '#B45309' },
-    }[status] || { pesan: 'Status pembayaran tidak diketahui.', bg: 'var(--surface-muted)', fg: 'var(--text-main)' };
-
+    const sequence = ++paymentReturnSequence;
     const box = el.checkoutError;
     box.style.display = 'block';
-    box.style.backgroundColor = cfg.bg;
-    box.style.color = cfg.fg;
-    box.textContent = `${cfg.pesan} (Ref: ${ref})`;
+    el.statusInputRef.value = ref;
+    openModal(el.statusModal, el.statusClose);
+    el.statusResultBox.setAttribute('role', 'status');
+    el.statusResultBox.setAttribute('aria-live', 'polite');
+    el.statusResultBox.setAttribute('aria-busy', 'true');
+    const attempts = 12;
+    const pause = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
+    let latest = null;
+    let lookupFailed = false;
+    let verificationUnavailable = false;
 
-    // Ambil status terkini dari server agar user melihat keadaan nyata.
-    try {
-      const res = await fetch(`/api/transactions/${encodeURIComponent(ref)}`);
-      const data = await res.json();
-      if (data.success && data.transaction) {
-        const t = data.transaction;
-        if (t.ppob_status === 'SUCCESS') {
-          box.style.backgroundColor = 'var(--success-soft)';
-          box.style.color = 'var(--success)';
-          box.textContent = `Pembayaran berhasil! Pesanan diproses. SN/Token: ${t.serial_number || 'diproses'}. Ref: ${ref}`;
+    const show = (message, tone = 'neutral') => {
+      const colors = {
+        neutral: ['var(--surface-muted)', 'var(--text-main)'],
+        success: ['var(--success-soft)', 'var(--success)'],
+        warning: ['rgba(255,191,0,0.12)', '#B45309'],
+        error: ['var(--danger-soft)', 'var(--danger)'],
+      }[tone];
+      box.style.backgroundColor = colors[0];
+      box.style.color = colors[1];
+      box.textContent = `${message} (Ref: ${ref})`;
+      el.statusResultBox.className = `status-result-box ${tone === 'error' ? 'is-error' : tone === 'success' ? 'is-success' : 'is-loading'}`;
+      el.statusResultBox.textContent = box.textContent;
+    };
+
+    show('Memeriksa konfirmasi pembayaran dari Midtrans...');
+
+    for (let attempt = 0; attempt < attempts; attempt += 1) {
+      try {
+        const response = await fetch(`/api/transactions/${encodeURIComponent(ref)}`, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
+        const data = await response.json();
+        if (sequence !== paymentReturnSequence) return;
+        if (!response.ok || !data.success || !data.transaction) {
+          lookupFailed = true;
+          if (response.status === 404) break;
         } else {
-          box.textContent = `Status pesanan: ${statusTransaksi(t).label}. Ref: ${ref}`;
+          latest = data.transaction;
+          lookupFailed = false;
+          verificationUnavailable = data.payment_verification?.state === 'unavailable';
+          mergeGuestTransaction(latest);
+
+          const payment = String(latest.payment_status || 'PENDING').toUpperCase();
+          const product = String(latest.ppob_status || 'PENDING').toUpperCase();
+          if (product === 'SUCCESS') {
+            show(`Pembayaran terkonfirmasi dan pesanan sukses. SN/Token: ${latest.serial_number || 'tersedia di riwayat transaksi.'}`, 'success');
+            break;
+          }
+          if (payment === 'REFUNDED' || ['FAILED', 'EXPIRED', 'CANCELLED'].includes(payment) || product === 'FAILED') {
+            show(`Status transaksi: ${statusTransaksi(latest).label}.`, 'error');
+            break;
+          }
+          if (payment === 'PAID') {
+            show('Pembayaran terkonfirmasi. Pesanan sedang diproses; status akan diperbarui otomatis.', 'success');
+          } else {
+            show(verificationUnavailable ? 'Konfirmasi Midtrans belum bisa diakses. Kami akan mencoba memeriksa lagi...' : 'Menunggu konfirmasi pembayaran dari Midtrans...', 'warning');
+          }
         }
+      } catch {
+        lookupFailed = true;
       }
-    } catch (e) { /* biarkan pesan awal tampil */ }
+
+      if (sequence !== paymentReturnSequence) return;
+
+      if (attempt < attempts - 1) await pause(5000);
+    }
+
+    if (sequence !== paymentReturnSequence) return;
+
+    if (latest) {
+      const payment = String(latest.payment_status || 'PENDING').toUpperCase();
+      const product = String(latest.ppob_status || 'PENDING').toUpperCase();
+      if (payment === 'PAID' && !['SUCCESS', 'FAILED'].includes(product)) {
+        show('Pembayaran sudah terkonfirmasi. Pengisian masih diproses; cek riwayat lagi sebentar untuk hasil akhir.', 'success');
+      } else if (payment === 'PENDING') {
+        show(verificationUnavailable || lookupFailed ? 'Konfirmasi Midtrans belum bisa diperiksa. Jangan bayar ulang dulu; cek status transaksi lagi sebentar.' : 'Pembayaran belum terkonfirmasi oleh Midtrans. Jangan bayar ulang dulu; cek status transaksi lagi sebentar.', 'warning');
+      }
+    } else if (lookupFailed) {
+      show('Status pembayaran belum bisa dipastikan. Coba periksa kode transaksi lagi.', 'warning');
+    } else if (status === 'gagal') {
+      show('Pembayaran gagal atau dibatalkan.', 'error');
+    } else if (status === 'belum') {
+      show('Pembayaran belum selesai. Kamu bisa melanjutkan pembayaran dari halaman riwayat.', 'warning');
+    }
+    el.statusResultBox.setAttribute('aria-busy', 'false');
+    if (el.statusResultBox.classList.contains('is-loading')) el.statusResultBox.className = 'status-result-box';
   }
 
   // 14. Check Status Feature
@@ -1581,6 +1691,7 @@
       return;
     }
 
+    paymentReturnSequence += 1;
     el.btnCheckStatus.disabled = true;
     el.statusInputRef.removeAttribute('aria-invalid');
     el.statusResultBox.className = 'status-result-box is-loading';
@@ -1588,17 +1699,19 @@
     el.statusResultBox.textContent = 'Memeriksa status transaksi…';
 
     try {
-      const res = await fetch(`/api/transactions/${encodeURIComponent(ref)}`);
+      const res = await fetch(`/api/transactions/${encodeURIComponent(ref)}`, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
       const data = await res.json();
 
       if (data.success && data.transaction) {
         const t = data.transaction;
+        mergeGuestTransaction(t);
         const st = statusTransaksi(t);
         el.statusResultBox.className = 'status-result-box is-success';
         el.statusResultBox.innerHTML = `
           <div class="receipt-box status-receipt-box">
             <div class="summary-row"><span>Ref ID</span><span class="summary-val font-mono">${escapeHtml(t.reference_id)}</span></div>
             <div class="summary-row"><span>Status Pembayaran</span><span class="summary-val">${escapeHtml(t.payment_status)}</span></div>
+            ${data.payment_verification?.state === 'unavailable' ? '<p>Konfirmasi Midtrans belum bisa diperiksa. Jangan bayar ulang dulu; coba cek kembali sebentar lagi.</p>' : ''}
             <div class="summary-row"><span>Status Pengisian</span><span class="status-pill ${escapeHtml(st.cls)}">${escapeHtml(st.label)}</span></div>
             <div class="summary-row"><span>Nominal</span><span class="summary-val font-mono">Rp ${Number(t.amount).toLocaleString('id-ID')}</span></div>
             ${t.serial_number ? `<div class="summary-row"><span>SN / Token</span><span class="summary-val font-mono status-serial">${escapeHtml(t.serial_number)}</span></div>` : ''}
@@ -1629,7 +1742,7 @@
     try {
       const res = await fetch('/api/riwayat');
       if (res.status === 401) {
-        const guestOrders = getGuestOrders();
+        const guestOrders = await refreshGuestOrders();
         if (guestOrders.length > 0) {
           let html = `
             <div style="background: rgba(7, 90, 210, 0.08); border: 1px solid rgba(7, 90, 210, 0.2); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; color: var(--text-main); line-height: 1.5;">
@@ -1674,11 +1787,11 @@
       if (res.ok) {
         const data = await res.json().catch(() => ({}));
         if (data.success && Array.isArray(data.transactions)) {
-          serverTxs = data.transactions;
+          serverTxs = await refreshTransactions(data.transactions);
         }
       }
 
-      const guestOrders = getGuestOrders();
+      const guestOrders = await refreshGuestOrders();
       // Gabungkan riwayat server dengan pesanan tamu lokal (Anti-Data-Loss)
       const allTxs = [...serverTxs];
       guestOrders.forEach(g => {
@@ -1714,7 +1827,7 @@
         el.historyModalBody.innerHTML = '<div class="state-box">Belum ada riwayat transaksi akun ini.</div>';
       }
     } catch (e) {
-      const guestOrders = getGuestOrders();
+      const guestOrders = await refreshGuestOrders();
       if (guestOrders.length > 0) {
         let html = '';
         guestOrders.forEach(t => {

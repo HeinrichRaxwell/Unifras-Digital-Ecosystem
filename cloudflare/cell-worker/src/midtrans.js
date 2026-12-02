@@ -125,6 +125,7 @@ export async function ambilStatusMidtrans(env, { orderId }) {
   const url = `${base}/${encodeURIComponent(orderId)}/status`;
   const r = await fetch(url, {
     method: 'GET',
+    signal: AbortSignal.timeout(10000),
     headers: {
       Accept: 'application/json',
       Authorization: `Basic ${auth}`,
@@ -132,7 +133,9 @@ export async function ambilStatusMidtrans(env, { orderId }) {
     },
   });
   const data = await r.json().catch(() => null);
-  if (!r.ok) return null;
+  if (!r.ok || !data?.transaction_status || Number(data.status_code) >= 400) {
+    throw new Error(`Cek status Midtrans gagal (HTTP ${r.status}, kode ${data?.status_code || 'tidak tersedia'}).`);
+  }
   return data;
 }
 

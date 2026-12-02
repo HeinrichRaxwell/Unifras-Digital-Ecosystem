@@ -185,6 +185,33 @@ t('cron: Midtrans settlement -> PAID & order SUCCESS', trx(refM).payment_status 
 t('order dari Midtrans sandbox pakai testing:true', order[jumlahOrder]?.testing === true);
 t('order wallet tidak pakai testing', order.find((o) => o.ref_id === refW)?.testing === undefined);
 
+// --- halaman kembali: endpoint status menyinkronkan pembayaran tanpa menunggu cron
+r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+const refReturn = r.data.transaction.reference_id;
+r = await panggil('GET', `/transactions/${refReturn}`);
+t('return Midtrans langsung mengonfirmasi pembayaran', r.data.transaction.payment_status === 'PAID');
+t('order return Midtrans diproses di background', trx(refReturn).ppob_status === 'SUCCESS');
+r = await panggil('GET', `/transactions/${refReturn}`);
+t('cek berikutnya mendapatkan hasil pengisian dan SN', r.data.transaction.ppob_status === 'SUCCESS' && !!r.data.transaction.serial_number);
+
+// --- gagal verifikasi tidak boleh dianggap PAID atau pending terverifikasi
+const fetchNormal = globalThis.fetch;
+for (const [httpStatus, providerBody, expected] of [
+  [200, { transaction_status: 'pending', status_code: '201' }, 'verified'],
+  [401, { status_code: '401' }, 'unavailable'],
+  [200, { status_code: '404' }, 'unavailable'],
+]) {
+  r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+  const refCheck = r.data.transaction.reference_id;
+  const countBefore = order.length;
+  globalThis.fetch = async (url, init) => String(url).includes('midtrans.com/v2/')
+    ? new Response(JSON.stringify(providerBody), { status: httpStatus }) : fetchNormal(url, init);
+  r = await panggil('GET', `/transactions/${refCheck}`);
+  t(`verifikasi Midtrans HTTP ${httpStatus} kode ${providerBody.status_code}: ${expected}`, r.data.payment_verification?.state === expected);
+  t('tanpa pembayaran sah tidak memicu pengisian', trx(refCheck).payment_status === 'PENDING' && order.length === countBefore);
+  globalThis.fetch = fetchNormal;
+}
+
 // --- jaringan putus saat kirim order: tetap belum final, cron mengulang
 r = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'qris' });
 const refQ = r.data.transaction.reference_id;

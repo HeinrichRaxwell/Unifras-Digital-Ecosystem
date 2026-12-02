@@ -289,6 +289,7 @@ export default {
       const ambil = () => db.prepare(`${SELECT_TRX_DENGAN_NAMA} WHERE t.reference_id = ?`).bind(ref).first();
       let row = await ambil();
       if (!row) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+      let paymentVerification = null;
 
       /* Jika masih PENDING dan dibayar via Midtrans Snap (e-wallet), tarik status
          terbaru dari Midtrans agar tak bergantung sepenuhnya pada webhook. QRIS
@@ -299,6 +300,7 @@ export default {
         try {
           const mt = await ambilStatusMidtrans(env, { orderId: ref });
           const baru = petakanStatusMidtrans(mt);
+          paymentVerification = { state: baru ? 'verified' : 'unavailable' };
           if (baru && baru !== 'PENDING') {
             if (await terapkanStatusBayar(db, ref, baru)) {
               ctx.waitUntil(prosesOrder(env, db, ref));
@@ -306,11 +308,12 @@ export default {
             row = await ambil();
           }
         } catch (err) {
+          paymentVerification = { state: 'unavailable' };
           console.error('Sinkronisasi Midtrans gagal:', err.message);
         }
       }
 
-      return json({ success: true, transaction: row });
+      return json({ success: true, transaction: row, payment_verification: paymentVerification }, 200, { 'Cache-Control': 'no-store' });
     }
 
     /* ---------------------------------------------- GET /egress-ip (admin) */
