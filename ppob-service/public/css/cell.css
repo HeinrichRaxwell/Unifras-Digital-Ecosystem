@@ -27,10 +27,10 @@
   --text-main: #0F172A;
   --text-body: #334155;
   --text-muted: #64748B;
-  --text-subtle: #94A3B8;
+  --text-subtle: #64748B;
   --text-inverse: #FFFFFF;
 
-  --success: #16A34A;
+  --success: #15803D;
   --success-soft: #DCFCE7;
   --warning: #D97706;
   --warning-soft: #FEF3C7;
@@ -47,7 +47,7 @@
   --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
   --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.1), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -141,6 +141,17 @@ body {
   text-decoration: none;
   flex-shrink: 0;
 }
+.brand-mark {
+  display: block;
+  width: 50px;
+  height: 36px;
+  object-fit: contain;
+  object-position: center;
+  mix-blend-mode: multiply;
+}
+.brand-name {
+  letter-spacing: -0.04em;
+}
 .brand-title {
   font-weight: 800;
   font-size: 19px;
@@ -154,7 +165,7 @@ body {
   color: var(--brand-amber);
 }
 .brand-pill {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -163,6 +174,13 @@ body {
   padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid rgba(59, 69, 116, 0.2);
+  text-transform: none;
+}
+.category-badge {
+  font-size: 11px;
+}
+.footer-brand {
+  margin-bottom: 14px;
 }
 
 .header-actions {
@@ -410,7 +428,7 @@ body {
   font-size: 13px;
   font-weight: 800;
   margin-right: 10px;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
   flex-shrink: 0;
 }
 
@@ -510,7 +528,7 @@ body {
 }
 .form-input::placeholder {
   font-family: var(--font-sans);
-  color: var(--text-subtle);
+  color: var(--text-muted);
   font-size: 14px;
 }
 
@@ -552,6 +570,69 @@ body {
   font-weight: 600;
   color: var(--text-main);
   pointer-events: none;
+}
+.target-helper-text {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 7px;
+}
+.target-validation {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.target-validation[hidden] { display: none; }
+.target-validation::before {
+  content: 'i';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  background: currentColor;
+  color: var(--surface);
+}
+.target-validation.is-success {
+  color: var(--success);
+  background: var(--success-soft);
+  border-color: rgba(21, 128, 61, 0.25);
+}
+.target-validation.is-success::before { content: '✓'; }
+.target-validation.is-warning {
+  color: #92400E;
+  background: var(--warning-soft);
+  border-color: rgba(146, 64, 14, 0.25);
+}
+.target-validation.is-warning::before { content: '!'; }
+.target-validation.is-error {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: rgba(220, 38, 38, 0.25);
+}
+.target-validation.is-error::before { content: '!'; }
+.target-validation.is-info {
+  color: var(--text-body);
+  background: var(--surface-muted);
+}
+.target-validation-action {
+  border: 0;
+  padding: 0;
+  color: currentColor;
+  background: transparent;
+  text-decoration: underline;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
 }
 .detected-provider-logo {
   width: 20px;
@@ -619,34 +700,34 @@ body {
 }
 .product-card:hover {
   border-color: #93C5FD;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1);
+  box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 .product-card.selected {
   border-color: var(--brand-primary);
   background-color: var(--brand-primary-light);
-  box-shadow: 0 0 0 2px var(--brand-primary), 0 4px 14px rgba(37, 99, 235, 0.14);
+  box-shadow: 0 0 0 2px var(--brand-primary), var(--shadow-sm);
 }
 
 /* TOP PILIHAN (Gold / Amber Accent - High Trust Social Proof) */
 .product-card.top-choice {
   border: 1.5px solid #FCD34D !important;
   background: linear-gradient(180deg, #FFFDF5 0%, #FFFFFF 55%) !important;
-  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.1) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 .product-card.top-choice:hover {
   border-color: #F59E0B !important;
-  box-shadow: 0 6px 20px rgba(217, 119, 6, 0.18) !important;
+  box-shadow: var(--shadow-md) !important;
   transform: translateY(-2px);
 }
 .product-card.top-choice.selected {
   border-color: var(--brand-primary) !important;
   background-color: var(--brand-primary-light) !important;
-  box-shadow: 0 0 0 2px var(--brand-primary), 0 4px 16px rgba(37, 99, 235, 0.18) !important;
+  box-shadow: 0 0 0 2px var(--brand-primary), var(--shadow-sm) !important;
 }
 
 .product-card-badge-top {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -654,7 +735,7 @@ body {
   border-radius: 999px;
   background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
   color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
+  box-shadow: var(--shadow-sm);
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -666,21 +747,21 @@ body {
 .product-card.promo {
   border: 1.5px solid #60A5FA !important;
   background: linear-gradient(180deg, #F0F7FF 0%, #FFFFFF 55%) !important;
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.12) !important;
+  box-shadow: var(--shadow-sm) !important;
 }
 .product-card.promo:hover {
   border-color: #2563EB !important;
-  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.22) !important;
+  box-shadow: var(--shadow-md) !important;
   transform: translateY(-2px);
 }
 .product-card.promo.selected {
   border-color: #2563EB !important;
   background-color: var(--brand-primary-light) !important;
-  box-shadow: 0 0 0 2px #2563EB, 0 6px 20px rgba(37, 99, 235, 0.2) !important;
+  box-shadow: 0 0 0 2px #2563EB, var(--shadow-sm) !important;
 }
 
 .product-card-badge-promo {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -688,7 +769,7 @@ body {
   border-radius: 999px;
   background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+  box-shadow: var(--shadow-sm);
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -704,7 +785,7 @@ body {
 }
 
 .product-card-badge-popular {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
   padding: 2.5px 7px;
@@ -735,7 +816,7 @@ body {
   margin-top: 2px;
 }
 .product-card-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   padding: 2px 6px;
@@ -765,7 +846,7 @@ body {
   text-decoration: line-through;
 }
 .product-card-savings-pill {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #15803D;
   background-color: #DCFCE7;
@@ -988,14 +1069,14 @@ body {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(10, 17, 40, 0.65);
+  background-color: rgba(10, 17, 40, 0.72);
   /* backdrop-filter blur mahal di GPU & jadi biang patah-patah saat modal
      muncul bersama konten berat (QR/struk). Dihapus; dimensi tetap serupa. */
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 50;
-  padding: 16px;
+  padding: 20px;
   /* Fade halus via opacity+visibility alih-alih display none->flex (hindari reflow). */
   opacity: 0;
   visibility: hidden;
@@ -1010,12 +1091,13 @@ body {
 .modal-card {
   background-color: var(--surface);
   border-radius: var(--radius-xl);
-  max-width: 520px;
+  max-width: 560px;
   width: 100%;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-xl);
+  border: 1px solid rgba(203, 213, 225, 0.9);
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
   overflow: hidden;
   animation: modalPop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   /* Naikkan ke layer komposit sendiri agar animasi tak memicu repaint layar penuh. */
@@ -1030,9 +1112,38 @@ body {
   .modal-card { animation: none; }
   .modal-overlay { transition: none; }
 }
+@media (max-width: 560px) {
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 10px;
+  }
+  .modal-card {
+    max-height: min(88dvh, 760px);
+    border-radius: 18px;
+  }
+  .modal-header { padding: 15px 16px; }
+  .modal-body { padding: 18px 16px; }
+  .modal-body--receipt {
+    padding: 0;
+    max-height: calc(88dvh - 70px);
+  }
+  .modal-title { font-size: 16px; }
+  .modal-card--receipt { max-width: 100%; }
+  .brand-mark { width: 42px; height: 32px; }
+  .brand-title { font-size: 17px; }
+}
+@media (max-width: 360px) {
+  .header-container { gap: 7px; padding-inline: 10px; }
+  .brand-wrapper { gap: 6px; }
+  .brand-mark { width: 34px; height: 28px; }
+  .brand-title { font-size: 15px; gap: 3px; }
+  .brand-pill { padding-inline: 6px; }
+  .header-actions { gap: 4px; }
+  .header-btn, .wallet-badge { padding-inline: 7px; }
+}
 
 .modal-header {
-  padding: 16px 20px;
+  padding: 18px 22px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -1040,9 +1151,75 @@ body {
   flex-shrink: 0;
 }
 .modal-body {
-  padding: 20px;
+  padding: 22px;
   overflow-y: auto;
 }
+.modal-body--receipt {
+  padding: 0;
+  max-height: calc(90vh - 78px);
+  -webkit-overflow-scrolling: touch;
+}
+.modal-card--receipt { max-width: 680px; }
+.modal-heading-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.modal-heading-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 10px;
+  background: var(--brand-primary-light);
+  color: var(--brand-primary);
+}
+.modal-heading-icon svg { width: 19px; height: 19px; }
+.modal-title {
+  color: var(--text-main);
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+.modal-subtitle, .modal-description {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.modal-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+.modal-card:focus { outline: none; }
+.modal-close:focus-visible,
+.target-validation-action:focus-visible,
+.status-lookup-form .btn-primary:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.35);
+  outline-offset: 2px;
+}
+.modal-close:hover, .modal-close:focus-visible {
+  color: var(--text-main);
+  background: var(--surface-muted);
+  border-color: var(--line);
+}
+body.modal-open { overflow: hidden; }
+.status-lookup-form { margin-top: 18px; }
+.status-result-box { min-height: 0; margin-top: 14px; font-size: 13px; }
+.status-result-box.is-loading { color: var(--text-muted); }
+.status-result-box.is-error { color: var(--danger); }
+.status-result-box.is-success { color: var(--text-body); }
+.status-receipt-box { margin-top: 0; }
+.status-serial { color: var(--success); font-weight: 800; }
 .receipt-box {
   background-color: var(--surface-muted);
   border: 1px solid var(--line);
@@ -1069,7 +1246,7 @@ body {
 
 /* Status Badges */
 .status-pill {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   padding: 3px 8px;
@@ -1207,7 +1384,7 @@ body {
 }
 .trust-badge-title {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   color: var(--brand-primary);
   letter-spacing: 0.06em;

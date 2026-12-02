@@ -17,26 +17,19 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   
-  <link rel="stylesheet" href="/css/cell.css?v=20261117" />
+  <link rel="stylesheet" href="/css/cell.css?v=20261202" />
 </head>
 <body>
 
   <!-- App Header -->
   <header class="app-header">
     <div class="header-container">
-      <!-- Official UNIFRAS Geometric Logo -->
-      <a href="/" class="brand-wrapper" title="UNIFRAS Cell Homepage">
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex-shrink: 0;">
-          <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#2563EB" stroke-width="1.75"/>
-          <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
-        </svg>
-        <div class="brand-title">
-          <span>UNIFRAS</span><span class="brand-dot">•</span>
-          <span class="brand-pill">CELL</span>
-        </div>
+      <!-- Logo resmi UNIFRAS dengan identitas layanan Cell -->
+      <a href="/" class="brand-wrapper" title="UNIFRAS Cell" aria-label="UNIFRAS Cell beranda">
+        <img src="/images/unifras-mark.png" alt="" class="brand-mark" width="58" height="40" fetchpriority="high" />
+        <span class="brand-title"><span class="brand-name">UNIFRAS</span><span class="brand-pill">Cell</span></span>
       </a>
 
       <div class="header-actions">
@@ -121,7 +114,7 @@
               <span class="card-step-badge">1</span>
               <span id="provider-section-title">Pilih Operator Seluler</span>
             </div>
-            <span id="category-badge-label" class="brand-pill" style="font-size: 9px;">PULSA &amp; DATA</span>
+            <span id="category-badge-label" class="brand-pill category-badge">PULSA &amp; DATA</span>
           </div>
           <div id="provider-grid" class="provider-grid">
             <!-- Dynamic Provider Buttons with Real Official SVGs -->
@@ -144,16 +137,17 @@
               
               <!-- Detected Carrier Badge -->
               <div id="detected-badge" class="detected-provider-badge" style="display: none;">
-                <img id="detected-logo" class="detected-provider-logo" src="" alt="Provider" />
+                <img id="detected-logo" class="detected-provider-logo" src="/images/providers/telkomsel.svg" alt="Provider" />
                 <span id="detected-name">Provider</span>
               </div>
 
               <!-- Clear button -->
               <button type="button" id="btn-clear-target" class="input-clear-btn" aria-label="Hapus input">&times;</button>
             </div>
-            <p id="target-helper-text" style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
-              Operator terdeteksi otomatis dari nomor handphone yang kamu masukkan.
+            <p id="target-helper-text" class="target-helper-text">
+              Ketik nomor HP. Operator akan dipilih otomatis dari prefix nomor.
             </p>
+            <p id="target-validation" class="target-validation" role="status" aria-live="polite" hidden></p>
             <div id="saved-numbers-container" class="saved-numbers-bar" style="display: none;"></div>
           </div>
 
@@ -161,7 +155,7 @@
           <div class="form-group" id="target-extra-group" style="display: none; margin-top: 12px;">
             <label id="target-extra-label" for="target-extra-input" class="form-label">Zone ID (Server)</label>
             <input type="text" id="target-extra-input" class="form-input" placeholder="Masukkan ID pelanggan" autocomplete="off" />
-            <p id="target-extra-helper" style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">
+            <p id="target-extra-helper" class="target-helper-text">
               Zone ID berada di dalam kurung di samping User ID profil akun game kamu.
             </p>
           </div>
@@ -283,16 +277,9 @@
       <div class="footer-grid">
         <!-- Col 1: Identity & Legal Entity -->
         <div class="footer-col">
-          <div class="brand-wrapper" style="margin-bottom: 14px;">
-            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true" style="flex-shrink: 0;">
-              <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="8" stroke="#2563EB" stroke-width="1.75"/>
-              <path d="M9 9v8.5A6.5 6.5 0 0 0 22 17.5V9" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="22" cy="9" r="2.4" fill="#FFBF00"/>
-            </svg>
-            <div class="brand-title" style="font-size: 17px;">
-              <span>UNIFRAS</span><span class="brand-dot">•</span>
-              <span class="brand-pill">CELL</span>
-            </div>
+          <div class="brand-wrapper footer-brand">
+            <img src="/images/unifras-mark.png" alt="" class="brand-mark" width="58" height="40" loading="lazy" />
+            <span class="brand-title"><span class="brand-name">UNIFRAS</span><span class="brand-pill">Cell</span></span>
           </div>
           <p class="footer-desc">
             Platform transaksi digital untuk pulsa, paket data, token PLN, dan produk lain yang tampil aktif di katalog <strong>PT UNIFRAS DIGITAL EKOSISTEM</strong>.
@@ -313,7 +300,7 @@
         <div class="footer-col">
           <div class="footer-heading">Bantuan &amp; Layanan</div>
           <ul class="footer-links-list">
-            <li><a href="javascript:void(0)" onclick="document.getElementById('status-modal').classList.add('active')">Lacak Status Transaksi</a></li>
+            <li><a href="#status-modal" id="footer-open-status">Lacak Status Transaksi</a></li>
             <li><a href="http://localhost/#faq" >Pusat Bantuan &amp; FAQ Resmi</a></li>
             <li><a href="mailto:support@unifras.com">Layanan Pelanggan: support@unifras.com</a></li>
             <li><a href="http://localhost/about" >Profil Perusahaan &amp; Tata Kelola</a></li>
@@ -358,52 +345,51 @@
   </footer>
 
   <!-- Payment / Receipt Modal -->
-  <div id="receipt-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
-    <div class="modal-card">
+  <div id="receipt-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="receipt-modal-title">
+    <div class="modal-card modal-card--receipt" tabindex="-1">
       <div class="modal-header">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span id="receipt-modal-icon" style="display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 999px; background-color: var(--brand-primary); color: #fff; font-size: 14px; font-weight: 800;">✓</span>
-          <div>
-            <div id="receipt-modal-title" style="font-weight: 700; color: var(--text-main); font-size: 15px;">Selesaikan Pembayaran</div>
-            <div style="font-size: 11px; color: var(--text-muted);">PT UNIFRAS DIGITAL EKOSISTEM</div>
+        <div class="modal-heading-group">
+          <span id="receipt-modal-icon" class="modal-heading-icon" aria-hidden="true"></span>
+          <div class="modal-heading-copy">
+            <h2 id="receipt-modal-title" class="modal-title">Selesaikan Pembayaran</h2>
+            <p class="modal-subtitle">PT UNIFRAS DIGITAL EKOSISTEM</p>
           </div>
         </div>
-        <button type="button" id="receipt-close" style="background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Tutup">&times;</button>
+        <button type="button" id="receipt-close" class="modal-close" aria-label="Tutup dialog">&times;</button>
       </div>
-      <div id="receipt-body" class="modal-body" style="padding: 0; max-height: calc(90vh - 64px); overflow-y: auto; -webkit-overflow-scrolling: touch;"></div>
+      <div id="receipt-body" class="modal-body modal-body--receipt" aria-live="polite"></div>
     </div>
   </div>
 
   <!-- Status Checker Modal -->
-  <div id="status-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="status-modal-title">
-    <div class="modal-card">
+  <div id="status-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="status-modal-title" aria-describedby="status-modal-description">
+    <div class="modal-card" tabindex="-1">
       <div class="modal-header">
-        <span id="status-modal-title" style="font-weight: 700; color: var(--text-main); font-size: 16px;">Cek Status Transaksi</span>
-        <button type="button" id="status-close" style="background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Tutup">&times;</button>
+        <h2 id="status-modal-title" class="modal-title">Cek Status Transaksi</h2>
+        <button type="button" id="status-close" class="modal-close" aria-label="Tutup dialog">&times;</button>
       </div>
       <div class="modal-body">
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
-          Masukkan Reference ID transaksi untuk melacak status proses pengisian secara real-time.
-        </p>
-        <div class="form-group">
-          <input type="text" id="status-input-ref" class="form-input" placeholder="Masukkan nomor referensi transaksi" />
-        </div>
-        <button type="button" id="btn-check-status" class="btn-primary" style="margin-top: 8px;">
-          Lacak Transaksi
-        </button>
-        <div id="status-result-box"></div>
+        <p id="status-modal-description" class="modal-description">Masukkan kode referensi pada bukti pembayaran untuk melihat status pembayaran dan pengisian.</p>
+        <form id="status-lookup-form" class="status-lookup-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="status-input-ref">Kode referensi transaksi</label>
+            <input type="text" id="status-input-ref" class="form-input" placeholder="Contoh: UNF…" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
+          </div>
+          <button type="submit" id="btn-check-status" class="btn-primary">Lacak Transaksi</button>
+        </form>
+        <div id="status-result-box" class="status-result-box" role="status" aria-live="polite" aria-busy="false"></div>
       </div>
     </div>
   </div>
 
   <!-- Transaction History Modal -->
-  <div id="history-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
-    <div class="modal-card">
+  <div id="history-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="history-modal-title">
+    <div class="modal-card" tabindex="-1">
       <div class="modal-header">
-        <span id="history-modal-title" style="font-weight: 700; color: var(--text-main); font-size: 16px;">Riwayat Transaksi Kamu</span>
-        <button type="button" id="history-close" style="background: none; border: none; font-size: 24px; color: var(--text-muted); cursor: pointer; padding: 4px;" aria-label="Tutup">&times;</button>
+        <h2 id="history-modal-title" class="modal-title">Riwayat Transaksi</h2>
+        <button type="button" id="history-close" class="modal-close" aria-label="Tutup dialog">&times;</button>
       </div>
-      <div class="modal-body" id="history-modal-body">
+      <div class="modal-body" id="history-modal-body" aria-live="polite" aria-busy="false">
         <div class="state-box">Memuat riwayat transaksi...</div>
       </div>
     </div>
@@ -411,6 +397,6 @@
 
   <script src="/config.js"></script>
   <link rel="stylesheet" href="/css/payment-panel.css?v=20261118" />
-  <script src="/js/cell.js?v=20261118"></script>
+  <script src="/js/cell.js?v=20261202"></script>
 </body>
 </html>

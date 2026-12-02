@@ -15,6 +15,9 @@
     activeSubcategory: 'all',
     providers: [],
     selectedProvider: null,
+    providerSelectionMode: 'auto',
+    detectedPhoneProvider: null,
+    productLoadRequestId: 0,
     products: [],
     selectedProduct: null,
     paymentMethods: [],
@@ -37,6 +40,7 @@
     targetInput: document.getElementById('target-input'),
     targetLabel: document.getElementById('target-label'),
     targetHelperText: document.getElementById('target-helper-text'),
+    targetValidation: document.getElementById('target-validation'),
     btnClearTarget: document.getElementById('btn-clear-target'),
     targetExtraGroup: document.getElementById('target-extra-group'),
     targetExtraInput: document.getElementById('target-extra-input'),
@@ -86,14 +90,42 @@
     statusModal: document.getElementById('status-modal'),
     statusClose: document.getElementById('status-close'),
     statusInputRef: document.getElementById('status-input-ref'),
+    statusLookupForm: document.getElementById('status-lookup-form'),
     btnCheckStatus: document.getElementById('btn-check-status'),
     statusResultBox: document.getElementById('status-result-box'),
     // History Modal
     btnOpenHistory: document.getElementById('btn-open-history'),
     historyModal: document.getElementById('history-modal'),
     historyClose: document.getElementById('history-close'),
-    historyModalBody: document.getElementById('history-modal-body')
+    historyModalBody: document.getElementById('history-modal-body'),
+    footerOpenStatus: document.getElementById('footer-open-status')
   };
+
+  const modalReturnFocus = new WeakMap();
+  const modalElements = [el.receiptModal, el.statusModal, el.historyModal].filter(Boolean);
+
+  function openModal(modal, initialFocus = null) {
+    if (!modal) return;
+    modalReturnFocus.set(modal, document.activeElement);
+    modal.setAttribute('aria-hidden', 'false');
+    modal.classList.add('active');
+    document.body.classList.add('modal-open');
+    const focusTarget = initialFocus || modal.querySelector('input:not(:disabled), button:not(:disabled), a[href]') || modal.querySelector('.modal-card');
+    window.setTimeout(() => {
+      if (modal.classList.contains('active')) focusTarget?.focus({ preventScroll: true });
+    }, 220);
+  }
+
+  function closeModal(modal) {
+    if (!modal) return;
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    if (!modalElements.some((item) => item.classList.contains('active'))) {
+      document.body.classList.remove('modal-open');
+    }
+    const returnFocus = modalReturnFocus.get(modal);
+    if (returnFocus?.isConnected && !returnFocus.disabled) returnFocus.focus({ preventScroll: true });
+  }
 
   // Init Application
   async function init() {
@@ -368,6 +400,8 @@
   function selectCategory(cat) {
     state.activeCategory = cat;
     state.selectedProvider = null;
+    state.providerSelectionMode = 'auto';
+    state.products = [];
     state.selectedProduct = null;
     state.activeSubcategory = 'all';
 
@@ -407,6 +441,11 @@
     updateTargetInputForm();
     renderProducts();
     updateSummary();
+    // Jika pengguna kembali ke tab Pulsa, gunakan lagi nomor yang sudah ada
+    // agar operator terdeteksi tanpa meminta nomor diketik ulang.
+    if (cat === 'pulsa' && el.targetInput.value.trim()) {
+      handlePhoneInput();
+    }
   }
 
   function renderProvidersForCategory(cat) {
@@ -432,7 +471,7 @@
         </div>
         <span class="provider-name-label">${p.name}</span>
       `;
-      btn.addEventListener('click', () => selectProvider(p));
+      btn.addEventListener('click', () => selectProvider(p, { manual: true }));
       el.providerGrid.appendChild(btn);
     });
 
@@ -442,8 +481,9 @@
     }
   }
 
-  function selectProvider(provider) {
+  function selectProvider(provider, { manual = false } = {}) {
     state.selectedProvider = provider;
+    state.providerSelectionMode = manual ? 'manual' : 'auto';
     state.selectedProduct = null;
     state.activeSubcategory = 'all';
 
@@ -453,6 +493,7 @@
     });
 
     updateTargetInputForm();
+    updateSummary();
     loadProductsForBrand(provider.brand);
   }
 
@@ -465,9 +506,10 @@
       el.targetLabel.textContent = 'Nomor Handphone Tujuan';
       el.targetInput.placeholder = 'Masukkan nomor HP tujuan';
       el.targetInput.type = 'tel';
-      el.targetHelperText.textContent = 'Operator terdeteksi otomatis dari nomor handphone yang kamu masukkan.';
+      el.targetHelperText.textContent = 'Ketik nomor HP. Operator akan dipilih otomatis dari prefix nomor.';
       el.targetExtraGroup.style.display = 'none';
       el.detectedBadge.style.display = 'none';
+      renderPhoneValidation();
       return;
     }
 
@@ -477,7 +519,7 @@
 
     // Dynamic Helper Text per Category
     if (cat === 'pulsa') {
-      el.targetHelperText.textContent = 'Operator terdeteksi otomatis dari nomor handphone yang kamu masukkan.';
+      el.targetHelperText.textContent = 'Ketik nomor HP. Operator akan dipilih otomatis dari prefix nomor.';
     } else if (cat === 'game') {
       el.targetHelperText.textContent = 'Masukkan ID akun game dengan teliti agar diamond/voucher langsung terkirim.';
     } else if (cat === 'pln') {
@@ -515,6 +557,7 @@
       el.detectedBadge.style.display = 'none';
     }
 
+    renderPhoneValidation();
     checkInputClearVisibility();
   }
 
@@ -524,11 +567,107 @@
     }
   }
 
+  function normalizeMobileForLookup(value) {
+    const digits = String(value || '').replace(/\D/g, '');
+    if (digits.startsWith('62')) return `0${digits.slice(2)}`;
+    if (digits.startsWith('8')) return `0${digits}`;
+    return digits;
+  }
+
+  function detectMobileProvider(value) {
+    const localNumber = normalizeMobileForLookup(value);
+    if (localNumber.length < 4) return null;
+    let matched = null;
+    let longestPrefix = 0;
+    let couldBecomeMoreSpecific = false;
+    state.providers.forEach((provider) => {
+      if (provider.category !== 'pulsa') return;
+      (provider.prefixes || []).forEach((prefix) => {
+        if (prefix.startsWith(localNumber) && prefix.length > localNumber.length) {
+          couldBecomeMoreSpecific = true;
+        }
+        if (localNumber.startsWith(prefix) && prefix.length > longestPrefix) {
+          matched = provider;
+          longestPrefix = prefix.length;
+        }
+      });
+    });
+    return couldBecomeMoreSpecific ? null : matched;
+  }
+
+  function getPhoneValidation() {
+    const raw = el.targetInput.value.trim();
+    if (!raw) return { isValid: false, level: '', message: '', detected: null };
+    const localNumber = normalizeMobileForLookup(raw);
+    const detected = detectMobileProvider(raw);
+    const selected = state.selectedProvider;
+
+    if (!localNumber) {
+      return { isValid: false, level: 'error', message: 'Masukkan nomor HP menggunakan angka.', detected };
+    }
+    if (detected && selected && detected.id !== selected.id) {
+      return {
+        isValid: false,
+        level: 'warning',
+        message: `Nomor ini terdeteksi sebagai ${detected.name}, bukan ${selected.name}. Pilih operator yang sesuai agar pengisian tidak salah kirim.`,
+        detected,
+      };
+    }
+    if (localNumber.length < 9) {
+      return {
+        isValid: false,
+        level: 'info',
+        message: detected ? `${detected.name} terdeteksi. Lengkapi nomor tujuan sebelum memilih pembayaran.` : 'Masukkan nomor HP lengkap untuk mendeteksi operator.',
+        detected,
+      };
+    }
+    if (!/^08\d{7,12}$/.test(localNumber)) {
+      return { isValid: false, level: 'error', message: 'Format nomor HP belum valid. Gunakan 08xxxxxxxxxx atau +628xxxxxxxxxx.', detected };
+    }
+    if (!detected) {
+      return { isValid: false, level: 'warning', message: 'Prefix operator belum dikenali. Pilih operator secara manual atau periksa kembali nomor.', detected: null };
+    }
+    if (!selected) {
+      return { isValid: false, level: 'info', message: `${detected.name} terdeteksi. Memilih katalog operator…`, detected };
+    }
+    if (detected.isAvailable === false) {
+      return { isValid: false, level: 'warning', message: `Nomor ${detected.name} dikenali, tetapi produknya sedang belum tersedia di katalog.`, detected };
+    }
+    return { isValid: true, level: 'success', message: `Nomor dikenali sebagai ${detected.name} dan sesuai dengan operator yang dipilih.`, detected };
+  }
+
+  function renderPhoneValidation() {
+    if (!el.targetValidation || state.activeCategory !== 'pulsa') {
+      if (el.targetValidation) el.targetValidation.hidden = true;
+      el.targetInput.removeAttribute('aria-invalid');
+      return;
+    }
+    const validation = getPhoneValidation();
+    state.detectedPhoneProvider = validation.detected;
+    el.targetValidation.replaceChildren();
+    el.targetValidation.hidden = !validation.message;
+    el.targetInput.setAttribute('aria-invalid', ['error', 'warning'].includes(validation.level) ? 'true' : 'false');
+    el.targetValidation.className = `target-validation${validation.level ? ` is-${validation.level}` : ''}`;
+    if (!validation.message) return;
+
+    el.targetValidation.append(document.createTextNode(validation.message));
+    if (validation.level === 'warning' && validation.detected?.isAvailable !== false &&
+        state.providerSelectionMode === 'manual' && state.selectedProvider?.id !== validation.detected?.id) {
+      const chooseButton = document.createElement('button');
+      chooseButton.type = 'button';
+      chooseButton.className = 'target-validation-action';
+      chooseButton.textContent = `Pilih ${validation.detected.name}`;
+      chooseButton.addEventListener('click', () => selectProvider(validation.detected));
+      el.targetValidation.append(' ', chooseButton);
+    }
+  }
+
   // 6. Phone Prefix Live Detector for Pulsa
   function handlePhoneInput() {
     checkInputClearVisibility();
     const rawVal = el.targetInput.value;
     const digitsOnly = rawVal.replace(/\D/g, '');
+    const matched = detectMobileProvider(rawVal);
     state.targetNumber = digitsOnly;
 
     if (state.activeCategory !== 'pulsa') {
@@ -537,36 +676,24 @@
       return;
     }
 
-    if (digitsOnly.length >= 4) {
-      // Prefix terpanjang menang: by.U (085154..) tidak boleh terbaca Telkomsel (0851).
-      let matched = null;
-      let panjangTerbaik = 0;
-      state.providers.forEach(p => {
-        if (p.category !== 'pulsa') return; // tetap deteksi walau kosong: nomor by.U tak boleh dijual pulsa Telkomsel
-        (p.prefixes || []).forEach(pre => {
-          if (digitsOnly.startsWith(pre) && pre.length > panjangTerbaik) {
-            matched = p;
-            panjangTerbaik = pre.length;
-          }
-        });
-      });
-
-      if (matched && (!state.selectedProvider || state.selectedProvider.id !== matched.id)) {
-        selectProvider(matched);
-      }
+    if (matched && state.providerSelectionMode !== 'manual' && state.selectedProvider?.id !== matched.id) {
+      selectProvider(matched);
     }
 
+    renderPhoneValidation();
     updateSummary();
     saveFormDraft();
   }
 
   // 7. Load Products from Database
   async function loadProductsForBrand(brand) {
+    const requestId = ++state.productLoadRequestId;
     el.productsGrid.innerHTML = '<div class="state-box">Memuat katalog resmi...</div>';
 
     try {
       const res = await fetch(`/api/products?brand=${encodeURIComponent(brand)}`);
       const data = await res.json();
+      if (requestId !== state.productLoadRequestId || state.selectedProvider?.brand !== brand) return;
 
       if (data.success && Array.isArray(data.products)) {
         state.products = data.products;
@@ -577,6 +704,7 @@
         el.productsGrid.innerHTML = '<div class="state-box">Produk sedang tidak tersedia untuk provider ini.</div>';
       }
     } catch (e) {
+      if (requestId !== state.productLoadRequestId || state.selectedProvider?.brand !== brand) return;
       console.error('Failed to load products:', e);
       el.productsGrid.innerHTML = '<div class="state-box">Gagal memuat produk. Silakan coba lagi.</div>';
     }
@@ -891,7 +1019,9 @@
     el.summaryTargetNumber.textContent = fullTarget;
 
     const plnDitolak = isMeter && state.plnCek.no === noMeter && Boolean(state.plnCek.error);
-    const isValid = p && state.targetNumber.length >= 4 && !plnDitolak;
+    const phoneValidation = state.activeCategory === 'pulsa' ? getPhoneValidation() : null;
+    const targetValid = phoneValidation ? phoneValidation.isValid : state.targetNumber.length >= 4;
+    const isValid = p && targetValid && !plnDitolak;
     el.btnPay.disabled = !isValid;
     el.checkoutError.style.display = 'none';
   }
@@ -946,6 +1076,14 @@
   // 12. Checkout Execution
   async function handleCheckout() {
     if (!state.selectedProduct || !state.targetNumber) return;
+    if (state.activeCategory === 'pulsa') {
+      const phoneValidation = getPhoneValidation();
+      if (!phoneValidation.isValid) {
+        renderPhoneValidation();
+        el.targetInput.focus();
+        return;
+      }
+    }
 
     saveNumber(state.targetNumber);
 
@@ -1258,42 +1396,42 @@
     // Tentukan jenis panel
     let sectionHtml = '';
     let headerTitle = 'Selesaikan Pembayaran';
-    let headerIcon = '₹';
+    let headerIcon = 'receipt';
     let needsTimer = false;
 
     if (instruksi && (instruksi.tipe === 'qris' || instruksi.qr_image)) {
       sectionHtml = buildQrisSection(instruksi);
       needsTimer = true;
       headerTitle = 'Pembayaran QRIS';
-      headerIcon = '▣';
+      headerIcon = 'qris';
     } else if (instruksi && (instruksi.tipe === 'va' || instruksi.va_number || instruksi.virtual_account)) {
       sectionHtml = buildVaSection(instruksi, gw);
       needsTimer = true;
       headerTitle = 'Pembayaran Virtual Account';
-      headerIcon = '▤';
+      headerIcon = 'bank';
     } else if (instruksi && (instruksi.tipe === 'snap' || instruksi.snap_url)) {
       sectionHtml = buildSnapSection(instruksi);
       needsTimer = true;
       headerTitle = 'Lanjutkan Pembayaran';
-      headerIcon = '➔';
+      headerIcon = 'arrow';
     } else if (instruksi && (instruksi.tipe === 'manual_bank' || instruksi.account_number)) {
       sectionHtml = buildManualBankSection(tx, instruksi);
       needsTimer = true;
       headerTitle = 'Transfer Bank Manual';
-      headerIcon = '▤';
+      headerIcon = 'bank';
     } else if (gwLow.includes('wallet')) {
       sectionHtml = buildWalletSection(tx);
       headerTitle = 'Pembayaran via Saldo';
-      headerIcon = '₹';
+      headerIcon = 'wallet';
     } else if (isPaid && tx.serial_number) {
       sectionHtml = buildSuccessSection(tx);
       headerTitle = 'Transaksi Berhasil';
-      headerIcon = '✓';
+      headerIcon = 'check';
     } else {
       // Fallback generik: tampilkan detail saja
       sectionHtml = buildWalletSection(tx);
       headerTitle = 'Pesanan Diterima';
-      headerIcon = '✓';
+      headerIcon = 'check';
     }
 
     const bodyHtml = `
@@ -1327,9 +1465,9 @@
     const iconEl = document.getElementById('receipt-modal-icon');
     if (titleEl) titleEl.textContent = headerTitle;
     if (iconEl) {
-      const isOk = isPaid || headerIcon === '✓';
+      const isOk = isPaid || headerIcon === 'check';
       iconEl.style.backgroundColor = isOk ? 'var(--success)' : 'var(--brand-primary)';
-      iconEl.textContent = headerIcon;
+      iconEl.innerHTML = modalIconMarkup(headerIcon);
     }
 
     // Bind salin buttons
@@ -1356,7 +1494,7 @@
       });
     });
     document.getElementById('pp-btn-done')?.addEventListener('click', () => {
-      el.receiptModal.classList.remove('active');
+      closeModal(el.receiptModal);
       stopPaymentTimer();
     });
 
@@ -1386,7 +1524,19 @@
     }
 
     clearFormDraft();
-    el.receiptModal.classList.add('active');
+    openModal(el.receiptModal, el.receiptClose);
+  }
+
+  function modalIconMarkup(icon) {
+    const paths = {
+      receipt: '<path d="M6 3h12v18l-2.5-1.6L12 21l-3.5-1.6L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+      qris: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/>',
+      bank: '<path d="M3 9h18L12 4 3 9zM5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/>',
+      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+      wallet: '<path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 13h5v4h-5a2 2 0 0 1 0-4Z"/>',
+      check: '<path d="m5 12 4 4L19 6"/>',
+    };
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[icon] || paths.receipt}</svg>`;
   }
 
   // 13b. Notifikasi kembali dari Midtrans (?status=selesai|belum|gagal&ref=XXX)
@@ -1423,10 +1573,19 @@
   // 14. Check Status Feature
   async function handleCheckStatus() {
     const ref = el.statusInputRef.value.trim();
-    if (!ref) return;
+    if (!ref) {
+      el.statusInputRef.focus();
+      el.statusInputRef.setAttribute('aria-invalid', 'true');
+      el.statusResultBox.className = 'status-result-box is-error';
+      el.statusResultBox.textContent = 'Masukkan kode referensi transaksi terlebih dahulu.';
+      return;
+    }
 
     el.btnCheckStatus.disabled = true;
-    el.statusResultBox.innerHTML = 'Memeriksa status transaksi...';
+    el.statusInputRef.removeAttribute('aria-invalid');
+    el.statusResultBox.className = 'status-result-box is-loading';
+    el.statusResultBox.setAttribute('aria-busy', 'true');
+    el.statusResultBox.textContent = 'Memeriksa status transaksi…';
 
     try {
       const res = await fetch(`/api/transactions/${encodeURIComponent(ref)}`);
@@ -1435,28 +1594,33 @@
       if (data.success && data.transaction) {
         const t = data.transaction;
         const st = statusTransaksi(t);
+        el.statusResultBox.className = 'status-result-box is-success';
         el.statusResultBox.innerHTML = `
-          <div class="receipt-box" style="margin-top: 10px;">
-            <div class="summary-row"><span>Ref ID:</span><span class="summary-val font-mono">${t.reference_id}</span></div>
-            <div class="summary-row"><span>Status Pembayaran:</span><span class="summary-val">${t.payment_status}</span></div>
-            <div class="summary-row"><span>Status PPOB:</span><span class="status-pill ${st.cls}">${st.label}</span></div>
-            <div class="summary-row"><span>Nominal:</span><span class="summary-val font-mono">Rp ${Number(t.amount).toLocaleString('id-ID')}</span></div>
-            ${t.serial_number ? `<div class="summary-row"><span>SN / Token:</span><span class="summary-val font-mono" style="color: var(--success); font-weight: 800;">${t.serial_number}</span></div>` : ''}
+          <div class="receipt-box status-receipt-box">
+            <div class="summary-row"><span>Ref ID</span><span class="summary-val font-mono">${escapeHtml(t.reference_id)}</span></div>
+            <div class="summary-row"><span>Status Pembayaran</span><span class="summary-val">${escapeHtml(t.payment_status)}</span></div>
+            <div class="summary-row"><span>Status Pengisian</span><span class="status-pill ${escapeHtml(st.cls)}">${escapeHtml(st.label)}</span></div>
+            <div class="summary-row"><span>Nominal</span><span class="summary-val font-mono">Rp ${Number(t.amount).toLocaleString('id-ID')}</span></div>
+            ${t.serial_number ? `<div class="summary-row"><span>SN / Token</span><span class="summary-val font-mono status-serial">${escapeHtml(t.serial_number)}</span></div>` : ''}
           </div>
         `;
       } else {
-        el.statusResultBox.innerHTML = `<div style="color: var(--danger); font-size: 13px; margin-top: 10px;">${data.message || 'Transaksi tidak ditemukan.'}</div>`;
+        el.statusResultBox.className = 'status-result-box is-error';
+        el.statusResultBox.textContent = data.message || 'Transaksi tidak ditemukan.';
       }
     } catch (e) {
-      el.statusResultBox.innerHTML = `<div style="color: var(--danger); font-size: 13px; margin-top: 10px;">Error: ${e.message}</div>`;
+      el.statusResultBox.className = 'status-result-box is-error';
+      el.statusResultBox.textContent = `Status belum bisa diperiksa. Coba lagi. (${e.message})`;
     } finally {
       el.btnCheckStatus.disabled = false;
+      el.statusResultBox.setAttribute('aria-busy', 'false');
     }
   }
 
   // 15. Open History Modal
   async function openHistoryModal() {
-    el.historyModal.classList.add('active');
+    openModal(el.historyModal, el.historyClose);
+    el.historyModalBody.setAttribute('aria-busy', 'true');
     el.historyModalBody.innerHTML = '<div class="state-box">Memuat riwayat transaksi kamu...</div>';
 
     const portalBase = getPortalBase();
@@ -1577,6 +1741,8 @@
       } else {
         el.historyModalBody.innerHTML = `<div class="state-box">Gagal memuat riwayat: ${e.message}</div>`;
       }
+    } finally {
+      el.historyModalBody.setAttribute('aria-busy', 'false');
     }
   }
 
@@ -1597,6 +1763,7 @@
       state.targetNumber = '';
       checkInputClearVisibility();
       el.detectedBadge.style.display = 'none';
+      renderPhoneValidation();
       updateSummary();
     });
 
@@ -1605,7 +1772,7 @@
 
     // Receipt Modal
     el.receiptClose?.addEventListener('click', () => {
-      el.receiptModal.classList.remove('active');
+      closeModal(el.receiptModal);
       stopPaymentTimer();
     });
     el.btnCopySn?.addEventListener('click', () => {}); // legacy no-op (elemen dihapus dari HTML)
@@ -1629,36 +1796,62 @@
     });
 
     // Check Status Modal
-    el.btnOpenStatus?.addEventListener('click', () => {
-      el.statusModal.classList.add('active');
+    const openStatusModal = (event) => {
+      event?.preventDefault();
+      el.statusResultBox.className = 'status-result-box';
+      el.statusResultBox.textContent = '';
+      el.statusInputRef.removeAttribute('aria-invalid');
+      openModal(el.statusModal, el.statusInputRef);
+    };
+    el.btnOpenStatus?.addEventListener('click', openStatusModal);
+    el.footerOpenStatus?.addEventListener('click', openStatusModal);
+    el.statusClose?.addEventListener('click', () => closeModal(el.statusModal));
+    el.statusLookupForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      handleCheckStatus();
     });
-    el.statusClose?.addEventListener('click', () => {
-      el.statusModal.classList.remove('active');
-    });
-    el.btnCheckStatus?.addEventListener('click', handleCheckStatus);
 
     // History Modal
     el.btnOpenHistory?.addEventListener('click', openHistoryModal);
     el.historyClose?.addEventListener('click', () => {
-      el.historyModal.classList.remove('active');
+      closeModal(el.historyModal);
     });
 
-    // ESC menutup modal & membersihkan timer pembayaran
+    // ESC menutup modal teratas; Tab tetap berada di dalam dialog aktif.
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        el.receiptModal.classList.remove('active');
-        el.statusModal.classList.remove('active');
-        el.historyModal.classList.remove('active');
-        stopPaymentTimer();
+      const activeModal = [...modalElements].reverse().find((modal) => modal.classList.contains('active'));
+      if (e.key === 'Escape' && activeModal) {
+        closeModal(activeModal);
+        if (activeModal === el.receiptModal) stopPaymentTimer();
+        return;
+      }
+      if (e.key !== 'Tab' || !activeModal) return;
+      const focusables = [...activeModal.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])')]
+        .filter((item) => item.getClientRects().length > 0);
+      if (!focusables.length) {
+        e.preventDefault();
+        activeModal.querySelector('.modal-card')?.focus();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     });
 
     // Overlay click-to-close (hanya klik di luar modal-card)
-    el.receiptModal?.addEventListener('click', (e) => {
-      if (e.target === el.receiptModal) {
-        el.receiptModal.classList.remove('active');
-        stopPaymentTimer();
-      }
+    [el.receiptModal, el.statusModal, el.historyModal].forEach((modal) => {
+      modal?.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeModal(modal);
+          if (modal === el.receiptModal) stopPaymentTimer();
+        }
+      });
     });
 
     // Style panel pembayaran dimuat via /js/payment-panel.css.js (css/cell.css adalah hasil build)
