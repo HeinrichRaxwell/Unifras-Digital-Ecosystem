@@ -398,7 +398,7 @@
     const initial = ((state.user.name || state.user.email || 'U')[0]).toUpperCase();
     const avatarBadge = state.user.picture
       ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;overflow:hidden;margin-right:5px;vertical-align:middle;"><img src="${state.user.picture}" style="width:100%;height:100%;object-fit:cover;"></span>`
-      : `<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:var(--brand-primary);color:#fff;font-size:10px;font-weight:700;margin-right:5px;vertical-align:middle;">${initial}</span>`;
+      : `<span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:999px;background:var(--brand-primary);color:#fff;font-size:14px;font-weight:700;margin-right:5px;vertical-align:middle;">${initial}</span>`;
 
     el.userGreeting.innerHTML = avatarBadge + (state.user.name || 'Member');
     // Saldo wajib angka valid — fallback ke Rp 0 jika null/undefined/NaN
@@ -1035,7 +1035,7 @@
     }
 
     container.style.display = 'flex';
-    container.innerHTML = '<span style="font-size: 11px; color: var(--text-muted); margin-right: 2px;">Terakhir:</span>';
+    container.innerHTML = '<span style="font-size: 14px; color: var(--text-muted); margin-right: 2px;">Terakhir:</span>';
     nums.forEach(num => {
       const chip = document.createElement('button');
       chip.type = 'button';
@@ -1689,7 +1689,7 @@
         const guestOrders = await refreshGuestOrders();
         if (guestOrders.length > 0) {
           let html = `
-            <div style="background: rgba(7, 90, 210, 0.08); border: 1px solid rgba(7, 90, 210, 0.2); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; color: var(--text-main); line-height: 1.5;">
+            <div style="background: rgba(7, 90, 210, 0.08); border: 1px solid rgba(7, 90, 210, 0.2); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; color: var(--text-main); line-height: 1.5;">
               <strong>Transaksi Peramban (Tamu):</strong> Transaksi di bawah ini tercatat di browser Anda. 
               <a href="${loginUrl}" style="color: var(--brand-accent); font-weight: 700; text-decoration: underline; margin-left: 4px;">Masuk atau Buat Akun</a> agar otomatis tersimpan permanen di akun Anda!
             </div>
@@ -1701,11 +1701,11 @@
               <div class="history-item-card">
                 <div>
                   <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
-                  <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <div style="font-size: 14px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                     <span>Kode: <span class="font-mono" style="font-weight: 600; color: var(--text-main);">${t.reference_id || '-'}</span></span>
-                    <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
+                    <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 14px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
                   </div>
-                  <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
+                  <div style="font-size: 14px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
                 </div>
                 <div style="text-align: right;">
                   <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>
@@ -1753,11 +1753,11 @@
             <div class="history-item-card">
               <div>
                 <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
-                <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <div style="font-size: 14px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                   <span>Kode: <span class="font-mono" style="font-weight: 600; color: var(--text-main);">${t.reference_id || '-'}</span></span>
-                  <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
+                  <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 14px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
                 </div>
-                <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
+                <div style="font-size: 14px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
               </div>
               <div style="text-align: right;">
                 <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>
@@ -1781,11 +1781,11 @@
             <div class="history-item-card">
               <div>
                 <div style="font-weight: 700; color: var(--text-main);">${t.product_name || t.product_code}</div>
-                <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <div style="font-size: 14px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                   <span>Kode: <span class="font-mono" style="font-weight: 600; color: var(--text-main);">${t.reference_id || '-'}</span></span>
-                  <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 10px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
+                  <button type="button" class="hist-copy-btn" data-copy="${t.reference_id || ''}" title="Salin kode transaksi" style="font-size: 14px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: pointer;">Salin</button>
                 </div>
-                <div style="font-size: 11px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
+                <div style="font-size: 14px; color: var(--text-muted);">${t.target_number} &bull; ${dateStr}</div>
               </div>
               <div style="text-align: right;">
                 <div class="font-mono" style="font-weight: 800; color: var(--brand-primary);">Rp ${Number(t.amount).toLocaleString('id-ID')}</div>

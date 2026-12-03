@@ -151,3 +151,24 @@ test('text contrast is readable on desktop, mobile and payment dialog',async()=>
   for(const width of [1440,390]){await page.setViewportSize({width,height:1000});await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo({top:0,behavior:'instant'});});assert.deepEqual(await textContrast(page),[],'contrast '+width);}
   await page.locator('#btn-pay').click();await page.locator('#receipt-modal.active').waitFor();assert.deepEqual(await textContrast(page),[],'payment contrast');await s.close();
 });
+async function undersizedText(page){return page.evaluate(()=>{
+  const failures=[];
+  for(const e of document.body.querySelectorAll('*')){
+    if(![...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())||e.closest('svg,script,style,.sr-only'))continue;
+    const box=e.getBoundingClientRect(),style=getComputedStyle(e);
+    if(!box.width||!box.height||style.visibility!=='visible'||Number(style.opacity)===0)continue;
+    if(parseFloat(style.fontSize)<13.99)failures.push({text:e.textContent.trim().slice(0,50),size:style.fontSize});
+  }
+  return failures;
+});}
+test('functional text stays readable through breakpoints and transaction dialogs',async()=>{
+  const s=await scenario();const {page}=s;await phone(page);await page.locator('.product-card').first().click();
+  for(const width of [320,390,768,1440]){
+    await page.setViewportSize({width,height:1000});
+    assert.deepEqual(await undersizedText(page),[],'14px rendered text floor at '+width);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'readable layout fits '+width);
+  }
+  await page.locator('#btn-pay').click();await page.locator('#receipt-modal.active').waitFor();assert.deepEqual(await undersizedText(page),[],'payment text');
+  await page.keyboard.press('Escape');await page.locator('#btn-open-status').click();await page.locator('#status-input-ref').fill('UNF-UI-FIXTURE');await page.locator('#btn-check-status').click();await page.waitForFunction(()=>document.querySelector('#status-result-box').textContent.includes('PAID'));assert.deepEqual(await undersizedText(page),[],'transaction status text');
+  await s.close();
+});

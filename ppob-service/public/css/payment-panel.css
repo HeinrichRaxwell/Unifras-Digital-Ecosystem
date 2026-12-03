@@ -13,54 +13,54 @@
 #receipt-modal .modal-heading-icon { width: 40px; flex-basis: 40px; background: none; border-radius: 0; }
 #receipt-modal .modal-heading-icon img { width: 40px; height: 30px; object-fit: contain; }
 #receipt-modal .modal-title { font-size: 17px; font-weight: 700; letter-spacing: -.025em; line-height: 1.35; }
-#receipt-modal .modal-subtitle { font-size: 12px; margin-top: 2px; color: #64748b; }
+#receipt-modal .modal-subtitle { font-size: 14px; margin-top: 2px; color: #64748b; }
 #receipt-modal .modal-close { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border-color: #e8ebef; font-size: 24px; }
 #receipt-body { min-height: 0; max-height: none; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .pp-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: 'amount payment' 'detail payment' 'actions actions'; grid-template-rows: auto 1fr auto; }
 .pp-amount { grid-area: amount; padding: 30px 26px 20px; background: #f8f9fb; color: #17212f; }
-.pp-amount-label { font-size: 13px; font-weight: 500; color: #64748b; margin-bottom: 7px; }
+.pp-amount-label { font-size: 14px; font-weight: 500; color: #64748b; margin-bottom: 7px; }
 .pp-amount-value { font-size: 36px; font-weight: 700; letter-spacing: -.055em; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .pp-order-item { border-top: 1px solid #e3e7ed; padding-top: 20px; margin-top: 24px; }
 .pp-amount-product { font-size: 14px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
-.pp-amount-target { margin-top: 8px; color: #64748b; font-size: 12px; }
-.pp-amount-target span { display: block; color: #334155; font-size: 13px; margin-top: 3px; overflow-wrap: anywhere; }
+.pp-amount-target { margin-top: 8px; color: #64748b; font-size: 14px; }
+.pp-amount-target span { display: block; color: #334155; font-size: 14px; margin-top: 3px; overflow-wrap: anywhere; }
 .pp-payment { grid-area: payment; min-width: 0; border-left: 1px solid #e8ebef; }
 .pp-method { padding: 30px 28px; }
 .pp-method-title { color: #17212f; font-size: 17px; font-weight: 600; letter-spacing: -.025em; line-height: 1.4; margin-bottom: 10px; }
 .pp-method-sub { color: #64748b; font-size: 14px; line-height: 1.7; margin-bottom: 20px; }
 .pp-method-sub strong { color: #334155; font-weight: 600; }
-.pp-timer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: #92400e; font-size: 12px; font-weight: 500; margin-bottom: 22px; }
+.pp-timer-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: #92400e; font-size: 14px; font-weight: 500; margin-bottom: 22px; }
 .pp-timer-row svg { flex-shrink: 0; }
 .pp-timer-text { font: inherit; font-variant-numeric: tabular-nums; }
 .pp-btn-pay { display: flex; justify-content: center; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 12px 18px; border: 1px solid #172744; border-radius: 10px; background: #172744; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; transition: background-color .16s ease; margin-bottom: 18px; }
 .pp-btn-pay:hover { background: #243d64; }
 .pp-btn-pay svg { flex-shrink: 0; }
-.pp-note { color: #64748b; font-size: 13px; line-height: 1.7; margin: 0; }
+.pp-note { color: #64748b; font-size: 14px; line-height: 1.7; margin: 0; }
 .pp-note strong { color: #475569; font-weight: 600; }
 .pp-detail { grid-area: detail; background: #f8f9fb; padding: 0 26px 26px; min-width: 0; }
-.pp-detail-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0; border-top: 1px solid #e3e7ed; color: #475569; font-size: 13px; font-weight: 500; cursor: pointer; list-style: none; min-height: 44px; }
+.pp-detail-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 0; border-top: 1px solid #e3e7ed; color: #475569; font-size: 14px; font-weight: 500; cursor: pointer; list-style: none; min-height: 44px; }
 .pp-detail-title::-webkit-details-marker { display: none; }
 .pp-detail-title svg { flex-shrink: 0; transition: transform .16s ease; }
 .pp-detail[open] .pp-detail-title svg { transform: rotate(180deg); }
 .pp-detail-content { padding-bottom: 2px; }
-.pp-detail-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; padding: 8px 0; font-size: 12px; line-height: 1.6; }
+.pp-detail-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; padding: 8px 0; font-size: 14px; line-height: 1.6; }
 .pp-detail-row > span:first-child { color: #64748b; }
 .pp-detail-row > span:last-child { color: #334155; font-weight: 500; text-align: right; overflow-wrap: anywhere; max-width: 100%; min-width: 0; flex-wrap: wrap; }
-.pp-detail-row .font-mono { font-size: 11px; overflow-wrap: anywhere; min-width: 0; }
+.pp-detail-row .font-mono { font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
 .pp-detail-total { border-top: 1px solid #e3e7ed; margin-top: 8px; padding-top: 14px; }
 .pp-detail-total > span:last-child { font-weight: 700; color: #17212f; }
-.pp-copy-btn { font: inherit; font-size: 11px; color: #1d4ed8; border: 1px solid #cbd5e1; background: #fff; padding: 4px 8px; border-radius: 6px; cursor: pointer; min-height: 32px; }
+.pp-copy-btn { font: inherit; font-size: 14px; color: #1d4ed8; border: 1px solid #cbd5e1; background: #fff; padding: 4px 8px; border-radius: 6px; cursor: pointer; min-height: 32px; }
 .pp-actions { grid-area: actions; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid #e8ebef; background: #fff; padding: 14px 26px; }
-.pp-btn-secondary, .pp-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 9px 12px; font: inherit; font-size: 12px; font-weight: 500; border-radius: 8px; cursor: pointer; color: #475569; background: transparent; border: 1px solid transparent; transition: background-color .16s ease; }
+.pp-btn-secondary, .pp-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 9px 12px; font: inherit; font-size: 14px; font-weight: 500; border-radius: 8px; cursor: pointer; color: #475569; background: transparent; border: 1px solid transparent; transition: background-color .16s ease; }
 .pp-btn-primary { border-color: #e2e6eb; padding-inline: 18px; }
 .pp-btn-primary:hover, .pp-btn-secondary:hover, .pp-copy-btn:hover { background: #f1f5f9; }
 .pp-qr-wrap { width: fit-content; max-width: 100%; padding: 12px; margin: 0 auto 14px; border: 1px solid #e2e6eb; border-radius: 12px; background: #fff; }
 .pp-qr-img { display: block; width: 240px; height: auto; aspect-ratio: 1; max-width: 100%; object-fit: contain; }
-.pp-nmid { text-align: center; color: #64748b; font-size: 11px; overflow-wrap: anywhere; margin-bottom: 14px; }
+.pp-nmid { text-align: center; color: #64748b; font-size: 14px; overflow-wrap: anywhere; margin-bottom: 14px; }
 .pp-va-box { padding: 20px 16px; margin-bottom: 18px; background: #f8f9fb; border: 1px solid #e2e6eb; border-radius: 10px; }
-.pp-va-bank { color: #64748b; font-size: 12px; font-weight: 500; margin-bottom: 8px; }
+.pp-va-bank { color: #64748b; font-size: 14px; font-weight: 500; margin-bottom: 8px; }
 .pp-va-number { color: #17212f; font-size: 21px; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; margin-bottom: 14px; }
-.pp-va-copy { min-height: 40px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #1d4ed8; font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.pp-va-copy { min-height: 40px; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: #1d4ed8; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .pp-va-copy:hover { background: #eff6ff; }
 .pp-method-success .pp-method-title { color: #166534; }
 #receipt-modal :is(button, a, summary):focus-visible { outline: 3px solid #93b4f6; outline-offset: 3px; }
@@ -76,15 +76,15 @@
   .pp-amount { padding: 22px 22px 20px; border-bottom: 1px solid #e8ebef; }
   .pp-amount-value { font-size: 34px; }
   .pp-order-item { margin-top: 16px; padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .pp-amount-product { font-size: 13px; max-width: 50%; }
-  .pp-amount-target { text-align: right; font-size: 11px; margin: 0; }
-  .pp-amount-target span { font-size: 12px; }
+  .pp-amount-product { font-size: 14px; max-width: 50%; }
+  .pp-amount-target { text-align: right; font-size: 14px; margin: 0; }
+  .pp-amount-target span { font-size: 14px; }
   .pp-payment { border-left: 0; }
   .pp-method { padding: 22px; }
   .pp-method-title { font-size: 16px; margin-bottom: 8px; }
-  .pp-method-sub { font-size: 13px; line-height: 1.65; margin-bottom: 16px; }
+  .pp-method-sub { font-size: 14px; line-height: 1.65; margin-bottom: 16px; }
   .pp-timer-row { margin-bottom: 18px; }
-  .pp-note { font-size: 12px; }
+  .pp-note { font-size: 14px; }
   .pp-detail { padding: 0 22px; background: #fff; }
   .pp-detail-content { padding-bottom: 18px; }
   .pp-actions { padding: 12px 18px; }
