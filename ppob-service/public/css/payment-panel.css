@@ -1,4 +1,4 @@
-﻿/* Payment dialog: quiet surfaces, one primary action, progressive detail. */
+/* Payment dialog: quiet surfaces, one primary action, progressive detail. */
 #receipt-modal { background: rgba(15, 23, 42, .54); }
 #receipt-modal .modal-card {
   max-width: 760px;
@@ -111,3 +111,10 @@
   .pp-detail > .pp-detail-content { display: block !important; content-visibility: visible !important; }
   .pp-detail::details-content { content-visibility: visible; }
 }
+
+/* Shared Cell identity; payment-instruction structure stays unchanged. */
+#receipt-modal .modal-title{font-family:var(--font-display)}
+.pp-btn-pay{background:var(--brand-navy);border-color:var(--brand-navy);border-radius:8px}
+.pp-btn-pay:hover{background:var(--brand-primary)}
+.pp-amount-value{color:var(--text-main);font-variant-numeric:tabular-nums}
+.pp-copy-btn,.pp-va-copy{color:var(--brand-primary)}

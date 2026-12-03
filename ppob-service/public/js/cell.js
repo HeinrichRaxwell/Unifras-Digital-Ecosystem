@@ -19,6 +19,7 @@
     detectedPhoneProvider: null,
     productLoadRequestId: 0,
     products: [],
+    productSearch: '', productsLoading: false, productsError: false, providersError: false, checkoutPending: false,
     selectedProduct: null,
     paymentMethods: [],
     selectedPaymentMethod: 'qris',
@@ -52,6 +53,11 @@
     subFilterGroup: document.getElementById('sub-filter-group'),
     productsGrid: document.getElementById('products-grid'),
     productsCount: document.getElementById('products-count'),
+    productSearch: document.getElementById('product-search'),
+    methodFee: document.getElementById('summary-method-fee'),
+    mobileTotal: document.getElementById('mobile-order-total'),
+    mobileCaption: document.getElementById('mobile-order-caption'),
+    mobileSummary: document.getElementById('btn-mobile-summary'),
     // Checkout Summary
     summaryProductName: document.getElementById('summary-product-name'),
     summaryTargetNumber: document.getElementById('summary-target-number'),
@@ -111,9 +117,7 @@
     modal.classList.add('active');
     document.body.classList.add('modal-open');
     const focusTarget = initialFocus || modal.querySelector('input:not(:disabled), button:not(:disabled), a[href]') || modal.querySelector('.modal-card');
-    window.setTimeout(() => {
-      if (modal.classList.contains('active')) focusTarget?.focus({ preventScroll: true });
-    }, 220);
+    focusTarget?.focus({ preventScroll: true });
   }
 
   function closeModal(modal) {
@@ -125,12 +129,10 @@
     }
     const returnFocus = modalReturnFocus.get(modal);
     if (returnFocus?.isConnected) {
-      window.setTimeout(() => {
-        const anotherModalOpen = modalElements.some((item) => item.classList.contains('active'));
-        if (!anotherModalOpen && returnFocus.isConnected && !returnFocus.disabled) {
-          returnFocus.focus({ preventScroll: true });
-        }
-      }, 220);
+      const anotherModalOpen = modalElements.some((item) => item.classList.contains('active'));
+      if (!anotherModalOpen && returnFocus.isConnected && !returnFocus.disabled) {
+        returnFocus.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -414,47 +416,49 @@
 
   // 2. Load Providers
   async function loadProviders() {
+    state.providersError = false;
     try {
       const res = await fetch('/api/providers');
       const data = await res.json();
-      if (data.success && data.providers) {
-        state.providers = data.providers;
-      }
-    } catch (e) {
-      console.error('Failed to load providers:', e);
+      if (!res.ok || !data.success || !Array.isArray(data.providers)) throw new Error('providers unavailable');
+      state.providers = data.providers;
+    } catch {
+      state.providers = [];
+      state.providersError = true;
     }
   }
 
-  // 3. Load Payment Methods
   async function loadPaymentMethods() {
     try {
       const res = await fetch('/api/payment-methods');
       const data = await res.json();
       const methods = data.methods || data.metode || [];
-      if (data.success && Array.isArray(methods)) {
-        state.paymentMethods = methods;
-        if (methods.length > 0 && !methods.some(m => m.kode === state.selectedPaymentMethod)) {
-          state.selectedPaymentMethod = methods[0].kode;
-        }
-        renderPaymentMethods();
-      }
-    } catch (e) {
-      console.error('Failed to load payment methods:', e);
+      if (!res.ok || !data.success || !Array.isArray(methods)) throw new Error('payment methods unavailable');
+      state.paymentMethods = methods;
+      if (methods.length && !methods.some(m => m.kode === state.selectedPaymentMethod)) state.selectedPaymentMethod = methods[0].kode;
+    } catch {
+      state.paymentMethods = [];
     }
+    renderPaymentMethods();
+    updateSummary();
   }
 
-  // 4. Category Switching
   function selectCategory(cat) {
     state.activeCategory = cat;
+    el.subFilterGroup.style.display = 'none';
+    el.subFilterGroup.replaceChildren();
     state.selectedProvider = null;
     state.providerSelectionMode = 'auto';
     state.products = [];
     state.selectedProduct = null;
     state.activeSubcategory = 'all';
+    state.productSearch = '';
+    if (el.productSearch) el.productSearch.value = '';
 
     // Update Tab UI
     document.querySelectorAll('.category-tab-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.category === cat);
+      btn.setAttribute('aria-pressed', String(btn.dataset.category === cat));
     });
 
     // Update Section Titles & Badges
@@ -500,6 +504,11 @@
     // Provider tanpa produk aktif (mis. belum diatur di Digiflazz) tidak ditampilkan.
     const filtered = state.providers.filter(p => p.category === cat && p.isAvailable !== false);
 
+    if (state.providersError) {
+      el.providerGrid.innerHTML = '<div class="state-box"><strong>Operator belum bisa dimuat.</strong><button type="button" data-retry-providers>Coba lagi</button></div>';
+      el.providerGrid.querySelector('button').addEventListener('click', async () => { await loadProviders(); selectCategory(state.activeCategory); });
+      return;
+    }
     if (filtered.length === 0) {
       el.providerGrid.innerHTML = '<div class="state-box">Belum ada produk di kategori ini.</div>';
       return;
@@ -510,6 +519,7 @@
       btn.type = 'button';
       btn.className = 'provider-item-btn';
       btn.dataset.id = p.id;
+      btn.setAttribute('aria-pressed', 'false');
       
       const isContrast = p.id === 'mobile_legends';
       btn.innerHTML = `
@@ -533,10 +543,13 @@
     state.providerSelectionMode = manual ? 'manual' : 'auto';
     state.selectedProduct = null;
     state.activeSubcategory = 'all';
+    state.productSearch = '';
+    if (el.productSearch) el.productSearch.value = '';
 
     // Highlight active provider button
     document.querySelectorAll('.provider-item-btn').forEach(btn => {
       btn.classList.toggle('selected', btn.dataset.id === provider.id);
+      btn.setAttribute('aria-pressed', String(btn.dataset.id === provider.id));
     });
 
     updateTargetInputForm();
@@ -563,6 +576,7 @@
     el.targetLabel.textContent = p.inputLabel || 'Nomor Tujuan';
     el.targetInput.placeholder = p.inputPlaceholder || 'Masukkan nomor/ID';
     el.targetInput.type = p.inputType === 'email' ? 'email' : (p.inputType === 'phone' || p.inputType === 'meter' ? 'tel' : 'text');
+    el.targetInput.inputMode = ['phone','meter'].includes(p.inputType) ? 'tel' : p.inputType === 'email' ? 'email' : 'text';
 
     // Dynamic Helper Text per Category
     if (cat === 'pulsa') {
@@ -735,29 +749,29 @@
   // 7. Load Products from Database
   async function loadProductsForBrand(brand) {
     const requestId = ++state.productLoadRequestId;
-    el.productsGrid.innerHTML = '<div class="state-box">Memuat katalog resmi...</div>';
-
+    state.productsLoading = true;
+    state.productsError = false;
+    state.products = [];
+    renderProducts();
     try {
       const res = await fetch(`/api/products?brand=${encodeURIComponent(brand)}`);
       const data = await res.json();
       if (requestId !== state.productLoadRequestId || state.selectedProvider?.brand !== brand) return;
-
-      if (data.success && Array.isArray(data.products)) {
-        state.products = data.products;
-        renderSubFilters();
-        renderProducts();
-      } else {
-        state.products = [];
-        el.productsGrid.innerHTML = '<div class="state-box">Produk sedang tidak tersedia untuk provider ini.</div>';
-      }
-    } catch (e) {
+      if (!res.ok || !data.success || !Array.isArray(data.products)) throw new Error('catalog unavailable');
+      state.products = data.products;
+      renderSubFilters();
+    } catch {
       if (requestId !== state.productLoadRequestId || state.selectedProvider?.brand !== brand) return;
-      console.error('Failed to load products:', e);
-      el.productsGrid.innerHTML = '<div class="state-box">Gagal memuat produk. Silakan coba lagi.</div>';
+      state.products = [];
+      state.productsError = true;
+    } finally {
+      if (requestId === state.productLoadRequestId && state.selectedProvider?.brand === brand) {
+        state.productsLoading = false;
+        renderProducts();
+      }
     }
   }
 
-  // 8. Render Subcategory Filters
   function renderSubFilters() {
     el.subFilterGroup.innerHTML = '';
     const categories = new Set(state.products.map(p => p.category));
@@ -773,7 +787,8 @@
     const allBtn = document.createElement('button');
     allBtn.type = 'button';
     allBtn.className = `sub-filter-btn ${state.activeSubcategory === 'all' ? 'active' : ''}`;
-    allBtn.textContent = 'Semua Produk';
+    allBtn.textContent = 'Semua';
+    allBtn.setAttribute('aria-pressed', String(state.activeSubcategory === 'all'));
     allBtn.addEventListener('click', () => {
       state.activeSubcategory = 'all';
       renderSubFilters();
@@ -786,6 +801,7 @@
       btn.type = 'button';
       btn.className = `sub-filter-btn ${state.activeSubcategory === cat ? 'active' : ''}`;
       btn.textContent = cat;
+      btn.setAttribute('aria-pressed', String(state.activeSubcategory === cat));
       btn.addEventListener('click', () => {
         state.activeSubcategory = cat;
         renderSubFilters();
@@ -803,116 +819,52 @@
 
   // 9. Render Products Grid
   function renderProducts() {
-    el.productsGrid.innerHTML = '';
-
-    if (!state.selectedProvider) {
-      el.productsGrid.innerHTML = '<div class="state-box">Silakan pilih operator atau masukkan nomor tujuan di sebelah kiri.</div>';
-      el.productsCount.textContent = '0 denominasi';
-      return;
-    }
-
-    let filtered = [...state.products];
-    if (state.activeSubcategory !== 'all') {
-      filtered = filtered.filter(p => p.category === state.activeSubcategory);
-    }
-
-    // Sort: Pulsa reguler murni diutamakan, urut harga naik
-    filtered.sort((a, b) => {
-      const aName = (a.product_name || '').toLowerCase();
-      const bName = (b.product_name || '').toLowerCase();
-      
-      const aIsAddon = aName.includes('telepon') || aName.includes('sms') || aName.includes('masa aktif');
-      const bIsAddon = bName.includes('telepon') || bName.includes('sms') || bName.includes('masa aktif');
-
-      if (aIsAddon !== bIsAddon) {
-        return aIsAddon ? 1 : -1;
-      }
-
-      return Number(a.selling_price) - Number(b.selling_price);
+    el.productsGrid.replaceChildren();
+    el.productsGrid.setAttribute('aria-busy', String(Boolean(state.selectedProvider && state.productsLoading)));
+    if (el.productSearch) el.productSearch.disabled = !state.selectedProvider || state.productsLoading || state.productsError;
+    const showState = (title, body, retry = false) => {
+      el.productsCount.textContent = '0 produk';
+      el.productsGrid.innerHTML = `<div class="state-box"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(body)}</span>${retry ? '<button type="button" data-retry-products>Coba lagi</button>' : ''}</div>`;
+      if (retry) el.productsGrid.querySelector('button').addEventListener('click', () => loadProductsForBrand(state.selectedProvider.brand));
+    };
+    if (!state.selectedProvider) { showState('Mulai dari tujuanmu.', 'Isi nomor di atas untuk mendeteksi operator, atau pilih layanan secara manual.'); return; }
+    if (state.productsLoading) { showState('Sebentar, katalog sedang dimuat.', 'Menyiapkan pilihan produk untuk '+state.selectedProvider.name+'.'); return; }
+    if (state.productsError) { showState('Katalog belum bisa dimuat.', 'Periksa koneksi lalu coba kembali. Pilihan tujuan tetap tersimpan.', true); return; }
+    let filtered = state.products.filter(p => state.activeSubcategory === 'all' || p.category === state.activeSubcategory);
+    const query = state.productSearch.trim().toLowerCase();
+    if (query) filtered = filtered.filter(p => {
+      const name = String(p.product_name || '').toLowerCase();
+      return /^\d+$/.test(query) ? (name.match(/\d[\d.,]*/g) || []).some(number => number.replace(/\D/g, '') === query) : (name+' '+(p.category||'').toLowerCase()).includes(query);
     });
-
-    el.productsCount.textContent = `${filtered.length} denominasi`;
-
-    if (filtered.length === 0) {
-      el.productsGrid.innerHTML = '<div class="state-box">Tidak ada denominasi aktif dalam kategori ini.</div>';
-      return;
-    }
-
+    filtered.sort((a,b) => {
+      const addon = p => /telepon|sms|masa aktif/.test(String(p.product_name).toLowerCase());
+      return Number(addon(a))-Number(addon(b)) || Number(a.selling_price)-Number(b.selling_price);
+    });
+    el.productsCount.textContent = `${filtered.length} produk`;
+    if (!filtered.length) { showState(query ? 'Belum ada yang cocok.' : 'Produk belum tersedia.', query ? 'Coba nama atau nominal lain, atau hapus pencarian.' : 'Coba pilihan layanan atau operator lain.'); return; }
     filtered.forEach(p => {
-      const card = document.createElement('div');
-      const isSelected = state.selectedProduct && state.selectedProduct.product_code === p.product_code;
-      const comp = getMarketComparison(p);
-      const isPromo = Boolean(comp && comp.benchmarkPrice > Number(p.selling_price));
-      
-      const nameLow = (p.product_name || '').toLowerCase();
-      const isPopular = (nameLow === 'telkomsel 10.000' || nameLow === 'indosat 10.000' || nameLow.includes('86 diamond'));
-
-      card.className = `product-card ${isSelected ? 'selected' : ''} ${isPromo ? 'promo' : ''} ${isPopular ? 'top-choice' : ''}`;
-
-      const sellPrice = Number(p.selling_price);
-
-      let badgeHtml = '';
-      let priceHtml = '';
-
-      if (isPromo) {
-        const savings = comp.benchmarkPrice - sellPrice;
-        badgeHtml = `<span class="product-card-badge-promo">⚡ TOP HEMAT</span>`;
-        priceHtml = `
-          <div class="product-card-price-row">
-            <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
-            <div class="product-card-anchor-price">Rp ${comp.benchmarkPrice.toLocaleString('id-ID')}</div>
-          </div>
-          <div style="margin-top: 5px;">
-            <span class="product-card-savings-pill">Hemat Rp ${savings.toLocaleString('id-ID')}</span>
-          </div>
-        `;
-      } else if (isPopular) {
-        badgeHtml = `<span class="product-card-badge-top">★ TOP PILIHAN</span>`;
-        priceHtml = `
-          <div class="product-card-price-row">
-            <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
-          </div>
-          <div style="margin-top: 5px;">
-            <span style="font-size: 10.5px; font-weight: 700; color: #B45309;">Paling Banyak Dipilih</span>
-          </div>
-        `;
-      } else {
-        // Tampilan standar bersih, jujur & profesional
-        priceHtml = `
-          <div class="product-card-price-row">
-            <div class="product-card-price">Rp ${sellPrice.toLocaleString('id-ID')}</div>
-          </div>
-        `;
-      }
-
-      card.innerHTML = `
-        <div class="product-card-top">
-          <div>
-            <div class="product-card-name">${p.product_name}</div>
-            <div class="product-card-category">${p.category}</div>
-          </div>
-          ${badgeHtml}
-        </div>
-        <div>
-          ${priceHtml}
-        </div>
-      `;
+      const card = document.createElement('button');
+      card.type = 'button';
+      const selected = state.selectedProduct?.product_code === p.product_code;
+      card.className = 'product-card'+(selected?' selected':'');
+      card.dataset.productCode = p.product_code;
+      card.setAttribute('aria-pressed',String(selected));
+      card.innerHTML = `<span class="product-card-check" aria-hidden="true"></span><span class="product-card-top"><span><span class="product-card-name">${escapeHtml(p.product_name)}</span><span class="product-card-category" style="display:block">${escapeHtml(p.category || '')}</span></span></span><span><span class="product-card-price-label" style="display:block">Harga produk</span><span class="product-card-price">Rp ${Number(p.selling_price).toLocaleString('id-ID')}</span></span>`;
       card.addEventListener('click', () => selectProduct(p));
       el.productsGrid.appendChild(card);
     });
   }
 
   function selectProduct(product) {
+    const keepFocus = el.productsGrid.contains(document.activeElement);
     state.selectedProduct = product;
     renderProducts();
     renderPaymentMethods();
     updateSummary();
     saveFormDraft();
-
-    // Scroll to checkout panel on mobile viewports
-    if (window.innerWidth < 960) {
-      document.querySelector('.checkout-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (keepFocus) el.productsGrid.querySelector('.selected')?.focus({preventScroll:true});
+    const notice = document.getElementById('selection-notice');
+    if (notice) notice.textContent = product.product_name+' dipilih. Periksa ringkasan pesanan sebelum melanjutkan.';
   }
 
   async function cekPelangganPln(no) {
@@ -934,64 +886,26 @@
   // 10. Render Payment Methods List
   function renderPaymentMethods() {
     if (!el.paymentMethodsList) return;
-    el.paymentMethodsList.innerHTML = '';
-    const methods = state.paymentMethods;
-
-    if (!methods || methods.length === 0) {
-      el.paymentMethodsList.innerHTML = `
-        <div class="payment-option-btn selected">
-          <div class="payment-option-info">
-            <div class="payment-icon-box">${getPaymentIcon('midtrans')}</div>
-            <div>
-              <div class="payment-name">QRIS (Semua E-Wallet &amp; Mobile Banking)</div>
-              <div class="payment-desc">GoPay, OVO, DANA, BCA, Livin, dll</div>
-            </div>
-          </div>
-          <div class="summary-val font-mono" style="font-size: 11px;">Rp 0</div>
-        </div>
-      `;
+    el.paymentMethodsList.replaceChildren();
+    if (!state.paymentMethods.length) {
+      el.paymentMethodsList.innerHTML = '<div class="state-box">Metode pembayaran belum tersedia.<button type="button" data-retry-payment>Coba muat kembali</button></div>';
+      el.paymentMethodsList.querySelector('button').addEventListener('click', loadPaymentMethods);
       return;
     }
-
-    methods.forEach(m => {
+    state.paymentMethods.forEach(m => {
       const isWallet = m.jenis === 'wallet';
-      const isSelected = state.selectedPaymentMethod === m.kode;
-      const isWalletDisabled = isWallet && (state.walletBalance === null || (state.selectedProduct && state.walletBalance < Number(state.selectedProduct.selling_price)));
-
-      const btn = document.createElement('div');
-      btn.className = `payment-option-btn ${isSelected ? 'selected' : ''}`;
-      btn.style.opacity = isWalletDisabled ? '0.6' : '1';
-
+      const insufficient = isWallet && (state.walletBalance === null || (state.selectedProduct && state.walletBalance < Number(state.selectedProduct.selling_price)));
+      const selected = state.selectedPaymentMethod === m.kode;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'payment-option-btn'+(selected?' selected':'');
+      btn.dataset.method = m.kode;
+      btn.disabled = Boolean(insufficient);
+      btn.setAttribute('aria-pressed',String(selected));
       let subtitle = m.deskripsi || '';
-      if (isWallet) {
-        if (state.walletBalance !== null) {
-          subtitle = `Saldo: Rp ${Number(state.walletBalance).toLocaleString('id-ID')}` + (isWalletDisabled ? ' (Kurang)' : '');
-        } else {
-          subtitle = 'Perlu masuk akun untuk bayar via Saldo';
-        }
-      }
-
-      btn.innerHTML = `
-        <div class="payment-option-info">
-          <div class="payment-icon-box">
-            ${getPaymentIcon(m.jenis)}
-          </div>
-          <div>
-            <div class="payment-name">${m.nama}</div>
-            <div class="payment-desc">${subtitle}</div>
-          </div>
-        </div>
-        <div class="summary-val font-mono" style="font-size: 11px;">${m.biaya_label || 'Rp 0'}</div>
-      `;
-
-      if (!isWalletDisabled) {
-        btn.addEventListener('click', () => {
-          state.selectedPaymentMethod = m.kode;
-          renderPaymentMethods();
-          updateSummary();
-        });
-      }
-
+      if(isWallet) subtitle = state.walletBalance === null ? 'Masuk untuk menggunakan saldo' : `Saldo Rp ${Number(state.walletBalance).toLocaleString('id-ID')}`+(insufficient?' (tidak cukup)':'');
+      btn.innerHTML = `<span class="payment-option-info"><span class="payment-icon-box">${getPaymentIcon(m.jenis)}</span><span><span class="payment-name" style="display:block">${escapeHtml(m.nama)}</span><span class="payment-desc" style="display:block">${escapeHtml(subtitle)}</span></span></span><span class="summary-val">${escapeHtml(m.biaya_label || 'Sesuai rincian')}</span>`;
+      btn.addEventListener('click', () => {state.selectedPaymentMethod=m.kode;renderPaymentMethods();updateSummary();});
       el.paymentMethodsList.appendChild(btn);
     });
   }
@@ -1016,10 +930,11 @@
   }
 
   // 11. Update Summary & Checkout State
-  function updateSummary() {
+  function updateSummary({ preserveError = false } = {}) {
     const p = state.selectedProduct;
     state.targetNumber = el.targetInput.value.trim();
-    state.targetExtra = el.targetExtraInput.value.trim();
+    const needsExtra = el.targetExtraGroup.style.display !== 'none';
+    state.targetExtra = needsExtra ? el.targetExtraInput.value.trim() : '';
 
     let totalAmount = 0;
     if (p) {
@@ -1068,9 +983,18 @@
     const plnDitolak = isMeter && state.plnCek.no === noMeter && Boolean(state.plnCek.error);
     const phoneValidation = state.activeCategory === 'pulsa' ? getPhoneValidation() : null;
     const targetValid = phoneValidation ? phoneValidation.isValid : state.targetNumber.length >= 4;
-    const isValid = p && targetValid && !plnDitolak;
+    const chosenMethod = state.paymentMethods.find(m => m.kode === state.selectedPaymentMethod);
+    const usableMethod = chosenMethod && !(chosenMethod.jenis === 'wallet' && (state.walletBalance === null || state.walletBalance < totalAmount));
+    const extraValid = !needsExtra || state.targetExtra.length > 0;
+    const inquiryPending = isMeter && state.plnCek.memuat;
+    const isValid = p && targetValid && extraValid && !plnDitolak && !inquiryPending && usableMethod && !state.checkoutPending;
     el.btnPay.disabled = !isValid;
-    el.checkoutError.style.display = 'none';
+    el.btnPay.textContent = state.checkoutPending ? 'Menyiapkan pesanan...' : !p ? 'Pilih produk terlebih dahulu' : !targetValid ? 'Lengkapi tujuan pengisian' : !extraValid ? 'Lengkapi Zone ID atau server' : inquiryPending ? 'Memeriksa pelanggan...' : plnDitolak ? 'Periksa nomor pelanggan' : !usableMethod ? 'Pilih metode pembayaran' : chosenMethod.jenis === 'wallet' ? 'Bayar dengan saldo' : 'Lanjut ke pembayaran';
+    if (el.methodFee) el.methodFee.textContent = chosenMethod?.biaya_label || 'Lihat rincian pembayaran';
+    if (el.mobileTotal) el.mobileTotal.textContent = p ? el.summaryTotal.textContent : 'Pilih produk dulu';
+    if (el.mobileCaption) el.mobileCaption.textContent = p ? p.product_name : 'Belum ada pilihan';
+    if (el.mobileSummary) el.mobileSummary.disabled = !p;
+    if (!preserveError) el.checkoutError.style.display = 'none';
   }
 
   // Saved Numbers / Quick Reorder
@@ -1122,12 +1046,14 @@
 
   // 12. Checkout Execution
   async function handleCheckout() {
-    if (!state.selectedProduct || !state.targetNumber) return;
+    if (!state.selectedProduct || !state.targetNumber || el.btnPay.disabled || state.checkoutPending) return;
+    state.checkoutPending = true;
     if (state.activeCategory === 'pulsa') {
       const phoneValidation = getPhoneValidation();
       if (!phoneValidation.isValid) {
         renderPhoneValidation();
         el.targetInput.focus();
+        state.checkoutPending = false;
         return;
       }
     }
@@ -1180,8 +1106,8 @@
       el.checkoutError.textContent = 'Gagal menghubungi server: ' + e.message;
       el.checkoutError.style.display = 'block';
     } finally {
-      el.btnPay.disabled = false;
-      el.btnPay.innerHTML = 'Konfirmasi &amp; Bayar Sekarang';
+      state.checkoutPending = false;
+      updateSummary({preserveError:true});
     }
   }
 
@@ -1878,6 +1804,15 @@
       btn.addEventListener('click', () => selectCategory(btn.dataset.category));
     });
 
+    el.productSearch?.addEventListener('input', () => {
+      state.productSearch = el.productSearch.value;
+      renderProducts();
+    });
+    el.mobileSummary?.addEventListener('click', () => {
+      const summary = document.getElementById('order-summary');
+      summary?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+      summary?.focus({preventScroll:true});
+    });
     // Target Input
     el.targetInput?.addEventListener('input', handlePhoneInput);
     el.targetExtraInput?.addEventListener('input', updateSummary);
@@ -1960,6 +1895,11 @@
       }
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
+      if (!activeModal.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
