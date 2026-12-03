@@ -10,8 +10,205 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/css/app.css?v=20261118">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebPage","name":"Atur Ulang Kata Sandi","url":"https://unifras.com/reset-sandi"}
-  </script>
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://unifras.com/#organization",
+      "name": "PT Unifras Digital Ekosistem",
+      "alternateName": [
+        "Unifras",
+        "PT Unifras Digital Ekosistem",
+        "Unifras Digital Ecosystem",
+        "UnifrasCell"
+      ],
+      "url": "https://unifras.com",
+      "description": "UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell), informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable, dengan satu akun terpadu.",
+      "foundingDate": "2026",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://unifras.com/assets/icon-512.png",
+        "width": 512,
+        "height": 512
+      },
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Jakarta Selatan",
+        "addressRegion": "DKI Jakarta",
+        "addressCountry": "ID"
+      },
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "support@unifras.com",
+          "availableLanguage": [
+            "id",
+            "en"
+          ]
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "partnerships",
+          "email": "partnership@unifras.com",
+          "availableLanguage": [
+            "id",
+            "en"
+          ]
+        }
+      ],
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://unifras.com/#website",
+      "url": "https://unifras.com",
+      "name": "UNIFRAS",
+      "description": "UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell), informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable, dengan satu akun terpadu.",
+      "publisher": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "inLanguage": "id-ID"
+    },
+    {
+      "@type": "DefinedTermSet",
+      "@id": "https://unifras.com/#glossary",
+      "name": "Istilah UNIFRAS",
+      "hasDefinedTerm": [
+        {
+          "@type": "DefinedTerm",
+          "@id": "https://unifras.com/#term-unifras",
+          "name": "UNIFRAS",
+          "description": "UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell), informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable, dengan satu akun terpadu.",
+          "inDefinedTermSet": {
+            "@id": "https://unifras.com/#glossary"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "@id": "https://unifras.com/#term-cell",
+          "name": "UnifrasCell",
+          "description": "Pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga akhir tampil sebelum pembayaran, dan dana kembali ke saldo jika pengisian gagal.",
+          "inDefinedTermSet": {
+            "@id": "https://unifras.com/#glossary"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "@id": "https://unifras.com/#term-market",
+          "name": "UNIFRAS Market",
+          "description": "Pantau kurs, IHSG, dan indikator ekonomi dunia dalam satu tampilan. Data berasal dari sumber pihak ketiga dan dapat tertunda. Tahap beta.",
+          "inDefinedTermSet": {
+            "@id": "https://unifras.com/#glossary"
+          }
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://unifras.com/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Apa itu UNIFRAS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell) dan informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable. Semuanya terhubung lewat satu akun."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Produk apa saja yang sudah bisa dipakai?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Saat ini yang tersedia adalah UnifrasCell dan UNIFRAS Market dalam tahap beta. Produk lain sedang dikembangkan. Setiap produk diberi status Live, Beta, Dalam Pengembangan, atau Segera di halaman utama."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Siapa yang mengelola UNIFRAS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UNIFRAS dikelola oleh PT Unifras Digital Ekosistem, badan usaha terdaftar di Indonesia. Pendaftaran sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi dan Digital sedang diproses; nomor tanda daftar akan dicantumkan setelah terbit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apa itu UnifrasCell?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "UnifrasCell adalah layanan transaksi digital UNIFRAS di cell.unifras.com untuk membeli pulsa, paket data, token listrik PLN, voucher game, dan membayar tagihan. Harga akhir ditampilkan sebelum pembayaran, dan jika pengisian gagal dana dikembalikan ke saldo UNIFRAS pengguna sesuai Kebijakan Refund."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah satu akun bisa dipakai di semua produk?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ya, untuk produk yang sudah terhubung. Anda cukup mendaftar sekali. Saldo UNIFRAS dipakai untuk bertransaksi di dalam ekosistem, bukan tabungan, dan tidak dapat dicairkan ke luar sistem."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bagaimana UNIFRAS melindungi data saya, terutama data anak di Pediatrika?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022. Kata sandi disimpan sebagai hash satu arah. Data anak hanya diproses dengan persetujuan orang tua atau wali dan disimpan terpisah dari data transaksi. Rincian ada di Kebijakan Privasi."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah UNIFRAS Market memberi nasihat investasi?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tidak. Informasi di UNIFRAS Market bersifat umum dan bukan nasihat investasi. Data berasal dari sumber pihak ketiga dan dapat tertunda. Keputusan investasi sepenuhnya ada pada pengguna."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Bagaimana cara bermitra, bergabung sebagai penulis, atau menghubungi UNIFRAS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Untuk kemitraan, tulis ke partnership@unifras.com. Untuk media, press@unifras.com. Untuk bantuan transaksi, support@unifras.com atau halaman Kontak. Integrasi API untuk mitra sedang disiapkan."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "Service",
+      "@id": "https://unifras.com/#service-cell",
+      "name": "UnifrasCell",
+      "description": "Pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga akhir tampil sebelum pembayaran, dan dana kembali ke saldo jika pengisian gagal.",
+      "url": "https://cell.unifras.com",
+      "provider": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      }
+    },
+    {
+      "@type": "Service",
+      "@id": "https://unifras.com/#service-market",
+      "name": "UNIFRAS Market",
+      "description": "Pantau kurs, IHSG, dan indikator ekonomi dunia dalam satu tampilan. Data berasal dari sumber pihak ketiga dan dapat tertunda. Tahap beta.",
+      "url": "https://market.unifras.com",
+      "provider": {
+        "@id": "https://unifras.com/#organization"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body class="bg-[#000018] text-white font-sans antialiased min-h-screen flex flex-col">
 

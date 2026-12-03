@@ -1,10 +1,9 @@
 /**
  * Fakta perusahaan — satu sumber untuk schema JSON-LD, llms.txt, dan sitemap.
- * Diambil dari dokumen vault. Kalau berubah, ubah di sini saja lalu jalankan
- * `npm run seo`.
- *
- * Aturan: hanya fakta yang benar dan bisa diverifikasi publik. Field yang
- * belum pasti dibiarkan null dan otomatis tidak ikut ke output.
+ * Mengikuti LANDING_PAGE_V3_SPEC_LENGKAP §3 & §5.11 & §9.
+ * Aturan: hanya fakta yang benar dan bisa diverifikasi. Field belum pasti = null.
+ * Services di sini HANYA yang Live/Beta (Cell, Market). Produk belum rilis
+ * disebut sebagai teks di FAQ, bukan Service di JSON-LD.
  */
 const SITE = 'https://unifras.com';
 
@@ -32,69 +31,64 @@ const company = {
     privacy: 'privacy@unifras.com',
   },
 
-  /** Kalimat definisi. Ini yang paling sering dikutip mesin generatif. */
+  /** Kalimat definisi (spec §3). Yang paling sering dikutip mesin generatif. */
   definition:
-    'UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem, menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu.',
+    'UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell), informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable, dengan satu akun terpadu.',
 
-  /** Nama lain yang dipakai orang saat mencari. Membantu disambiguasi entitas. */
+  /** Nama lain yang dipakai orang saat mencari. */
   aliases: ['Unifras', 'PT Unifras Digital Ekosistem', 'Unifras Digital Ecosystem', 'UnifrasCell'],
 
+  /** Hanya produk yang sudah bisa dipakai (Live/Beta). Sisanya jangan di sini. */
   services: [
     {
       name: 'UnifrasCell',
       slug: 'cell',
       url: 'https://cell.unifras.com',
       summary:
-        'Pembelian pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga tampil transparan sebelum pembayaran, dan dana kembali otomatis ke saldo jika pengisian gagal.',
+        'Pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga akhir tampil sebelum pembayaran, dan dana kembali ke saldo jika pengisian gagal.',
     },
     {
       name: 'UNIFRAS Market',
       slug: 'market',
       url: 'https://market.unifras.com',
       summary:
-        'Pemantauan pasar dan data ekonomi: indeks IHSG, kurs mata uang, serta lapisan data global dari sumber resmi.',
-    },
-    {
-      name: 'UNIFRAS Business',
-      slug: 'business',
-      url: `${SITE}/#bisnis`,
-      summary:
-        'Solusi berlangganan untuk usaha: pengelolaan transaksi terpusat, laporan terjadwal, dan program kemitraan agen.',
+        'Pantau kurs, IHSG, dan indikator ekonomi dunia dalam satu tampilan. Data berasal dari sumber pihak ketiga dan dapat tertunda. Tahap beta.',
     },
   ],
 
-  /**
-   * Pertanyaan yang benar-benar diajukan orang. Jawaban ditulis lengkap dalam
-   * satu paragraf supaya bisa dikutip utuh tanpa perlu konteks tambahan.
-   */
+  /** 8 Q&A (spec §5.11) — harus identik dengan section FAQ di generator. */
   faq: [
     {
       q: 'Apa itu UNIFRAS?',
-      a: 'UNIFRAS adalah ekosistem digital Indonesia yang dioperasikan oleh PT Unifras Digital Ekosistem. UNIFRAS menyatukan layanan pembayaran dan produk digital (UnifrasCell), portal informasi, serta solusi berlangganan untuk usaha dalam satu akun terpadu, sehingga pengguna tidak perlu berpindah aplikasi untuk kebutuhan yang berbeda.',
+      a: 'UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell) dan informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable. Semuanya terhubung lewat satu akun.',
+    },
+    {
+      q: 'Produk apa saja yang sudah bisa dipakai?',
+      a: 'Saat ini yang tersedia adalah UnifrasCell dan UNIFRAS Market dalam tahap beta. Produk lain sedang dikembangkan. Setiap produk diberi status Live, Beta, Dalam Pengembangan, atau Segera di halaman utama.',
     },
     {
       q: 'Siapa yang mengelola UNIFRAS?',
-      a: 'UNIFRAS dikelola oleh PT Unifras Digital Ekosistem, badan usaha yang terdaftar di Indonesia. Pendaftaran layanan elektroniknya sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi dan Digital sedang diproses, dan nomor tanda daftar akan dicantumkan setelah diterbitkan. Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.',
+      a: 'UNIFRAS dikelola oleh PT Unifras Digital Ekosistem, badan usaha terdaftar di Indonesia. Pendaftaran sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi dan Digital sedang diproses; nomor tanda daftar akan dicantumkan setelah terbit.',
     },
     {
       q: 'Apa itu UnifrasCell?',
-      a: 'UnifrasCell adalah layanan pembayaran dan produk digital milik UNIFRAS di cell.unifras.com. Melalui UnifrasCell pengguna dapat membeli pulsa, paket data, token listrik PLN, voucher game, dan membayar tagihan. Harga akhir ditampilkan sebelum pembayaran dikonfirmasi, dan jika pengisian gagal dana dikembalikan otomatis ke saldo pengguna.',
+      a: 'UnifrasCell adalah layanan transaksi digital UNIFRAS di cell.unifras.com untuk membeli pulsa, paket data, token listrik PLN, voucher game, dan membayar tagihan. Harga akhir ditampilkan sebelum pembayaran, dan jika pengisian gagal dana dikembalikan ke saldo UNIFRAS pengguna sesuai Kebijakan Refund.',
     },
     {
-      q: 'Bagaimana cara membeli pulsa di UNIFRAS?',
-      a: 'Masukkan nomor ponsel pada kolom pengisian di halaman utama unifras.com atau di cell.unifras.com. Operator terdeteksi otomatis dari nomor tersebut, lalu pilih nominal yang tersedia beserta harga akhirnya. Setelah pembayaran melalui QRIS atau transfer bank dikonfirmasi, pulsa dikirim otomatis ke nomor tujuan.',
+      q: 'Apakah satu akun bisa dipakai di semua produk?',
+      a: 'Ya, untuk produk yang sudah terhubung. Anda cukup mendaftar sekali. Saldo UNIFRAS dipakai untuk bertransaksi di dalam ekosistem, bukan tabungan, dan tidak dapat dicairkan ke luar sistem.',
     },
     {
-      q: 'Apakah harga di UNIFRAS transparan?',
-      a: 'Ya. Harga akhir setiap produk digital ditampilkan sebelum pengguna menyelesaikan pembayaran, tanpa biaya tambahan yang muncul di tahap akhir. Harga dapat berubah mengikuti penyesuaian resmi dari operator, dan perubahan tersebut selalu tercermin pada harga yang ditampilkan saat transaksi dibuat.',
+      q: 'Bagaimana UNIFRAS melindungi data saya, terutama data anak di Pediatrika?',
+      a: 'Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022. Kata sandi disimpan sebagai hash satu arah. Data anak hanya diproses dengan persetujuan orang tua atau wali dan disimpan terpisah dari data transaksi. Rincian ada di Kebijakan Privasi.',
     },
     {
-      q: 'Bagaimana jika transaksi gagal?',
-      a: 'Jika pembayaran sudah berhasil tetapi pengisian produk digital dinyatakan gagal, seluruh dana dikembalikan otomatis ke saldo akun pengguna tanpa perlu pengajuan manual. Ketentuan lengkapnya tercantum pada Kebijakan Refund di unifras.com/kebijakan-refund.',
+      q: 'Apakah UNIFRAS Market memberi nasihat investasi?',
+      a: 'Tidak. Informasi di UNIFRAS Market bersifat umum dan bukan nasihat investasi. Data berasal dari sumber pihak ketiga dan dapat tertunda. Keputusan investasi sepenuhnya ada pada pengguna.',
     },
     {
-      q: 'Apakah satu akun UNIFRAS bisa dipakai di semua layanan?',
-      a: 'Ya. UNIFRAS memakai satu akun terpadu, sehingga pengguna yang mendaftar sekali dapat mengakses UnifrasCell, portal informasi, dan layanan berlangganan bisnis tanpa membuat akun baru di setiap layanan.',
+      q: 'Bagaimana cara bermitra, bergabung sebagai penulis, atau menghubungi UNIFRAS?',
+      a: 'Untuk kemitraan, tulis ke partnership@unifras.com. Untuk media, press@unifras.com. Untuk bantuan transaksi, support@unifras.com atau halaman Kontak. Integrasi API untuk mitra sedang disiapkan.',
     },
   ],
 };

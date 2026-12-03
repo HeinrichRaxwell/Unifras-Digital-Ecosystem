@@ -25,6 +25,8 @@ const PAGES = [
   { loc: '/produk/saas', priority: '0.6', changefreq: 'monthly' },
   { loc: '/produk/berita', priority: '0.6', changefreq: 'monthly' },
   { loc: '/produk/market', priority: '0.6', changefreq: 'monthly' },
+  { loc: '/produk/pediatrika', priority: '0.6', changefreq: 'monthly' },
+  { loc: '/produk/unifable', priority: '0.6', changefreq: 'monthly' },
   { loc: '/', priority: '1.0', changefreq: 'weekly' },
   { loc: '/about', priority: '0.8', changefreq: 'monthly' },
   { loc: '/contact', priority: '0.7', changefreq: 'monthly' },
