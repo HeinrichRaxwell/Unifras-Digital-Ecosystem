@@ -7,7 +7,7 @@ Ditinjau: 3 Desember 2026.
 - src/company.js menjadi sumber definisi, nama merek, nama badan usaha, dan kontak.
 - Beranda dan Tentang menampilkan definisi UNIFRAS dalam HTML yang bisa dibaca tanpa JavaScript atau login.
 - Setiap halaman publik mempunyai judul, deskripsi, canonical, dan identitas berbagi sosial yang sesuai.
-- scripts/build-seo.mjs menerbitkan Organization (name dan legalName terpisah), WebSite, serta WebPage/AboutPage/ContactPage/CollectionPage. Brand ditautkan ke perusahaan tanpa disebut anak perusahaan berbadan hukum terpisah.
+- scripts/build-seo.mjs menerbitkan Organization (name UNIFRAS; legalName tidak diterbitkan karena PT belum terdaftar), WebSite, serta WebPage/AboutPage/ContactPage/CollectionPage. Brand ditautkan ke perusahaan tanpa disebut anak perusahaan berbadan hukum terpisah.
 - Profil bisnis memakai Brand, bukan penawaran produk siap jual. Tidak ada Offer, rating, angka pengguna, izin, atau tanggal peluncuran rekaan.
 - FAQ terstruktur harus sama dengan jawaban yang terlihat. Tidak menjanjikan FAQ rich result untuk situs korporat ini.
 - Alamat kantor, tahun pendirian dan cakupan bahasa layanan tidak diinferensikan dari rencana internal. sameAs disediakan untuk profil sosial yang sudah diverifikasi, saat ini kosong.
@@ -50,3 +50,8 @@ inisiatif dan tidak menyatakan legalName. Rencana nama PT ada pada teks About da
 footer dengan label yang jelas, serta referensi llms; bukan status hukum aktif.
 Metadata, ikon, copyright dan gambar berbagi memakai merek UNIFRAS. Gambar berbagi
 baru company-og-v4.png menggantikan versi lama yang memuat nama PT tanpa konteks.
+
+
+## Penyelarasan profil dan sumber lama - 3 Desember 2026
+
+Definisi publik diperluas agar menyebut keenam nama portofolio dan bidangnya, dengan status yang dibedakan. HTML, FAQ, Organization dan llms dibangun dari sumber yang sama. Kebijakan privasi lama terbukti masih menyebut app1/about dan seluruh portal seolah beroperasi; bagian cakupan serta fakta penyimpanan/pembayaran kini diselaraskan dengan implementasi. Ini tidak membuktikan bahwa Chrome/Gemini sudah mengambil versi baru atau bahwa indeks Google sudah diperbarui. Ringkasan AI yang dikirim pengguna tidak memiliki atribusi sumber sehingga penyebab spesifiknya tidak dipastikan.

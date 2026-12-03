@@ -470,27 +470,27 @@
     // Update Section Titles & Badges
     switch (cat) {
       case 'pulsa':
-        el.providerSectionTitle.textContent = 'Pilih Operator Seluler';
+        el.providerSectionTitle.textContent = 'Pilih operator seluler';
         el.categoryBadgeLabel.textContent = 'PULSA & DATA';
         break;
       case 'pln':
-        el.providerSectionTitle.textContent = 'Layanan Listrik PLN';
+        el.providerSectionTitle.textContent = 'Layanan listrik PLN';
         el.categoryBadgeLabel.textContent = 'LISTRIK PLN';
         break;
       case 'game':
-        el.providerSectionTitle.textContent = 'Pilih Game Favorit';
+        el.providerSectionTitle.textContent = 'Pilih game';
         el.categoryBadgeLabel.textContent = 'VOUCHER GAME';
         break;
       case 'ewallet':
-        el.providerSectionTitle.textContent = 'Pilih Dompet Digital';
+        el.providerSectionTitle.textContent = 'Pilih e-wallet';
         el.categoryBadgeLabel.textContent = 'E-MONEY';
         break;
       case 'tagihan':
-        el.providerSectionTitle.textContent = 'Pilih Tagihan Rutin';
+        el.providerSectionTitle.textContent = 'Pilih layanan tagihan';
         el.categoryBadgeLabel.textContent = 'TAGIHAN & TV';
         break;
       default:
-        el.providerSectionTitle.textContent = 'Pilih Provider';
+        el.providerSectionTitle.textContent = 'Pilih layanan';
         el.categoryBadgeLabel.textContent = 'PRODUK DIGITAL';
     }
 
@@ -569,28 +569,29 @@
     const cat = state.activeCategory;
 
     if (!p) {
-      el.targetLabel.textContent = 'Nomor Handphone Tujuan';
+      el.targetLabel.textContent = 'Nomor handphone tujuan';
       el.targetInput.placeholder = 'Masukkan nomor HP tujuan';
       el.targetInput.type = 'tel';
-      el.targetHelperText.textContent = 'Ketik nomor HP. Operator akan dipilih otomatis dari prefix nomor.';
+      el.targetHelperText.textContent = 'Kode negara +62 sudah disertakan.';
       el.targetExtraGroup.style.display = 'none';
       el.detectedBadge.style.display = 'none';
+      syncPhoneInput();
       renderPhoneValidation();
       return;
     }
 
-    el.targetLabel.textContent = p.inputLabel || 'Nomor Tujuan';
+    el.targetLabel.textContent = p.inputLabel || 'Nomor tujuan';
     el.targetInput.placeholder = p.inputPlaceholder || 'Masukkan nomor/ID';
     el.targetInput.type = p.inputType === 'email' ? 'email' : (p.inputType === 'phone' || p.inputType === 'meter' ? 'tel' : 'text');
     el.targetInput.inputMode = ['phone','meter'].includes(p.inputType) ? 'tel' : p.inputType === 'email' ? 'email' : 'text';
 
     // Dynamic Helper Text per Category
     if (cat === 'pulsa') {
-      el.targetHelperText.textContent = 'Ketik nomor HP. Operator akan dipilih otomatis dari prefix nomor.';
+      el.targetHelperText.textContent = 'Kode negara +62 sudah disertakan.';
     } else if (cat === 'game') {
-      el.targetHelperText.textContent = 'Masukkan ID akun game dengan teliti agar diamond/voucher langsung terkirim.';
+      el.targetHelperText.textContent = 'Masukkan ID akun sesuai profil game.';
     } else if (cat === 'pln') {
-      el.targetHelperText.textContent = 'Masukkan 11 atau 12 digit nomor meter atau ID Pelanggan PLN kamu.';
+      el.targetHelperText.textContent = 'Gunakan nomor meter atau ID pelanggan PLN (11–12 digit).';
     } else if (cat === 'ewallet') {
       el.targetHelperText.textContent = 'Pastikan nomor akun e-wallet terdaftar aktif sebelum melanjutkan pembayaran.';
     } else {
@@ -599,7 +600,7 @@
 
     // Specific Extra Form for games with Server/Zone
     if (p.inputType === 'game_id_zone') {
-      el.targetLabel.textContent = 'User ID Game';
+      el.targetLabel.textContent = 'User ID game';
       el.targetInput.placeholder = 'Masukkan User ID game';
       el.targetExtraGroup.style.display = 'block';
       el.targetExtraLabel.textContent = 'Zone ID (Server)';
@@ -624,8 +625,41 @@
       el.detectedBadge.style.display = 'none';
     }
 
+    syncPhoneInput();
     renderPhoneValidation();
     checkInputClearVisibility();
+  }
+
+  function usesPhoneInput() {
+    return state.activeCategory === 'pulsa' || state.selectedProvider?.inputType === 'phone';
+  }
+
+  function syncPhoneInput() {
+    const isPhone = usesPhoneInput();
+    el.inputWrapper?.classList.toggle('is-phone', isPhone);
+    const prefix = document.getElementById('phone-country-code');
+    if (prefix) prefix.hidden = !isPhone;
+    if (!isPhone) {
+      el.targetInput.autocomplete = 'off';
+      return;
+    }
+    el.targetInput.inputMode = 'tel';
+    el.targetInput.autocomplete = 'tel-national';
+    // A fixed country prefix keeps typing and pasting 08, 8, 62 or +62 equivalent.
+    const input = el.targetInput;
+    const raw = input.value;
+    const digits = raw.replace(/\D/g, '');
+    const local = digits.startsWith('62') ? digits.slice(2) : digits.startsWith('0') ? digits.slice(1) : digits;
+    if (raw !== local) {
+      const caret = input.selectionStart;
+      input.value = local;
+      if (document.activeElement === input && caret !== null) {
+        const next = Math.max(0, caret - (raw.length - local.length));
+        input.setSelectionRange(next, next);
+      }
+    }
+    input.placeholder = '812 3456 7890';
+    if (state.activeCategory === 'pulsa') el.targetHelperText.textContent = 'Kode negara +62 sudah disertakan.';
   }
 
   function checkInputClearVisibility() {
@@ -669,14 +703,20 @@
     const detected = detectMobileProvider(raw);
     const selected = state.selectedProvider;
 
-    if (!localNumber) {
-      return { isValid: false, level: 'error', message: 'Masukkan nomor HP menggunakan angka.', detected };
+    if (!/^0?8/.test(localNumber) || localNumber.length > 14) {
+      return { isValid: false, level: 'error', message: 'Format nomor handphone tidak sesuai. Periksa kembali nomor tujuan.', detected };
+    }
+    const knownPrefixes = state.providers.filter(provider => provider.category === 'pulsa')
+      .flatMap(provider => provider.prefixes || []);
+    const prefixPossible = knownPrefixes.some(prefix => prefix.startsWith(localNumber) || localNumber.startsWith(prefix));
+    if (knownPrefixes.length && !prefixPossible) {
+      return { isValid: false, level: 'error', message: 'Awalan nomor tidak dikenali sebagai operator seluler. Periksa kembali nomor tujuan.', detected: null };
     }
     if (detected && selected && detected.id !== selected.id) {
       return {
         isValid: false,
         level: 'warning',
-        message: `Nomor ini terdeteksi sebagai ${detected.name}, bukan ${selected.name}. Pilih operator yang sesuai agar pengisian tidak salah kirim.`,
+        message: `Awalan nomor sesuai dengan ${detected.name}, bukan ${selected.name}. Sesuaikan operator atau periksa nomor tujuan.`,
         detected,
       };
     }
@@ -684,23 +724,23 @@
       return {
         isValid: false,
         level: 'info',
-        message: detected ? `${detected.name} terdeteksi. Lengkapi nomor tujuan sebelum memilih pembayaran.` : 'Masukkan nomor HP lengkap untuk mendeteksi operator.',
+        message: 'Lengkapi nomor handphone tujuan.',
         detected,
       };
     }
     if (!/^08\d{7,12}$/.test(localNumber)) {
-      return { isValid: false, level: 'error', message: 'Format nomor HP belum valid. Gunakan 08xxxxxxxxxx atau +628xxxxxxxxxx.', detected };
+      return { isValid: false, level: 'error', message: 'Format nomor handphone tidak sesuai. Periksa kembali nomor tujuan.', detected };
     }
     if (!detected) {
-      return { isValid: false, level: 'warning', message: 'Prefix operator belum dikenali. Pilih operator secara manual atau periksa kembali nomor.', detected: null };
+      return { isValid: false, level: 'warning', message: 'Operator belum dapat diperiksa. Coba muat ulang daftar operator.', detected: null };
     }
     if (!selected) {
-      return { isValid: false, level: 'info', message: `${detected.name} terdeteksi. Memilih katalog operator…`, detected };
+      return { isValid: false, level: 'info', message: `Memuat produk ${detected.name}…`, detected };
     }
     if (detected.isAvailable === false) {
-      return { isValid: false, level: 'warning', message: `Nomor ${detected.name} dikenali, tetapi produknya sedang belum tersedia di katalog.`, detected };
+      return { isValid: false, level: 'warning', message: `Produk ${detected.name} belum tersedia.`, detected };
     }
-    return { isValid: true, level: 'success', message: `Nomor dikenali sebagai ${detected.name} dan sesuai dengan operator yang dipilih.`, detected };
+    return { isValid: true, level: 'success', message: `Awalan nomor sesuai dengan ${detected.name}.`, detected };
   }
 
   function renderPhoneValidation() {
@@ -711,6 +751,15 @@
     }
     const validation = getPhoneValidation();
     state.detectedPhoneProvider = validation.detected;
+    const selected = state.selectedProvider;
+    const manual = state.providerSelectionMode === 'manual';
+    const showProvider = selected && (manual || validation.detected?.id === selected.id);
+    el.detectedBadge.style.display = showProvider ? 'flex' : 'none';
+    if (showProvider) {
+      el.detectedLogo.src = selected.logo;
+      el.detectedName.textContent = selected.name;
+      el.detectedBadge.querySelector('.detected-caption').textContent = manual ? 'Operator pilihan:' : 'Operator:';
+    }
     el.targetValidation.replaceChildren();
     el.targetValidation.hidden = !validation.message;
     el.targetInput.setAttribute('aria-invalid', ['error', 'warning'].includes(validation.level) ? 'true' : 'false');
@@ -718,7 +767,7 @@
     if (!validation.message) return;
 
     el.targetValidation.append(document.createTextNode(validation.message));
-    if (validation.level === 'warning' && validation.detected?.isAvailable !== false &&
+    if (validation.level === 'warning' && validation.detected && validation.detected.isAvailable !== false &&
         state.providerSelectionMode === 'manual' && state.selectedProvider?.id !== validation.detected?.id) {
       const chooseButton = document.createElement('button');
       chooseButton.type = 'button';
@@ -731,6 +780,7 @@
 
   // 6. Phone Prefix Live Detector for Pulsa
   function handlePhoneInput() {
+    syncPhoneInput();
     checkInputClearVisibility();
     const rawVal = el.targetInput.value;
     const digitsOnly = rawVal.replace(/\D/g, '');
@@ -833,7 +883,7 @@
       el.productsGrid.innerHTML = `<div class="state-box"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(body)}</span>${retry ? '<button type="button" data-retry-products>Coba lagi</button>' : ''}</div>`;
       if (retry) el.productsGrid.querySelector('button').addEventListener('click', () => loadProductsForBrand(state.selectedProvider.brand));
     };
-    if (!state.selectedProvider) { showState('Mulai dari tujuanmu.', 'Isi nomor di atas untuk mendeteksi operator, atau pilih layanan secara manual.'); return; }
+    if (!state.selectedProvider) { showState('Produk belum ditampilkan', 'Masukkan nomor tujuan atau pilih operator untuk melihat produk.'); return; }
     if (state.productsLoading) { showState('Sebentar, katalog sedang dimuat.', 'Menyiapkan pilihan produk untuk '+state.selectedProvider.name+'.'); return; }
     if (state.productsError) { showState('Katalog belum bisa dimuat.', 'Periksa koneksi lalu coba kembali. Pilihan tujuan tetap tersimpan.', true); return; }
     let filtered = state.products.filter(p => state.activeSubcategory === 'all' || p.category === state.activeSubcategory);
@@ -938,7 +988,7 @@
   // 11. Update Summary & Checkout State
   function updateSummary({ preserveError = false } = {}) {
     const p = state.selectedProduct;
-    state.targetNumber = el.targetInput.value.trim();
+    state.targetNumber = usesPhoneInput() ? normalizeMobileForLookup(el.targetInput.value) : el.targetInput.value.trim();
     const needsExtra = el.targetExtraGroup.style.display !== 'none';
     state.targetExtra = needsExtra ? el.targetExtraInput.value.trim() : '';
 

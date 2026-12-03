@@ -18,7 +18,7 @@ Ditinjau: 3 Desember 2026. Dokumen internal; bukan halaman publik.
 
 | Prioritas | Kekurangan | Tindakan yang diperlukan |
 |---|---|---|
-| Tinggi | Kebijakan privasi masih menyebut seluruh data pada MySQL/Redis/VPS, UFW, Nginx, dan Let's Encrypt. Landing produksi kini memakai Cloudflare Workers dan Durable Object SQLite. | Inventarisasi pemrosesan data per layanan, penyedia, tujuan, akses, retensi, dan prosedur permintaan data; sesuaikan pernyataan teknis dengan deployment sebenarnya. |
+| Tinggi | Fakta teknis privasi telah diselaraskan pada 3 Desember 2026: Workers, Durable Objects SQLite, KV legacy dan D1. Inventaris penuh pemrosesan data, penyedia, retensi dan permintaan data belum diaudit. | Inventarisasi pemrosesan data per layanan, penyedia, tujuan, akses, retensi, dan prosedur permintaan data; sesuaikan pernyataan teknis dengan deployment sebenarnya. |
 | Tinggi | Refund menjanjikan auto-refund kurang dari 10 detik, wallet/pencairan, SLA 1x24 jam, serta batas keluhan 3 hari dengan alasan penutupan log operator. | Cocokkan dengan implementasi dan kontrak penyedia. Tinjau hak pengguna, biaya dan pengecualian sebelum revisi diterbitkan. Jangan menganggap klaim ini telah diuji hanya karena halaman tersedia. |
 | Tinggi | Syarat penggunaan menyebut perjanjian kontributor, bagi hasil 30%, serta jadwal payout, sementara program belum diumumkan. | Konfirmasi dokumen, cakupan dan program yang benar-benar berlaku; tinjau penerapan ketentuan tanpa menghapus hak yang sudah ada. |
 | Tinggi | Penerimaan email nyata untuk support, partnership, press, privacy dan pengiriman email akun belum dibuktikan melalui inbox. | Uji kirim/terima nyata, alias/forwarding, verifikasi sender, serta penanggung jawab pesan. Pengujian transport simulasi bukan verifikasi inbox. |
@@ -42,3 +42,8 @@ Alamat tidak diketahui; tidak ada alamat tebakan yang diterbitkan. Tiga nama tim
 sudah diberikan (Haidar Reyhan, Hamzah Arifianto, Muhammad Fahrizal), tetapi
 jabatan, cerita, jam bantuan dan divisi kreatif masih dalam pembahasan. Lihat
 TEAM_AND_CREATIVE_DIRECTION.md. Bukti produk dan audit kebijakan tetap pending.
+
+
+## Revisi sumber discovery dan Cell - 3 Desember 2026
+
+Profil publik menjelaskan keenam produk beserta fokus dan statusnya. Cakupan privasi lama yang menyatakan seluruh subdomain aktif diganti dengan keadaan sekarang; informasi penyimpanan, hash dan data pembayaran disesuaikan tanpa mengubah hak penghapusan/retensi/refund. PT tetap rencana nama badan usaha. Revisi ini bukan audit kepatuhan hukum lengkap. Cell: slogan, tutorial dan penomoran langkah dibuang; input telepon memakai prefix +62, API tetap 08. Favicon/manifest memakai mark resmi landing terbaru.

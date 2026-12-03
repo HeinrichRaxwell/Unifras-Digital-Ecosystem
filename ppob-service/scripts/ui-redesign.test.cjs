@@ -61,6 +61,66 @@ async function scenario(options={}){
   return {page,context,errors,orders,close:async()=>{assert.deepEqual(errors,[]);await context.close();}};
 }
 async function phone(page){await page.fill('#target-input','081234567890');await page.locator('button.product-card').first().waitFor();}
+
+test('operator labels distinguish selection and invalid prefixes are rejected while typing',async()=>{
+  const s=await scenario({width:390});const {page}=s;
+  await page.locator('.provider-item-btn[data-id=smartfren]').click();
+  await page.locator('.product-card').first().waitFor();
+  assert.match(await page.locator('#detected-badge').innerText(),/Operator pilihan:[\s\S]*Smartfren/);
+  assert(!/terdeteksi/.test(await page.locator('#detected-badge').innerText()));
+  assert.equal(await page.locator('#target-helper-text').innerText(),'Kode negara +62 sudah disertakan.');
+  await page.locator('.product-card').first().click();
+  for(const number of ['0808','0808080808080','071234567890','081234567890123']){
+    await page.fill('#target-input',number);
+    assert.equal(await page.locator('#target-input').getAttribute('aria-invalid'),'true',number);
+    assert.match(await page.locator('#target-validation').innerText(),/Periksa kembali nomor tujuan/);
+    assert(await page.locator('#btn-pay').isDisabled());
+    assert.equal(await page.locator('.target-validation-action').count(),0);
+  }
+  await page.fill('#target-input','081234567890');
+  assert.match(await page.locator('#target-validation').innerText(),/Telkomsel, bukan Smartfren/);
+  await page.locator('.target-validation-action').click();
+  await page.locator('.product-card').first().waitFor();
+  assert.match(await page.locator('#detected-badge').innerText(),/Operator:[\s\S]*Telkomsel/);
+  assert.equal(await page.locator('#target-validation').innerText(),'Awalan nomor sesuai dengan Telkomsel.');
+  await page.fill('#target-input','0808');
+  assert(!(await page.locator('#detected-badge').isVisible()),'stale automatic provider must not describe an invalid number');
+  await page.fill('#target-input','081');
+  assert.equal(await page.locator('#target-input').getAttribute('aria-invalid'),'false');
+  assert.equal(await page.locator('#target-validation').innerText(),'Lengkapi nomor handphone tujuan.');
+  await page.screenshot({path:path.join(audit,'cell-number-copy-390.png'),fullPage:true});
+  await s.close();
+});
+
+test('country prefix accepts local and international phones without changing IDs',async()=>{
+  const s=await scenario();const {page}=s;
+  assert(await page.locator('#phone-country-code').isVisible());
+  assert.equal(await page.locator('.step-label,.how-it-works,.intro-aside').count(),0);
+  for(const value of ['081234567890','81234567890','6281234567890','+62 812-3456-7890']){
+    await page.fill('#target-input',value);
+    await page.locator('button.product-card').first().waitFor();
+    assert.equal(await page.inputValue('#target-input'),'81234567890');
+    await page.locator('.product-card').first().click();
+    assert.match(await page.locator('#summary-target-number').innerText(),/081234567890/);
+    assert(!(await page.locator('#btn-pay').isDisabled()));
+  }
+  await page.locator('#btn-pay').click();await page.locator('#receipt-modal.active').waitFor();
+  assert.equal(s.orders[0].target_number,'081234567890');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-category=ewallet]').click();
+  await page.fill('#target-input','+62 812 3456 7890');
+  assert(await page.locator('#phone-country-code').isVisible());
+  assert.equal(await page.inputValue('#target-input'),'81234567890');
+  await page.locator('[data-category=pln]').click();
+  await page.fill('#target-input','001234567890');
+  assert(!(await page.locator('#phone-country-code').isVisible()));
+  assert.equal(await page.inputValue('#target-input'),'001234567890');
+  await page.locator('[data-category=game]').click();
+  await page.fill('#target-input','00123456');
+  assert(!(await page.locator('#phone-country-code').isVisible()));
+  assert.equal(await page.inputValue('#target-input'),'00123456');
+  await s.close();
+});
 test('responsive composition, native controls and assets at five widths',async()=>{
   for(const width of [320,390,768,1024,1440]){
     const s=await scenario({width});const {page}=s;
@@ -104,7 +164,7 @@ test('catalog/provider/payment failure recovery and empty states',async()=>{
   s=await scenario({emptyProducts:true,noMethods:true});await s.page.fill('#target-input','081234567890');await s.page.waitForFunction(()=>document.querySelector('#products-grid').textContent.includes('Produk belum tersedia'));assert(await s.page.locator('#btn-pay').isDisabled());assert.equal(await s.page.locator('button.payment-option-btn').count(),0);await s.close();
 });
 test('failed checkout remains actionable without discarding user input',async()=>{
-  const s=await scenario({checkoutError:true});await phone(s.page);await s.page.locator('.product-card').first().click();await s.page.locator('#btn-pay').click();await s.page.locator('#checkout-error').waitFor({state:'visible'});assert.match(await s.page.locator('#checkout-error').innerText(),/belum tersedia/);assert.equal(await s.page.locator('#target-input').inputValue(),'081234567890');assert(!(await s.page.locator('#btn-pay').isDisabled()));await s.close();
+  const s=await scenario({checkoutError:true});await phone(s.page);await s.page.locator('.product-card').first().click();await s.page.locator('#btn-pay').click();await s.page.locator('#checkout-error').waitFor({state:'visible'});assert.match(await s.page.locator('#checkout-error').innerText(),/belum tersedia/);assert.equal(await s.page.locator('#target-input').inputValue(),'81234567890');assert(!(await s.page.locator('#btn-pay').isDisabled()));await s.close();
 });
 test('status separates payment/fulfillment and dialogs retain focus; member wallet respects balance',async()=>{
   const s=await scenario({member:true,failedFulfillment:true});const {page}=s;await phone(page);await page.locator('.product-card').first().click();assert.equal(await page.locator('[data-method=wallet]').isDisabled(),false);await page.locator('[data-method=wallet]').click();assert.match(await page.locator('#btn-pay').innerText(),/Bayar dengan saldo/);

@@ -63,3 +63,26 @@ HTML/CSS dan interaksi telah ditulis. Uji pertama 5/7 lulus; pencarian angka dip
 - Impeccable context dijalankan untuk target, craft-floor/hooks/audit dibaca. Detector manual pada dua file yang dilaporkan mengembalikan[]. Tidak ada ignore baru atau aturan yang dimatikan; config lama tidak diubah.
 - Commit a1f5fdc sudah push dan deploy. Worker version64dbc3da-5fde-44e9-a39b-b1e284318d97, cache20261203u3.
 - Produksi320/390/1440: tidak ada teks terlihat di bawah14px, tidak ada overflow, fokus dialog benar,0request mutasi. Bukti .audit/cell-type-hook-review.json dan cell-type-live-*.png. Screenshot lokal320/1440 diperiksa.
+
+
+## Penyempurnaan sesuai feedback pengguna - 3 Desember 2026
+
+- Pertahankan komposisi utility storefront; hapus slogan "Isi ulang. Lanjut lagi.", aside angka, seluruh label langkah01/02/03, tutorial "Tahu langkah berikutnya" dan hint "Bisa dipilih manual". Judul kini menyebut fungsi: Pulsa & produk digital, Nomor atau ID tujuan, Pilihan produk, Ringkasan pesanan. CSS yang hanya melayani elemen terhapus dibersihkan.
+- Prefix+62 tampil otomatis pada telepon pulsa/e-wallet. Input08/8/62/+62, spasi dan tanda hubung diterima; API tetap menerima08. PLN, email dan ID game tidak dikonversi. Uji fixture membuktikan payload checkout dan penjagaan Zone.
+- Favicon PNG/ICO/touch/manifest serta SVG bookmark lama menggunakan company-mark resmi landing terbaru; versi aset20261203u4.
+- Skill frontend-design dan avoid-ai-writing diterapkan; tidak menjalankan seluruh library skill yang tidak terkait.
+- Semua12skenario test:ui lulus. Discovery18halaman landing lulus setelah profil keenam portofolio dipertegas dan sumber kebijakan privasi lama diselaraskan. Tiga regresi visual diperiksa lagi setelah CSS mati dibuang.
+- Perubahan tidak mengubah driver pembayaran, harga, Worker backend atau binding D1/DO. QA transaksi menggunakan fixture; tidak ada pembayaran produksi. Publikasi/verifikasi produksi dicatat setelah berhasil.
+
+
+## Revisi copy, validasi nomor dan sumber profil publik - 3 Desember 2026
+
+- Slogan, tutorial dan penomoran langkah Cell sudah dihapus; judul fungsional dipertahankan. Favicon PNG/ICO/touch/manifest menggunakan mark resmi landing terbaru.
+- Label pilihan manual menjadi "Operator pilihan: [nama]"; hasil pencocokan memakai "Operator: [nama]" dan "Awalan nomor sesuai dengan [nama]." Tidak menyebut nomor terdaftar atau aktif. Badge otomatis yang sudah tidak cocok disembunyikan.
+- Teks bantu: "Kode negara +62 sudah disertakan." Format08/8/62/+62 diterima dan dinormalisasi; payload transaksi tetap08. ID game/PLN tidak dikonversi.
+- Awalan tidak dikenal, termasuk0808 dan0808080808080, memunculkan pesan merah saat mengetik dan memblokir pembayaran. Nomor parsial yang masih mungkin sesuai tetap diminta dilengkapi; operator yang berbeda mendapat koreksi. Jalur operator manual + nomor tidak dikenal tidak lagi berpotensi mengakses detected.name pada nilai null.
+- Validasi adalah format dan pencocokan daftar awalan pada katalog, bukan verifikasi nomor aktif/terdaftar oleh operator.
+- Landing: definisi HTML/FAQ/Organization/llms menjelaskan keenam portofolio. Kebijakan privasi lama yang menyebutapp1/about dan seluruh layanan seolah aktif diganti dengan status dan implementasi saat ini; PT tetap rencana nama badan usaha. Data Workers/DO SQLite/KV legacy/D1 dan deskripsi pembayaran diselaraskan. Hak penghapusan/retensi/refund tidak dihapus; audit operasional/hukum lengkap tetap pending.
+- QA:13skenario UI fixture lulus;18halaman discovery lulus. Browser produksi320/390/1440: copy baru, prefix+62, penolakan0808, layout dan nol error aplikasi lulus. Screenshot .audit/cell-copy-live-invalid-*.png diperiksa pada390. SHA256JS/CSS/favicons/manifest dan llms cocok lokal. Produksi hanya GET/HEAD;9request telemetry/challenge Cloudflare diblokir, tidak ada mutasi API aplikasi atau pembelian nyata.
+- Deploy Cell:838005ee-f3a7-436c-92b7-fdc6f8b9ceb1, aset20261203u5. Landing:dd7f38f6-8453-4109-8a79-3015f7045f0b. Binding D1 dan LandingAccounts Durable Object dipertahankan.
+- Bukti: .audit/cell-copy-live-verification.json. Tidak menyatakan Google/ChromeAI sudah memperbarui indeks/ringkasan. Sumber ringkasan AI kiriman user tidak memiliki atribusi; sumber privasi lama terbukti serupa, bukan bukti penyebab tunggal.

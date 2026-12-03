@@ -1,6 +1,6 @@
 # UNIFRAS
 
-> UNIFRAS adalah inisiatif pengembangan produk dan bisnis di Indonesia yang berfokus pada teknologi, kesehatan keluarga, dan hiburan.
+> UNIFRAS adalah inisiatif pengembangan produk dan bisnis digital di Indonesia. Portofolionya mencakup Pediatrika untuk kesehatan keluarga, Unifable untuk pengembangan game, UnifrasCell untuk produk digital, UNIFRAS Market untuk informasi pasar dan ekonomi, UNIFRAS Bisnis untuk perangkat lunak usaha, serta UNIFRAS News untuk media informasi. Setiap produk dikembangkan bertahap dan memiliki status ketersediaan yang berbeda.
 
 Situs resmi: https://unifras.com/
 Dokumen referensi pendamping. Informasi dan status publik mengacu pada halaman HTML terkait.
