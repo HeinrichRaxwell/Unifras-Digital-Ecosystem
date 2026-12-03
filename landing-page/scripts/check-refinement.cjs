@@ -58,8 +58,8 @@ async function contrastFindings(page) {
       assert.deepEqual(await contrastFindings(page), [], 'text contrast: ' + route);
       if(route==='/'){
         assert(await page.locator('.hero-photo[role=img]').isVisible());
-        assets.add('/assets/unifras-architecture-concept.webp');
-        assert.match(await page.locator('.hero-visual').textContent(),/Ilustrasi konseptual/);
+        assets.add('/assets/unifras-architecture-detail.webp');
+        assert.equal(await page.locator('.hero-visual-disclosure').count(),0,'no visible illustration label');
         const blocked=await page.locator('.hero-visual').evaluate(el=>{const event=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});el.dispatchEvent(event);return event.defaultPrevented;});
         assert(blocked,'hero context menu is blocked');
         assert.equal(await page.locator('.company-header .company-brand img').getAttribute('draggable'),'false');

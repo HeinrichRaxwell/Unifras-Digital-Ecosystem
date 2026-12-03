@@ -34,11 +34,11 @@ di CSS, bukan foto bangunan atau kantor yang diklaim dimiliki perusahaan.
 
 Foto arsitektur pihak ketiga dan kartu sosial lamanya dikeluarkan.
 Gambar baru disediakan langsung oleh founder pada sesi lanjutan:
-`codex-clipboard-0MV8ZL.jpeg` (1376 x 768). Turunannya ada di
-`public/assets/unifras-architecture-concept.webp` (1376 x 712): hanya dipangkas
-bagian bawah dan dikompresi. Frame responsif menyesuaikan crop seperti hero lama.
-Gambar diberi label ilustrasi konseptual, bukan dokumentasi kantor operasional.
-Tidak ada klaim bahwa agent meng-generate foto ini atau memverifikasi haknya.
+`codex-clipboard-0MV8ZL.jpeg` (1376 x 768). Sesuai koreksi terakhir founder,
+hero hanya memakai close-up sudut fasad dari kotak (820,130)-(1245,490),
+berukuran 425 x 360 di `public/assets/unifras-architecture-detail.webp`.
+Seluruh area tulisan/logo pada fasad berada di luar crop. Tidak ada label
+ilustrasi pada gambar dan tidak ada klaim kantor operasional.
 
 Hero memakai CSS background; logo tidak dapat di-drag dan klik kanan pada
 area media diblokir. Ini penghambat unduh langsung, bukan DRM: screenshot,

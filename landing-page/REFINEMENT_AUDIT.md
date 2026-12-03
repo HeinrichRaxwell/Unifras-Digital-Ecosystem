@@ -8,10 +8,10 @@ merupakan bagian dari pembaruan seluruh pengalaman korporat.
 - Beranda, perusahaan, kontak, dan enam profil bisnis memakai isi dan shell
   bersama. Setiap bisnis menjelaskan tujuan, pengguna, fokus, status, dan FAQ.
 - Hero dikembalikan ke komposisi foto kanan sesuai koreksi terakhir founder.
-  Gambar baru berasal langsung dari founder; bagian bawah dipangkas, lalu
-  frame responsif menjaga bagian bangunan dan logo tetap terlihat.
-- Gambar bangunan diberi label ilustrasi konseptual, bukan kantor operasional.
-  Foto pihak ketiga lama dan kartu sosial yang memakainya dihapus.
+  Gambar baru berasal langsung dari founder; koreksi terakhir meminta
+  close-up sudut fasad. Area nama/logo sepenuhnya berada di luar crop.
+- Label ilustrasi dihapus sesuai koreksi founder. Gambar tidak diklaim
+  sebagai kantor operasional. Foto pihak ketiga lama dan kartu sosialnya dihapus.
 - Logo korporat berasal dari dua gambar asli founder. Favicon/footer tetap
   punya alas putih. Logo produk asli dipertahankan.
 - Menu bisnis desktop dan daftar seluler mencakup seluruh portofolio. Header
