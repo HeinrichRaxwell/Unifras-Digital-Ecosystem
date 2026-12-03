@@ -489,6 +489,15 @@ export default {
       });
     }
 
+    /* Halaman produk ringkas: /produk/<slug> → aset produk-<slug>.html.
+       Daftar slug ditutup (bukan bebas) agar /produk/apa-saja tak jadi lubang 200. */
+    const BRIEF_SLUGS = ['berita', 'market', 'saas', 'pediatrika', 'unifable'];
+    const briefMatch = path.match(/^\/produk\/([a-z0-9-]+)\/?$/);
+    if (briefMatch && BRIEF_SLUGS.includes(briefMatch[1])) {
+      const assetReq = new URL(`/produk-${briefMatch[1]}.html`, url.origin).toString();
+      return env.ASSETS.fetch(new Request(assetReq, request));
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
