@@ -438,5 +438,81 @@ t('signature cek saldo sesuai md5(username+apiKey+depo)', saldoRequest.body.sign
 t('respons cek saldo tetap dibungkus data', depositResult.data.deposit === 100000);
 globalThis.fetch = fetchNormal;
 
+// --- refund gateway: verifikasi Core API, tanpa saldo/top-up ganda
+async function kasusRefund({ payment = 'PAID', fulfilment = 'FAILED', provider = {} } = {}) {
+  const hasil = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
+  const ref = hasil.data.transaction.reference_id;
+  const trusted = [...snapInvoices.values()].find(v => v.order_id === ref);
+  Object.assign(trusted, { transaction_status: 'refund', refund_amount: '10700.00' }, provider);
+  db.raw.prepare('UPDATE transactions SET payment_status = ?, ppob_status = ? WHERE reference_id = ?').run(payment, fulfilment, ref);
+  const body = { order_id: ref, transaction_id: trusted.transaction_id, status_code: '200', gross_amount: '10700.00', transaction_status: 'refund', refund_amount: '10700.00' };
+  body.signature_key = createHash('sha512').update(`${ref}20010700.00${env.MIDTRANS_SERVER_KEY}`).digest('hex');
+  return { ref, trusted, body };
+}
+let kasus = await kasusRefund();
+let orderSebelumRefund = order.length;
+const saldoSebelumRefund = saldo();
+r = await panggil('POST', '/webhook/midtrans', { ...kasus.body, signature_key: 'salah' });
+t('refund tanpa signature valid diabaikan', r.data.processed === false && trx(kasus.ref).payment_status === 'PAID');
+r = await panggil('POST', '/webhook/midtrans', kasus.body);
+t('refund penuh terverifikasi -> REFUNDED dan SUCCESS', r.status === 200 && r.data.status === 'REFUNDED' && trx(kasus.ref).payment_status === 'REFUNDED' && trx(kasus.ref).refund_status === 'SUCCESS');
+t('refund gateway tidak mengisi saldo atau mengirim topup', saldo() === saldoSebelumRefund && order.length === orderSebelumRefund);
+r = await panggil('POST', '/webhook/midtrans', kasus.body);
+t('notifikasi refund berulang aman', r.status === 200 && r.data.processed === false && saldo() === saldoSebelumRefund && order.length === orderSebelumRefund);
+await panggil('POST', '/webhook/midtrans', { ...kasus.body, transaction_status: 'settlement' });
+t('settlement lama tidak menimpa REFUNDED atau mengisi ulang', trx(kasus.ref).payment_status === 'REFUNDED' && order.length === orderSebelumRefund);
+r = await panggil('GET', `/transactions/${kasus.ref}`);
+t('API membedakan refund metode asal dari saldo', r.data.transaction.refund_destination === 'original');
+r = await panggil('GET', `/transactions/${refG}`);
+t('refund saldo lama tetap dilabeli wallet', r.data.transaction.refund_destination === 'wallet');
+
+kasus = await kasusRefund({ payment: 'PENDING' });
+orderSebelumRefund = order.length;
+await panggil('POST', '/webhook/midtrans', kasus.body);
+t('refund datang sebelum settlement tidak memicu order', trx(kasus.ref).payment_status === 'REFUNDED' && order.length === orderSebelumRefund);
+
+for (const [nama, provider] of [
+  ['status settlement', { transaction_status: 'settlement' }],
+  ['refund parsial', { transaction_status: 'partial_refund', refund_amount: '5000.00' }],
+  ['refund penuh dengan nominal kurang', { refund_amount: '5000.00' }],
+  ['refund tanpa nominal', { refund_amount: undefined }],
+  ['gross amount salah', { gross_amount: '1.00' }],
+  ['mata uang salah', { currency: 'USD' }],
+  ['Core API gagal', { status_code: '401' }],
+]) {
+  kasus = await kasusRefund({ provider });
+  orderSebelumRefund = order.length;
+  r = await panggil('POST', '/webhook/midtrans', kasus.body);
+  t(`refund ditahan jika Core API ${nama}`, [502, 503].includes(r.status) && trx(kasus.ref).payment_status === 'PAID' && trx(kasus.ref).refund_status === 'NONE' && order.length === orderSebelumRefund);
+}
+
+kasus = await kasusRefund();
+const asing = await kasusRefund();
+r = await panggil('POST', '/webhook/midtrans', { ...kasus.body, transaction_id: asing.trusted.transaction_id });
+t('ID refund order lain ditolak sebelum metadata tercemar', r.status === 502 && trx(kasus.ref).payment_status === 'PAID'
+  && !JSON.parse(db.raw.prepare('SELECT value FROM app_meta WHERE key = ?').get(`midtrans:${kasus.ref}`).value).transaction_id);
+
+kasus = await kasusRefund();
+orderSebelumRefund = order.length;
+r = await panggil('GET', `/transactions/${kasus.ref}`);
+t('status lookup memulihkan refund PAID+FAILED tanpa webhook', r.data.transaction.payment_status === 'REFUNDED' && r.data.transaction.refund_destination === 'original' && order.length === orderSebelumRefund);
+
+kasus = await kasusRefund({ payment: 'PENDING' });
+db.raw.prepare("UPDATE transactions SET created_at = datetime('now', '-5 minutes') WHERE reference_id = ?").run(kasus.ref);
+orderSebelumRefund = order.length;
+await worker.scheduled({ cron: '*/5 * * * *' }, env, ctx); await selesai();
+t('cron pending mengenali refund tanpa mengirim order', trx(kasus.ref).payment_status === 'REFUNDED' && !order.slice(orderSebelumRefund).some(o => o.ref_id === kasus.ref));
+
+kasus = await kasusRefund();
+db.raw.prepare("UPDATE transactions SET payment_method = 'wallet' WHERE reference_id = ?").run(kasus.ref);
+r = await panggil('POST', '/webhook/midtrans', kasus.body);
+t('webhook Midtrans tidak bisa merefund transaksi wallet', r.status === 400 && trx(kasus.ref).payment_status === 'PAID' && saldo() === saldoSebelumRefund);
+
+kasus = await kasusRefund({ fulfilment: 'SUCCESS' });
+orderSebelumRefund = order.length;
+const bersamaan = await Promise.all([panggil('POST', '/webhook/midtrans', kasus.body), panggil('POST', '/webhook/midtrans', kasus.body)]);
+t('dua refund bersamaan hanya mencatat sekali', bersamaan.filter(v => v.data.processed === true).length === 1 && trx(kasus.ref).payment_status === 'REFUNDED');
+t('refund tidak mengubah hasil produk atau mengirim ulang', trx(kasus.ref).ppob_status === 'SUCCESS' && order.length === orderSebelumRefund);
+
 console.log(`\nHASIL: ${lulus} lulus, ${gagal} gagal`);
 process.exit(gagal ? 1 : 0);

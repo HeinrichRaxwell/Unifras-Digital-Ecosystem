@@ -31,6 +31,27 @@ export async function terapkanStatusBayar(db, ref, baru) {
   return upd.meta.changes > 0 && baru === 'PAID';
 }
 
+/* Hanya untuk respons Get Status yang sudah diverifikasi Server Key, nominal,
+ * mata uang, serta ikatannya ke invoice. Signature notifikasi tidak mencakup
+ * transaction_status/refund_amount, jadi keduanya tidak dipercaya dari webhook.
+ * Refund penuh ini tidak mengisi saldo dan tidak pernah mengirim order baru. */
+export async function catatRefundMidtrans(db, trx, pembayaran) {
+  if (!METODE_MIDTRANS.includes(String(trx.payment_method || '').toLowerCase())) return false;
+  if (pembayaran?.transaction_status !== 'refund') return false;
+  const nominal = Number(trx.amount);
+  const refund = Number(pembayaran.refund_amount);
+  if (!Number.isFinite(nominal) || nominal <= 0 || !Number.isFinite(refund)
+    || Math.round(refund * 100) !== Math.round(nominal * 100)) {
+    throw new Error('Refund penuh belum terkonfirmasi oleh Midtrans.');
+  }
+  const hasil = await db.prepare(`UPDATE transactions SET payment_status = 'REFUNDED',
+      refund_status = 'SUCCESS', updated_at = datetime('now')
+      WHERE reference_id = ?1 AND payment_status IN ('PENDING', 'PAID')
+        AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va', 'qris')`)
+    .bind(trx.reference_id).run();
+  return hasil.meta.changes > 0;
+}
+
 /* Kembalikan dana ke saldo UNIFRAS secara atomik (satu batch = satu transaksi
  * D1). Setiap statement bersyarat pada keadaan PAID + FAILED, sehingga refund
  * ganda mustahil walau dipanggil berulang. Return true bila refund terjadi. */
@@ -141,7 +162,7 @@ export async function ambilPembayaranMidtrans(env, db, trx, hints = {}) {
 export async function cekPembayaranMenggantung(env, db, batas = 10) {
   if (!env.MIDTRANS_SERVER_KEY) return 0;
   const { results } = await db
-    .prepare(`SELECT reference_id, amount FROM transactions
+    .prepare(`SELECT reference_id, amount, payment_method FROM transactions
               WHERE payment_status = 'PENDING' AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va', 'qris')
                 AND created_at < datetime('now', '-2 minutes') AND created_at > datetime('now', '-1 day')
               ORDER BY COALESCE(updated_at, created_at) ASC LIMIT ?1`)
@@ -151,7 +172,9 @@ export async function cekPembayaranMenggantung(env, db, batas = 10) {
     const ref = trx.reference_id;
     try {
       const mt = await ambilPembayaranMidtrans(env, db, trx);
-      if (await terapkanStatusBayar(db, ref, petakanStatusMidtrans(mt))) {
+      if (mt.transaction_status === 'refund') {
+        await catatRefundMidtrans(db, trx, mt);
+      } else if (await terapkanStatusBayar(db, ref, petakanStatusMidtrans(mt))) {
         await prosesOrder(env, db, ref);
       } else {
         await db

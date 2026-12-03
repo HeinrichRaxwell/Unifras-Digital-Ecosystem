@@ -15,6 +15,7 @@ import {
   METODE_MIDTRANS,
   ambilPembayaranMidtrans,
   terapkanStatusBayar,
+  catatRefundMidtrans,
   terapkanHasilDigiflazz,
   prosesOrder,
   refundKeSaldo,
@@ -39,7 +40,9 @@ const CRON_KATALOG = '*/30 * * * *';
 const METODE_DIDUKUNG = ['ewallet', 'qris', 'wallet', ...METODE_MIDTRANS];
 
 /* Kolom SN di D1 bernama sn_code; frontend membaca serial_number. */
-const SELECT_TRX_DENGAN_NAMA = `SELECT t.*, t.sn_code AS serial_number, p.product_name FROM transactions t
+const SELECT_TRX_DENGAN_NAMA = `SELECT t.*, t.sn_code AS serial_number, p.product_name,
+  CASE WHEN EXISTS (SELECT 1 FROM wallet_transactions w WHERE w.reference_id = 'REFUND-' || t.reference_id AND w.type = 'REFUND')
+    THEN 'wallet' WHEN t.payment_status = 'REFUNDED' THEN 'original' ELSE NULL END AS refund_destination FROM transactions t
   LEFT JOIN products p ON p.product_code = t.product_code`;
 
 const b64url = (bytes) => {
@@ -310,12 +313,17 @@ export default {
          statik UNIFRAS tidak lewat Midtrans sehingga dilewati. Begitu PAID,
          order langsung dikirim ke Digiflazz (dulu hanya status yang diubah). */
       const gw = String(row.payment_gateway || row.payment_method || '').toLowerCase();
-      if (row.payment_status === 'PENDING' && METODE_MIDTRANS.includes(gw) && env.MIDTRANS_SERVER_KEY) {
+      const perluCekPembayaran = row.payment_status === 'PENDING'
+        || (row.payment_status === 'PAID' && row.ppob_status === 'FAILED');
+      if (perluCekPembayaran && METODE_MIDTRANS.includes(gw) && env.MIDTRANS_SERVER_KEY) {
         try {
           const mt = await ambilPembayaranMidtrans(env, db, row, { transactionId, snapToken });
           const baru = petakanStatusMidtrans(mt);
-          paymentVerification = { state: baru ? 'verified' : 'unavailable' };
-          if (baru && baru !== 'PENDING') {
+          paymentVerification = { state: baru || mt.transaction_status === 'refund' ? 'verified' : 'unavailable' };
+          if (mt.transaction_status === 'refund') {
+            await catatRefundMidtrans(db, row, mt);
+            row = await ambil();
+          } else if (baru && baru !== 'PENDING') {
             if (await terapkanStatusBayar(db, ref, baru)) {
               ctx.waitUntil(prosesOrder(env, db, ref));
             }
@@ -571,18 +579,37 @@ export default {
         return json({ success: true, message: 'Signature tidak valid; notifikasi diabaikan.', processed: false });
       }
 
-      const ada = await db.prepare('SELECT reference_id, amount FROM transactions WHERE reference_id = ?1').bind(orderId).first();
+      const ada = await db.prepare('SELECT reference_id, amount, payment_method FROM transactions WHERE reference_id = ?1').bind(orderId).first();
       if (!ada) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
       if (!Number.isFinite(Number(body.gross_amount))
         || Math.round(Number(body.gross_amount) * 100) !== Math.round(Number(ada.amount) * 100)) {
         return json({ success: false, message: 'Nominal pembayaran tidak cocok.' }, 400);
       }
-      if (body.transaction_id) {
+      if (body.transaction_id && body.transaction_status !== 'refund') {
         const key = `midtrans:${orderId}`;
         await catatMeta(db, key, { ...await bacaMeta(db, key), transaction_id: String(body.transaction_id), order_reference_verified: true });
       }
 
-      /* Status tak dikenal (refund, authorize, dll) diabaikan; dulu ditulis
+      if (body.transaction_status === 'refund') {
+        if (!METODE_MIDTRANS.includes(String(ada.payment_method || '').toLowerCase())) {
+          return json({ success: false, message: 'Metode pembayaran tidak cocok.' }, 400);
+        }
+        try {
+          const terkini = await ambilPembayaranMidtrans(env, db, ada, {
+            transactionId: body.transaction_id ? String(body.transaction_id) : undefined,
+          });
+          if (terkini.transaction_status !== 'refund') {
+            return json({ success: false, message: 'Refund belum terkonfirmasi; notifikasi perlu dicoba ulang.' }, 503, { 'Retry-After': '60' });
+          }
+          const processed = await catatRefundMidtrans(db, ada, terkini);
+          return json({ success: true, status: 'REFUNDED', processed });
+        } catch (err) {
+          console.error('Verifikasi refund Midtrans gagal', orderId, err.message);
+          return json({ success: false, message: 'Refund belum dapat diverifikasi; notifikasi perlu dicoba ulang.' }, 502);
+        }
+      }
+
+      /* Status tak dikenal (partial_refund, authorize, dll) diabaikan; dulu ditulis
          'UNKNOWN' dan menimpa transaksi yang sudah PAID. */
       const status = petakanStatusMidtrans(body);
       if (!status) return json({ success: true, message: 'Status diabaikan.', processed: false });

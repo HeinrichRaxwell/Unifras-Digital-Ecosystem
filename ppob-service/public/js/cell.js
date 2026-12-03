@@ -1269,7 +1269,11 @@
   function statusTransaksi(t) {
     const bayar = String(t.payment_status || 'PENDING').toUpperCase();
     const order = String(t.ppob_status || '').toUpperCase();
-    if (bayar === 'REFUNDED') return { cls: 'failed', label: 'Gagal - dana dikembalikan ke saldo' };
+    if (bayar === 'REFUNDED') {
+      const keSaldo = t.refund_destination === 'wallet'
+        || (!t.refund_destination && ['wallet', 'saldo'].includes(String(t.payment_method || t.payment_gateway || '').toLowerCase()));
+      return { cls: 'failed', label: keSaldo ? 'Dana dikembalikan ke saldo UNIFRAS' : 'Dana dikembalikan ke metode pembayaran asal' };
+    }
     if (order === 'SUCCESS') return { cls: 'success', label: 'Sukses' };
     if (order === 'FAILED') return { cls: 'failed', label: 'Pengisian gagal' };
     if (['FAILED', 'EXPIRED', 'CANCELLED'].includes(bayar)) return { cls: 'failed', label: 'Pembayaran ' + bayar.toLowerCase() };
@@ -1636,7 +1640,7 @@
 
           const payment = String(latest.payment_status || 'PENDING').toUpperCase();
           const product = String(latest.ppob_status || 'PENDING').toUpperCase();
-          if (product === 'SUCCESS') {
+          if (product === 'SUCCESS' && payment !== 'REFUNDED') {
             show(`Pembayaran terkonfirmasi dan pesanan sukses. SN/Token: ${latest.serial_number || 'tersedia di riwayat transaksi.'}`, 'success');
             break;
           }
