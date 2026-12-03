@@ -118,8 +118,11 @@
   if (contactPage && topic && (contactPage.dataset.portfolioTopics || '').split('|').includes(topic)) {
     const intro = contactPage.querySelector('.contact-intro');
     if (intro) intro.textContent = `Ingin membicarakan ${topic}? Pilih kanal yang sesuai untuk gagasan kerja sama atau pertanyaan produk Anda.`;
-    const link = contactPage.querySelector('.contact-email');
-    if (link) link.href = `mailto:partnership@unifras.com?subject=${encodeURIComponent('Percakapan tentang ' + topic)}`;
+    contactPage.querySelectorAll('.contact-email').forEach((link, index) => {
+      const address = new URL(link.href).pathname;
+      const purpose = ['Kerja sama', 'Bantuan produk', 'Informasi perusahaan'][index] || 'Pertanyaan';
+      link.href = `mailto:${address}?subject=${encodeURIComponent(purpose + ': ' + topic)}`;
+    });
   }
 
   const accountToggle = document.getElementById('account-toggle');

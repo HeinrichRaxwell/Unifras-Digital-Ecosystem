@@ -2,6 +2,9 @@
  * never certify that an unreleased feature, game or service is available. */
 module.exports = {
   pediatrika: {
+    contactLabel:"Diskusikan Pediatrika",
+    nextTitle:"Masukan untuk kebutuhan keluarga.",
+    nextStep:"Orang tua, pengasuh, dan calon kolaborator dapat menyampaikan kebutuhan pencatatan tumbuh kembang anak. Ceritakan alur yang ingin dipermudah tanpa menyertakan nama, catatan medis, atau data kesehatan anak.",
     audience:'Orang tua dan pengasuh yang ingin menyimpan catatan tumbuh kembang anak dengan lebih teratur.',
     context:'Catatan pertumbuhan, perkembangan, dan kesehatan sering tersebar di berbagai tempat. Pediatrika diarahkan menjadi ruang pencatatan yang membantu keluarga melihat perjalanan anak secara lebih utuh.',
     focus:[
@@ -16,6 +19,9 @@ module.exports = {
     ],
   },
   unifable: {
+    contactLabel:"Ajukan kolaborasi kreatif",
+    nextTitle:"Berkolaborasi dengan studio.",
+    nextStep:"Untuk membicarakan pengembangan game, seni visual, audio, penulisan cerita, atau kontribusi kreatif lainnya, sertakan bidang keahlian dan tautan portofolio. Percakapan awal bukan pengumuman lowongan atau program kerja sama yang sudah dibuka.",
     audience:'Pemain dan kolaborator kreatif yang tertarik mengikuti pengembangan dunia, cerita, dan pengalaman bermain dari Unifable.',
     context:'Unifable adalah studio game di dalam UNIFRAS yang diarahkan untuk mengembangkan berbagai judul. Identitas studio menjadi rumah bersama; setiap game nantinya memiliki dunia, karakter, dan pengalaman bermainnya sendiri.',
     focus:[
@@ -30,6 +36,9 @@ module.exports = {
     ],
   },
   cell: {
+    contactLabel:"Tanyakan uji coba UnifrasCell",
+    nextTitle:"Sebelum mencoba layanan.",
+    nextStep:"Gunakan versi uji coba untuk mengenali alur yang tersedia dan baca instruksi pada layanan. Jangan menganggap pembayaran sandbox sebagai transaksi nyata atau melakukan pembayaran di luar instruksi pengujian. Untuk kendala, hubungi dukungan dengan kode referensi transaksi.",
     audience:'Pengguna yang membutuhkan produk digital untuk kebutuhan sehari-hari, serta peserta pengujian layanan.',
     context:'UnifrasCell menempatkan pemilihan produk, pembayaran, dan hasil pengisian sebagai tahapan yang berbeda. Informasi transaksi perlu membantu pengguna memahami apa yang sudah selesai dan apa yang masih diproses.',
     focus:[
@@ -44,6 +53,9 @@ module.exports = {
     ],
   },
   market: {
+    contactLabel:"Diskusikan UNIFRAS Market",
+    nextTitle:"Usulan data dan kolaborasi.",
+    nextStep:"Sampaikan topik pasar atau indikator ekonomi yang ingin dipahami. Untuk usulan sumber data, sertakan pemilik sumber, cakupan, frekuensi pembaruan, dan ketentuan penggunaannya. Cakupan data dan fitur waktu nyata belum dijanjikan.",
     audience:'Pembaca yang ingin memahami informasi pasar dan perubahan ekonomi dengan konteks serta sumber yang jelas.',
     context:'Angka pasar membutuhkan penjelasan mengenai sumber, waktu, dan konteksnya. UNIFRAS Market diarahkan untuk membantu pengguna menjelajahi informasi tersebut dalam penyajian yang lebih teratur.',
     focus:[
@@ -58,8 +70,11 @@ module.exports = {
     ],
   },
   saas: {
+    contactLabel:"Sampaikan kebutuhan usaha",
+    nextTitle:"Mulai dari alur kerja Anda.",
+    nextStep:"Ceritakan jenis usaha, pekerjaan yang sering berulang, dan kendala yang ingin diselesaikan. Gunakan contoh umum tanpa data pelanggan atau informasi usaha yang rahasia. Masukan membantu memahami kebutuhan; tidak menjadi janji fitur, harga, atau jadwal pengerjaan.",
     audience:'Pelaku usaha yang ingin menata pekerjaan operasional dan informasi bisnisnya dengan lebih teratur.',
-    context:'UNIFRAS Bisnis berangkat dari kebutuhan untuk mengurangi pekerjaan berulang dan membuat catatan usaha lebih mudah dipahami. Ruang lingkup produk masih dieksplorasi sebelum paket layanan ditetapkan.',
+    context:'Pencatatan yang tersebar dan pekerjaan berulang dapat menyulitkan pemilik usaha melihat aktivitas hariannya. UNIFRAS Bisnis mengeksplorasi cara menata alur tersebut; ruang lingkup produk dan paket layanan belum ditetapkan.',
     focus:[
       ['Pencatatan operasional','Mengeksplorasi catatan yang dibutuhkan pemilik usaha untuk menjalankan kegiatan sehari-hari.'],
       ['Alur kerja','Memahami pekerjaan yang berulang, perpindahan informasi, dan titik yang menyulitkan pengelolaan usaha.'],
@@ -72,6 +87,9 @@ module.exports = {
     ],
   },
   berita: {
+    contactLabel:"Tanyakan inisiatif UNIFRAS News",
+    nextTitle:"Percakapan editorial dan kolaborasi.",
+    nextStep:"Minat menulis, usulan topik, atau kerja sama media dapat dibicarakan melalui kanal perusahaan. Sertakan latar belakang, contoh tulisan bila ada, dan bentuk kontribusi yang diusulkan. Program kontributor dan jadwal penerbitan belum dibuka.",
     audience:'Pembaca, penulis, dan calon kolaborator yang tertarik pada informasi, konteks, dan pengetahuan.',
     context:'UNIFRAS News masih merupakan inisiatif media dalam perencanaan. Pengerjaan awal diarahkan pada fokus editorial, sumber informasi, serta cara menyajikan tulisan yang dapat dipertanggungjawabkan.',
     focus:[

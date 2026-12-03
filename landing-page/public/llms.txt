@@ -1,8 +1,16 @@
 # UNIFRAS
 
-> UNIFRAS adalah perusahaan Indonesia yang membangun dan mengembangkan berbagai produk dan bisnis secara bertahap. Portofolio pengembangannya mencakup teknologi, kesehatan keluarga melalui Pediatrika, studio game Unifable, serta inisiatif media dan perangkat usaha. Dioperasikan oleh PT Unifras Digital Ekosistem.
+> UNIFRAS adalah perusahaan Indonesia dengan nama badan usaha PT Unifras Digital Ekosistem. UNIFRAS mengembangkan produk dan bisnis di bidang teknologi, kesehatan keluarga, dan hiburan.
 
-## Portofolio pengembangan
+Situs resmi: https://unifras.com/
+Dokumen referensi pendamping. Informasi dan status publik mengacu pada halaman HTML terkait.
+
+## Perusahaan
+
+- [Tentang UNIFRAS](https://unifras.com/about): identitas, hubungan brand, dan fokus perusahaan.
+- [Kontak](https://unifras.com/contact): kemitraan, bantuan, media, dan privasi.
+
+## Portofolio
 
 - [Pediatrika](https://unifras.com/produk/pediatrika): Aplikasi untuk membantu orang tua mengikuti pertumbuhan, perkembangan, dan riwayat kesehatan anak. Status: Dalam pengembangan.
 - [Unifable](https://unifras.com/produk/unifable): Studio pengembangan game untuk berbagai judul, dunia, cerita, dan pengalaman bermain. Status: Dalam pengembangan.
@@ -11,13 +19,14 @@
 - [UNIFRAS Bisnis](https://unifras.com/produk/saas): Perangkat lunak untuk membantu pelaku usaha menata pekerjaan dan operasionalnya. Status: Dalam pengembangan.
 - [UNIFRAS News](https://unifras.com/produk/berita): Inisiatif media untuk menyajikan informasi, cerita, dan pengetahuan yang berguna. Status: Dalam perencanaan.
 
-## Perusahaan dan kontak
+## Ketentuan dan batas informasi
 
-- [Perusahaan](https://unifras.com/about): arah dan cara UNIFRAS membangun usaha.
-- [Kontak](https://unifras.com/contact): kemitraan, dukungan, dan media.
-- Kemitraan: partnership@unifras.com
-- Bantuan: support@unifras.com
+- [Privasi](https://unifras.com/kebijakan-privasi)
+- [Syarat penggunaan](https://unifras.com/syarat-ketentuan)
+- [Pengembalian dana](https://unifras.com/kebijakan-refund)
 
-## Akurasi
+Brand bukan otomatis badan usaha terpisah. Produk dalam pengembangan belum dinyatakan tersedia. Uji coba bukan peluncuran umum.
+Belum ada judul, platform, atau jadwal rilis game Unifable yang diumumkan.
+Tidak menyatakan kantor, izin, angka pelanggan, hasil investasi, atau fitur yang belum dikonfirmasi.
 
-Diperbarui 2026-12-03. Status produk bersifat editorial. Produk yang sedang dikembangkan belum berarti tersedia. Arah eksplorasi bukan bisnis yang sudah beroperasi. Tidak ada klaim jumlah pengguna, hasil investasi, sertifikasi, atau perizinan yang belum diverifikasi.
+Tinjauan editorial: 2026-12-03.

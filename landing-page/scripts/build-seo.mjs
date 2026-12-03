@@ -1,260 +1,130 @@
-/**
- * Bangun berkas temuan: sitemap.xml, llms.txt, llms-full.txt, robots.txt,
- * dan blok JSON-LD yang disuntikkan ke index.html.
- *
- *   node scripts/build-seo.mjs
- *
- * Satu sumber fakta: src/company.js. Jangan tulis angka atau klaim di sini.
- */
+/** Public discovery files and per-page entity data. No ranking guarantees. */
 import { readFile, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { VERSION } from '../src/site-layout.mjs';
 import { createRequire } from 'node:module';
-
+import { VERSION } from '../src/site-layout.mjs';
 const require = createRequire(import.meta.url);
 const { company: C, SITE } = require('../src/company.js');
-const { portfolio: PORTFOLIO } = require('../src/portfolio.js');
-
+const { portfolio } = require('../src/portfolio.js');
+const details = require('../src/business-details.js');
 const PUBLIC = path.join(import.meta.dirname, '..', 'public');
+const STATE = path.join(import.meta.dirname, '..', 'src', 'seo-content-state.json');
 const today = new Date().toISOString().slice(0, 10);
-
-const xmlEsc = (s) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-/* ---------------------------------------------------------------- sitemap */
-
+const id = fragment => `${SITE}/#${fragment}`;
+const ref = fragment => ({ '@id': id(fragment) });
+const xml = value => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const decode = value => value.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const PAGES = [
-  { loc: '/produk/cell', priority: '0.6', changefreq: 'monthly' },
-  { loc: '/produk/saas', priority: '0.6', changefreq: 'monthly' },
-  { loc: '/produk/berita', priority: '0.6', changefreq: 'monthly' },
-  { loc: '/produk/market', priority: '0.6', changefreq: 'monthly' },
-  { loc: '/produk/pediatrika', priority: '0.6', changefreq: 'monthly' },
-  { loc: '/produk/unifable', priority: '0.6', changefreq: 'monthly' },
-  { loc: '/', priority: '1.0', changefreq: 'weekly' },
-  { loc: '/about', priority: '0.8', changefreq: 'monthly' },
-  { loc: '/kebijakan', priority: '0.4', changefreq: 'yearly' },
-  { loc: '/contact', priority: '0.7', changefreq: 'monthly' },
-  { loc: '/syarat-ketentuan', priority: '0.4', changefreq: 'yearly' },
-  { loc: '/kebijakan-privasi', priority: '0.4', changefreq: 'yearly' },
-  { loc: '/kebijakan-refund', priority: '0.4', changefreq: 'yearly' },
+  {route:'/', file:'index', type:'WebPage'},
+  {route:'/about', file:'about', type:'AboutPage'},
+  {route:'/contact', file:'contact', type:'ContactPage'},
+  ...portfolio.map(p=>({route:'/produk/'+p.slug, file:'produk-'+p.slug, type:'WebPage', product:p})),
+  {route:'/kebijakan', file:'kebijakan', type:'CollectionPage'},
+  ...['kebijakan-privasi','syarat-ketentuan','kebijakan-refund'].map(file=>({route:'/'+file,file,type:'WebPage'})),
 ];
-/* /login dan /register sengaja tidak dimasukkan: keduanya bertanda noindex,
-   dan mendaftarkan URL noindex di sitemap adalah sinyal yang bertentangan. */
-
-const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
-
+const organization = {
+  '@type':'Organization', '@id':id('organization'), name:C.brand, legalName:C.legalName,
+  alternateName:C.aliases, url:SITE+'/', description:C.definition,
+  logo:{'@type':'ImageObject',url:SITE+C.logoPng,width:512,height:512},
+  email:C.email.partnership,
+  contactPoint:[['partnerships','partnership'],['customer support','support'],['media relations','press'],['privacy','privacy']]
+    .map(([contactType,key])=>({'@type':'ContactPoint',contactType,email:C.email[key]})),
+  brand:portfolio.map(p=>ref('brand-'+p.slug)),
+  ...(C.sameAs?.length ? {sameAs:C.sameAs} : {}),
+};
+// No founding date, physical office, language coverage or permit inferred from
+// an internal plan. Add those only after confirmation and visible publication.
+const website = {'@type':'WebSite','@id':id('website'),url:SITE+'/',name:C.brand,
+  alternateName:'Unifras',description:C.shortDescription,publisher:ref('organization'),inLanguage:'id-ID'};
+const brands = portfolio.map(p=>({'@type':'Brand','@id':id('brand-'+p.slug),
+  name:p.name,url:SITE+'/produk/'+p.slug,description:p.description+' Status: '+p.status+'.',
+  ...(['pediatrika','unifable'].includes(p.slug)?{logo:SITE+'/assets/'+p.slug+'-logo.webp'}:{})}));
+const faq = (route, rows) => ({'@type':'FAQPage','@id':SITE+route+'#faq',inLanguage:'id-ID',
+  isPartOf:{'@id':SITE+route+'#webpage'}, mainEntity:rows.map(([q,a])=>({
+    '@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
+let previous = {};
+try { previous = JSON.parse(await readFile(STATE,'utf8')); }
+catch(error) { if(error.code!=='ENOENT') throw error; }
+const next = {};
+for(const page of PAGES) {
+  const file = path.join(PUBLIC,page.file+'.html');
+  let html = await readFile(file,'utf8');
+  const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1]||'');
+  const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1]||'');
+  const main = html.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+  if(!title||!description||!main) throw new Error('Incomplete public page: '+page.route);
+  const hash = createHash('sha256').update(JSON.stringify({title,description,main})).digest('hex');
+  const lastmod = previous[page.route]?.hash===hash ? previous[page.route].lastmod : today;
+  next[page.route] = {hash,lastmod};
+  const entity = page.product ? ref('brand-'+page.product.slug) : ref('organization');
+  const webpage = {'@type':page.type,'@id':SITE+page.route+'#webpage',url:SITE+page.route,
+    name:title,description,inLanguage:'id-ID',isPartOf:ref('website'),publisher:ref('organization'),
+    about:entity,dateModified:lastmod,
+    ...((page.product||['/','/about','/contact'].includes(page.route)) ? {mainEntity:entity} : {})};
+  const graph = [organization,website,...brands,webpage];
+  if(page.route==='/') graph.push(faq('/',C.faq.map(f=>[f.q,f.a])));
+  if(page.product) {
+    graph.push(faq(page.route,details[page.product.slug].faq));
+    graph.push({'@type':'BreadcrumbList','@id':SITE+page.route+'#breadcrumb',itemListElement:[
+      ['UNIFRAS',SITE+'/'],['Portofolio',SITE+'/#portofolio'],[page.product.name,SITE+page.route]
+    ].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
+  }
+  const block = '<script type="application/ld+json">\n'+JSON.stringify({'@context':'https://schema.org','@graph':graph},null,2).replace(/</g,'\\u003c')+'\n</script>';
+  html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/g,'');
+  html = html.replace('</head>',block+'\n</head>');
+  await writeFile(file,html,'utf8');
+}
+await writeFile(STATE,JSON.stringify(next,null,2)+'\n');
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="${SITEMAP_NS}">
-${PAGES.map(
-  (p) => `  <url>
-    <loc>${xmlEsc(SITE + p.loc)}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>${p.changefreq}</changefreq>
-    <priority>${p.priority}</priority>
-  </url>`
-).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${PAGES.map(p=>`  <url><loc>${xml(SITE+p.route)}</loc><lastmod>${next[p.route].lastmod}</lastmod></url>`).join('\n')}
 </urlset>
 `;
-
-await writeFile(path.join(PUBLIC, 'sitemap.xml'), sitemap, 'utf8');
-
-/* ------------------------------------------------------------- robots.txt */
-
-const robots = `# ${C.legalName}
-# Perayapan diizinkan penuh, termasuk untuk agen AI.
-
+await writeFile(path.join(PUBLIC,'sitemap.xml'),sitemap);
+await writeFile(path.join(PUBLIC,'robots.txt'),`# ${C.brand}: public company pages may be crawled.
+# robots.txt is crawl guidance, not access control. Account pages use noindex.
 User-agent: *
 Allow: /
 Disallow: /api/
 
 Sitemap: ${SITE}/sitemap.xml
-`;
-await writeFile(path.join(PUBLIC, 'robots.txt'), robots, 'utf8');
-
-/* --------------------------------------------------------- site.webmanifest */
-
-const manifest = {
-  name: C.legalName,
-  short_name: C.brand,
-  description: C.definition,
-  lang: 'id',
-  start_url: '/',
-  scope: '/',
-  /* browser, bukan standalone: ini situs profil, bukan aplikasi terpasang.
-     Menyembunyikan bilah alamat pada situs yang punya halaman masuk membuat
-     pengguna tak bisa memeriksa domain. */
-  display: 'browser',
-  background_color: '#ffffff',
-  theme_color: '#ffffff',
-  icons: [
-    { src: '/assets/company-mark-192.png?v=' + VERSION, sizes: '192x192', type: 'image/png' },
-    { src: '/assets/company-mark-512.png?v=' + VERSION, sizes: '512x512', type: 'image/png' },
-    { src: '/assets/company-mark-512.png?v=' + VERSION, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-  ],
-};
-await writeFile(
-  path.join(PUBLIC, 'site.webmanifest'),
-  JSON.stringify(manifest, null, 2) + '\n',
-  'utf8'
-);
-
-/* --------------------------------------------------------------- llms.txt */
-
-const llms = [
-  '# ' + C.brand, '', '> ' + C.definition, '',
-  '## Portofolio pengembangan', '',
-  ...PORTFOLIO.map(p => '- [' + p.name + '](' + SITE + '/produk/' + p.slug + '): ' + p.description + ' Status: ' + p.status + '.'),
-  '', '## Perusahaan dan kontak', '',
-  '- [Perusahaan](' + SITE + '/about): arah dan cara UNIFRAS membangun usaha.',
-  '- [Kontak](' + SITE + '/contact): kemitraan, dukungan, dan media.',
-  '- Kemitraan: ' + C.email.partnership,
-  '- Bantuan: ' + C.email.support,
-  '', '## Akurasi', '',
-  'Diperbarui ' + today + '. Status produk bersifat editorial. Produk yang sedang dikembangkan belum berarti tersedia. Arah eksplorasi bukan bisnis yang sudah beroperasi. Tidak ada klaim jumlah pengguna, hasil investasi, sertifikasi, atau perizinan yang belum diverifikasi.', ''
-].join('\n');
-await writeFile(path.join(PUBLIC, 'llms.txt'), llms, 'utf8');
-
-/* ---------------------------------------------------------- llms-full.txt */
-
-const llmsFull = [
-  '# ' + C.brand + ' ? Perusahaan dan portofolio', '', '> ' + C.definition, '',
-  'Diperbarui ' + today + '.', '', 'Badan usaha: ' + C.legalName + '.', '',
-  '## Status inisiatif', '',
-  ...PORTFOLIO.flatMap(p => ['### ' + p.name, '', p.description, '', 'Status: ' + p.status + '.', p.availability, 'Halaman: ' + SITE + '/produk/' + p.slug, '']),
-  '## Pertanyaan umum', '', ...C.faq.flatMap(f => ['### ' + f.q, '', f.a, '']),
-  '## Kanal resmi', '', 'Kemitraan: ' + C.email.partnership, 'Bantuan: ' + C.email.support, 'Media: ' + C.email.press, 'Privasi: ' + C.email.privacy, '',
-  'Kebijakan privasi: ' + SITE + '/kebijakan-privasi', 'Syarat penggunaan: ' + SITE + '/syarat-ketentuan', 'Refund: ' + SITE + '/kebijakan-refund', '',
-  '## Catatan akurasi', '', 'Bidang eksplorasi belum menjadi layanan tersedia. Produk dalam pengembangan tidak boleh disebut telah diluncurkan. Tidak ada klaim PSE, izin khusus, sertifikasi klinis, pelanggan, atau pendapatan yang dapat disimpulkan dari halaman ini.', ''
-].join('\n');
-await writeFile(path.join(PUBLIC, 'llms-full.txt'), llmsFull, 'utf8');
-
-/* ------------------------------------------------------------- JSON-LD */
-
-const org = {
-  '@type': 'Organization',
-  '@id': `${SITE}/#organization`,
-  name: C.legalName,
-  alternateName: C.aliases,
-  url: SITE,
-  description: C.definition,
-  foundingDate: C.foundingDate,
-  ...(C.logoPng && {
-    logo: { '@type': 'ImageObject', url: `${SITE}${C.logoPng}`, width: 512, height: 512 },
-  }),
-  ...(C.legalId && { identifier: C.legalId }),
-  ...(C.taxId && { taxID: C.taxId }),
-  address: {
-    '@type': 'PostalAddress',
-    ...(C.street && { streetAddress: C.street }),
-    addressLocality: C.city,
-    addressRegion: C.region,
-    ...(C.postalCode && { postalCode: C.postalCode }),
-    addressCountry: C.country,
-  },
-  contactPoint: [
-    {
-      '@type': 'ContactPoint',
-      contactType: 'customer support',
-      email: C.email.support,
-      availableLanguage: ['id', 'en'],
-      ...(C.phone && { telephone: C.phone }),
-    },
-    {
-      '@type': 'ContactPoint',
-      contactType: 'partnerships',
-      email: C.email.partnership,
-      availableLanguage: ['id', 'en'],
-    },
-  ],
-  areaServed: { '@type': 'Country', name: 'Indonesia' },
-};
-
-const website = {
-  '@type': 'WebSite',
-  '@id': `${SITE}/#website`,
-  url: SITE,
-  name: C.brand,
-  description: C.definition,
-  publisher: { '@id': `${SITE}/#organization` },
-  inLanguage: 'id-ID',
-};
-
-// DefinedTerm: memberi mesin definisi entitas yang eksplisit, bukan tersirat.
-const defined = {
-  '@type': 'DefinedTermSet',
-  '@id': `${SITE}/#glossary`,
-  name: `Istilah ${C.brand}`,
-  hasDefinedTerm: [
-    {
-      '@type': 'DefinedTerm',
-      '@id': `${SITE}/#term-unifras`,
-      name: 'UNIFRAS',
-      description: C.definition,
-      inDefinedTermSet: { '@id': `${SITE}/#glossary` },
-    },
-    ...C.services.map((s) => ({
-      '@type': 'DefinedTerm',
-      '@id': `${SITE}/#term-${s.slug}`,
-      name: s.name,
-      description: s.summary,
-      inDefinedTermSet: { '@id': `${SITE}/#glossary` },
-    })),
-  ],
-};
-
-const faqPage = {
-  '@type': 'FAQPage',
-  '@id': `${SITE}/#faq`,
-  mainEntity: C.faq.map((f) => ({
-    '@type': 'Question',
-    name: f.q,
-    acceptedAnswer: { '@type': 'Answer', text: f.a },
-  })),
-};
-
-const services = C.services.map((s) => ({
-  '@type': 'Service',
-  '@id': `${SITE}/#service-${s.slug}`,
-  name: s.name,
-  description: s.summary,
-  url: s.url,
-  provider: { '@id': `${SITE}/#organization` },
-  areaServed: { '@type': 'Country', name: 'Indonesia' },
-}));
-
-const graph = {
-  '@context': 'https://schema.org',
-  '@graph': [org, website, defined, faqPage, ...services],
-};
-
-/* Suntikkan ke index.html, menggantikan blok JSON-LD yang sudah ada. */
-const indexPath = path.join(PUBLIC, 'index.html');
-let html = await readFile(indexPath, 'utf8');
-
-const block = `<script type="application/ld+json">
-${JSON.stringify(graph, null, 2)}
-</script>`;
-
-const existing = /<script type="application\/ld\+json">[\s\S]*?<\/script>/;
-if (existing.test(html)) {
-  html = html.replace(existing, block);
-} else {
-  html = html.replace('</head>', `${block}\n</head>`);
-}
-await writeFile(indexPath, html, 'utf8');
-
-/* ------------------------------------------------------------------ lapor */
-
-const kb = (s) => `${(Buffer.byteLength(s) / 1024).toFixed(1)} KB`;
-console.log(`sitemap.xml      ${PAGES.length} URL         ${kb(sitemap)}`);
-console.log(`robots.txt       sitemap ditautkan  ${kb(robots)}`);
-console.log(`site.webmanifest ${manifest.icons.length} ikon        ${kb(JSON.stringify(manifest))}`);
-console.log(`llms.txt         ${C.services.length} layanan      ${kb(llms)}`);
-console.log(`llms-full.txt    ${C.faq.length} tanya-jawab  ${kb(llmsFull)}`);
-console.log(`JSON-LD          ${graph['@graph'].length} node       ${kb(block)}`);
-
-const kosong = ['logoPng', 'legalId', 'phone', 'street', 'postalCode'].filter((k) => !C[k]);
-if (kosong.length) {
-  console.log(`\nBelum diisi di src/company.js: ${kosong.join(', ')}`);
-  console.log('Field kosong sengaja tidak ditulis ke schema, bukan diisi tebakan.');
-}
+`);
+await writeFile(path.join(PUBLIC,'site.webmanifest'),JSON.stringify({
+  name:C.legalName,short_name:C.brand,description:C.shortDescription,lang:'id',start_url:'/',scope:'/',
+  display:'browser',background_color:'#ffffff',theme_color:'#ffffff',icons:[
+    {src:'/assets/company-mark-192.png?v='+VERSION,sizes:'192x192',type:'image/png'},
+    {src:'/assets/company-mark-512.png?v='+VERSION,sizes:'512x512',type:'image/png'},
+    {src:'/assets/company-mark-512.png?v='+VERSION,sizes:'512x512',type:'image/png',purpose:'maskable'},
+  ]},null,2)+'\n');
+// Optional reference files for systems that choose to read them. Google does
+// not use llms.txt to improve Search/AI visibility. The HTML remains canonical.
+const llms = ['# '+C.brand,'','> '+C.definition,'','Situs resmi: '+SITE+'/',
+  'Dokumen referensi pendamping. Informasi dan status publik mengacu pada halaman HTML terkait.',
+  '', '## Perusahaan', '',
+  '- [Tentang UNIFRAS]('+SITE+'/about): identitas, hubungan brand, dan fokus perusahaan.',
+  '- [Kontak]('+SITE+'/contact): kemitraan, bantuan, media, dan privasi.',
+  '', '## Portofolio', '', ...portfolio.map(p=>'- ['+p.name+']('+SITE+'/produk/'+p.slug+'): '+p.description+' Status: '+p.status+'.'),
+  '', '## Ketentuan dan batas informasi', '',
+  '- [Privasi]('+SITE+'/kebijakan-privasi)', '- [Syarat penggunaan]('+SITE+'/syarat-ketentuan)',
+  '- [Pengembalian dana]('+SITE+'/kebijakan-refund)',
+  '', 'Brand bukan otomatis badan usaha terpisah. Produk dalam pengembangan belum dinyatakan tersedia. Uji coba bukan peluncuran umum.',
+  'Belum ada judul, platform, atau jadwal rilis game Unifable yang diumumkan.',
+  'Tidak menyatakan kantor, izin, angka pelanggan, hasil investasi, atau fitur yang belum dikonfirmasi.',
+  '', 'Tinjauan editorial: '+C.contentReviewed+'.', ''];
+await writeFile(path.join(PUBLIC,'llms.txt'),llms.join('\n'));
+const full = ['# '+C.brand+' ? Perusahaan dan portofolio','','> '+C.definition,'',
+  'Sumber utama: '+SITE+'/. Tinjauan editorial: '+C.contentReviewed+'.','',
+  'Nama perusahaan: '+C.legalName+'.','Merek korporat: '+C.brand+'.','',
+  ...portfolio.flatMap(p=>['## '+p.name,'',p.description,'','Bidang: '+p.category+'.','Status: '+p.status+'.',
+    p.detail,'','Pengguna yang dituju: '+details[p.slug].audience,'',
+    ...details[p.slug].focus.map(([t,b])=>'- '+t+': '+b),'',p.availability,
+    '',...details[p.slug].faq.flatMap(([q,a])=>['### '+q,'',a,'']),
+    'Informasi resmi: '+SITE+'/produk/'+p.slug,'']),
+  '## Tentang UNIFRAS','',...C.faq.flatMap(f=>['### '+f.q,'',f.a,'']),
+  '## Kanal perusahaan','',...Object.entries(C.email).map(([k,v])=>'- '+k+': '+v),'',
+  '## Batas informasi','',
+  'Profil brand bukan bukti fitur sudah diluncurkan. Tidak ada angka pelanggan, pendapatan, izin, kantor fisik, atau sertifikasi yang dapat disimpulkan dari dokumen ini.',
+  'Dokumen ini tidak menggantikan kebijakan layanan atau mengubah hak pengguna. Baca kebijakan di '+SITE+'/kebijakan.',''];
+await writeFile(path.join(PUBLIC,'llms-full.txt'),full.join('\n'));
+console.log(`Built entity data on ${PAGES.length} public pages; sitemap lastmod follows content changes. Optional llms reference files synchronized.`);

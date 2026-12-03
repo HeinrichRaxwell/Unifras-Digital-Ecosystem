@@ -1,62 +1,197 @@
 # UNIFRAS ? Perusahaan dan portofolio
 
-> UNIFRAS adalah perusahaan Indonesia yang membangun dan mengembangkan berbagai produk dan bisnis secara bertahap. Portofolio pengembangannya mencakup teknologi, kesehatan keluarga melalui Pediatrika, studio game Unifable, serta inisiatif media dan perangkat usaha. Dioperasikan oleh PT Unifras Digital Ekosistem.
+> UNIFRAS adalah perusahaan Indonesia dengan nama badan usaha PT Unifras Digital Ekosistem. UNIFRAS mengembangkan produk dan bisnis di bidang teknologi, kesehatan keluarga, dan hiburan.
 
-Diperbarui 2026-12-03.
+Sumber utama: https://unifras.com/. Tinjauan editorial: 2026-12-03.
 
-Badan usaha: PT Unifras Digital Ekosistem.
+Nama perusahaan: PT Unifras Digital Ekosistem.
+Merek korporat: UNIFRAS.
 
-## Status inisiatif
-
-### Pediatrika
+## Pediatrika
 
 Aplikasi untuk membantu orang tua mengikuti pertumbuhan, perkembangan, dan riwayat kesehatan anak.
 
+Bidang: Kesehatan keluarga.
 Status: Dalam pengembangan.
-Masih dalam pengembangan. Fitur, pengelolaan data, dan ketersediaan akan dijelaskan sebelum produk dibuka untuk publik. Pediatrika tidak diposisikan sebagai pengganti pemeriksaan tenaga kesehatan.
-Halaman: https://unifras.com/produk/pediatrika
+Pediatrika sedang dikembangkan sebagai pendamping orang tua dalam mencatat perjalanan tumbuh kembang anak. Fokus awalnya adalah membuat informasi keseharian anak lebih mudah dicatat dan dipahami.
 
-### Unifable
+Pengguna yang dituju: Orang tua dan pengasuh yang ingin menyimpan catatan tumbuh kembang anak dengan lebih teratur.
+
+- Pertumbuhan: Menata catatan pengukuran anak agar perkembangan dari waktu ke waktu lebih mudah diikuti.
+- Perkembangan: Menyimpan pengamatan dan momen keseharian anak dalam catatan yang berkesinambungan.
+- Riwayat kesehatan: Membantu keluarga merapikan informasi kesehatan untuk dibaca kembali saat diperlukan.
+
+Masih dalam pengembangan. Fitur, pengelolaan data, dan ketersediaan akan dijelaskan sebelum produk dibuka untuk publik. Pediatrika tidak diposisikan sebagai pengganti pemeriksaan tenaga kesehatan.
+
+### Apakah Pediatrika sudah bisa digunakan?
+
+Pediatrika masih dalam pengembangan. Ketersediaan dan fitur yang dibuka akan diumumkan setelah siap.
+
+### Apakah aplikasi ini memberikan diagnosis?
+
+Pediatrika diperkenalkan sebagai alat pencatatan untuk keluarga. Aplikasi ini tidak menggantikan pemeriksaan, diagnosis, atau saran tenaga kesehatan.
+
+### Bagaimana dengan data anak?
+
+Penjelasan khusus mengenai data, persetujuan, akses, dan pengelolaannya perlu tersedia sebelum layanan dibuka. Jangan mengirim data kesehatan anak melalui kanal pertanyaan umum.
+
+Informasi resmi: https://unifras.com/produk/pediatrika
+
+## Unifable
 
 Studio pengembangan game untuk berbagai judul, dunia, cerita, dan pengalaman bermain.
 
+Bidang: Studio game.
 Status: Dalam pengembangan.
-Studio masih dalam pengembangan. Belum ada game, platform rilis, atau tanggal peluncuran yang diumumkan.
-Halaman: https://unifras.com/produk/unifable
+Unifable adalah studio game di dalam UNIFRAS. Studio ini disiapkan untuk mengembangkan berbagai judul, masing-masing dengan dunia, cerita, karakter, dan pengalaman bermainnya sendiri.
 
-### UnifrasCell
+Pengguna yang dituju: Pemain dan kolaborator kreatif yang tertarik mengikuti pengembangan dunia, cerita, dan pengalaman bermain dari Unifable.
+
+- Berbagai judul, satu studio: Portofolio Unifable disiapkan untuk menampung lebih dari satu game, dengan identitas yang jelas untuk setiap judul.
+- Dunia dan pengalaman bermain: Pengembangan dimulai dari gagasan, karakter, interaksi, dan alasan sebuah game layak dimainkan.
+- Prototipe dan pengembangan bertahap: Konsep perlu diuji dan dimatangkan sebelum diperkenalkan sebagai game yang siap dirilis.
+
+Studio masih dalam pengembangan. Belum ada game, platform rilis, atau tanggal peluncuran yang diumumkan.
+
+### Apakah Unifable nama sebuah game?
+
+Unifable adalah nama studio. Judul game yang dikembangkan akan memiliki nama dan halaman tersendiri di dalam portofolio studio.
+
+### Game apa yang sedang disiapkan?
+
+Belum ada judul, genre, platform, atau jadwal rilis yang diumumkan untuk publik. Informasi tersebut akan ditampilkan ketika siap dibagikan.
+
+### Bagaimana membicarakan kolaborasi?
+
+Gunakan kanal kemitraan UNIFRAS dan sebutkan Unifable sebagai topik. Sertakan bidang kontribusi, contoh karya yang boleh dibagikan, dan gambaran kerja samanya.
+
+Informasi resmi: https://unifras.com/produk/unifable
+
+## UnifrasCell
 
 Layanan pulsa, paket data, token listrik, dan produk digital untuk kebutuhan sehari-hari.
 
+Bidang: Layanan transaksi digital.
 Status: Tahap uji coba.
-Masih dalam tahap uji coba. Alur pembayaran sandbox dan integrasi penyedia belum diposisikan sebagai layanan production yang siap dipakai umum.
-Halaman: https://unifras.com/produk/cell
+UnifrasCell mengembangkan alur pembelian produk digital, dari memilih produk hingga memantau hasil pengisian. Integrasi pembayaran, pengisian, dan pengembalian dana masih diuji secara bertahap.
 
-### UNIFRAS Market
+Pengguna yang dituju: Pengguna yang membutuhkan produk digital untuk kebutuhan sehari-hari, serta peserta pengujian layanan.
+
+- Sebelum membayar: Pengguna perlu mengetahui tujuan pengisian, produk yang dipilih, serta harga dan biaya sebelum melanjutkan.
+- Setelah membayar: Status pembayaran dan pengisian ditampilkan secara terpisah agar konfirmasi pembayaran tidak disalahartikan sebagai pengisian yang sudah selesai.
+- Ketika terjadi kendala: Kode referensi membantu penelusuran transaksi. Penanganan kegagalan dan pengembalian dana mengikuti status transaksi serta kebijakan yang berlaku.
+
+Masih dalam tahap uji coba. Alur pembayaran sandbox dan integrasi penyedia belum diposisikan sebagai layanan yang sudah diluncurkan untuk umum.
+
+### Apakah ini sudah layanan produksi?
+
+UnifrasCell masih ditampilkan sebagai layanan uji coba. Versi sandbox dan alur pengujian tidak diposisikan sebagai layanan produksi yang siap digunakan umum.
+
+### Apakah pembayaran berhasil berarti pengisian selesai?
+
+Pembayaran dan pengisian adalah proses yang berbeda. Periksa kedua status tersebut serta kode referensi pada halaman transaksi.
+
+### Informasi apa yang perlu disertakan saat meminta bantuan?
+
+Sertakan kode referensi, nama produk, waktu kejadian, dan penjelasan kendala melalui kanal dukungan. Jangan mengirim kata sandi, PIN, OTP, atau data pembayaran rahasia.
+
+Informasi resmi: https://unifras.com/produk/cell
+
+## UNIFRAS Market
 
 Pengembangan perangkat informasi untuk membaca pasar dan perubahan ekonomi.
 
+Bidang: Informasi pasar.
 Status: Dalam pengembangan.
-Sedang dikembangkan. Halaman ini memperkenalkan arah produk, bukan layanan nasihat investasi atau penawaran hasil investasi.
-Halaman: https://unifras.com/produk/market
+UNIFRAS Market diarahkan untuk merangkum informasi pasar dan indikator ekonomi dalam tampilan yang lebih mudah dijelajahi. Fokus pengembangannya adalah konteks, keterbacaan, dan sumber informasi yang dapat ditelusuri.
 
-### UNIFRAS Bisnis
+Pengguna yang dituju: Pembaca yang ingin memahami informasi pasar dan perubahan ekonomi dengan konteks serta sumber yang jelas.
+
+- Ringkasan pasar: Menyusun informasi pasar agar topik dan perubahan yang relevan lebih mudah ditemukan.
+- Konteks ekonomi: Menghubungkan indikator dan peristiwa dengan penjelasan yang dapat dibaca kembali.
+- Sumber dan waktu data: Mengutamakan keterlacakan sumber serta kejelasan waktu informasi ditampilkan.
+
+Sedang dikembangkan. Halaman ini memperkenalkan arah produk, bukan layanan nasihat investasi atau penawaran hasil investasi.
+
+### Apakah UNIFRAS Market sudah tersedia?
+
+Produk masih dalam pengembangan. Sumber data, cakupan informasi, dan ketersediaan fitur akan dijelaskan sebelum peluncuran.
+
+### Apakah informasi ini merupakan rekomendasi investasi?
+
+Halaman ini memperkenalkan arah produk informasi. Tidak ada penawaran hasil investasi atau layanan nasihat investasi yang dinyatakan di sini.
+
+### Bagaimana menyampaikan usulan sumber atau kerja sama?
+
+Hubungi kanal kemitraan dengan topik UNIFRAS Market. Sertakan sumber, cakupan, hak penggunaan, dan gambaran manfaat yang ingin ditawarkan.
+
+Informasi resmi: https://unifras.com/produk/market
+
+## UNIFRAS Bisnis
 
 Perangkat lunak untuk membantu pelaku usaha menata pekerjaan dan operasionalnya.
 
+Bidang: Perangkat usaha.
 Status: Dalam pengembangan.
-Sedang dikembangkan. Paket, harga, dan ketersediaan belum diumumkan.
-Halaman: https://unifras.com/produk/saas
+UNIFRAS Bisnis mengeksplorasi kebutuhan operasional usaha kecil dan menengah. Arah awalnya adalah mengurangi pekerjaan berulang dan membantu pemilik usaha memahami aktivitas bisnisnya.
 
-### UNIFRAS News
+Pengguna yang dituju: Pelaku usaha yang ingin menata pekerjaan operasional dan informasi bisnisnya dengan lebih teratur.
+
+- Pencatatan operasional: Mengeksplorasi catatan yang dibutuhkan pemilik usaha untuk menjalankan kegiatan sehari-hari.
+- Alur kerja: Memahami pekerjaan yang berulang, perpindahan informasi, dan titik yang menyulitkan pengelolaan usaha.
+- Ringkasan usaha: Merancang penyajian informasi agar pemilik usaha lebih mudah melihat kembali aktivitas operasionalnya.
+
+Sedang dikembangkan. Paket, harga, dan ketersediaan belum diumumkan.
+
+### Apa saja fitur yang sudah tersedia?
+
+Fitur publik belum diumumkan. Halaman ini menjelaskan arah pengembangan, bukan daftar kemampuan yang sudah diluncurkan.
+
+### Apakah sudah ada paket atau harga?
+
+Paket, harga, dan ketentuan berlangganan belum diumumkan. Informasi tersebut akan disampaikan bersama ruang lingkup layanan yang siap digunakan.
+
+### Bisakah pelaku usaha menyampaikan kebutuhan?
+
+Bisa melalui kanal kemitraan. Ceritakan jenis usaha, alur kerja, dan persoalan yang ingin diperbaiki tanpa menyertakan data pelanggan atau informasi usaha yang rahasia.
+
+Informasi resmi: https://unifras.com/produk/saas
+
+## UNIFRAS News
 
 Inisiatif media untuk menyajikan informasi, cerita, dan pengetahuan yang berguna.
 
+Bidang: Media & pengetahuan.
 Status: Dalam perencanaan.
-Masih dalam perencanaan. Belum ada kanal redaksi publik atau jadwal terbit yang diumumkan.
-Halaman: https://unifras.com/produk/berita
+UNIFRAS News merupakan inisiatif media yang masih direncanakan. Arah editorialnya adalah menghadirkan konteks, sumber yang jelas, dan tulisan yang membantu pembaca memahami sebuah persoalan.
 
-## Pertanyaan umum
+Pengguna yang dituju: Pembaca, penulis, dan calon kolaborator yang tertarik pada informasi, konteks, dan pengetahuan.
+
+- Arah editorial: Merumuskan topik, kebutuhan pembaca, dan tujuan penerbitan sebelum membangun kanal publik.
+- Sumber informasi: Menyusun cara menelusuri informasi, membedakan fakta dan pendapat, serta memperbaiki kekeliruan.
+- Format dan kolaborasi: Mengeksplorasi bentuk artikel dan kerja sama kontributor yang sesuai dengan arah media.
+
+Masih dalam perencanaan. Belum ada kanal redaksi publik atau jadwal terbit yang diumumkan.
+
+### Di mana artikel UNIFRAS News bisa dibaca?
+
+Belum ada kanal redaksi publik atau jadwal terbit yang diumumkan. Halaman ini memperkenalkan inisiatifnya.
+
+### Apakah sudah menerima kontribusi tulisan?
+
+Belum ada program kontribusi yang diumumkan. Minat kolaborasi dapat disampaikan melalui kanal media dan informasi perusahaan.
+
+### Ke mana pertanyaan media tentang UNIFRAS dikirim?
+
+Gunakan press@unifras.com untuk pertanyaan media dan informasi perusahaan. Kanal ini tidak sama dengan publikasi redaksi UNIFRAS News.
+
+Informasi resmi: https://unifras.com/produk/berita
+
+## Tentang UNIFRAS
+
+### Apa itu UNIFRAS?
+
+UNIFRAS adalah perusahaan Indonesia dengan nama badan usaha PT Unifras Digital Ekosistem. UNIFRAS mengembangkan produk dan bisnis di bidang teknologi, kesehatan keluarga, dan hiburan.
 
 ### Apa hubungan UNIFRAS dengan produk-produknya?
 
@@ -66,25 +201,26 @@ UNIFRAS adalah perusahaan yang menaungi pengembangan berbagai produk dan bisnis.
 
 Belum. UnifrasCell berada dalam tahap uji coba. Pediatrika, Unifable, UNIFRAS Market, dan UNIFRAS Bisnis sedang dikembangkan; UNIFRAS News masih dalam perencanaan. Status masing-masing ditampilkan di portofolio.
 
-### Apakah UNIFRAS akan berkembang ke bidang lain?
+### Apakah perlu akun untuk mengenal UNIFRAS?
 
-Kami terbuka untuk peluang di bidang lain. Pembelajaran, perdagangan, infrastruktur digital, dan kebutuhan hidup merupakan arah eksplorasi jangka panjang, belum menjadi layanan yang tersedia.
+Tidak. Profil perusahaan, portofolio, kontak, dan kebijakan dapat dibaca tanpa masuk. Akun digunakan untuk mengelola profil dan keamanan akun. Akses ke suatu produk mengikuti ketersediaan dan ketentuan produk tersebut.
+
+### Apa perbedaan uji coba dan produk yang sudah tersedia?
+
+Uji coba digunakan untuk mengevaluasi alur dan kesiapan layanan; bukan pengumuman peluncuran umum. Baca status dan ketentuan pada halaman bisnis sebelum mencoba produk atau melakukan transaksi.
 
 ### Bagaimana mengusulkan kerja sama?
 
 Hubungi partnership@unifras.com dengan gambaran singkat tentang Anda, gagasan kerja sama, dan hal yang ingin dibangun bersama. Untuk bantuan produk atau transaksi, gunakan support@unifras.com.
 
-## Kanal resmi
+## Kanal perusahaan
 
-Kemitraan: partnership@unifras.com
-Bantuan: support@unifras.com
-Media: press@unifras.com
-Privasi: privacy@unifras.com
+- support: support@unifras.com
+- partnership: partnership@unifras.com
+- press: press@unifras.com
+- privacy: privacy@unifras.com
 
-Kebijakan privasi: https://unifras.com/kebijakan-privasi
-Syarat penggunaan: https://unifras.com/syarat-ketentuan
-Refund: https://unifras.com/kebijakan-refund
+## Batas informasi
 
-## Catatan akurasi
-
-Bidang eksplorasi belum menjadi layanan tersedia. Produk dalam pengembangan tidak boleh disebut telah diluncurkan. Tidak ada klaim PSE, izin khusus, sertifikasi klinis, pelanggan, atau pendapatan yang dapat disimpulkan dari halaman ini.
+Profil brand bukan bukti fitur sudah diluncurkan. Tidak ada angka pelanggan, pendapatan, izin, kantor fisik, atau sertifikasi yang dapat disimpulkan dari dokumen ini.
+Dokumen ini tidak menggantikan kebijakan layanan atau mengubah hak pengguna. Baca kebijakan di https://unifras.com/kebijakan.

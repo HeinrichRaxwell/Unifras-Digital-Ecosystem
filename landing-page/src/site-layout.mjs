@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { company: C, SITE } = require('./company.js');
-export const VERSION = '20261203k';
+export const VERSION = '20261203l';
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
 export const diagonal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>';
@@ -19,6 +19,7 @@ ${route==='/'?'<link rel="preload" as="image" href="/assets/unifras-architecture
 <meta property="og:type" content="website"><meta property="og:site_name" content="UNIFRAS"><meta property="og:locale" content="id_ID">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${route}">
 <meta property="og:image" content="${SITE}/assets/company-og-v3.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:alt" content="UNIFRAS — perusahaan Indonesia di bidang teknologi, kesehatan keluarga, dan hiburan.">
 <link rel="icon" href="/favicon-32x32.png?v=${VERSION}" type="image/png" sizes="32x32"><link rel="icon" href="/favicon-96x96.png?v=${VERSION}" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="/assets/company-touch-180.png?v=${VERSION}"><link rel="manifest" href="/site.webmanifest?v=${VERSION}">
 <link rel="preload" href="/fonts/source-sans-3-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/company.css?v=${VERSION}"><script src="/js/corporate.js?v=${VERSION}" defer></script>

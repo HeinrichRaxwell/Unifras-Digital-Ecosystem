@@ -1,6 +1,5 @@
-# PT Unifras Digital Ekosistem
-# Perayapan diizinkan penuh, termasuk untuk agen AI.
-
+# UNIFRAS: public company pages may be crawled.
+# robots.txt is crawl guidance, not access control. Account pages use noindex.
 User-agent: *
 Allow: /
 Disallow: /api/

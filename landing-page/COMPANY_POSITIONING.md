@@ -65,9 +65,9 @@ brand yang sudah ada daripada dibentuk menjadi brand baru.
 | UNIFRAS Agro | Akses informasi atau perdagangan kebutuhan pertanian | Wawancara satu komunitas dan rantai pasok |
 | UNIFRAS Creative | Produksi desain, konten, dan pengalaman digital | Uji satu penawaran jasa dengan hasil yang jelas |
 
-Beranda merangkum peluang ini menjadi empat arah eksplorasi: pembelajaran,
-perdagangan, infrastruktur digital, dan kebutuhan hidup. Nama brand baru baru
-ditampilkan setelah arah dan kepemilikannya dikonfirmasi.
+Halaman Tentang merangkum arah eksplorasi dalam satu paragraf. Beranda berfokus
+pada identitas perusahaan dan enam inisiatif yang sudah dijelaskan. Nama brand
+baru ditampilkan setelah arah dan kepemilikannya dikonfirmasi.
 
 ## Cara tumbuh yang disarankan
 
@@ -157,3 +157,14 @@ mengubah isi. Alur `npm run build` juga menggunakan generator korporat ini.
 
 Rancangan subdomain dan katalog multi-judul ada di `UNIFABLE_SITE_PLAN.md`.
 Profil korporat tetap di `/produk/unifable`; situs studio belum dipublikasikan.
+
+## Penyempurnaan isi dan penemuan situs ? 3 Desember 2026
+
+Beranda menjawab Apa itu UNIFRAS secara eksplisit menggunakan definisi yang sama
+dengan halaman Tentang dan metadata entitas. Pengulangan status dikurangi; status
+aktual tetap tampil pada portofolio dan profil bisnis. Keenam profil memiliki
+langkah berikutnya yang sesuai, tanpa fitur, harga, tanggal, atau bukti fiktif.
+Akun dijelaskan sebagai pengelolaan profil/keamanan, bukan janji SSO menyeluruh.
+
+Lihat CONTENT_READINESS.md untuk kekurangan yang masih membutuhkan fakta dan
+SEO_DISCOVERY.md untuk implementasi penemuan situs serta langkah Search Console.

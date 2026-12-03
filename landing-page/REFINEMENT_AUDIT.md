@@ -100,3 +100,14 @@ berdiri dan tidak termasuk triage tiga temuan warna ini.
   studio, DNS, katalog judul, atau rilis game belum dibuat/diumumkan.
 - Pembaruan ini hanya untuk landing korporat. Relay IP Digiflazz dan integrasi
   wallet Central Brain tetap merupakan pekerjaan backend terpisah.
+
+
+## Corporate content and discovery ? 3 December 2026
+
+- Reworked home/About and all six business profiles around the company definition, user needs, availability and relevant contact actions. Moved long-term exploration off the homepage. Added privacy contact guidance and product-specific subjects for every contact channel.
+- Scoped header logo to 160px desktop, 140px mobile and 128px small mobile; brand click target remains at least 44px high. Footer mark and source hero crop retained.
+- Clarified account copy around profile/security without promising universal service access. Published legal prose was not rewritten; factual/operational conflicts are recorded in CONTENT_READINESS.md and must not be called legally final.
+- Added consistent Organization/legalName, WebSite, page and Brand entities to 13 public pages; exact visible FAQ parity; retained noindex on private/account/error pages. Removed inferred physical office/founding facts from machine-readable descriptions.
+- Sitemap modification dates now follow content hashes rather than refreshing on every build. llms files remain optional reference material, not a Google ranking mechanism. Owner Search Console work is documented in SEO_DISCOVERY.md.
+- Passed corporate responsive/menu/asset checks at 1440/768/390/320, contrast/print and source-image scaling checks, 18-page discovery/content/link/policy-snapshot checks, unchanged-build stability, UI fixture flows, and an actual isolated browser account flow (registration/profile/avatar/logout/login). Real inbox delivery and Google indexing are not established by these tests.
+- Inspected screenshots of updated desktop/mobile pages, including smaller header, login, registration, About and footer. Worker dry-run preserves all account coordinator bindings and succeeds.

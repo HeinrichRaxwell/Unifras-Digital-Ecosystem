@@ -29,7 +29,8 @@
     "test:refinement": "node scripts/check-refinement.cjs",
     "test:account-api": "node --test scripts/account-api.test.mjs scripts/account-worker.test.mjs",
     "test:account-browser": "node --test scripts/account-browser.test.cjs",
-    "worker:account-email": "node scripts/account-email-worker.cjs"
+    "worker:account-email": "node scripts/account-email-worker.cjs",
+    "test:discovery": "node scripts/check-discovery.cjs"
   },
   "dependencies": {
     "bullmq": "^6.7.11",
