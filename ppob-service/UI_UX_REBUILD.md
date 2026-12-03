@@ -53,3 +53,13 @@ HTML/CSS dan interaksi telah ditulis. Uji pertama 5/7 lulus; pencarian angka dip
 - Vault D:/unifras/unifras disinkronkan: UnifrasCell UI UX Rebuild, PPOB Service, Weekly Task Checklist; indeks Master Plan dan Skill Mapping menautkan catatan rebuild.
 - Batas: UI/UX selesai untuk putaran ini. Tidak menyatakan pembayaran/pengisian nyata sudah diuji ulang, seluruh revocation SSO terpadu, atau kebijakan operasional telah final. Tidak mengubah backend, D1 binding, driver atau harga server.
 - Untuk pekerjaan berikutnya, baca checkpoint terbaru ini dan handoff; jangan mengulang tahap yang lulus kecuali ada perubahan atau kegagalan baru.
+
+
+## Triage hook keterbacaan - 3 Desember 2026
+
+- Hook melaporkan17temuan pada CSS dan HTML: teks terlalu kecil dan2aksen border satu sisi. Ukuran7-11px pada breakpoint memang nyata, bukan exception.
+- Naikkan semua deklarasi teks di bawah14px pada CSS utama/payment dan template JS menjadi14px, termasuk metadata, kategori, petunjuk dan isi dialog. Dua label dekoratif redundan dihilangkan agar ruang tetap lega. Border sisi validasi dihapus; pesan checkout memakai border1px penuh.
+- Tambahan tes rendered-text-floor membawa suite menjadi11skenario. Empat regresi terkait lulus: responsif5viewport, fokus2mode gerak, kontras, dan fontfloor melalui breakpoint serta dialog. Tidak menjalankan ulang backend atau transaksi nyata.
+- Impeccable context dijalankan untuk target, craft-floor/hooks/audit dibaca. Detector manual pada dua file yang dilaporkan mengembalikan[]. Tidak ada ignore baru atau aturan yang dimatikan; config lama tidak diubah.
+- Commit a1f5fdc sudah push dan deploy. Worker version64dbc3da-5fde-44e9-a39b-b1e284318d97, cache20261203u3.
+- Produksi320/390/1440: tidak ada teks terlihat di bawah14px, tidak ada overflow, fokus dialog benar,0request mutasi. Bukti .audit/cell-type-hook-review.json dan cell-type-live-*.png. Screenshot lokal320/1440 diperiksa.
