@@ -1,6 +1,6 @@
 # UNIFRAS
 
-> UNIFRAS adalah perusahaan Indonesia dengan nama badan usaha PT Unifras Digital Ekosistem. UNIFRAS mengembangkan produk dan bisnis di bidang teknologi, kesehatan keluarga, dan hiburan.
+> UNIFRAS adalah inisiatif pengembangan produk dan bisnis di Indonesia yang berfokus pada teknologi, kesehatan keluarga, dan hiburan.
 
 Situs resmi: https://unifras.com/
 Dokumen referensi pendamping. Informasi dan status publik mengacu pada halaman HTML terkait.
@@ -26,6 +26,7 @@ Dokumen referensi pendamping. Informasi dan status publik mengacu pada halaman H
 - [Pengembalian dana](https://unifras.com/kebijakan-refund)
 
 Brand bukan otomatis badan usaha terpisah. Produk dalam pengembangan belum dinyatakan tersedia. Uji coba bukan peluncuran umum.
+Rencana badan usaha: PT Unifras Digital Ekosistem. Pendaftaran belum diselesaikan.
 Belum ada judul, platform, atau jadwal rilis game Unifable yang diumumkan.
 Tidak menyatakan kantor, izin, angka pelanggan, hasil investasi, atau fitur yang belum dikonfirmasi.
 

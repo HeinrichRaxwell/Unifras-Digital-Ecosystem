@@ -32,3 +32,13 @@ Ditinjau: 3 Desember 2026. Dokumen internal; bukan halaman publik.
 ## Batas audit
 
 Kelengkapan struktur dan lulus uji tampilan bukan bukti kepatuhan hukum, kesiapan transaksi produksi, persetujuan penerbitan aplikasi, atau keterindeksan Google. Bukti produk sengaja ditunda sesuai permintaan founder. Halaman karier, testimoni, logo mitra, metrik pengguna, dan berita perusahaan tidak perlu ditambah sebelum ada isi nyata.
+
+
+## Pembaruan fakta founder ? 3 Desember 2026
+
+PT belum terdaftar. Nama PT Unifras Digital Ekosistem tetap ditampilkan sebagai
+rencana badan usaha sesuai permintaan founder; schema legalName dikosongkan.
+Alamat tidak diketahui; tidak ada alamat tebakan yang diterbitkan. Tiga nama tim
+sudah diberikan (Haidar Reyhan, Hamzah Arifianto, Muhammad Fahrizal), tetapi
+jabatan, cerita, jam bantuan dan divisi kreatif masih dalam pembahasan. Lihat
+TEAM_AND_CREATIVE_DIRECTION.md. Bukti produk dan audit kebijakan tetap pending.

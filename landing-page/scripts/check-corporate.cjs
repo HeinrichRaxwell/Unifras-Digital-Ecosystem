@@ -21,7 +21,7 @@ fs.mkdirSync('.audit', { recursive: true });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(150);
       assert.equal(await page.locator('h1').count(), 1);
-      assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),'https://unifras.com/assets/company-og-v3.png');
+      assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),'https://unifras.com/assets/company-og-v4.png');
       assert.match(await page.locator('h1').innerText(), /Membangun bisnis/);
       const headerLogo = await page.locator('.company-header .company-brand img').boundingBox();
       assert.equal(headerLogo.width, width <= 360 ? 128 : width <= 768 ? 140 : 160, 'compact header logo at ' + width);

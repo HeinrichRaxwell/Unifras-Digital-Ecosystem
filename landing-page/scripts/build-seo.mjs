@@ -24,7 +24,7 @@ const PAGES = [
   ...['kebijakan-privasi','syarat-ketentuan','kebijakan-refund'].map(file=>({route:'/'+file,file,type:'WebPage'})),
 ];
 const organization = {
-  '@type':'Organization', '@id':id('organization'), name:C.brand, legalName:C.legalName,
+  '@type':'Organization', '@id':id('organization'), name:C.brand, ...(C.legalName ? {legalName:C.legalName} : {}),
   alternateName:C.aliases, url:SITE+'/', description:C.definition,
   logo:{'@type':'ImageObject',url:SITE+C.logoPng,width:512,height:512},
   email:C.email.partnership,
@@ -91,7 +91,7 @@ Disallow: /api/
 Sitemap: ${SITE}/sitemap.xml
 `);
 await writeFile(path.join(PUBLIC,'site.webmanifest'),JSON.stringify({
-  name:C.legalName,short_name:C.brand,description:C.shortDescription,lang:'id',start_url:'/',scope:'/',
+  name:C.displayName,short_name:C.brand,description:C.shortDescription,lang:'id',start_url:'/',scope:'/',
   display:'browser',background_color:'#ffffff',theme_color:'#ffffff',icons:[
     {src:'/assets/company-mark-192.png?v='+VERSION,sizes:'192x192',type:'image/png'},
     {src:'/assets/company-mark-512.png?v='+VERSION,sizes:'512x512',type:'image/png'},
@@ -109,13 +109,14 @@ const llms = ['# '+C.brand,'','> '+C.definition,'','Situs resmi: '+SITE+'/',
   '- [Privasi]('+SITE+'/kebijakan-privasi)', '- [Syarat penggunaan]('+SITE+'/syarat-ketentuan)',
   '- [Pengembalian dana]('+SITE+'/kebijakan-refund)',
   '', 'Brand bukan otomatis badan usaha terpisah. Produk dalam pengembangan belum dinyatakan tersedia. Uji coba bukan peluncuran umum.',
+  'Rencana badan usaha: '+C.plannedLegalName+'. Pendaftaran belum diselesaikan.',
   'Belum ada judul, platform, atau jadwal rilis game Unifable yang diumumkan.',
   'Tidak menyatakan kantor, izin, angka pelanggan, hasil investasi, atau fitur yang belum dikonfirmasi.',
   '', 'Tinjauan editorial: '+C.contentReviewed+'.', ''];
 await writeFile(path.join(PUBLIC,'llms.txt'),llms.join('\n'));
 const full = ['# '+C.brand+' ? Perusahaan dan portofolio','','> '+C.definition,'',
   'Sumber utama: '+SITE+'/. Tinjauan editorial: '+C.contentReviewed+'.','',
-  'Nama perusahaan: '+C.legalName+'.','Merek korporat: '+C.brand+'.','',
+  'Rencana badan usaha: '+C.plannedLegalName+'. Pendaftaran belum diselesaikan.','Merek korporat: '+C.brand+'.','',
   ...portfolio.flatMap(p=>['## '+p.name,'',p.description,'','Bidang: '+p.category+'.','Status: '+p.status+'.',
     p.detail,'','Pengguna yang dituju: '+details[p.slug].audience,'',
     ...details[p.slug].focus.map(([t,b])=>'- '+t+': '+b),'',p.availability,

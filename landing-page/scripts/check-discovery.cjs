@@ -36,7 +36,7 @@ const normalize = s => s.replace(/\s+/g, ' ').trim();
           faqs: [...d.querySelectorAll('.company-faq details,.product-faq details')].map(e => [
             e.querySelector('summary').textContent.replace(/\+$/, '').trim(), e.querySelector('p').textContent.trim()]),
           legal: d.querySelector('.legal-prose')?.textContent,
-          companyDefinitionVisible: d.querySelector('main')?.textContent.includes('UNIFRAS adalah perusahaan Indonesia'),
+          companyDefinitionVisible: d.querySelector('main')?.textContent.includes('UNIFRAS adalah inisiatif pengembangan produk dan bisnis'),
         };
       }, html);
       documents.set(route, parsed);
@@ -56,7 +56,8 @@ const normalize = s => s.replace(/\s+/g, ' ').trim();
       const graph = parsed.graphs[0]['@graph'];
       const organization = graph.find(n => n['@type'] === 'Organization');
       assert.equal(organization.name, company.brand);
-      assert.equal(organization.legalName, company.legalName);
+      assert(!Object.hasOwn(organization, 'legalName'), 'unregistered initiative has no asserted legal name');
+      assert(html.includes(company.plannedLegalName) && html.includes('Rencana badan usaha'), 'planned PT name remains visible with its status');
       assert.equal(organization.description, company.definition);
       assert(!organization.address && !organization.foundingDate, 'unconfirmed office/founding details omitted');
       assert(!graph.some(n => ['Offer', 'AggregateRating', 'Product', 'Service'].includes(n['@type'])), 'no inferred live offers, ratings, or launched services');

@@ -41,3 +41,12 @@ Dokumentasi AI Google diperiksa langsung pada 3 Desember 2026. Verifikasi lokal 
 Dari landing-page jalankan npm run corporate, npm run account, npm run legal, npm run head, npm run seo. Build penuh tetap mengikuti npm run build.
 
 Uji npm run test:discovery dengan COMPANY_URL menunjuk preview dan CHROMIUM_EXECUTABLE menunjuk Chromium yang terpasang. Uji ini memeriksa 18 halaman, paritas FAQ, definisi terlihat, canonical, noindex, tautan/anchor, isi legal terhadap snapshot, berkas penemuan, dan subjek kontak per produk.
+
+
+## Status badan usaha dikoreksi
+
+Founder mengonfirmasi PT belum terdaftar. Organization tetap menggambarkan tim/
+inisiatif dan tidak menyatakan legalName. Rencana nama PT ada pada teks About dan
+footer dengan label yang jelas, serta referensi llms; bukan status hukum aktif.
+Metadata, ikon, copyright dan gambar berbagi memakai merek UNIFRAS. Gambar berbagi
+baru company-og-v4.png menggantikan versi lama yang memuat nama PT tanpa konteks.

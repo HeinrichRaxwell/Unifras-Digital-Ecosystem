@@ -23,13 +23,13 @@ async function buildSocial(browser, base) {
         <div class="social-logo"><img src="${base}/assets/unifras-lockup.webp" alt="UNIFRAS"></div>
         <h1>Membangun bisnis<br>lintas bidang.</h1>
         <p>Teknologi, kesehatan keluarga, dan hiburan.<br>Kenali perusahaan dan portofolio pengembangannya.</p>
-        <div class="social-bottom"><span>PT Unifras Digital Ekosistem</span><span>unifras.com</span></div>
+        <div class="social-bottom"><span>UNIFRAS / Produk dan bisnis</span><span>unifras.com</span></div>
       </main></body></html>`);
     await page.evaluate(async () => {
       await document.fonts.ready;
       await Promise.all([...document.images].map(img => img.decode()));
     });
-    const target = path.resolve(__dirname, '../public/assets/company-og-v3.png');
+    const target = path.resolve(__dirname, '../public/assets/company-og-v4.png');
     await page.screenshot({ path: target });
     if (!fs.statSync(target).size) throw new Error('Social image is empty');
     console.log('PASS original branded social image generated: 1200 × 630');

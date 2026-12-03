@@ -27,7 +27,7 @@ const PETA = {
   '404.html': { jalur: null, indeks: false },
 };
 
-const OG_IMAGE = `${SITE}/assets/company-og-v3.png`;
+const OG_IMAGE = `${SITE}/assets/company-og-v4.png`;
 const PUBLIC = new URL('../public/', import.meta.url);
 
 const ambil = (html, re) => (html.match(re) || [])[1] || '';

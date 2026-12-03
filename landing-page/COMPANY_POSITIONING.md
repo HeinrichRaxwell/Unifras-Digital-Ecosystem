@@ -168,3 +168,16 @@ Akun dijelaskan sebagai pengelolaan profil/keamanan, bukan janji SSO menyeluruh.
 
 Lihat CONTENT_READINESS.md untuk kekurangan yang masih membutuhkan fakta dan
 SEO_DISCOVERY.md untuk implementasi penemuan situs serta langkah Search Console.
+
+
+## Koreksi fakta dari founder ? 3 Desember 2026
+
+PT belum didaftarkan. Founder meminta nama PT Unifras Digital Ekosistem tetap
+ada di website sebagai nama yang akan didaftarkan. Nama tersebut ditampilkan
+sebagai **rencana badan usaha** di About dan footer, dengan status belum
+terdaftar. Jangan memasukkannya sebagai legalName aktif pada schema sebelum
+pendaftaran benar-benar selesai. Alamat dan tanggal pendirian tidak diketahui.
+
+Tim sementara: Haidar Reyhan, Hamzah Arifianto, Muhammad Fahrizal. Jabatan,
+pembagian tugas, saham dan hubungan hukum belum ditetapkan. Rancangan keputusan
+terdapat di TEAM_AND_CREATIVE_DIRECTION.md; belum menjadi klaim publik.
