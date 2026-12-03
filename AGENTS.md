@@ -123,3 +123,10 @@
 3. **Environment Variables is Sacred**: Semua API Key (Midtrans, Digiflazz, JWT_SECRET, Resend) disimpan di `.env` dan WAJIB ada di `.gitignore`.
 4. **Queue Everything**: Semua panggilan API luar yang lambat (Email, PPOB Topup) WAJIB dilempar ke BullMQ + Redis.
 5. **No Direct Production DB Edit**: Uji coba perubahan schema di database localhost/staging terlebih dahulu sebelum ke production.
+
+
+## Melanjutkan sesi UnifrasCell
+
+Sebelum melanjutkan pekerjaan Cell, baca `ppob-service/SESSION_CHECKPOINT.md` sebagai status operasional terbaru, lalu bagian terbaru `ppob-service/UI_UX_REBUILD.md`. Periksa `git status` dan `git log` agar tidak mengulang pekerjaan yang sudah selesai.
+
+Permintaan pengguna: SELALU catat progres agar pekerjaan bisa diteruskan setelah kehilangan sesi. Perbarui checkpoint proyek dan catatan Obsidian `D:/unifras/unifras/UnifrasCell UI UX Rebuild.md`, `PPOB Service.md`, serta `Weekly Task Checklist.md` pada awal pekerjaan, setelah fase besar, setelah kegagalan/perubahan pendekatan, dan setelah publikasi/verifikasi. Tulis yang dilakukan, hasil tes, versi deploy, batas verifikasi, pending dan langkah resume. Jangan menyamakan sudah ditulis dengan sudah dites atau sudah live. Ikuti AGENTS/skill mapping/ADR vault; gunakan catatan yang sudah terhubung dan jangan menyimpan rahasia/data akun.

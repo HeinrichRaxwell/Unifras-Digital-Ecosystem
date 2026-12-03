@@ -101,3 +101,37 @@ Prioritas berikutnya dari pembacaan kode; BELUM diimplementasikan:
 4. Pisahkan riwayat tujuan telepon dari ID pelanggan/game. saveNumber saat checkout saat ini menyimpan seluruh target dengan panjang>=10tanpa kategori; jangan menawarkan ID game sebagai nomor telepon terakhir.
 
 Ini usulan perbaikan interaksi berdasarkan sumber yang diperiksa, bukan pengumuman fitur selesai. Tidak mengubah backend, harga atau pembayaran.
+
+
+## Pengerjaan lanjutan dimulai - 3 Desember 2026
+
+User mengizinkan SEMUA4backlog UX dikerjakan dan meminta checkpoint berkelanjutan agar bisa pindah sesi. Status: penelusuran selesai, implementasi belum dimulai. Baseline commit29c3080, Cell36e2611f-0a57-494f-ab82-42cce8cc063e, aset20261203u6.
+
+Urutan aktif: (1)pisahkan isian/draft dan riwayat tujuan per kategori/provider; (2)validasi berdasarkan kontrak input provider; (3)pemulihan produk/draft berbasis selesainya katalog dan penjagaan interaksi pengguna; (4)tes fixture, publikasi, verifikasi produksi GET/HEAD. Pertahankan harga, driver, backend, cookie/DO/D1 dan UI yang sudah diterima. Jangan menyatakan selesai sebelum QA dan deploy terkonfirmasi.
+
+Baca ppob-service/SESSION_CHECKPOINT.md sebagai titik resume terbaru, lalu UI_UX_REBUILD.md. .audit dan handoff sesi tetap lokal, jangan ikut commit.
+
+
+### Checkpoint implementasi - belum dinyatakan lolos QA
+
+cell-form.js ditambahkan sebagai helper kontrak input/draft/history yang bisa diuji tanpa browser. cell.js sudah diintegrasikan: konteks pulsa bersama peroperator (agar koreksi operator tetap mempertahankan nomor), kategori lain perprovider; produk dipulihkan setelah response katalog yang relevan; user edit membatalkan pemulihan pending; riwayatversion2 berisi kategori/provider/nomor/Zone. Drafversion1 hanya dipulihkan otomatis untuk pulsa karena provider lain tidak tercatat. Genshin hanya UID mengikuti tujuan.js; Zone tetap khususgame_id_zone. HTML memuathelperbaru, aset20261203u7. Belum deploy.
+
+Saat checkpoint ini suite UI baseline13sedang dijalankan; hasil BELUM diketahui. Berikutnya: baca hasil proses yang aktif, tambahtes isolasi konteks, validasi tipe, katalog lambat/retry/race, draft rusak/expired dan riwayat campuran. Periksa pula penskalaan teks, aksesibilitas error Zone dan payload yang tidak berubah. Jangan jalankan transaksi produksi.
+
+
+### Checkpoint QA - implementasi tervalidasi, publikasi belum dilakukan
+
+Suite kini24skenario (20browser +4kontrak/storage). Putaran pertama23lulus; satu assertion tes salah membaca data-code padahal atribut asli data-product-code. Assertion dikoreksi, uji katalog lambat/reload dijalankan ulang dan lulus. Tidak mengubah implementasi untuk meloloskan assertion. Semua24skenario tervalidasi secara agregat.
+
+Mencakup: kategori/provider/Zone terisolasi, email/Riot/username/nomor/PLN/game, kontrak payloadbackend, katalog1.4detik dan reload, edit baru mengalahkan pendingrestore, retry/missingSKU, riwayat typed dan oldkey yang tidak diimpor, plus13regresi UIlama. Belum melakukan checkout/pembelian produksi.
+
+Tahap berikutnya: review diff dan screenshot, dry-run deploy, publikasikan Worker, verifikasi GET/HEAD dan SHA256JS/helper/CSS, simpan versi final dan commit. Jangan mengulang23tes yang sudahlulus kecuali implementasi berubah.
+
+
+## Empat improvement selesai dan live - 3 Desember 2026
+
+Keempat backlog kini SELESAI: isian/draf per konteks kategori/provider; validasiinputType; pemulihan setelah katalog siap dengan cancellation/retry; riwayat tujuan typed yang memisahkan nomor, ID dan Zone. Genshin hanyaUID sesuaibackend. Draf24jam; legacy nonpulsa/untypedhistory tidak diimpor otomatis. Tidak mengubah driver, harga atau backend.
+
+Semua24skenario tervalidasi (4kontrak/storage +20browser; satu assertionatribut tes dikoreksi dan dites ulang). ScreenshotZoneerror390diperiksa. Produksi320/390/1440 lulus, termasuk SKU pulihsetelahpindahkategori/reload. SHA256JS/helper/CSS cocoklokal. Bukti.audit/cell-form-updates-live.json. ProduksihanyaGET/HEAD,0mutasiAPIaplikasi; telemetry/challengeCloudflare diblokir. Checkoutfixture bukan pembelianproduksi atau validasi nomoraktif.
+
+Deploy Worker1ce9d16c-ebc4-4a63-8d45-b1a67d04b5ad, aset20261203u7. Titikresume terbaru: D:/VsCode/Unifras-Project/ppob-service/SESSION_CHECKPOINT.md. AGENTS.md proyek menautkan checkpoint dan mewajibkan pencatatanfasekerja. Tidak ada pending pada empatbacklog ini; tunggu feedbackbaru.

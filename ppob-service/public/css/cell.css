@@ -255,5 +255,5 @@ body.modal-open { overflow: hidden; }
 @media(max-width:540px){.page-intro h1{font-size:27px}.phone-country-code{left:13px;font-size:23px}.is-phone .target-main-input{padding-left:66px}}
 
 /* Match the input border to its existing validation state. */
-#target-input[aria-invalid="true"]{border-color:var(--danger)}
-#target-input[aria-invalid="true"]:focus{box-shadow:0 0 0 3px var(--danger-soft)}
+#target-input[aria-invalid="true"],#target-extra-input[aria-invalid="true"]{border-color:var(--danger)}
+#target-input[aria-invalid="true"]:focus,#target-extra-input[aria-invalid="true"]:focus{box-shadow:0 0 0 3px var(--danger-soft)}

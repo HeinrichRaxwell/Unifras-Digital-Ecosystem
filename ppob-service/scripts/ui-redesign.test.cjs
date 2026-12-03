@@ -13,7 +13,11 @@ const providers = [
   {id:'mobile_legends',name:'Mobile Legends',brand:'ml',category:'game',logo:'/images/providers/mobile_legends.svg',inputType:'game_id_zone',isAvailable:true},
   {id:'genshin_impact',name:'Genshin Impact',brand:'genshin',category:'game',logo:'/images/providers/genshin_impact.svg',inputType:'genshin_uid',isAvailable:true},
   {id:'dana',name:'DANA',brand:'dana',category:'ewallet',logo:'/images/providers/dana.svg',inputType:'phone',inputLabel:'Nomor DANA',isAvailable:true},
-  {id:'bpjs',name:'BPJS',brand:'bpjs',category:'tagihan',logo:'/images/providers/bpjs.svg',inputType:'text',inputLabel:'Nomor peserta',isAvailable:true},
+  {id:'gopay',name:'GoPay',brand:'gopay',category:'ewallet',logo:'/images/providers/gopay.svg',inputType:'phone',inputLabel:'Nomor GoPay',isAvailable:true},
+  {id:'steam',name:'Steam',brand:'steam',category:'game',logo:'/images/providers/steam.svg',inputType:'email',isAvailable:true},
+  {id:'valorant',name:'Valorant',brand:'valorant',category:'game',logo:'/images/providers/valorant.svg',inputType:'riot_id',isAvailable:true},
+  {id:'roblox',name:'Roblox',brand:'roblox',category:'game',logo:'/images/providers/roblox.svg',inputType:'username',isAvailable:true},
+  {id:'bpjs',name:'BPJS',brand:'bpjs',category:'tagihan',logo:'/images/providers/bpjs.svg',inputType:'va',inputLabel:'Nomor peserta',isAvailable:true},
 ];
 const products = brand => [5000,10000,20000,25000,50000,100000].map((n,i)=>({product_code:brand+'-'+n,product_name:brand==='ml'?(i===0?'86 Diamonds':'Diamond '+n):brand==='pln'?'Token PLN '+n:brand==='telkomsel'?'Telkomsel '+n.toLocaleString('id-ID'):brand+' '+n,category:'Pulsa',selling_price:n+1000,status:'active'})).concat(brand==='telkomsel'?[{product_code:'telkomsel-data',product_name:'Internet 5 GB / 30 hari',category:'Data',selling_price:30000,status:'active'}]:[]);
 const methods = [
@@ -38,6 +42,12 @@ before(async()=>{
 after(async()=>{await browser?.close();await new Promise(resolve=>server?.close(resolve));});
 async function scenario(options={}){
   const context=await browser.newContext({viewport:{width:options.width||1440,height:1000},reducedMotion:options.motion||'reduce',permissions:['clipboard-read','clipboard-write']});
+  if(options.storage)await context.addInitScript(seed=>{
+    if(!sessionStorage.getItem('cell-fixture-seeded')){
+      for(const [key,value] of Object.entries(seed))localStorage.setItem(key,JSON.stringify(value));
+      sessionStorage.setItem('cell-fixture-seeded','1');
+    }
+  },options.storage);
   const page=await context.newPage();const errors=[],orders=[];let productFailures=options.productFailures||0,providerFailures=options.providerFailures||0,methodFailures=options.methodFailures||0;
   page.on('pageerror',e=>errors.push(e.message));
   await context.route('**/api/**',async route=>{
@@ -57,10 +67,101 @@ async function scenario(options={}){
     if(u.pathname.startsWith('/api/transactions/'))return send({success:true,transaction:{reference_id:'UNF-UI-FIXTURE',product_name:'Produk uji',target_number:'081234567890',amount:6000,payment_status:'PAID',ppob_status:options.failedFulfillment?'FAILED':'PENDING',refund_status:options.failedFulfillment?'PENDING':'NONE',created_at:new Date().toISOString()}});
     throw new Error('Unexpected API request: '+req.method()+' '+u.pathname);
   });
-  await page.goto(base+'/?guest=1',{waitUntil:'networkidle'});
+  await page.goto(base+'/?guest=1',{waitUntil:options.early?'domcontentloaded':'networkidle'});
   return {page,context,errors,orders,close:async()=>{assert.deepEqual(errors,[]);await context.close();}};
 }
 async function phone(page){await page.fill('#target-input','081234567890');await page.locator('button.product-card').first().waitFor();}
+
+function storedDraft(category='game',providerId='mobile_legends',productCode='ml-10000'){
+  const key=category==='pulsa'?'pulsa':category+':'+providerId;
+  return {version:2,category,savedAt:Date.now(),last:{[category]:key},contexts:{[key]:{category,providerId,
+    targetNumber:'001234567890',targetExtra:'0012',selectionMode:'manual',productCode,paymentMethod:'ewallet',savedAt:Date.now()}}};
+}
+
+test('category and provider contexts restore their own IDs, Zone and product choices',async()=>{
+  const s=await scenario();const {page}=s;await phone(page);await page.locator('.product-card').first().click();
+  await page.locator('[data-category=game]').click();assert.equal(await page.inputValue('#target-input'),'');
+  await page.fill('#target-input','001234567890');await page.fill('#target-extra-input','0012');
+  await page.locator('.product-card').first().click();
+  await page.locator('.provider-item-btn[data-id=genshin_impact]').click();
+  assert.equal(await page.inputValue('#target-input'),'');assert(!(await page.locator('#target-extra-group').isVisible()));
+  await page.fill('#target-input','012345678');await page.locator('.product-card').first().click();assert(!(await page.locator('#btn-pay').isDisabled()));
+  await page.locator('.provider-item-btn[data-id=mobile_legends]').click();
+  await page.locator('.product-card.selected').waitFor();assert.equal(await page.inputValue('#target-input'),'001234567890');assert.equal(await page.inputValue('#target-extra-input'),'0012');
+  await page.locator('[data-category=ewallet]').click();assert.equal(await page.inputValue('#target-input'),'');
+  await page.fill('#target-input','+6281234567890');await page.locator('.product-card').first().click();
+  await page.locator('.provider-item-btn[data-id=gopay]').click();assert.equal(await page.inputValue('#target-input'),'');await page.fill('#target-input','+6281734567890');
+  await page.locator('.provider-item-btn[data-id=dana]').click();assert.equal(await page.inputValue('#target-input'),'81234567890');
+  await page.locator('[data-category=pulsa]').click();await page.locator('.product-card.selected').waitFor();assert.equal(await page.inputValue('#target-input'),'81234567890');
+  assert(!(await page.locator('#target-extra-group').isVisible()));assert.match(await page.locator('#summary-target-number').innerText(),/^081234567890$/);
+  await page.locator('[data-category=game]').click();assert.equal(await page.inputValue('#target-extra-input'),'0012');await s.close();
+});
+
+test('typed validation blocks malformed service inputs and preserves backend payloads',async()=>{
+  const s=await scenario();const {page}=s;
+  const cases=[['ewallet','dana','1234','081234567890'],['pln','pln','1234567890','00123456789'],
+    ['game','steam','player.example','player@example.test'],['game','valorant','Player','Player#ID1'],
+    ['game','roblox','Player name','Player_123'],['game','genshin_impact','UID12345','012345678'],
+    ['tagihan','bpjs','12A34','000123456789']];
+  for(const [category,id,bad,good] of cases){
+    await page.locator('[data-category='+category+']').click();await page.locator('.provider-item-btn[data-id='+id+']').click();
+    await page.locator('.product-card').first().waitFor();await page.locator('.product-card').first().click();await page.fill('#target-input',bad);
+    assert(await page.locator('#btn-pay').isDisabled(),id+' rejects '+bad);assert.equal(await page.locator('#target-input').getAttribute('aria-invalid'),'true');
+    await page.fill('#target-input',good);await page.waitForFunction(()=>!document.querySelector('#btn-pay').disabled);
+    assert.equal(await page.locator('#target-input').getAttribute('aria-invalid'),'false',id);
+  }
+  await page.locator('[data-category=game]').click();await page.locator('.provider-item-btn[data-id=mobile_legends]').click();
+  await page.fill('#target-input','001234567890');await page.locator('.product-card').first().click();await page.fill('#target-extra-input','21x4');
+  assert(await page.locator('#btn-pay').isDisabled());assert.equal(await page.locator('#target-extra-input').getAttribute('aria-invalid'),'true');
+  await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(audit,'cell-game-zone-validation-390.png'),fullPage:true});
+  await page.fill('#target-extra-input','0012');await page.locator('#btn-pay').click();await page.locator('#receipt-modal.active').waitFor();
+  assert.equal(s.orders[0].target_number,'001234567890|0012');await s.close();
+});
+
+test('a slow catalog restores the exact provider, Zone, payment and product without timers',async()=>{
+  const s=await scenario({delayProducts:{ml:1400},storage:{unifras_cell_draft:storedDraft()}});const {page}=s;
+  await page.locator('.product-card.selected').waitFor();assert.equal(await page.locator('.product-card.selected').getAttribute('data-product-code'),'ml-10000');
+  assert.equal(await page.inputValue('#target-input'),'001234567890');assert.equal(await page.inputValue('#target-extra-input'),'0012');
+  assert.equal(await page.locator('[data-method=ewallet]').getAttribute('aria-pressed'),'true');
+  await page.reload({waitUntil:'networkidle'});await page.locator('.product-card.selected').waitFor();assert.equal(await page.inputValue('#target-extra-input'),'0012');await s.close();
+});
+
+test('restoration cannot overwrite a new input or a different category during loading',async()=>{
+  const s=await scenario({early:true,delayProducts:{ml:1400},storage:{unifras_cell_draft:storedDraft()}});const {page}=s;
+  await page.locator('.provider-item-btn[data-id=mobile_legends][aria-pressed=true]').waitFor();
+  await page.fill('#target-input','58493021');await page.locator('.product-card').first().waitFor();
+  assert.equal(await page.locator('.product-card.selected').count(),0);assert.equal(await page.inputValue('#target-input'),'58493021');
+  await page.locator('[data-category=pln]').click();assert.equal(await page.inputValue('#target-input'),'');await page.locator('.product-card').first().waitFor();
+  assert.equal(await page.locator('.product-card.selected').count(),0);await s.close();
+});
+
+test('catalog retry restores pending choices; unavailable products remain unselected',async()=>{
+  let s=await scenario({productFailures:1,storage:{unifras_cell_draft:storedDraft()}});
+  await s.page.locator('[data-retry-products]').click();await s.page.locator('.product-card.selected').waitFor();assert.equal(await s.page.inputValue('#target-extra-input'),'0012');await s.close();
+  s=await scenario({storage:{unifras_cell_draft:storedDraft('game','mobile_legends','removed-product')}});
+  await s.page.locator('.product-card').first().waitFor();assert.equal(await s.page.locator('.product-card.selected').count(),0);assert(await s.page.locator('#btn-pay').isDisabled());await s.close();
+});
+
+test('recent destinations stay within their service and untyped legacy numbers are ignored',async()=>{
+  const now=Date.now();const records=[
+    {category:'pulsa',providerId:'telkomsel',targetNumber:'081234567890',targetExtra:'',savedAt:now},
+    {category:'game',providerId:'mobile_legends',targetNumber:'001234567890',targetExtra:'0012',savedAt:now},
+    {category:'ewallet',providerId:'dana',targetNumber:'081734567890',targetExtra:'',savedAt:now}];
+  const s=await scenario({storage:{unifras_saved_targets:['999999999999'],unifras_cell_targets_v2:{version:2,entries:records}}});const {page}=s;
+  await phone(page);assert.equal(await page.locator('.saved-number-chip').count(),1);assert.equal(await page.locator('.saved-number-chip').innerText(),'081234567890');
+  await page.locator('[data-category=game]').click();assert.equal(await page.locator('.saved-number-chip').count(),1);await page.locator('.saved-number-chip').click();
+  assert.equal(await page.inputValue('#target-input'),'001234567890');assert.equal(await page.inputValue('#target-extra-input'),'0012');
+  await page.locator('.provider-item-btn[data-id=genshin_impact]').click();assert.equal(await page.locator('.saved-number-chip').count(),0);
+  await page.locator('[data-category=ewallet]').click();assert.equal(await page.locator('.saved-number-chip').innerText(),'081734567890');
+  await page.locator('.provider-item-btn[data-id=gopay]').click();assert.equal(await page.locator('.saved-number-chip').count(),0);await s.close();
+});
+
+test('checkout stores category and Zone in recent destinations without leaking IDs into phones',async()=>{
+  const s=await scenario();const {page}=s;await page.locator('[data-category=game]').click();await page.fill('#target-input','001234567890');await page.fill('#target-extra-input','0012');
+  await page.locator('.product-card').first().click();await page.locator('#btn-pay').click();await page.locator('#receipt-modal.active').waitFor();
+  const history=await page.evaluate(()=>JSON.parse(localStorage.getItem('unifras_cell_targets_v2')));assert.equal(history.entries[0].category,'game');assert.equal(history.entries[0].targetExtra,'0012');
+  await page.keyboard.press('Escape');await page.locator('[data-category=pulsa]').click();assert.equal(await page.locator('.saved-number-chip').count(),0);await s.close();
+});
 
 test('operator labels distinguish selection and invalid prefixes are rejected while typing',async()=>{
   const s=await scenario({width:390});const {page}=s;

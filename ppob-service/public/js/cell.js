@@ -25,7 +25,9 @@
     selectedPaymentMethod: 'qris',
     plnCek: { no: '', nama: '', error: '', memuat: false },
     targetNumber: '',
-    targetExtra: '' // e.g. Zone ID for MLBB, Server for Genshin
+    targetExtra: '',
+    formContexts: Object.create(null), lastContexts: Object.create(null), currentContextKey: null,
+    pendingProduct: null, userInteracted: false
   };
 
   // DOM Elements Cache
@@ -148,28 +150,18 @@
     await checkAuth();
     await loadProviders();
     await loadPaymentMethods();
-    selectCategory('pulsa');
-
-    // Parse URL query params from Landing Page or Direct Links
     const urlParams = new URLSearchParams(window.location.search);
     const paramPhone = urlParams.get('phone');
     const paramProduct = urlParams.get('product');
-
+    if (paramPhone || paramProduct) selectCategory('pulsa');
+    else restoreFormDraft();
     if (paramPhone) {
       el.targetInput.value = paramPhone;
       handlePhoneInput();
     }
-
-    if (paramProduct) {
-      setTimeout(() => {
-        const targetCard = state.products.find(p => p.product_code === paramProduct);
-        if (targetCard) {
-          selectProduct(targetCard);
-        }
-      }, 500);
-    } else if (!paramPhone) {
-      // Pulihkan draf input sebelumnya jika tidak ada parameter khusus di URL
-      setTimeout(restoreFormDraft, 200);
+    if (paramProduct && state.selectedProvider) {
+      state.pendingProduct = {key:state.currentContextKey,providerId:state.selectedProvider.id,code:paramProduct};
+      restorePendingProduct();
     }
 
     // Kembali dari Midtrans: tampilkan status pembayaran berdasarkan ?status & ?ref.
@@ -345,52 +337,54 @@
     }
   }
 
+  function markFormInteraction(cancelProduct = true) {
+    state.userInteracted = true;
+    if (cancelProduct) state.pendingProduct = null;
+  }
+
+  function rememberFormContext() {
+    const key = state.currentContextKey;
+    if (!key) return;
+    state.formContexts[key] = {
+      category:state.activeCategory, providerId:state.selectedProvider?.id || null,
+      selectionMode:state.providerSelectionMode, targetNumber:el.targetInput.value,
+      targetExtra:el.targetExtraGroup.style.display !== 'none' ? el.targetExtraInput.value : '',
+      productCode:state.selectedProduct?.product_code || (state.pendingProduct?.key === key ? state.pendingProduct.code : ''),
+      paymentMethod:state.selectedPaymentMethod, savedAt:Date.now()
+    };
+    state.lastContexts[state.activeCategory] = key;
+  }
+
   function saveFormDraft() {
+    rememberFormContext();
     try {
-      const draft = {
-        category: state.activeCategory,
-        targetNumber: el.targetInput?.value || '',
-        productCode: state.selectedProduct?.product_code,
-        paymentMethod: state.selectedPaymentMethod,
-        savedAt: Date.now()
-      };
-      localStorage.setItem('unifras_cell_draft', JSON.stringify(draft));
+      localStorage.setItem('unifras_cell_draft',JSON.stringify({version:2,category:state.activeCategory,
+        contexts:state.formContexts,last:state.lastContexts,savedAt:Date.now()}));
     } catch {}
   }
 
   function restoreFormDraft() {
-    try {
-      const raw = localStorage.getItem('unifras_cell_draft');
-      if (!raw) return;
-      const draft = JSON.parse(raw);
-      // Valid selama 24 jam
-      if (!draft || (Date.now() - (draft.savedAt || 0) > 24 * 3600 * 1000)) {
-        localStorage.removeItem('unifras_cell_draft');
-        return;
-      }
+    if (state.userInteracted) { selectCategory(state.activeCategory); return; }
+    let draft = null;
+    try { draft = window.CellForm.readDraft(localStorage.getItem('unifras_cell_draft'),state.providers); } catch {}
+    if (draft) { state.formContexts = draft.contexts; state.lastContexts = draft.last; }
+    selectCategory(draft?.category || 'pulsa');
+  }
 
-      if (draft.category && draft.category !== state.activeCategory) {
-        selectCategory(draft.category);
-      }
-
-      if (draft.targetNumber && el.targetInput && !el.targetInput.value) {
-        el.targetInput.value = draft.targetNumber;
-        handlePhoneInput();
-      }
-
-      if (draft.productCode) {
-        setTimeout(() => {
-          const targetCard = state.products.find(p => p.product_code === draft.productCode);
-          if (targetCard) selectProduct(targetCard);
-        }, 600);
-      }
-    } catch {}
+  function restorePendingProduct() {
+    const pending = state.pendingProduct;
+    if (!pending || state.productsLoading || state.productsError || pending.key !== state.currentContextKey || pending.providerId !== state.selectedProvider?.id) return;
+    state.pendingProduct = null;
+    const product = state.products.find(item => item.product_code === pending.code);
+    if (product) selectProduct(product,{restoring:true});
+    else saveFormDraft();
   }
 
   function clearFormDraft() {
-    try {
-      localStorage.removeItem('unifras_cell_draft');
-    } catch {}
+    state.formContexts = Object.create(null);
+    state.lastContexts = Object.create(null);
+    state.pendingProduct = null;
+    try { localStorage.removeItem('unifras_cell_draft'); } catch {}
   }
 
   function renderUserAuth() {
@@ -450,6 +444,16 @@
   }
 
   function selectCategory(cat) {
+    if (!state.categories.includes(cat)) return;
+    rememberFormContext();
+    state.currentContextKey = null;
+    state.pendingProduct = null;
+    state.productLoadRequestId++;
+    state.productsLoading = false;
+    state.productsError = false;
+    state.plnCek = { no:'',nama:'',error:'',memuat:false };
+    el.targetInput.value = '';
+    el.targetExtraInput.value = '';
     state.activeCategory = cat;
     el.subFilterGroup.style.display = 'none';
     el.subFilterGroup.replaceChildren();
@@ -495,14 +499,18 @@
     }
 
     renderProvidersForCategory(cat);
-    updateTargetInputForm();
-    renderProducts();
-    updateSummary();
-    // Jika pengguna kembali ke tab Pulsa, gunakan lagi nomor yang sudah ada
-    // agar operator terdeteksi tanpa meminta nomor diketik ulang.
-    if (cat === 'pulsa' && el.targetInput.value.trim()) {
-      handlePhoneInput();
+    const saved = state.formContexts[state.lastContexts[cat]];
+    const available = state.providers.filter(item => item.category === cat && item.isAvailable !== false);
+    const previous = available.find(item => item.id === saved?.providerId);
+    const detected = cat === 'pulsa' && saved?.targetNumber ? detectMobileProvider(saved.targetNumber) : null;
+    const provider = previous || (detected?.isAvailable !== false ? detected : null) || (cat !== 'pulsa' ? available[0] : null);
+    if (provider && !state.providersError) selectProvider(provider,{manual:saved?.selectionMode === 'manual'});
+    else {
+      state.currentContextKey = cat === 'pulsa' ? 'pulsa' : null;
+      el.targetInput.value = cat === 'pulsa' ? saved?.targetNumber || '' : '';
+      updateTargetInputForm(); renderProducts(); updateSummary(); renderSavedNumbers();
     }
+    saveFormDraft();
   }
 
   function renderProvidersForCategory(cat) {
@@ -534,18 +542,27 @@
         </div>
         <span class="provider-name-label">${p.name}</span>
       `;
-      btn.addEventListener('click', () => selectProvider(p, { manual: true }));
+      btn.addEventListener('click', () => {markFormInteraction(false);selectProvider(p,{manual:true});});
       el.providerGrid.appendChild(btn);
     });
 
-    // For non-pulsa, auto select the first provider by default
-    if (cat !== 'pulsa' && filtered.length > 0) {
-      selectProvider(filtered[0]);
-    }
   }
 
   function selectProvider(provider, { manual = false } = {}) {
+    rememberFormContext();
+    const nextKey = window.CellForm.key(state.activeCategory,provider.id);
+    const switching = nextKey !== state.currentContextKey;
+    const saved = switching ? state.formContexts[nextKey] : null;
+    state.pendingProduct = null;
+    if (switching) {
+      el.targetInput.value = saved?.targetNumber || '';
+      el.targetExtraInput.value = saved?.targetExtra || '';
+      state.plnCek = { no:'',nama:'',error:'',memuat:false };
+      if (state.paymentMethods.some(method => method.kode === saved?.paymentMethod)) state.selectedPaymentMethod = saved.paymentMethod;
+    }
+    state.currentContextKey = nextKey;
     state.selectedProvider = provider;
+    if (saved?.productCode) state.pendingProduct = {key:nextKey,providerId:provider.id,code:saved.productCode};
     state.providerSelectionMode = manual ? 'manual' : 'auto';
     state.selectedProduct = null;
     state.activeSubcategory = 'all';
@@ -560,7 +577,9 @@
 
     updateTargetInputForm();
     updateSummary();
+    renderSavedNumbers();
     loadProductsForBrand(provider.brand);
+    saveFormDraft();
   }
 
   // 5. Update Target Input Form dynamically
@@ -607,12 +626,9 @@
       el.targetExtraInput.placeholder = 'Masukkan Zone ID (Server)';
       el.targetExtraHelper.textContent = 'Zone ID berada di dalam kurung di samping User ID profil akun kamu.';
     } else if (p.inputType === 'genshin_uid') {
-      el.targetLabel.textContent = 'UID Akun Genshin Impact';
+      el.targetLabel.textContent = 'UID akun Genshin Impact';
       el.targetInput.placeholder = 'Masukkan UID akun game';
-      el.targetExtraGroup.style.display = 'block';
-      el.targetExtraLabel.textContent = 'Server Wilayah';
-      el.targetExtraInput.placeholder = 'Asia / America / Europe / TW_HK_MO';
-      el.targetExtraHelper.textContent = 'Pilih server wilayah tempat akun Genshin kamu terdaftar.';
+      el.targetExtraGroup.style.display = 'none';
     } else {
       el.targetExtraGroup.style.display = 'none';
     }
@@ -625,6 +641,9 @@
       el.detectedBadge.style.display = 'none';
     }
 
+    el.targetExtraInput.inputMode = p.inputType === 'game_id_zone' ? 'numeric' : 'text';
+    el.targetExtraInput.required = p.inputType === 'game_id_zone';
+    if (['game_id_zone','game_id','genshin_uid','va','cust_id','smartcard'].includes(p.inputType)) el.targetInput.inputMode = 'numeric';
     syncPhoneInput();
     renderPhoneValidation();
     checkInputClearVisibility();
@@ -743,17 +762,20 @@
     return { isValid: true, level: 'success', message: `Awalan nomor sesuai dengan ${detected.name}.`, detected };
   }
 
+  function getTargetValidation() {
+    if (state.activeCategory === 'pulsa') return {...getPhoneValidation(),extraValid:true};
+    return window.CellForm.validate(state.selectedProvider,state.targetNumber || el.targetInput.value,el.targetExtraInput.value);
+  }
+
   function renderPhoneValidation() {
-    if (!el.targetValidation || state.activeCategory !== 'pulsa') {
-      if (el.targetValidation) el.targetValidation.hidden = true;
-      el.targetInput.removeAttribute('aria-invalid');
-      return;
-    }
-    const validation = getPhoneValidation();
+    if (!el.targetValidation) return;
+    // Read the current field, not a summary value from a previous input event.
+    const validation = state.activeCategory === 'pulsa' ? {...getPhoneValidation(),extraValid:true} :
+      window.CellForm.validate(state.selectedProvider,usesPhoneInput() ? normalizeMobileForLookup(el.targetInput.value) : el.targetInput.value,el.targetExtraInput.value);
     state.detectedPhoneProvider = validation.detected;
     const selected = state.selectedProvider;
     const manual = state.providerSelectionMode === 'manual';
-    const showProvider = selected && (manual || validation.detected?.id === selected.id);
+    const showProvider = state.activeCategory === 'pulsa' && selected && (manual || validation.detected?.id === selected.id);
     el.detectedBadge.style.display = showProvider ? 'flex' : 'none';
     if (showProvider) {
       el.detectedLogo.src = selected.logo;
@@ -762,7 +784,8 @@
     }
     el.targetValidation.replaceChildren();
     el.targetValidation.hidden = !validation.message;
-    el.targetInput.setAttribute('aria-invalid', ['error', 'warning'].includes(validation.level) ? 'true' : 'false');
+    el.targetInput.setAttribute('aria-invalid', ['error','warning'].includes(validation.level) && validation.mainValid !== true ? 'true' : 'false');
+    el.targetExtraInput.setAttribute('aria-invalid', validation.extraInvalid ? 'true' : 'false');
     el.targetValidation.className = `target-validation${validation.level ? ` is-${validation.level}` : ''}`;
     if (!validation.message) return;
 
@@ -788,6 +811,7 @@
     state.targetNumber = digitsOnly;
 
     if (state.activeCategory !== 'pulsa') {
+      renderPhoneValidation();
       updateSummary();
       saveFormDraft();
       return;
@@ -824,6 +848,7 @@
       if (requestId === state.productLoadRequestId && state.selectedProvider?.brand === brand) {
         state.productsLoading = false;
         renderProducts();
+        restorePendingProduct();
       }
     }
   }
@@ -911,7 +936,8 @@
     });
   }
 
-  function selectProduct(product) {
+  function selectProduct(product, {restoring = false} = {}) {
+    if (!restoring) markFormInteraction();
     const keepFocus = el.productsGrid.contains(document.activeElement);
     state.selectedProduct = product;
     renderProducts();
@@ -961,7 +987,7 @@
       let subtitle = m.deskripsi || '';
       if(isWallet) subtitle = state.walletBalance === null ? 'Masuk untuk menggunakan saldo' : `Saldo Rp ${Number(state.walletBalance).toLocaleString('id-ID')}`+(insufficient?' (tidak cukup)':'');
       btn.innerHTML = `<span class="payment-option-info"><span class="payment-icon-box">${getPaymentIcon(m.jenis)}</span><span><span class="payment-name" style="display:block">${escapeHtml(m.nama)}</span><span class="payment-desc" style="display:block">${escapeHtml(subtitle)}</span></span></span><span class="summary-val">${escapeHtml(m.biaya_label || 'Sesuai rincian')}</span>`;
-      btn.addEventListener('click', () => {state.selectedPaymentMethod=m.kode;renderPaymentMethods();updateSummary();});
+      btn.addEventListener('click', () => {markFormInteraction();state.selectedPaymentMethod=m.kode;renderPaymentMethods();updateSummary();saveFormDraft();});
       el.paymentMethodsList.appendChild(btn);
     });
   }
@@ -1028,7 +1054,7 @@
     }
     const isMeter = state.selectedProvider?.inputType === 'meter';
     const noMeter = state.targetNumber.replace(/\D/g, '');
-    if (isMeter && noMeter.length >= 11) {
+    if (isMeter && /^\d{11,12}$/.test(state.targetNumber)) {
       if (state.plnCek.no !== noMeter) cekPelangganPln(noMeter);
       if (state.plnCek.memuat) fullTarget += ' - mengecek nama pelanggan...';
       else if (state.plnCek.nama) fullTarget += ' - ' + state.plnCek.nama;
@@ -1037,11 +1063,11 @@
     el.summaryTargetNumber.textContent = fullTarget;
 
     const plnDitolak = isMeter && state.plnCek.no === noMeter && Boolean(state.plnCek.error);
-    const phoneValidation = state.activeCategory === 'pulsa' ? getPhoneValidation() : null;
-    const targetValid = phoneValidation ? phoneValidation.isValid : state.targetNumber.length >= 4;
+    const targetValidation = getTargetValidation();
+    const targetValid = targetValidation.mainValid ?? targetValidation.isValid;
     const chosenMethod = state.paymentMethods.find(m => m.kode === state.selectedPaymentMethod);
     const usableMethod = chosenMethod && !(chosenMethod.jenis === 'wallet' && (state.walletBalance === null || state.walletBalance < totalAmount));
-    const extraValid = !needsExtra || state.targetExtra.length > 0;
+    const extraValid = !needsExtra || targetValidation.extraValid;
     const inquiryPending = isMeter && state.plnCek.memuat;
     const isValid = p && targetValid && extraValid && !plnDitolak && !inquiryPending && usableMethod && !state.checkoutPending;
     el.btnPay.disabled = !isValid;
@@ -1053,48 +1079,49 @@
     if (!preserveError) el.checkoutError.style.display = 'none';
   }
 
-  // Saved Numbers / Quick Reorder
+  // Recent destinations carry their category, provider and optional Zone ID.
+  function allSavedTargets() {
+    try { return window.CellForm.readHistory(localStorage.getItem('unifras_cell_targets_v2'),state.providers); }
+    catch { return []; }
+  }
+
   function getSavedNumbers() {
-    try {
-      const raw = localStorage.getItem('unifras_saved_targets');
-      return raw ? JSON.parse(raw) : [];
-    } catch (_e) {
-      return [];
-    }
+    if (!state.selectedProvider) return [];
+    return allSavedTargets().filter(record => record.category === state.activeCategory && record.providerId === state.selectedProvider.id).slice(0,3);
   }
 
   function saveNumber(num) {
-    if (!num || num.length < 10) return;
+    if (!state.selectedProvider || !getTargetValidation().isValid) return;
+    const record = {category:state.activeCategory,providerId:state.selectedProvider.id,targetNumber:num,
+      targetExtra:el.targetExtraGroup.style.display !== 'none' ? el.targetExtraInput.value.trim() : '',savedAt:Date.now()};
     try {
-      let nums = getSavedNumbers().filter(n => n !== num);
-      nums.unshift(num);
-      nums = nums.slice(0, 3); // simpan 3 nomor terakhir
-      localStorage.setItem('unifras_saved_targets', JSON.stringify(nums));
+      const rest = allSavedTargets().filter(item => !(item.category === record.category && item.providerId === record.providerId && item.targetNumber === record.targetNumber && item.targetExtra === record.targetExtra));
+      let count = 0;
+      const entries = [record,...rest].filter(item => item.category !== record.category || item.providerId !== record.providerId || ++count <= 3).slice(0,90);
+      localStorage.setItem('unifras_cell_targets_v2',JSON.stringify({version:2,entries}));
       renderSavedNumbers();
-    } catch (_e) {}
+    } catch {}
   }
 
   function renderSavedNumbers() {
     const container = document.getElementById('saved-numbers-container');
     if (!container) return;
-    const nums = getSavedNumbers();
-    if (nums.length === 0) {
-      container.style.display = 'none';
-      container.innerHTML = '';
-      return;
-    }
-
-    container.style.display = 'flex';
-    container.innerHTML = '<span style="font-size: 14px; color: var(--text-muted); margin-right: 2px;">Terakhir:</span>';
-    nums.forEach(num => {
+    const records = getSavedNumbers();
+    container.replaceChildren();
+    container.style.display = records.length ? 'flex' : 'none';
+    if (!records.length) return;
+    const label = document.createElement('span');
+    label.className = 'summary-label'; label.textContent = 'Tujuan terakhir:'; container.appendChild(label);
+    records.forEach(record => {
       const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'saved-number-chip';
-      chip.textContent = num;
-      chip.title = 'Pakai nomor ini';
+      chip.type = 'button'; chip.className = 'saved-number-chip';
+      chip.textContent = record.targetNumber + (record.targetExtra ? ' (' + record.targetExtra + ')' : '');
+      chip.title = 'Gunakan tujuan ini';
       chip.addEventListener('click', () => {
-        el.targetInput.value = num;
-        el.targetInput.dispatchEvent(new Event('input'));
+        markFormInteraction();
+        el.targetInput.value = record.targetNumber;
+        el.targetExtraInput.value = record.targetExtra;
+        handlePhoneInput();
       });
       container.appendChild(chip);
     });
@@ -1104,14 +1131,11 @@
   async function handleCheckout() {
     if (!state.selectedProduct || !state.targetNumber || el.btnPay.disabled || state.checkoutPending) return;
     state.checkoutPending = true;
-    if (state.activeCategory === 'pulsa') {
-      const phoneValidation = getPhoneValidation();
-      if (!phoneValidation.isValid) {
-        renderPhoneValidation();
-        el.targetInput.focus();
-        state.checkoutPending = false;
-        return;
-      }
+    if (!getTargetValidation().isValid) {
+      renderPhoneValidation();
+      el.targetInput.focus();
+      state.checkoutPending = false;
+      return;
     }
 
     saveNumber(state.targetNumber);
@@ -1857,7 +1881,7 @@
   function bindEvents() {
     // Category Tabs
     document.querySelectorAll('.category-tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => selectCategory(btn.dataset.category));
+      btn.addEventListener('click', () => {markFormInteraction(false);selectCategory(btn.dataset.category);});
     });
 
     el.productSearch?.addEventListener('input', () => {
@@ -1870,17 +1894,19 @@
       summary?.focus({preventScroll:true});
     });
     // Target Input
-    el.targetInput?.addEventListener('input', handlePhoneInput);
-    el.targetExtraInput?.addEventListener('input', updateSummary);
+    el.targetInput?.addEventListener('input', () => {markFormInteraction();handlePhoneInput();});
+    el.targetExtraInput?.addEventListener('input', () => {markFormInteraction();renderPhoneValidation();updateSummary();saveFormDraft();});
 
     // Clear input button
     el.btnClearTarget?.addEventListener('click', () => {
+      markFormInteraction();
       el.targetInput.value = '';
       state.targetNumber = '';
       checkInputClearVisibility();
       el.detectedBadge.style.display = 'none';
       renderPhoneValidation();
       updateSummary();
+      saveFormDraft();
     });
 
     // Pay Button
