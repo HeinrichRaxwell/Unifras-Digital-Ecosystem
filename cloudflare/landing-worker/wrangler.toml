@@ -22,6 +22,14 @@ id = "9961bdb14344437ea92a93058dd23723"
 binding = "CELL"
 service = "unifras-cell"
 
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "LandingAccounts"
+
+[[migrations]]
+tag = "landing-accounts-v1"
+new_sqlite_classes = ["LandingAccounts"]
+
 [vars]
 NODE_ENV = "production"
 LAUNCH_STAGE = "production"

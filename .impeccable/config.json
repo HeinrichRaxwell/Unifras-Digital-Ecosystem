@@ -1,0 +1,98 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/index.html"
+        ],
+        "createdAt": "2026-12-03T07:16:53.437Z",
+        "reason": "Agent verified Chromium 320/1440: section padding-block is 48-80px and inner content gutters are 16-80px; zero-size anchor alias is not visible content."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/produk-berita.html"
+        ],
+        "createdAt": "2026-12-03T07:16:53.599Z",
+        "reason": "Agent verified Chromium 320/1440: context/focus/studio top padding is 43/65px; FAQ computed border-top is 0px. Static finding misses logical padding and cascade reset."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/produk-saas.html"
+        ],
+        "createdAt": "2026-12-03T07:16:53.707Z",
+        "reason": "Agent verified Chromium 320/1440: context/focus/studio top padding is 43/65px; FAQ computed border-top is 0px. Static finding misses logical padding and cascade reset."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/produk-cell.html"
+        ],
+        "createdAt": "2026-12-03T07:16:53.809Z",
+        "reason": "Agent verified Chromium 320/1440: context/focus/studio top padding is 43/65px; FAQ computed border-top is 0px. Static finding misses logical padding and cascade reset."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/produk-market.html"
+        ],
+        "createdAt": "2026-12-03T07:16:53.915Z",
+        "reason": "Agent verified Chromium 320/1440: context/focus/studio top padding is 43/65px; FAQ computed border-top is 0px. Static finding misses logical padding and cascade reset."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/produk-pediatrika.html"
+        ],
+        "createdAt": "2026-12-03T07:16:54.071Z",
+        "reason": "Agent verified Chromium 320/1440: context/focus/studio top padding is 43/65px; FAQ computed border-top is 0px. Static finding misses logical padding and cascade reset."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/produk-unifable.html"
+        ],
+        "createdAt": "2026-12-03T07:16:54.199Z",
+        "reason": "Agent verified Chromium 320/1440: context/focus/studio top padding is 43/65px; FAQ computed border-top is 0px. Static finding misses logical padding and cascade reset."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/contact.html"
+        ],
+        "createdAt": "2026-12-03T07:16:54.335Z",
+        "reason": "Agent verified Chromium 320/1440: contact sections have 40/55px top padding before text; static finding misses padding-block."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "landing-page/public/about.html"
+        ],
+        "createdAt": "2026-12-03T07:16:54.450Z",
+        "reason": "Agent verified Chromium 320/1440: content sections have 45/75px top padding; model band has 48/70px padding and 16/80px inner gutters."
+      },
+      {
+        "rule": "repeated-container-text",
+        "value": "*",
+        "files": [
+          "landing-page/public/syarat-ketentuan.html"
+        ],
+        "createdAt": "2026-12-03T07:16:54.571Z",
+        "reason": "Agent verified three contact links serve account-security, dispute-resolution and general-contact clauses in the published legal snapshot; repeated destination labels are contextual legal navigation."
+      }
+    ]
+  }
+}

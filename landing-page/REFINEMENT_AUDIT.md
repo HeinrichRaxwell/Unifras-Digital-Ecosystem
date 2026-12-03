@@ -45,7 +45,26 @@ DFII internal: impact 4, fit 5, feasibility 5, performance 5, risk 4 = 15.
   di .audit dan tidak dimasukkan ke Git.
 - Seluruh mutasi akun selama tes menggunakan API simulasi, tanpa membuat
   akun, mengirim email, mengubah data produksi atau menjalankan pembayaran.
-- Tidak ada blanket ignore desain baru atau penekanan temuan lewat override.
+- Tidak ada blanket ignore desain. Exception sempit hasil triage dijelaskan
+  di bawah dan dipersist melalui CLI Impeccable.
+
+## Lanjutan setelah compact: hero, print dan backend akun
+
+- Hero memakai framing terakhir founder 603 x 470, bukan crop lama 425 x 360.
+  Screenshot desktop 1440 dan seluler 390 diperiksa kembali. Nama pada fasad
+  tidak tampak dan tidak ada label ilustrasi.
+- Perbaikan nyata triage: CTA hero serta caption kini terbaca pada media cetak.
+  Pemeriksaan kontras layar dan print lulus.
+- Logical padding/gutters yang benar dirender keliru oleh detektor statis.
+  Exception `cramped-padding` dibatasi per berkas pada sembilan halaman
+  korporat/produk. Tiga label kontak dalam klausul legal berbeda dipertahankan;
+  exception `repeated-container-text` hanya pada syarat-ketentuan.html.
+- Exception dicatat melalui `impeccable hooks ignore-value`, bukan menonaktifkan
+  rule atau mengabaikan seluruh berkas. Tidak ada exception low-contrast.
+  Scan akhir dengan config pada sepuluh halaman tersebut: 0 temuan tersisa.
+- Handler backend akun kini dibagi antara Express dan Worker. Tes handler asli,
+  HTTP, browser tanpa mock API, dan workerd/SQLite terisolasi dibedakan dari
+  suite tampilan yang tetap memakai API fixture. Lihat ACCOUNT_BACKEND.md.
 
 ## Batas dan pekerjaan berikutnya
 

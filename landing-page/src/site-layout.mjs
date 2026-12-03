@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { company: C, SITE } = require('./company.js');
-export const VERSION = '20261203h';
+export const VERSION = '20261203j';
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
 export const diagonal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>';
@@ -15,7 +15,7 @@ export function head(title, description, route, scripts = []) {
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#ffffff"><link rel="canonical" href="${SITE}${route}">
 ${privatePage ? '<meta name="robots" content="noindex,follow">' : ''}
-${route==='/'?'<link rel="preload" as="image" href="/assets/unifras-architecture-detail.webp">':''}
+${route==='/'?'<link rel="preload" as="image" href="/assets/unifras-architecture-framing.webp">':''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="UNIFRAS"><meta property="og:locale" content="id_ID">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${SITE}${route}">
 <meta property="og:image" content="${SITE}/assets/company-og-v3.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">

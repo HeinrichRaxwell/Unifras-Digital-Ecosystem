@@ -26,9 +26,13 @@
     "legal:review-vault": "node scripts/import-legal-vault.mjs",
     "test:experience": "node scripts/check-site-experience.cjs",
     "social": "node scripts/build-social.cjs",
-    "test:refinement": "node scripts/check-refinement.cjs"
+    "test:refinement": "node scripts/check-refinement.cjs",
+    "test:account-api": "node --test scripts/account-api.test.mjs scripts/account-worker.test.mjs",
+    "test:account-browser": "node --test scripts/account-browser.test.cjs",
+    "worker:account-email": "node scripts/account-email-worker.cjs"
   },
   "dependencies": {
+    "bullmq": "^6.7.11",
     "compression": "1.7.4",
     "cookie-parser": "^1.4.7",
     "d3-geo": "^3.1.1",

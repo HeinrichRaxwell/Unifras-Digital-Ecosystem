@@ -58,7 +58,7 @@ async function contrastFindings(page) {
       assert.deepEqual(await contrastFindings(page), [], 'text contrast: ' + route);
       if(route==='/'){
         assert(await page.locator('.hero-photo[role=img]').isVisible());
-        assets.add('/assets/unifras-architecture-detail.webp');
+        assets.add('/assets/unifras-architecture-framing.webp');
         assert.equal(await page.locator('.hero-visual-disclosure').count(),0,'no visible illustration label');
         const blocked=await page.locator('.hero-visual').evaluate(el=>{const event=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});el.dispatchEvent(event);return event.defaultPrevented;});
         assert(blocked,'hero context menu is blocked');
@@ -77,6 +77,9 @@ async function contrastFindings(page) {
       assert(!response.headers()['content-type']?.includes('text/html'), 'asset must not be an HTML fallback: ' + asset);
     }
     await page.goto(base);
+    await page.emulateMedia({ media: 'print' });
+    assert.deepEqual(await contrastFindings(page), [], 'print text contrast');
+    await page.emulateMedia({ media: 'screen' });
     await page.locator('#business-toggle').click();
     assert.equal(await page.locator('#business-menu').getAttribute('hidden'), null);
     assert.equal(await page.locator('#business-menu .business-menu-links a').count(), 6);

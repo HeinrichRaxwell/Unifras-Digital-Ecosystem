@@ -4,117 +4,20 @@
  * ./public lewat aset binding; rute /api tetap di sini.
  *
  * Perbedaan dari versi Express:
- *   - data/users-auth.json & user-profiles.json -> KV (UNIFRAS_KV)
+ *   - account state -> consistent LandingAccounts storage; legacy KV is imported
+ *     lazily. Other public data remains in UNIFRAS_KV.
  *   - fs.readFileSync katalog -> import JSON saat build
  *   - scrypt -> WebCrypto PBKDF2 (scrypt tidak ada di Workers)
  */
 import KATALOG_SUMBER from './sumber-map.json';
-import { kirimEmail, templateResetSandi, emailShell } from './email.js';
+import { isAccountPath, safeAccountDestination } from '../../../landing-page/src/account-api.mjs';
+import { accountCoordinator, workerAccountSession } from './account-store.js';
+export { LandingAccounts } from './account-store.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
-
-/* ---------------------------------------------------------------- JWT (HS256) */
-
-const enc = new TextEncoder();
-
-function b64url(bytes) {
-  let s = '';
-  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function b64urlDecode(str) {
-  const s = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
-  const out = new Uint8Array(s.length);
-  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-  return out;
-}
-
-async function hmacKey(secret) {
-  return crypto.subtle.importKey(
-    'raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']
-  );
-}
-
-async function signJwt(payload, secret, expiresInSec = 7 * 24 * 3600) {
-  const header = { alg: 'HS256', typ: 'JWT' };
-  const now = Math.floor(Date.now() / 1000);
-  const body = { ...payload, iat: now, exp: now + expiresInSec };
-  const data = `${b64url(enc.encode(JSON.stringify(header)))}.${b64url(enc.encode(JSON.stringify(body)))}`;
-  const sig = await crypto.subtle.sign('HMAC', await hmacKey(secret), enc.encode(data));
-  return `${data}.${b64url(sig)}`;
-}
-
-async function verifyJwt(token, secret) {
-  try {
-    const [h, p, s] = String(token).split('.');
-    if (!h || !p || !s) return null;
-    const ok = await crypto.subtle.verify(
-      'HMAC', await hmacKey(secret), b64urlDecode(s), enc.encode(`${h}.${p}`)
-    );
-    if (!ok) return null;
-    const payload = JSON.parse(new TextDecoder().decode(b64urlDecode(p)));
-    if (payload.exp && payload.exp < Math.floor(Date.now() / 1000)) return null;
-    return payload;
-  } catch {
-    return null;
-  }
-}
-
-/* ------------------------------------------------------- cookie helpers */
-
-function parseCookies(header) {
-  const out = {};
-  for (const part of String(header || '').split(';')) {
-    const i = part.indexOf('=');
-    if (i < 0) continue;
-    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
-  }
-  return out;
-}
-
-function cookie(name, value, { maxAge, httpOnly = true, domain } = {}) {
-  let c = `${name}=${encodeURIComponent(value)}; Path=/; SameSite=Lax`;
-  if (maxAge) c += `; Max-Age=${maxAge}`;
-  if (httpOnly) c += '; HttpOnly';
-  c += '; Secure';
-  if (domain) c += `; Domain=${domain}`;
-  return c;
-}
-
-/* ---------------------------------------------------------- password hash */
-
-/* PBKDF2-SHA256 100k iterasi — scrypt tidak tersedia di Workers runtime. */
-async function hashPassword(password, saltHex) {
-  const salt = saltHex ? hexToBytes(saltHex) : crypto.getRandomValues(new Uint8Array(16));
-  const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits(
-    { name: 'PBKDF2', salt, iterations: 100_000, hash: 'SHA-256' }, key, 512
-  );
-  return `pbkdf2:${bytesToHex(salt)}:${bytesToHex(new Uint8Array(bits))}`;
-}
-
-async function verifyPassword(password, stored) {
-  if (!stored) return false;
-  if (!String(stored).startsWith('pbkdf2:')) return password === stored;
-  const [, saltHex, hashHex] = String(stored).split(':');
-  const calc = await hashPassword(password, saltHex);
-  const got = hexToBytes(hashHex);
-  const want = hexToBytes(calc.split(':')[2]);
-  if (got.length !== want.length) return false;
-  let diff = 0;
-  for (let i = 0; i < got.length; i++) diff |= got[i] ^ want[i];
-  return diff === 0;
-}
-
-const hexToBytes = (hex) =>
-  new Uint8Array(String(hex).match(/.{1,2}/g)?.map((b) => parseInt(b, 16)) || []);
-
-const bytesToHex = (bytes) =>
-  [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 /* ------------------------------------------------------------- market data */
 
@@ -159,16 +62,21 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
-    const cookies = parseCookies(request.headers.get('Cookie'));
-    const secret = env.JWT_SECRET;
-    const cookieDomain = (env.COOKIE_DOMAIN || '').trim();
-    const layakDomain = cookieDomain && !/localhost|127\.0\.0\.1/.test(cookieDomain) && cookieDomain.includes('.');
-
-    const cookieOpts = {
-      maxAge: 7 * 24 * 3600,
-      httpOnly: true,
-      ...(layakDomain ? { domain: cookieDomain } : {}),
-    };
+    if (isAccountPath(path)) {
+      try { return await accountCoordinator(env).fetch(request); }
+      catch { return json({ success: false, message: 'Layanan akun belum tersedia.' }, 503, { 'Cache-Control': 'private, no-store' }); }
+    }
+    // Navigation and data gating use the same revocable account session.
+    const activeSession = () => workerAccountSession(request, env).catch(() => null);
+    if (path === '/login' || path === '/register') {
+      const active = await activeSession();
+      if (active) {
+        const destination = safeAccountDestination(url.searchParams.get('redirect'), request, env);
+        const target = new URL(destination, url.origin);
+        if (target.hostname === 'cell.unifras.com' && target.origin !== url.origin) target.searchParams.set('sso_token', active.token);
+        return redirectNoStore(target.href);
+      }
+    }
 
     /* ---------------------------------------------------------- /api/config */
     if (path === '/api/config') {
@@ -351,7 +259,7 @@ export default {
     if (path === '/api/daily-pick') {
       const raw = await env.UNIFRAS_KV?.get('daily-pick', 'json');
       if (!raw) return json({ tersedia: false, alasan: 'belum ada pick harian' });
-      const viewer = await resolveViewer(cookies, secret);
+      const viewer = (await activeSession())?.user || { role: 'guest' };
       const penuh = viewer.role === 'admin' || viewer.role === 'member';
       return json(penuh ? raw : stripPickNumbers(raw), 200, { 'Cache-Control': 'private, no-store' });
     }
@@ -364,118 +272,13 @@ export default {
         200, { 'Cache-Control': 'public, max-age=300' });
     }
 
-    /* ---------------------------------------------------- /api/auth/sso-bounce */
-    if (path === '/api/auth/sso-bounce') {
-      const target = env.URL_PPOB || 'https://cell.unifras.com';
-      const token = cookies.auth_token;
-      if (!token) return redirectWithGuest(target);
-      const url2 = new URL(target);
-      url2.searchParams.set('sso_token', token);
-      return redirectNoStore(url2.toString());
-    }
-
-    /* --------------------------------------------------------- /transaksi, /cell */
-    if (path === '/transaksi' || path === '/cell') {
-      const target = env.URL_PPOB || 'https://cell.unifras.com';
-      const token = cookies.auth_token;
-      if (!token) return redirectNoStore(new URL(target).toString());
-      const url2 = new URL(target);
-      url2.searchParams.set('sso_token', token);
-      return redirectNoStore(url2.toString());
-    }
-
-    /* ------------------------------------------------------------ /api/auth/* */
-    if (path === '/api/auth/me') {
-      const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
-      return json(decoded ? { authenticated: true, user: decoded } : { authenticated: false }, 200, { 'Cache-Control': 'private, no-store', Vary: 'Cookie' });
-    }
-
-    if (path === '/api/auth/sso-ticket') {
-      const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
-      if (!decoded) return json({ success: false, authenticated: false, message: 'Belum terautentikasi' });
-      return json({ success: true, authenticated: true, sso_token: cookies.auth_token, user: decoded });
-    }
-
-    if (path === '/api/auth/logout') {
-      /* Tautan logout dipakai sebagai navigasi biasa, jadi balas redirect 303
-         ke beranda setelah sesi dihapus agar browser kembali ke halaman web.
-         Frontend menulis unifras_user sebagai host-only (tanpa Domain), sedangkan
-         auth_token ber-Domain. Hapus KEDUA varian unifras_user — hanya menghapus
-         varian ber-Domain membuat cookie host-only selamat dan UI tetap tampak
-         "masih login" setelah logout. */
-      const headers = new Headers({ 'Cache-Control': 'no-store' });
-      headers.append('Set-Cookie', cookie('auth_token', '', { maxAge: 0, ...(layakDomain ? { domain: cookieDomain } : {}) }));
-      headers.append('Set-Cookie', cookie('unifras_user', '', { maxAge: 0, httpOnly: false, ...(layakDomain ? { domain: cookieDomain } : {}) }));
-      headers.append('Set-Cookie', 'unifras_user=; Path=/; Max-Age=0; SameSite=Lax');
-
-      if (request.method === 'GET') {
-        headers.set('Location', new URL('/', url).toString());
-        return new Response(null, { status: 303, headers });
-      }
-      return new Response(JSON.stringify({ success: true }), {
-        status: 200,
-        headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' },
-      });
-    }
-
-    if (path === '/api/auth/login' && request.method === 'POST') {
-      return handleLogin(request, env, secret, cookieOpts);
-    }
-
-    if (path === '/api/auth/register' && request.method === 'POST') {
-      return handleRegister(request, env, secret, cookieOpts);
-    }
-
-    if (path === '/api/auth/forgot-password' && request.method === 'POST') {
-      return handleForgotPassword(request, env);
-    }
-
-    if (path === '/api/auth/reset-password' && request.method === 'POST') {
-      return handleResetPassword(request, env);
-    }
-
-    if (path === '/api/auth/change-password' && request.method === 'POST') {
-      return handleChangePassword(request, env, secret);
-    }
-
-    if (path === '/api/auth/send-security-code' && request.method === 'POST') {
-      return handleSendSecurityCode(request, env, secret);
-    }
-
-    if (path === '/api/users/profile') {
-      const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
-      if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
-
-      if (request.method === 'GET') {
-        const stored = await env.UNIFRAS_KV?.get(`profile:${decoded.email}`, 'json') || {};
-        return json({
-          success: true,
-          profile: {
-            id: decoded.id,
-            name: stored.name || decoded.name,
-            email: decoded.email,
-            phone: stored.phone || decoded.phone || '',
-            picture: stored.picture || decoded.picture || null,
-            role: decoded.role || 'user',
-            created_at: stored.created_at || decoded.created_at || null,
-          },
-        }, 200, { 'Cache-Control': 'private, no-store', Vary: 'Cookie' });
-      }
-
-      if (request.method === 'PUT') {
-        const body = await request.json().catch(() => null);
-        if (!body) return json({ success: false, message: 'Format permintaan tidak valid.' }, 400);
-        const lama = await env.UNIFRAS_KV?.get(`profile:${decoded.email}`, 'json') || {};
-        const baru = {
-          ...lama,
-          name: (body.name || decoded.name || '').trim(),
-          phone: (body.phone || '').trim(),
-          ...(body.picture ? { picture: body.picture } : {}),
-          updated_at: new Date().toISOString(),
-        };
-        await env.UNIFRAS_KV?.put(`profile:${decoded.email}`, JSON.stringify(baru));
-        return json({ success: true, message: 'Profil berhasil diperbarui.', profile: { ...decoded, ...baru } }, 200, { 'Cache-Control': 'private, no-store', Vary: 'Cookie' });
-      }
+    if (path === '/api/auth/sso-bounce' || path === '/transaksi' || path === '/cell') {
+      const destination = safeAccountDestination(env.URL_PPOB || 'https://cell.unifras.com', request, env);
+      const target = new URL(destination, url.origin);
+      const active = await activeSession();
+      if (active && target.hostname === 'cell.unifras.com') target.searchParams.set('sso_token', active.token);
+      else if (path === '/api/auth/sso-bounce') target.searchParams.set('guest', '1');
+      return redirectNoStore(target.href);
     }
 
     /* ------------------------------------------------------------- static */
@@ -506,7 +309,12 @@ export default {
       return env.ASSETS.fetch(new Request(assetReq, request));
     }
 
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    if (['/login', '/register', '/profile', '/akun', '/reset-sandi'].includes(path)) {
+      const headers = new Headers(asset.headers); headers.set('Cache-Control', 'private, no-store'); headers.set('Vary', 'Cookie');
+      return new Response(asset.body, { status: asset.status, headers });
+    }
+    return asset;
   },
 };
 
@@ -523,17 +331,6 @@ function redirectNoStore(target) {
   });
 }
 
-function redirectWithGuest(target) {
-  const u = new URL(target);
-  u.searchParams.set('guest', '1');
-  return redirectNoStore(u.toString());
-}
-
-async function resolveViewer(cookies, secret) {
-  const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
-  return decoded || { role: 'guest' };
-}
-
 /* Tamu hanya melihat arah & persentase; entry/SL/TP ditahan. */
 function stripPickNumbers(pick) {
   const salin = JSON.parse(JSON.stringify(pick));
@@ -546,263 +343,4 @@ function stripPickNumbers(pick) {
   };
   tahan(salin);
   return salin;
-}
-
-async function handleLogin(request, env, secret, cookieOpts) {
-  const body = await request.json().catch(() => null);
-  if (!body?.email || !body?.password) {
-    return json({ success: false, message: 'Email dan kata sandi wajib diisi.' }, 400);
-  }
-  const email = String(body.email).toLowerCase().trim();
-  const user = await env.UNIFRAS_KV?.get(`user:${email}`, 'json');
-  if (!user || !(await verifyPassword(body.password, user.password_hash))) {
-    return json({ success: false, message: 'Email atau kata sandi salah.' }, 401);
-  }
-  const payload = { id: user.id, name: user.name, email: user.email, role: user.role || 'user' };
-  const token = await signJwt(payload, secret);
-
-  const dest = tujuanSah(body.redirect, env) || '/';
-  const butuhToken = butuhTokenTangan(dest, new URL(request.url).host);
-
-  const headers = new Headers(JSON_HEADERS);
-  headers.append('Set-Cookie', cookie('auth_token', token, cookieOpts));
-  headers.append('Set-Cookie', cookie('unifras_user', JSON.stringify({ name: payload.name, email: payload.email }), { ...cookieOpts, httpOnly: false }));
-  return new Response(JSON.stringify({ success: true, redirect: butuhToken ? withToken(dest, token) : dest }), { status: 200, headers });
-}
-
-async function handleRegister(request, env, secret, cookieOpts) {
-  const body = await request.json().catch(() => null);
-  if (!body?.email || !body?.password) {
-    return json({ success: false, message: 'Email dan kata sandi wajib diisi.' }, 400);
-  }
-  if (String(body.password).length < 8) {
-    return json({ success: false, message: 'Kata sandi minimal 8 karakter.' }, 400);
-  }
-  const email = String(body.email).toLowerCase().trim();
-  if (await env.UNIFRAS_KV?.get(`user:${email}`)) {
-    return json({ success: false, message: 'Email sudah terdaftar.' }, 409);
-  }
-  const user = {
-    id: `user_${Date.now()}`,
-    email,
-    name: (body.name || email.split('@')[0]).trim(),
-    phone: (body.phone || '').trim(),
-    password_hash: await hashPassword(body.password),
-    role: 'user',
-    created_at: new Date().toISOString(),
-  };
-  await env.UNIFRAS_KV?.put(`user:${email}`, JSON.stringify(user));
-
-  const payload = { id: user.id, name: user.name, email: user.email, role: user.role };
-  const token = await signJwt(payload, secret);
-
-  const headers = new Headers(JSON_HEADERS);
-  headers.append('Set-Cookie', cookie('auth_token', token, cookieOpts));
-  headers.append('Set-Cookie', cookie('unifras_user', JSON.stringify({ name: user.name, email: user.email }), { ...cookieOpts, httpOnly: false }));
-  return new Response(JSON.stringify({ success: true, redirect: '/' }), { status: 200, headers });
-}
-
-/* Permintaan reset kata sandi: kirim link reset via email (Resend).
-   Selalu balas 200 agar tidak membocorkan apakah email terdaftar. */
-async function handleForgotPassword(request, env) {
-  const body = await request.json().catch(() => null);
-  const email = String(body?.email || '').toLowerCase().trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return json({ success: false, message: 'Alamat email tidak valid.' }, 400);
-  }
-
-  const userRaw = await env.UNIFRAS_KV?.get(`user:${email}`);
-  if (userRaw) {
-    // Batasi permintaan reset: maksimal 3 per 10 menit per email, cegah spam email.
-    const rlKey = `pwreset:rl:${email}`;
-    const hitRaw = await env.UNIFRAS_KV?.get(rlKey);
-    const hit = hitRaw ? parseInt(hitRaw, 10) : 0;
-    if (hit >= 3) {
-      return json({
-        success: true,
-        message: 'Jika email terdaftar, tautan reset sudah dikirim. Periksa kotak masuk Anda.',
-      });
-    }
-    await env.UNIFRAS_KV?.put(rlKey, String(hit + 1), { expirationTtl: 600 });
-
-    const user = JSON.parse(userRaw);
-    const token = await signJwt(
-      { id: user.id, email, purpose: 'reset' },
-      env.JWT_SECRET,
-      60 * 60 // 1 jam
-    );
-    const link = `https://unifras.com/reset-sandi?token=${encodeURIComponent(token)}`;
-    try {
-      await kirimEmail(env, {
-        kepada: email,
-        subjek: 'Reset Kata Sandi UNIFRAS',
-        html: templateResetSandi({ nama: user.name, linkReset: link, kedaluwarsaMenit: 60 }),
-      });
-    } catch (err) {
-      console.error('Gagal kirim email reset:', err.message);
-      return json({ success: false, message: 'Gagal mengirim email. Coba lagi nanti.' }, 502);
-    }
-  }
-
-  return json({
-    success: true,
-    message: 'Jika email terdaftar, tautan reset sudah dikirim. Periksa kotak masuk Anda.',
-  });
-}
-
-/* Terapkan kata sandi baru memakai token reset dari email. */
-async function handleResetPassword(request, env) {
-  const body = await request.json().catch(() => null);
-  const token = String(body?.token || '');
-  const password = String(body?.password || '');
-  if (!token) return json({ success: false, message: 'Tautan reset tidak valid.' }, 400);
-  if (password.length < 8) return json({ success: false, message: 'Kata sandi minimal 8 karakter.' }, 400);
-
-  const payload = await verifyJwt(token, env.JWT_SECRET);
-  if (!payload || payload.purpose !== 'reset') {
-    return json({ success: false, message: 'Tautan reset kedaluwarsa atau tidak valid.' }, 401);
-  }
-
-  const email = String(payload.email).toLowerCase();
-  const raw = await env.UNIFRAS_KV?.get(`user:${email}`);
-  if (!raw) return json({ success: false, message: 'Akun tidak ditemukan.' }, 404);
-
-  const user = JSON.parse(raw);
-  user.password_hash = await hashPassword(password);
-  await env.UNIFRAS_KV?.put(`user:${email}`, JSON.stringify(user));
-
-  return json({ success: true, message: 'Kata sandi berhasil diatur ulang. Silakan masuk.' });
-}
-
-/* Ubah kata sandi akun yang sedang masuk (perlu sandi lama). */
-async function handleChangePassword(request, env, secret) {
-  const parsedCookies = parseCookies(request.headers.get('Cookie') || '');
-  const token = parsedCookies.auth_token;
-  const decoded = token ? await verifyJwt(token, secret) : null;
-  if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
-
-  const body = await request.json().catch(() => null);
-  const kode = String(body?.security_code || '').trim();
-  const baru = String(body?.new_password || '');
-  if (!kode || !baru) return json({ success: false, message: 'Kode verifikasi dan kata sandi baru wajib diisi.' }, 400);
-  if (baru.length < 8) return json({ success: false, message: 'Kata sandi baru minimal 8 karakter.' }, 400);
-
-  const email = String(decoded.email).toLowerCase();
-  const raw = await env.UNIFRAS_KV?.get(`user:${email}`);
-  if (!raw) return json({ success: false, message: 'Akun tidak ditemukan.' }, 404);
-
-  const user = JSON.parse(raw);
-
-  // Verifikasi kode keamanan yang dikirim ke email.
-  const kodeRaw = await env.UNIFRAS_KV?.get(`seccode:${email}`);
-  if (!kodeRaw) return json({ success: false, message: 'Kode verifikasi kedaluwarsa. Minta kode baru.' }, 401);
-  const kodeData = JSON.parse(kodeRaw);
-  if (Date.now() > kodeData.exp) {
-    await env.UNIFRAS_KV?.delete(`seccode:${email}`);
-    return json({ success: false, message: 'Kode verifikasi kedaluwarsa. Minta kode baru.' }, 401);
-  }
-  if (!(await verifyPassword(kode, kodeData.hash))) {
-    return json({ success: false, message: 'Kode verifikasi salah.' }, 401);
-  }
-  await env.UNIFRAS_KV?.delete(`seccode:${email}`);
-
-  user.password_hash = await hashPassword(baru);
-  await env.UNIFRAS_KV?.put(`user:${email}`, JSON.stringify(user));
-  return json({ success: true, message: 'Kata sandi berhasil diubah.' });
-}
-
-/* Kirim kode keamanan 6 digit ke email user (untuk konfirmasi ganti sandi). */
-async function handleSendSecurityCode(request, env, secret) {
-  const parsedCookies = parseCookies(request.headers.get('Cookie') || '');
-  const decoded = parsedCookies.auth_token ? await verifyJwt(parsedCookies.auth_token, secret) : null;
-  if (!decoded) return json({ success: false, message: 'Sesi belum masuk.' }, 401);
-
-  const email = String(decoded.email).toLowerCase();
-  const raw = await env.UNIFRAS_KV?.get(`user:${email}`);
-  if (!raw) return json({ success: false, message: 'Akun tidak ditemukan.' }, 404);
-  const user = JSON.parse(raw);
-
-  // Batasi pengiriman: maksimal 1 kode per 60 detik.
-  const throttleKey = `seccode:throttle:${email}`;
-  const lastSent = await env.UNIFRAS_KV?.get(throttleKey);
-  if (lastSent) return json({ success: false, message: 'Tunggu sebentar sebelum meminta kode baru.' }, 429);
-
-  // Buat kode 6 digit.
-  const bytes = crypto.getRandomValues(new Uint8Array(3));
-  const kode = Array.from(bytes).map((b) => String(b % 10)).join('');
-
-  // Simpan hash kode + masa berlaku 10 menit.
-  const kodeHash = await hashPassword(kode);
-  await env.UNIFRAS_KV?.put(`seccode:${email}`, JSON.stringify({ hash: kodeHash, exp: Date.now() + 10 * 60 * 1000 }));
-  await env.UNIFRAS_KV?.put(throttleKey, '1', { expirationTtl: 60 });
-
-  try {
-    await kirimEmail(env, {
-      kepada: email,
-      subjek: 'Kode Verifikasi UNIFRAS',
-      html: kodeVerifikasiShell({
-        nama: user.name,
-        kode,
-      }),
-    });
-  } catch (err) {
-    console.error('Gagal kirim kode keamanan:', err.message);
-    return json({ success: false, message: 'Gagal mengirim kode. Coba lagi nanti.' }, 502);
-  }
-
-  return json({ success: true, message: `Kode verifikasi dikirim ke ${email}.` });
-}
-
-/* Template email kode verifikasi. */
-function kodeVerifikasiShell({ nama, kode }) {
-  const digitBox = kode.split('').map((d) =>
-    `<td style="width:46px; height:56px; background-color:#F2F4F8; border-radius:10px; text-align:center; font-size:24px; font-weight:700; color:#000036;">${d}</td>`
-  ).join('');
-
-  return emailShell({
-    judul: 'Kode Verifikasi UNIFRAS',
-    preview: 'Gunakan kode berikut untuk mengubah kata sandi akun Anda.',
-    isiHTML: `
-      <p style="margin:0 0 12px; font-size:14px; color:#1F2937; line-height:1.65;">Halo <strong>${nama ?? 'Pengguna'}</strong>,</p>
-      <p style="margin:0 0 20px; font-size:14px; color:#5B6B84; line-height:1.65;">
-        Masukkan kode verifikasi di bawah ini di halaman profil untuk melanjutkan pengubahan kata sandi.
-      </p>
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0;">
-        <tr align="center">${digitBox}</tr>
-      </table>
-      <p style="margin:0; font-size:13px; color:#5B6B84; line-height:1.6;">
-        Kode berlaku <strong>10 menit</strong>. Jangan bagikan kode ini kepada siapa pun, termasuk pihak yang mengaku petugas UNIFRAS.
-      </p>
-    `,
-  });
-}
-
-/* Destinasi pengalihan hanya boleh origin ekosistem sendiri. */
-function tujuanSah(raw, env) {
-  if (!raw) return null;
-  try {
-    const u = new URL(raw, 'https://unifras.com');
-    const sah = [
-      'unifras.com', 'www.unifras.com', 'cell.unifras.com',
-      'news.unifras.com', 'market.unifras.com', 'app1.unifras.com',
-    ];
-    if (u.hostname === 'unifras.com' || sah.includes(u.hostname)) return u.toString();
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function butuhTokenTangan(dest, hostPermintaan) {
-  try {
-    return new URL(dest, 'https://unifras.com').host !== hostPermintaan;
-  } catch {
-    return false;
-  }
-}
-
-function withToken(dest, token) {
-  const u = new URL(dest, 'https://unifras.com');
-  u.searchParams.set('sso_token', token);
-  return u.toString();
 }

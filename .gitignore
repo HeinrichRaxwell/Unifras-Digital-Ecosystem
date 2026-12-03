@@ -34,3 +34,11 @@ landing-page/cache/
 cloudflare/landing-worker/out/
 cloudflare/landing-worker/src/sumber-map.json
 cloudflare/landing-worker/src/*.json.bak
+
+# Private account data (keep local files; never stage credentials or profiles)
+landing-page/data/users-auth.json
+landing-page/data/user-profiles.json
+landing-page/data/registered-users.json
+landing-page/data/auth-state.json
+landing-page/data/*.tmp
+.dev.vars

@@ -103,11 +103,13 @@ async function checkLayout(page, label) {
     await page.locator('[data-form=profile] [type=submit]').click();await page.getByText('Perubahan profil berhasil disimpan.').waitFor();
     assert.match(put.picture,/^data:image\/webp;base64,/);
     await page.route('**/api/auth/send-security-code',route=>route.fulfill({json:{success:true}}));
-    await page.locator('[data-send-code]').click();await page.getByText('Kode telah dikirim ke email akun.',{exact:false}).waitFor();
+    await page.locator('[data-send-code]').click();await page.getByText('Pengiriman kode dijadwalkan.',{exact:false}).waitFor();
     let security;
-    await page.route('**/api/auth/change-password',route=>{security=route.request().postDataJSON();return route.fulfill({json:{success:true}});});
+    await page.route('**/api/auth/change-password',route=>route.fulfill({status:400,json:{success:false,message:'Kode verifikasi salah. Periksa kembali.'}}));
     await page.locator('#new_password').fill('test-password-123');await page.locator('#confirm_password').fill('test-password-123');await page.locator('#security_code').fill('123456');
-    await page.locator('[data-form=security] [type=submit]').click();await page.getByText('Kata sandi berhasil diperbarui.',{exact:true}).waitFor();assert.equal(security.security_code,'123456');
+    await page.locator('[data-form=security] [type=submit]').click();await page.getByText('Kode verifikasi salah. Periksa kembali.').waitFor();assert.equal(new URL(page.url()).pathname,'/profile');
+    await page.route('**/api/auth/change-password',route=>{security=route.request().postDataJSON();return route.fulfill({json:{success:true}});});
+    await page.locator('[data-form=security] [type=submit]').click();await page.getByText('Kata sandi berhasil diperbarui.',{exact:false}).waitFor();assert.equal(security.security_code,'123456');
     await page.route('**/api/auth/logout',route=>route.fulfill({status:500,json:{success:false}}));
     await page.locator('#account-toggle').click();await page.locator('[data-account-logout]').click();await page.getByText('Belum berhasil keluar. Coba kembali.').waitFor();
     await page.route('**/api/auth/logout',route=>route.fulfill({json:{success:true}}));

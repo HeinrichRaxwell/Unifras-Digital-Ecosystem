@@ -4,12 +4,14 @@
   if (!page) return;
   const params = new URLSearchParams(location.search);
   let picture;
+  let savedProfile;
   function safeDestination(value, fallback = '/profile') {
     try {
       const url = new URL(value || fallback, location.origin);
       if (url.origin === location.origin && url.pathname.startsWith('/api/')) return fallback;
       if (['/login','/register','/reset-sandi'].includes(url.pathname) && url.origin === location.origin) return fallback;
-      if (url.origin === location.origin || (url.protocol === 'https:' && (url.hostname === 'unifras.com' || url.hostname.endsWith('.unifras.com')))) return url.href;
+      if (url.username || url.password) return fallback;
+      if (url.origin === location.origin || (url.protocol === 'https:' && !url.port && ['unifras.com','www.unifras.com','cell.unifras.com','news.unifras.com','market.unifras.com','app1.unifras.com'].includes(url.hostname))) return url.href;
     } catch { /* Untrusted redirects use the local account page. */ }
     return fallback;
   }
@@ -101,7 +103,7 @@
             message(form, 'Berhasil masuk. Membuka akun Anda…'); navigating = true; location.assign(target.href); break;
           }
           case 'register': {
-            await api('/api/auth/register', { name: data.name.trim(), email: data.email.trim(), phone: data.phone.trim(), password: data.password });
+            await api('/api/auth/register', { name: data.name.trim(), email: data.email.trim(), phone: data.phone.trim(), password: data.password, terms: form.elements.terms.checked });
             message(form, 'Akun berhasil dibuat. Membuka profil Anda…'); navigating = true; location.assign(destination); break;
           }
           case 'forgot':
@@ -112,15 +114,18 @@
             form.reset(); message(form, 'Kata sandi berhasil diperbarui. Anda dapat masuk menggunakan kata sandi baru.');
             form.querySelectorAll('input,button').forEach(input => { input.disabled = true; }); break;
           case 'profile': {
-            const result = await api('/api/users/profile', { name: data.name.trim(), phone: data.phone.trim(), ...(picture ? { picture } : {}) }, 'PUT');
-            if (result.profile) window.UnifrasAccount.renderAvatar(document.querySelector('[data-profile-avatar]'), result.profile);
+            const result = await api('/api/users/profile', { name: data.name.trim(), phone: data.phone.trim(), ...(picture !== undefined ? { picture } : {}) }, 'PUT');
+            if (result.profile) { savedProfile = result.profile; window.UnifrasAccount.renderAvatar(document.querySelector('[data-profile-avatar]'), result.profile); }
             picture = undefined;
+            const upload = document.getElementById('picture'); if (upload) upload.value = '';
+            document.querySelector('[data-upload-name]').textContent = 'Belum ada foto baru';
             message(form, 'Perubahan profil berhasil disimpan.');
             window.dispatchEvent(new Event('unifras:session-changed')); break;
           }
           case 'security':
             await api('/api/auth/change-password', { new_password: data.new_password, security_code: data.security_code.trim() });
-            form.reset(); message(form, 'Kata sandi berhasil diperbarui.'); break;
+            form.reset(); message(form, 'Kata sandi berhasil diperbarui. Sesi lain pada portal ini perlu masuk kembali.');
+            window.dispatchEvent(new Event('unifras:session-changed')); break;
         }
       } catch (error) { message(form, error.message, 'error'); }
       finally {
@@ -135,7 +140,7 @@
     button.disabled = true;
     try {
       await api('/api/auth/send-security-code', {});
-      message(form, 'Kode telah dikirim ke email akun. Periksa juga folder spam.');
+      message(form, 'Pengiriman kode dijadwalkan. Periksa email akun dan folder spam.');
       document.getElementById('security_code').focus();
     } catch (error) { message(form, error.message, 'error'); }
     finally { button.disabled = false; }
@@ -144,9 +149,11 @@
   upload?.addEventListener('change', async () => {
     const form = upload.closest('form'), file = upload.files[0];
     if (!file) return;
+    picture = undefined;
+    if (savedProfile) window.UnifrasAccount.renderAvatar(document.querySelector('[data-profile-avatar]'), savedProfile);
     document.querySelector('[data-upload-name]').textContent = file.name;
     if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024) {
-      message(form, 'Pilih foto JPG, PNG atau WebP dengan ukuran maksimal 2 MB.', 'error'); upload.value = ''; return;
+      message(form, 'Pilih foto JPG, PNG atau WebP dengan ukuran maksimal 2 MB.', 'error'); upload.value = ''; document.querySelector('[data-upload-name]').textContent = 'Belum ada foto baru'; return;
     }
     try {
       const bitmap = await createImageBitmap(file);
@@ -157,12 +164,13 @@
       bitmap.close(); picture = canvas.toDataURL('image/webp', .85);
       window.UnifrasAccount.renderAvatar(document.querySelector('[data-profile-avatar]'), { picture });
       message(form, 'Pratinjau foto diperbarui. Pilih “Simpan perubahan” untuk menyimpannya.');
-    } catch { message(form, 'Foto tidak dapat dibaca. Coba file lain.', 'error'); upload.value = ''; }
+    } catch { picture = undefined; message(form, 'Foto tidak dapat dibaca. Coba file lain.', 'error'); upload.value = ''; document.querySelector('[data-upload-name]').textContent = 'Belum ada foto baru'; }
   });
   if (page.dataset.accountPage === 'profile') {
     const loading = document.querySelector('[data-profile-loading]');
     api('/api/users/profile', null, 'GET').then(result => {
       if (!result.profile) { location.replace('/login?redirect=%2Fprofile'); return; }
+      savedProfile = result.profile;
       const form = document.querySelector('[data-form="profile"]');
       for (const name of ['name','email','phone']) form.elements[name].value = result.profile[name] || '';
       window.UnifrasAccount.renderAvatar(document.querySelector('[data-profile-avatar]'), result.profile);
