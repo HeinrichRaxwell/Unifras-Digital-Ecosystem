@@ -12,7 +12,7 @@ async function sign(username, key, refId) {
 const UA = 'UNIFRAS-Cell/1.0 (Cloudflare Workers)';
 
 export async function cekSaldo(env) {
-  const signature = await sign(env.DIGIFLAZZ_USERNAME, env.DIGIFLAZZ_API_KEY, 'cek-saldo');
+  const signature = await sign(env.DIGIFLAZZ_USERNAME, env.DIGIFLAZZ_API_KEY, 'depo');
   const r = await fetch(`${BASE}/cek-saldo`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'User-Agent': UA },

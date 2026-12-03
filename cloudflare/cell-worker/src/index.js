@@ -597,13 +597,21 @@ export default {
     if (pathApi === '/webhook/digiflazz' && method === 'POST') {
       const rawBody = await request.text();
       const sigHeader = request.headers.get('X-Hub-Signature') || '';
+      let payload;
+      try { payload = JSON.parse(rawBody); } catch { return json({ success: false, message: 'Payload bukan JSON.' }, 400); }
+      const isPing = typeof payload?.sed === 'string' && typeof payload?.hook_id === 'string'
+        && payload?.hook && typeof payload.hook === 'object' && !Object.hasOwn(payload, 'data');
+      /* Ping resmi Go-http-client tidak membawa header event maupun signature.
+         Hanya konfirmasi koneksi, tanpa membaca/mengubah transaksi atau order.
+         Callback transaksi tetap harus melewati pemeriksaan HMAC di bawah. */
+      if (isPing && !sigHeader) {
+        return json({ success: true, message: 'Endpoint webhook Digiflazz terjangkau.', hook_id: payload.hook_id, signature_checked: false });
+      }
       const { valid, checked } = await verifikasiWebhookDigiflazz(env, rawBody, sigHeader);
       if (!valid) {
         return json({ success: false, message: 'Signature webhook tidak valid.' }, 403);
       }
-      let payload;
-      try { payload = JSON.parse(rawBody); } catch { return json({ success: false, message: 'Payload bukan JSON.' }, 400); }
-      if (request.headers.get('X-Digiflazz-Event') === 'ping') {
+      if (isPing || request.headers.get('X-Digiflazz-Event') === 'ping') {
         return json({ success: true, message: 'Webhook Digiflazz aktif.', signature_checked: checked });
       }
       const data = payload?.data || {};

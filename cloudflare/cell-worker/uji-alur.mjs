@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHmac, createHash } from 'node:crypto';
 import worker from './src/index.js';
 import { normalisasiTujuan } from './src/tujuan.js';
-import { tafsirkanHasil } from './src/digiflazz.js';
+import { tafsirkanHasil, cekSaldo } from './src/digiflazz.js';
 
 /* ---------------------------------------------------------- tiruan D1 */
 function buatD1() {
@@ -415,6 +415,28 @@ t('ping webhook valid mendapat HTTP 200 tanpa ref_id', r.status === 200 && r.dat
 t('ping webhook tidak mengirim order', order.length === beforePing);
 r = await panggil('POST', '/webhook/digiflazz', pingBody, null, { 'X-Digiflazz-Event': 'ping', 'X-Hub-Signature': 'sha1=invalid' });
 t('ping webhook dengan signature salah tetap ditolak', r.status === 403);
+r = await panggil('POST', '/webhook/digiflazz', pingBody);
+t('ping resmi tanpa header event dan signature mendapat 200', r.status === 200 && r.data.hook_id === pingBody.hook_id && r.data.signature_checked === false);
+t('ping resmi tanpa signature tidak memicu pengisian', order.length === beforePing);
+const beforeDisguisedPing = JSON.stringify(db.raw.prepare('SELECT reference_id, payment_status, ppob_status, refund_status FROM transactions ORDER BY reference_id').all());
+r = await panggil('POST', '/webhook/digiflazz', { ...pingBody, data: { ref_id: refBadAmount, status: 'Sukses', rc: '00' } });
+t('payload transaksi tidak boleh menyamar sebagai ping tanpa signature', r.status === 403);
+t('payload tersamar tidak mengubah transaksi atau mengirim order', order.length === beforePing && JSON.stringify(db.raw.prepare('SELECT reference_id, payment_status, ppob_status, refund_status FROM transactions ORDER BY reference_id').all()) === beforeDisguisedPing);
+
+// --- kontrak cek saldo resmi memakai sufiks depo, bukan path cek-saldo
+let saldoRequest = null;
+globalThis.fetch = async (url, init) => {
+  if (String(url).endsWith('/v1/cek-saldo')) {
+    saldoRequest = { url: String(url), method: init.method, headers: init.headers, body: JSON.parse(init.body) };
+    return new Response(JSON.stringify({ data: { deposit: 100000 } }));
+  }
+  return fetchNormal(url, init);
+};
+const depositResult = await cekSaldo(env);
+t('cek saldo POST JSON dengan cmd deposit', saldoRequest.method === 'POST' && saldoRequest.headers['Content-Type'] === 'application/json' && saldoRequest.body.cmd === 'deposit');
+t('signature cek saldo sesuai md5(username+apiKey+depo)', saldoRequest.body.sign === createHash('md5').update(`${env.DIGIFLAZZ_USERNAME}${env.DIGIFLAZZ_API_KEY}depo`).digest('hex'));
+t('respons cek saldo tetap dibungkus data', depositResult.data.deposit === 100000);
+globalThis.fetch = fetchNormal;
 
 console.log(`\nHASIL: ${lulus} lulus, ${gagal} gagal`);
 process.exit(gagal ? 1 : 0);
