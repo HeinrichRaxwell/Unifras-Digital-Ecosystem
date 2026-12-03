@@ -104,9 +104,9 @@
   const modalReturnFocus = new WeakMap();
   const modalElements = [el.receiptModal, el.statusModal, el.historyModal].filter(Boolean);
 
-  function openModal(modal, initialFocus = null) {
+  function openModal(modal, initialFocus = null, returnFocus = document.activeElement) {
     if (!modal) return;
-    modalReturnFocus.set(modal, document.activeElement);
+    modalReturnFocus.set(modal, returnFocus);
     modal.setAttribute('aria-hidden', 'false');
     modal.classList.add('active');
     document.body.classList.add('modal-open');
@@ -1301,8 +1301,11 @@
   }
 
   function getPaymentMethodLabel(gw) {
+    const configured = state.paymentMethods.find(method => method.kode === gw);
+    if (configured?.nama) return configured.nama;
     const low = String(gw || '').toLowerCase();
-    if (low.includes('qris') || low.includes('midtrans')) return 'QRIS (Semua E-Wallet & M-Banking)';
+    if (low.includes('midtrans')) return 'Midtrans · QRIS & E-Wallet';
+    if (low.includes('qris')) return 'QRIS';
     if (low.includes('va') || low.includes('virtual')) return 'Virtual Account';
     if (low.includes('gopay') || low.includes('ovo') || low.includes('dana') || low.includes('shopeepay') || low.includes('linkaja')) return 'E-Wallet';
     return formatGatewayName(gw);
@@ -1318,7 +1321,7 @@
       ['Nomor Tujuan', escapeHtml(target), false],
       ['Kode Referensi', '<span class="font-mono">' + escapeHtml(ref) + '</span> <button type="button" class="pp-copy-btn" data-copy="' + escapeHtml(ref) + '" data-label="Salin Kode">Salin</button>', true],
       ['Metode Pembayaran', escapeHtml(methodLabel), false],
-      ['Waktu', escapeHtml(new Date().toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + ' WIB', false]
+      ['Waktu', escapeHtml(new Date(tx.created_at || Date.now()).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + ' WIB', false]
     ];
     let html = rows.map(r =>
       '<div class="pp-detail-row"><span>' + r[0] + '</span><span' + (r[2] ? ' style="display:inline-flex;align-items:center;gap:6px;"' : '') + '>' + r[1] + '</span></div>'
@@ -1333,7 +1336,7 @@
     return `
       <div class="pp-method">
         <div class="pp-method-title">Scan QRIS untuk Membayar</div>
-        <div class="pp-method-sub">Buka aplikasi e-wallet atau m-banking (GoPay, OVO, DANA, ShopeePay, BCA, Livin, dll), pilih menu <strong>Scan QR</strong>, lalu arahkan kamera ke kode di bawah.</div>
+        <div class="pp-method-sub">Buka e-wallet atau m-banking, lalu pilih <strong>Scan QR</strong>. Gunakan perangkat lain untuk memindai kode ini.</div>
         <div class="pp-timer-row">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
           <span id="pp-countdown" class="pp-timer-text font-mono">Menghitung batas waktu...</span>
@@ -1354,7 +1357,7 @@
     return `
       <div class="pp-method">
         <div class="pp-method-title">Transfer via ${escapeHtml(bankLabel)} Virtual Account</div>
-        <div class="pp-method-sub">Nomor Virtual Account di bawah ini hanya berlaku untuk transaksi ini. Salin, lalu buka m-banking / ATM dan pilih menu Transfer ke Virtual Account.</div>
+        <div class="pp-method-sub">Salin nomor berikut, lalu pilih transfer Virtual Account di m-banking atau ATM.</div>
         <div class="pp-timer-row">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
           <span id="pp-countdown" class="pp-timer-text font-mono">Menghitung batas waktu...</span>
@@ -1364,7 +1367,7 @@
           <div class="pp-va-number font-mono" id="pp-va-number">${escapeHtml(vaNumber)}</div>
           <button type="button" class="pp-va-copy" id="pp-copy-va">Salin Nomor VA</button>
         </div>
-        <div class="pp-note">Nominal transfer <strong>harus tepat</strong> ${escapeHtml(formatRupiah(instruksi.nominal || null))}. Konfirmasi otomatis dalam 1–2 menit setelah pembayaran berhasil.</div>
+        <div class="pp-note">Transfer tepat <strong>${escapeHtml(formatRupiah(instruksi.nominal || null))}</strong>. Status diperiksa setelah konfirmasi dari penyedia pembayaran.</div>
       </div>
     `;
   }
@@ -1372,20 +1375,20 @@
   function buildSnapSection(instruksi) {
     const snapUrl = instruksi.snap_url || '';
     const providerName = instruksi.provider || instruksi.ewallet || '';
-    const title = providerName ? ('Lanjutkan Pembayaran via ' + providerName) : 'Lanjutkan Pembayaran E-Wallet';
+    const title = providerName ? ('Bayar dengan ' + providerName) : 'Lanjutkan ke pembayaran';
     return `
       <div class="pp-method">
         <div class="pp-method-title">${escapeHtml(title)}</div>
-        <div class="pp-method-sub">Klik tombol di bawah untuk membuka halaman pembayaran. Kamu akan diarahkan ke aplikasi/situs penyedia e-wallet pada tab yang sama. Selesaikan pembayaran sebelum waktu habis.</div>
+        <div class="pp-method-sub">Pilih metode dan selesaikan pembayaran di halaman Midtrans. Setelahnya, kamu akan kembali ke UNIFRAS Cell.</div>
         <div class="pp-timer-row">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
           <span id="pp-countdown" class="pp-timer-text font-mono">Menghitung batas waktu...</span>
         </div>
         <a href="${escapeHtml(snapUrl)}" target="_self" class="pp-btn-pay" rel="noopener">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><polyline points="13 6 19 12 13 18"/></svg>
-          Bayar Sekarang
+          Lanjut bayar
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><polyline points="13 6 19 12 13 18"/></svg>
         </a>
-        <div class="pp-note">Jangan tutup halaman ini sebelum pembayaran selesai agar status transaksi dapat diperbarui otomatis.</div>
+        <p class="pp-note">Sudah membayar? Cek status melalui <strong>Riwayat</strong> atau gunakan kode referensi di detail pesanan. Jangan bayar ulang.</p>
       </div>
     `;
   }
@@ -1456,62 +1459,60 @@
     // Tentukan jenis panel
     let sectionHtml = '';
     let headerTitle = 'Selesaikan Pembayaran';
-    let headerIcon = 'receipt';
     let needsTimer = false;
 
     if (instruksi && (instruksi.tipe === 'qris' || instruksi.qr_image)) {
       sectionHtml = buildQrisSection(instruksi);
       needsTimer = true;
       headerTitle = 'Pembayaran QRIS';
-      headerIcon = 'qris';
     } else if (instruksi && (instruksi.tipe === 'va' || instruksi.va_number || instruksi.virtual_account)) {
       sectionHtml = buildVaSection(instruksi, gw);
       needsTimer = true;
       headerTitle = 'Pembayaran Virtual Account';
-      headerIcon = 'bank';
     } else if (instruksi && (instruksi.tipe === 'snap' || instruksi.snap_url)) {
       sectionHtml = buildSnapSection(instruksi);
       needsTimer = true;
       headerTitle = 'Lanjutkan Pembayaran';
-      headerIcon = 'arrow';
     } else if (instruksi && (instruksi.tipe === 'manual_bank' || instruksi.account_number)) {
       sectionHtml = buildManualBankSection(tx, instruksi);
       needsTimer = true;
       headerTitle = 'Transfer Bank Manual';
-      headerIcon = 'bank';
     } else if (gwLow.includes('wallet')) {
       sectionHtml = buildWalletSection(tx);
       headerTitle = 'Pembayaran via Saldo';
-      headerIcon = 'wallet';
     } else if (isPaid && tx.serial_number) {
       sectionHtml = buildSuccessSection(tx);
       headerTitle = 'Transaksi Berhasil';
-      headerIcon = 'check';
     } else {
       // Fallback generik: tampilkan detail saja
       sectionHtml = buildWalletSection(tx);
       headerTitle = 'Pesanan Diterima';
-      headerIcon = 'check';
     }
 
     const bodyHtml = `
-      <div class="pp-amount">
+      <div class="pp-layout">
+      <section class="pp-amount" aria-label="Ringkasan pesanan">
         <div class="pp-amount-label">Total Pembayaran</div>
-        <div class="pp-amount-value font-mono">${escapeHtml(formatRupiah(amount))}</div>
-        <div class="pp-amount-product">${escapeHtml(productName)}</div>
-        <div class="pp-amount-target">Untuk: <span class="font-mono">${escapeHtml(target)}</span></div>
-      </div>
-      ${sectionHtml}
-      <div class="pp-detail">
-        <div class="pp-detail-title">Detail Transaksi</div>
+        <div class="pp-amount-value">${escapeHtml(formatRupiah(amount))}</div>
+        <div class="pp-order-item">
+          <div class="pp-amount-product">${escapeHtml(productName)}</div>
+          <div class="pp-amount-target">Nomor tujuan <span class="font-mono">${escapeHtml(target)}</span></div>
+        </div>
+      </section>
+      <div class="pp-payment">${sectionHtml}</div>
+      <details class="pp-detail">
+        <summary class="pp-detail-title">Detail pesanan <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="pp-detail-content">
         ${buildTxDetailRows(tx, methodLabel)}
-      </div>
+        </div>
+      </details>
       <div class="pp-actions">
         <button type="button" class="pp-btn-secondary" onclick="window.print()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
           Cetak / PDF
         </button>
-        <button type="button" class="pp-btn-primary" id="pp-btn-done">Tutup</button>
+        <button type="button" class="pp-btn-primary" id="pp-btn-done">${needsTimer ? 'Bayar nanti' : 'Selesai'}</button>
+      </div>
       </div>
     `;
 
@@ -1525,9 +1526,7 @@
     const iconEl = document.getElementById('receipt-modal-icon');
     if (titleEl) titleEl.textContent = headerTitle;
     if (iconEl) {
-      const isOk = isPaid || headerIcon === 'check';
-      iconEl.style.backgroundColor = isOk ? 'var(--success)' : 'var(--brand-primary)';
-      iconEl.innerHTML = modalIconMarkup(headerIcon);
+      iconEl.innerHTML = '<img src="/images/unifras-mark.png" width="40" height="30" alt="" />';
     }
 
     // Bind salin buttons
@@ -1584,19 +1583,7 @@
     }
 
     clearFormDraft();
-    openModal(el.receiptModal, el.receiptClose);
-  }
-
-  function modalIconMarkup(icon) {
-    const paths = {
-      receipt: '<path d="M6 3h12v18l-2.5-1.6L12 21l-3.5-1.6L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
-      qris: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/>',
-      bank: '<path d="M3 9h18L12 4 3 9zM5 10v8m4-8v8m6-8v8m4-8v8M3 20h18"/>',
-      arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-      wallet: '<path d="M20 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 13h5v4h-5a2 2 0 0 1 0-4Z"/>',
-      check: '<path d="m5 12 4 4L19 6"/>',
-    };
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[icon] || paths.receipt}</svg>`;
+    openModal(el.receiptModal, el.receiptClose, el.btnPay);
   }
 
   let paymentReturnSequence = 0;
