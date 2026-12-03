@@ -34,12 +34,18 @@ di CSS, bukan foto bangunan atau kantor yang diklaim dimiliki perusahaan.
 
 Foto arsitektur pihak ketiga dan kartu sosial lamanya dikeluarkan.
 Gambar baru disediakan langsung oleh founder pada sesi lanjutan:
-`codex-clipboard-0MV8ZL.jpeg` (1376 x 768). Framing terakhir dikirim langsung
-dalam `codex-clipboard-YTaNUu.jpeg` (603 x 470), lalu dikonversi ke
-`public/assets/unifras-architecture-framing.webp` tanpa crop tambahan pada aset.
-Hero menyesuaikannya dengan background cover pada desktop dan seluler.
-Ini menggantikan crop lama 425 x 360 (`unifras-architecture-detail.webp`).
-Seluruh area tulisan/logo pada fasad berada di luar framing. Tidak ada label
+`codex-clipboard-0MV8ZL.jpeg` (1376 x 768). Setelah framing manual 603 x 470
+terlihat buram, founder meminta agent memilih ulang crop dari foto awal.
+Versi aktif `public/assets/unifras-architecture-corner.webp` diambil langsung
+dari koordinat (540,0)-(1280,480): 740 x 480 tanpa resize/upscale saat ekspor,
+WebP quality 96. Fokus pada lengkungan atas dan sudut kanan fasad.
+
+Background cover memakai focal point 80%/70%, dengan posisi khusus untuk
+desktop sempit. Rasio bingkai tablet 600-768 px disesuaikan agar crop tidak
+dibesarkan. Pemeriksaan sembilan viewport 320-1920 px memastikan skala gambar
+tidak melebihi ukuran sumber dalam CSS pixel. Ini menggantikan framing manual
+603 x 470 dan crop lama 425 x 360. Area tulisan/logo fasad di bawah potongan
+sepenuhnya dikeluarkan dari aset hero. Tidak ada label
 ilustrasi pada gambar dan tidak ada klaim kantor operasional.
 
 Hero memakai CSS background; logo tidak dapat di-drag dan klik kanan pada

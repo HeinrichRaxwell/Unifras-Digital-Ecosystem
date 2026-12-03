@@ -58,7 +58,20 @@ async function contrastFindings(page) {
       assert.deepEqual(await contrastFindings(page), [], 'text contrast: ' + route);
       if(route==='/'){
         assert(await page.locator('.hero-photo[role=img]').isVisible());
-        assets.add('/assets/unifras-architecture-framing.webp');
+        assets.add('/assets/unifras-architecture-corner.webp');
+        // The hero must not enlarge a small crop at normal CSS-pixel sizes.
+        for (const width of [320, 390, 600, 768, 769, 960, 1150, 1440, 1920]) {
+          await page.setViewportSize({ width, height: 1000 });
+          const scale = await page.locator('.hero-photo').evaluate(async element => {
+            const image = new Image();
+            image.src = getComputedStyle(element).backgroundImage.slice(5, -2);
+            await image.decode();
+            const bounds = element.getBoundingClientRect();
+            return Math.max(bounds.width / image.naturalWidth, bounds.height / image.naturalHeight);
+          });
+          assert(scale <= 1.01, `hero source enlarged at ${width}px: ${scale}`);
+        }
+        await page.setViewportSize({ width: 1440, height: 1000 });
         assert.equal(await page.locator('.hero-visual-disclosure').count(),0,'no visible illustration label');
         const blocked=await page.locator('.hero-visual').evaluate(el=>{const event=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});el.dispatchEvent(event);return event.defaultPrevented;});
         assert(blocked,'hero context menu is blocked');

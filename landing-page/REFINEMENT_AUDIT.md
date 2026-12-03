@@ -66,6 +66,18 @@ DFII internal: impact 4, fit 5, feasibility 5, performance 5, risk 4 = 15.
   HTTP, browser tanpa mock API, dan workerd/SQLite terisolasi dibedakan dari
   suite tampilan yang tetap memakai API fixture. Lihat ACCOUNT_BACKEND.md.
 
+### Hero: crop ulang dari foto awal
+
+Framing manual founder 603 x 470 diganti atas permintaannya karena terlihat
+buram. Hero kini memakai crop 740 x 480 langsung dari foto awal 1376 x 768,
+koordinat (540,0)-(1280,480), tanpa membesarkan aset saat ekspor. Fokus tetap
+detail lengkungan dan sudut kanan; nama pada fasad tidak masuk crop.
+
+Focal point dan rasio bingkai tablet disesuaikan khusus pada area foto.
+Pemeriksaan geometri di sembilan viewport 320-1920 px memastikan gambar tidak
+dibesarkan melampaui sumber dalam CSS pixel. Screenshot desktop, HP dan tablet
+diperiksa; regresi ukuran sumber ditambahkan ke check-refinement.cjs.
+
 ### Triage hook lanjutan: app.css
 
 Tiga laporan `gray-on-color` pada CSS hasil build lama memasangkan utility
