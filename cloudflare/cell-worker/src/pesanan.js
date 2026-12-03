@@ -174,7 +174,7 @@ export async function prosesRefundOtomatis(env, db, ref) {
     return { state };
   };
   // Hanya kegagalan eksplisit dari provider: timeout / pending bukan gagal.
-  if (!/^(gagal|failed)$/i.test(String(trx.provider_status || '')) || ['03', '99'].includes(String(trx.provider_rc || ''))) {
+  if (!/^(gagal|failed)$/i.test(String(trx.provider_status || '')) || ['01', '03', '70', '99'].includes(String(trx.provider_rc || ''))) {
     return finish('MANUAL_REVIEW', { reason: 'Kegagalan pengisian belum memiliki konfirmasi final provider.' });
   }
   if (job.first_attempt_at && Date.now() - Date.parse(job.first_attempt_at) >= 7 * 86400000) {

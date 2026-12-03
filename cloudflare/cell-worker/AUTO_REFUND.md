@@ -7,7 +7,7 @@ Implementasi: 3 Desember 2026. Toggle Worker: `MIDTRANS_AUTO_REFUND=true`.
 1. Pembayaran diverifikasi melalui Core API Midtrans, termasuk nominal dan
    ikatan transaksi ke invoice. Pembayaran harus sudah settlement.
 2. Pengisian harus FAILED dengan jawaban final eksplisit Gagal/Failed dari
-   provider. Pending, timeout, kode 03/99, atau hasil ambigu tidak direfund.
+   provider. Pending, timeout (kode 01/70), kode 03/99, atau hasil ambigu tidak direfund.
 3. Worker mengambil lease atomik pada `transactions.refund_status`. Pekerjaan
    dan refund_key disimpan di app_meta sebelum menghubungi Refund API.
 4. Permintaan menggunakan transaction_id terverifikasi dan refund_key tetap
@@ -47,7 +47,7 @@ Midtrans sudah pulih; periksa Test notification URL dan Retry setelah deploy.
 
 ## Verifikasi live
 
-- 147 uji alur Worker, 13 self-check, dan 11 skenario browser lulus.
+- 149 uji alur Worker, 13 self-check, dan 11 skenario browser lulus.
 - Setelah deploy, GET/HEAD/POST kosong ke webhook mendapat HTTP 200 JSON.
 - Transaksi sandbox `UNFS437YT4QR44B` teramati berpindah dari PAID + FAILED +
   QUEUED ke REFUNDED + FAILED + SUCCESS, dengan refund_destination original.

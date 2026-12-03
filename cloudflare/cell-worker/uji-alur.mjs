@@ -610,6 +610,13 @@ db.raw.prepare('UPDATE transactions SET provider_status = NULL WHERE reference_i
 await prosesRefundOtomatis(autoEnv, db, a.ref);
 t('gagal ambigu tanpa konfirmasi provider masuk review', trx(a.ref).refund_status === 'MANUAL_REVIEW' && refundRequests.length === nRefund);
 
+for (const rc of ['01', '70']) {
+  a = await kasusAuto(); nRefund = refundRequests.length;
+  db.raw.prepare('UPDATE transactions SET provider_rc = ? WHERE reference_id = ?').run(rc, a.ref);
+  await prosesRefundOtomatis(autoEnv, db, a.ref);
+  t(`timeout Digiflazz ${rc} tidak direfund meski status Gagal`, trx(a.ref).refund_status === 'MANUAL_REVIEW' && refundRequests.length === nRefund);
+}
+
 refundMode = 'rejected';
 a = await kasusAuto(); await prosesRefundOtomatis(autoEnv, db, a.ref);
 t('refund API tidak aktif masuk review tanpa kredit wallet', trx(a.ref).refund_status === 'MANUAL_REVIEW' && trx(a.ref).payment_status === 'PAID' && saldo() === nSaldo);
