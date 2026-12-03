@@ -492,9 +492,17 @@ export default {
     /* Halaman produk ringkas: /produk/<slug> → aset produk-<slug>.html.
        Daftar slug ditutup (bukan bebas) agar /produk/apa-saja tak jadi lubang 200. */
     const BRIEF_SLUGS = ['cell', 'berita', 'market', 'saas', 'pediatrika', 'unifable'];
+    const briefAlias = path.match(/^\/produk-([a-z0-9-]+)(?:\.html)?\/?$/);
+    if (briefAlias && BRIEF_SLUGS.includes(briefAlias[1])) {
+      const canonical = new URL(url);
+      canonical.pathname = `/produk/${briefAlias[1]}`;
+      return Response.redirect(canonical.toString(), 301);
+    }
     const briefMatch = path.match(/^\/produk\/([a-z0-9-]+)\/?$/);
     if (briefMatch && BRIEF_SLUGS.includes(briefMatch[1])) {
-      const assetReq = new URL(`/produk-${briefMatch[1]}.html`, url.origin).toString();
+      // ASSETS canonicalizes *.html to extensionless filenames. Resolve that
+      // filename internally so its redirect never replaces the public route.
+      const assetReq = new URL(`/produk-${briefMatch[1]}`, url.origin).toString();
       return env.ASSETS.fetch(new Request(assetReq, request));
     }
 

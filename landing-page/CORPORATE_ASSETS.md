@@ -12,9 +12,9 @@
   Lambang jerapah dan anak serta tagline asli dipertahankan.
 - `public/fonts/plex-sans-{400,500,600,700}.woff2`: IBM Plex Sans self-hosted,
   diambil dari distribusi Google Fonts. Lisensi: `public/fonts/IBMPlexSans-OFL.txt`.
-  Satu keluarga font digunakan pada seluruh halaman korporat dan akun.
-- Aset ilustrasi lama, Instrument Serif dan Switzer tidak dipakai oleh shell
-  korporat baru; berkasnya dipertahankan untuk kompatibilitas halaman lama.
+  IBM Plex Sans dipakai untuk teks dan form, Switzer untuk display.
+- Instrument Serif dan ilustrasi brand pengganti tidak digunakan pada shell
+  korporat; berkas lama dipertahankan untuk kompatibilitas.
 - `public/assets/company-og-v2.png`: kartu sosial dengan tipografi dan warna
   terbaru, ukuran 1200 × 630.
 - `public/assets/favicon.svg`: logo yang sudah ada di workspace dipertahankan;
@@ -22,8 +22,8 @@
 
 Logo korporat: `company-symbol.svg` menyalin logo yang tersedia di workspace
 tanpa perubahan bentuk. PNG 512/192/180 dirender dari SVG yang sama untuk
-schema, manifest, dan ikon Apple. Atas permintaan founder, latar putih logo dan seluruh favicon dihapus.
-Bentuk asli logo dipertahankan; favicon PNG dan ICO diturunkan dari SVG yang sama.
+schema, manifest, dan ikon Apple. Logo header dan produk memakai transparansi.
+Favicon dan footer memakai varian beralas putih, dengan bentuk logo yang sama.
 
 ## Halaman akun dan kebijakan
 
@@ -44,3 +44,7 @@ Switzer self-hosted digunakan untuk display, IBM Plex Sans untuk teks/form.
 Tidak ada font italic dalam shell. `corporate-theme.css` memusatkan tema lintas
 halaman. Header merapat lewat IntersectionObserver, tanpa handler scroll per-frame.
 Unifable memakai alfa transparan; logo Pediatrika mempertahankan alfa sumber asli.
+
+Pembaruan kontras: `company-symbol-backed.svg` menambahkan alas putih pada
+logo yang sama, khusus footer, favicon, manifest dan ikon Apple. Header serta
+logo Pediatrika/Unifable tetap menggunakan aset transparan.

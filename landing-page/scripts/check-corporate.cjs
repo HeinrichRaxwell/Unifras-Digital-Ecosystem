@@ -17,7 +17,7 @@ fs.mkdirSync('.audit', { recursive: true });
       console.log('PASS generated social image 1200x630');
       for (const [size, name] of [[512, 'company-mark-512.png'], [192, 'company-mark-192.png'], [180, 'company-touch-180.png']]) {
         await page.setViewportSize({ width: size, height: size });
-        await page.setContent(`<html><body style="margin:0;background:transparent"><img src="${base}/assets/company-symbol.svg" width="${size}" height="${size}" alt=""></body></html>`);
+        await page.setContent(`<html><body style="margin:0;background:transparent"><img src="${base}/assets/company-symbol-backed.svg" width="${size}" height="${size}" alt=""></body></html>`);
         await page.screenshot({ path: path.resolve(__dirname, '../public/assets/' + name), omitBackground:true });
       }
       await context.close();
@@ -34,6 +34,8 @@ fs.mkdirSync('.audit', { recursive: true });
       await page.waitForTimeout(150);
       assert.equal(await page.locator('h1').count(), 1);
       assert.match(await page.locator('h1').innerText(), /Membangun bisnis/);
+      assert.equal(await page.locator('.company-footer .company-brand img').getAttribute('src'), '/assets/company-symbol-backed.svg');
+      assert.equal(await page.locator('.company-footer .company-brand img').evaluate(e => getComputedStyle(e).filter), 'none');
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'home fits width ' + width);
       await page.screenshot({ path: `.audit/company-after-${width}.png` });
       if (width === 1440) {
@@ -49,7 +51,18 @@ fs.mkdirSync('.audit', { recursive: true });
         await page.locator(`[data-portfolio-filter="${filter}"]`).click();
         assert.equal(await page.locator('.portfolio-row:not([hidden])').count(), count);
         assert.equal(await page.locator(`[data-portfolio-filter="${filter}"]`).getAttribute('aria-pressed'), 'true');
+        assert.match(await page.locator('#portfolio-count').textContent(), new RegExp('^'+count+' inisiatif'));
       }
+      assert.equal(await page.locator('.portfolio-row .directory-business p').count(),6);
+      assert.equal(await page.locator('.portfolio-row-link').count(),6);
+      assert.equal(await page.locator('.portfolio-row .directory-state .product-status').count(),6);
+      assert(await page.locator('.portfolio-controls').evaluate(e => e.scrollWidth <= e.clientWidth + 1), 'all category filters fit without horizontal scrolling');
+      assert.equal(await page.locator('.brand-signature').textContent(),'Innovating today, Creating a better tomorrow');
+      await page.locator('#portofolio').screenshot({path:'.audit/portfolio-directory-'+width+'.png'});
+      await page.locator('.company-footer .footer-top').screenshot({path:'.audit/footer-backed-'+width+'.png'});
+      await page.locator('.portfolio-row').first().click({position:{x:30,y:30}});
+      await page.waitForURL('**/produk/pediatrika');
+      await page.goto(base,{waitUntil:'domcontentloaded'});
       if (width < 961) {
         await page.locator('.menu-toggle').click();
         assert.equal(await page.locator('.menu-toggle').getAttribute('aria-expanded'), 'true');
@@ -67,9 +80,12 @@ fs.mkdirSync('.audit', { recursive: true });
       for (const route of routes) {
         const response = await page.goto(base + route, { waitUntil: 'domcontentloaded' });
         assert.equal(response.status(), 200, route);
+        assert.equal(new URL(page.url()).pathname, route, 'public route remains canonical');
         assert.equal(await page.locator('h1').count(), 1, route);
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route + ' fits ' + width);
         if (route === '/produk/pediatrika' && width === 390) await page.screenshot({ path: '.audit/company-pediatrika-mobile.png' });
+        if (route === '/produk/unifable') assert.equal(await page.locator('.product-tagline').textContent(),'Innovating today, Creating a better tomorrow');
+        if (route === '/about') assert.equal(await page.locator('.company-facts dt').count(),4);
         if (route === '/contact') {
           await page.locator('[data-copy-email]').first().click();
           assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'partnership@unifras.com');

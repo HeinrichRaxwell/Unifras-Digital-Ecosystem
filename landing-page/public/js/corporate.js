@@ -55,7 +55,7 @@
       if (!row.hidden) count++;
     });
     const countElement = document.getElementById('portfolio-count');
-    if (countElement) countElement.textContent = `${count} inisiatif · ${button.textContent.trim().toLowerCase()}`;
+    if (countElement) countElement.textContent = `${count} inisiatif · ${(button.dataset.filterLabel || button.textContent).trim().toLowerCase()}`;
   }));
 
   document.querySelectorAll('[data-copy-email]').forEach(button => button.addEventListener('click', async () => {

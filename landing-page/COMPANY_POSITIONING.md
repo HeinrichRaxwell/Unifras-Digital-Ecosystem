@@ -13,7 +13,7 @@ Gagasan perusahaan induk dipakai sebagai arah brand. Website tidak menyatakan
 bahwa semua brand sudah menjadi anak perusahaan berbadan hukum terpisah,
 atau bahwa UNIFRAS sudah memiliki skala sebuah konglomerasi.
 
-Pesan utama: **Beragam usaha. Satu visi ke depan.**
+Pesan utama: **Membangun bisnis lintas bidang.**
 
 Penjelasan: UNIFRAS membangun produk dan bisnis di bidang teknologi, kesehatan
 keluarga, serta hiburan. Pengembangannya bertahap, dengan pandangan jangka panjang.
@@ -96,21 +96,48 @@ semua ide. Pengunjung tetap diarahkan ke portofolio yang dapat disaring.
 
 ## Sistem desain
 
-**Arah:** corporate editorial. Anchor visual: tipografi besar, perbedaan serif
-dan sans yang terkontrol, fotografi arsitektur sebagai ilustrasi, serta portofolio
-brand yang memiliki karakter masing-masing.
+**Arah:** corporate architectural. Navy gelap dan abu mineral, logo brand asli,
+serta informasi bisnis yang mudah dipindai. Tidak memakai display italic.
 
-DFII internal: impact 4, context fit 5, feasibility 5, performance 4,
-consistency risk 3; skor 15 (arah kuat, implementasi native dan terukur).
+- Display: Switzer; teks/form: IBM Plex Sans, self-hosted.
+- Palet: navy `#132636`, mineral `#d9e2e8`, paper `#e9eef1`.
+- Header merapat dengan IntersectionObserver, menu akun berbasis sesi API.
+- Portofolio: direktori dengan logo, manfaat, bidang, status dan tautan detail.
+- Logo produk tetap transparan. Favicon dan logo footer memakai alas putih
+  untuk keterbacaan pada permukaan gelap.
+- Native HTML/Express dipertahankan, tanpa framework tambahan.
+- Isi kebijakan publik disimpan dalam snapshot; perubahan tampilan tidak
+  otomatis mengganti isi kebijakan dengan dokumen vault yang belum ditinjau.
 
-- Teks utama: Switzer self-hosted; display editorial: Instrument Serif.
-- Palet utama: paper `#f7f8f5`, ink `#1b2b32`, accent `#1e5262`.
-- Ritme ruang: 20/40 piksel mobile, 56/112 piksel desktop, max-width 1280.
-- Motion: entrance ringan dan hover; menghormati reduced motion.
-- Produk: filter native, status tertulis, halaman detail, dan CTA yang benar.
-- Semua informasi tetap dapat dibaca tanpa JavaScript.
+## Audit kelengkapan profil perusahaan
 
-Tidak ada framework baru. Login, profil, SSO, API, dan isi kebijakan dipertahankan.
+Yang sudah tersedia di website: nama perusahaan dan merek, penjelasan arah
+usaha, enam profil inisiatif dengan status, email menurut tujuan, kebijakan,
+serta akses akun. Ini belum membuktikan skala perusahaan atau status izin.
+
+Data dan bukti yang perlu dikonfirmasi founder sebelum diterbitkan:
+
+1. **Identitas dan kontak perusahaan:** konfirmasi nama badan usaha, alamat
+   korespondensi yang boleh dipublikasikan, nomor bisnis, serta informasi
+   legalitas yang relevan dan sudah terverifikasi. Jangan memasang dokumen
+   identitas pribadi atau nomor pajak hanya sebagai dekorasi trust.
+2. **Pendiri dan tim:** nama publik, peran, bio singkat, foto yang disetujui,
+   dan tautan profesional yang benar. Tidak menambah jabatan tim fiktif.
+3. **Cerita dan tonggak nyata:** alasan pendirian, urutan pengembangan dan
+   capaian yang dapat dibuktikan. Tahun di metadata bukan bukti tanggal akta.
+4. **Bukti produk:** screenshot aplikasi aktual Pediatrika, karya/prototipe
+   Unifable yang boleh dibuka, serta status kesiapan operasional Cell yang
+   sudah diuji. Slogan Unifable dikonfirmasi founder pada 3 Desember 2026:
+   "Innovating today, Creating a better tomorrow".
+5. **Layanan komunikasi:** siapa penerima tiap email, jam dukungan dan target
+   respons yang benar-benar sanggup dijalankan. Form kontak memerlukan alur
+   penerimaan pesan, antispam dan persetujuan penggunaan data yang jelas.
+6. **Pembaruan perusahaan:** berita kemajuan yang nyata; halaman karier hanya
+   saat ada kebutuhan; company profile PDF setelah identitas dan fakta final.
+
+Prioritas berikut: data dasar dan bukti produk, lalu cerita/tim dan komunikasi.
+Logo mitra, testimoni, metrik atau label investor hanya setelah ada bukti dan
+izin penggunaan. Jangan mengukur kredibilitas dari banyaknya section.
 
 ## Sumber implementasi
 

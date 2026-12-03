@@ -1,11 +1,12 @@
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { company: C, SITE } = require('./company.js');
-export const VERSION = '20261203c';
+export const VERSION = '20261203d';
 export const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 export const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>';
 export const diagonal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>';
 const brand = '<img src="/assets/company-symbol.svg" alt="" width="38" height="38"><span>UNIFRAS</span>';
+const footerBrand = brand.replace('/assets/company-symbol.svg', '/assets/company-symbol-backed.svg');
 
 export function head(title, description, route, scripts = []) {
   const privatePage = ['/login','/register','/reset-sandi','/profile','/404'].includes(route);
@@ -37,5 +38,5 @@ export function header(active = '') {
 }
 
 export function footer() {
-  return `<footer class="company-footer"><div class="site-width"><div class="footer-top"><div><a class="company-brand" href="/" aria-label="UNIFRAS — beranda">${brand}</a><p>Perusahaan Indonesia.<br>Teknologi dan bisnis lintas bidang.</p></div><nav aria-label="Perusahaan"><strong>Perusahaan</strong><a href="/about">Tentang UNIFRAS</a><a href="/#bisnis">Bisnis kami</a><a href="/contact">Hubungi kami</a><a href="/login" data-account-link>Akun UNIFRAS</a></nav><nav aria-label="Kebijakan & ketentuan"><strong>Kebijakan & ketentuan</strong><a href="/kebijakan">Pusat kebijakan</a><a href="/kebijakan-privasi">Kebijakan privasi</a><a href="/syarat-ketentuan">Syarat penggunaan</a><a href="/kebijakan-refund">Pengembalian dana</a></nav><div class="footer-contact"><strong>Mari terhubung</strong><a href="mailto:${C.email.partnership}">${C.email.partnership}</a><a href="mailto:${C.email.support}">${C.email.support}</a><span>Indonesia</span></div></div><div class="footer-wordmark" aria-hidden="true">UNIFRAS</div><div class="footer-bottom"><p>© ${new Date().getUTCFullYear()} ${C.legalName}</p><a href="/kebijakan">Transparansi & kebijakan layanan</a><a href="#main" class="back-top">Kembali ke atas ↑</a></div></div></footer></body></html>`;
+  return `<footer class="company-footer"><div class="site-width"><div class="footer-top"><div><a class="company-brand" href="/" aria-label="UNIFRAS — beranda">${footerBrand}</a><p>Perusahaan Indonesia.<br>Teknologi dan bisnis lintas bidang.</p></div><nav aria-label="Perusahaan"><strong>Perusahaan</strong><a href="/about">Tentang UNIFRAS</a><a href="/#bisnis">Bisnis kami</a><a href="/contact">Hubungi kami</a><a href="/login" data-account-link>Akun UNIFRAS</a></nav><nav aria-label="Kebijakan & ketentuan"><strong>Kebijakan & ketentuan</strong><a href="/kebijakan">Pusat kebijakan</a><a href="/kebijakan-privasi">Kebijakan privasi</a><a href="/syarat-ketentuan">Syarat penggunaan</a><a href="/kebijakan-refund">Pengembalian dana</a></nav><div class="footer-contact"><strong>Mari terhubung</strong><a href="mailto:${C.email.partnership}">${C.email.partnership}</a><a href="mailto:${C.email.support}">${C.email.support}</a><span>Indonesia</span></div></div><div class="footer-wordmark" aria-hidden="true">UNIFRAS</div><div class="footer-bottom"><p>© ${new Date().getUTCFullYear()} ${C.legalName}</p><a href="/kebijakan">Transparansi & kebijakan layanan</a><a href="#main" class="back-top">Kembali ke atas ↑</a></div></div></footer></body></html>`;
 }
