@@ -118,6 +118,12 @@
     document.body.classList.add('modal-open');
     const focusTarget = initialFocus || modal.querySelector('input:not(:disabled), button:not(:disabled), a[href]') || modal.querySelector('.modal-card');
     focusTarget?.focus({ preventScroll: true });
+    // Visibility transitions can defer focus on a freshly opened dialog.
+    if (document.activeElement !== focusTarget) {
+      requestAnimationFrame(() => {
+        if (modal.classList.contains('active')) focusTarget?.focus({ preventScroll: true });
+      });
+    }
   }
 
   function closeModal(modal) {

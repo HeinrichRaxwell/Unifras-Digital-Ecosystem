@@ -37,7 +37,7 @@ before(async()=>{
 });
 after(async()=>{await browser?.close();await new Promise(resolve=>server?.close(resolve));});
 async function scenario(options={}){
-  const context=await browser.newContext({viewport:{width:options.width||1440,height:1000},reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
+  const context=await browser.newContext({viewport:{width:options.width||1440,height:1000},reducedMotion:options.motion||'reduce',permissions:['clipboard-read','clipboard-write']});
   const page=await context.newPage();const errors=[],orders=[];let productFailures=options.productFailures||0,providerFailures=options.providerFailures||0,methodFailures=options.methodFailures||0;
   page.on('pageerror',e=>errors.push(e.message));
   await context.route('**/api/**',async route=>{
@@ -109,7 +109,7 @@ test('failed checkout remains actionable without discarding user input',async()=
 test('status separates payment/fulfillment and dialogs retain focus; member wallet respects balance',async()=>{
   const s=await scenario({member:true,failedFulfillment:true});const {page}=s;await phone(page);await page.locator('.product-card').first().click();assert.equal(await page.locator('[data-method=wallet]').isDisabled(),false);await page.locator('[data-method=wallet]').click();assert.match(await page.locator('#btn-pay').innerText(),/Bayar dengan saldo/);
   await page.locator('.product-card').filter({hasText:'100.000'}).click();assert(await page.locator('[data-method=wallet]').isDisabled());assert(await page.locator('#btn-pay').isDisabled());
-  await page.locator('#btn-open-status').click();await page.locator('#status-input-ref').fill('UNF-UI-FIXTURE');await page.locator('#btn-check-status').click();await page.waitForFunction(()=>document.querySelector('#status-result-box').textContent.includes('PAID'));assert.match(await page.locator('#status-result-box').innerText(),/FAILED|Pengisian gagal/);await page.screenshot({path:path.join(audit,'cell-status-1440.png')});await page.keyboard.press('Escape');await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>document.activeElement.id),'btn-open-status');
+  await page.locator('#btn-open-status').click();await page.waitForFunction(()=>document.activeElement.id==='status-input-ref',null,{timeout:1000});await page.locator('#status-input-ref').fill('UNF-UI-FIXTURE');await page.locator('#btn-check-status').click();await page.waitForFunction(()=>document.querySelector('#status-result-box').textContent.includes('PAID'));assert.match(await page.locator('#status-result-box').innerText(),/FAILED|Pengisian gagal/);await page.screenshot({path:path.join(audit,'cell-status-1440.png')});await page.keyboard.press('Escape');await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>document.activeElement.id),'btn-open-status');
   await page.locator('#btn-open-history').click();await page.waitForFunction(()=>document.querySelector('#history-modal-body').getAttribute('aria-busy')==='false');assert.match(await page.locator('#history-modal-body').innerText(),/Belum ada/);await page.keyboard.press('Tab');assert(await page.locator('#history-modal').evaluate(e=>e.contains(document.activeElement)));await s.close();
 });
 test('out-of-order catalog responses cannot replace the newly chosen category',async()=>{
@@ -122,6 +122,13 @@ test('out-of-order catalog responses cannot replace the newly chosen category',a
   assert.match(await page.locator('.product-card').first().innerText(),/86 Diamonds/);
   assert(!(await page.locator('#products-grid').innerText()).includes('Telkomsel'));
   assert.equal(await page.locator('#products-grid').getAttribute('aria-busy'),'false');await s.close();
+});
+test('opening a dialog moves focus before keyboard interaction in both motion modes',async()=>{
+ for(const motion of ['reduce','no-preference']){
+   const s=await scenario({motion});await s.page.locator('#btn-open-status').click();
+   assert.equal(await s.page.evaluate(()=>document.activeElement.id),'status-input-ref',motion+' enters focus immediately');
+   await s.page.keyboard.press('Escape');assert.equal(await s.page.evaluate(()=>document.activeElement.id),'btn-open-status');await s.close();
+ }
 });
 async function textContrast(page){return page.evaluate(()=>{
   const rgba=c=>{const x=c.match(/[\d.]+/g)?.map(Number)||[0,0,0,0];return [...x.slice(0,3),x.length>3?x[3]:1];};
