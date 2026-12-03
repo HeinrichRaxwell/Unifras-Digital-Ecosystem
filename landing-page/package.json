@@ -2,7 +2,7 @@
   "name": "unifras-landing-page",
   "version": "1.0.0",
   "private": true,
-  "description": "UNIFRAS Landing Page (unifras.com, port 3001) - Stitch Ultimate Fidelity design, Express static SSR",
+  "description": "UNIFRAS corporate website and account experience - Express and static generators",
   "main": "server.js",
   "scripts": {
     "css": "tailwindcss -i ./src/styles.css -o ./public/css/app.css",
@@ -24,7 +24,9 @@
     "test:corporate": "node scripts/check-corporate.cjs",
     "account": "node scripts/build-account.mjs",
     "legal:review-vault": "node scripts/import-legal-vault.mjs",
-    "test:experience": "node scripts/check-site-experience.cjs"
+    "test:experience": "node scripts/check-site-experience.cjs",
+    "social": "node scripts/build-social.cjs",
+    "test:refinement": "node scripts/check-refinement.cjs"
   },
   "dependencies": {
     "compression": "1.7.4",

@@ -1,30 +1,44 @@
 # UNIFRAS Corporate Website
 
-## Panduan korporat ? Desember 2026
+## Panduan korporat - Desember 2026
 
-Beranda, halaman perusahaan, kontak, dan enam halaman produk sekarang mengikuti
-`COMPANY_POSITIONING.md`. UNIFRAS diposisikan sebagai perusahaan dengan portofolio
-berbagai usaha. Status produk diatur di `src/portfolio.js`, bukan disimpulkan dari
-uptime API. CSS korporat berdiri sendiri; alur akun dan API tetap dipertahankan.
+Situs induk memperkenalkan perusahaan, enam inisiatif bisnis, kerja sama,
+kebijakan, dan akun. Fakta perusahaan ada di `src/company.js`, status bisnis
+di `src/portfolio.js`, dan penjelasan tiap bisnis di `src/business-details.js`.
+
+### Sumber tampilan
+
+- `src/site-layout.mjs`: header, footer, metadata, versi aset.
+- `src/corporate-pages.mjs`: beranda, perusahaan, kontak, profil bisnis.
+- `public/css/company.css`: seluruh halaman korporat, akun, kebijakan.
+- `public/js/corporate.js`: navigasi, filter, menu bisnis/akun, sesi.
+- `scripts/build-account.mjs`, `public/js/account.js`: halaman dan alur akun.
+- `src/legal/*.html`: isi kebijakan publik yang dipertahankan saat build.
 
 ```powershell
-npm run corporate
-npm run seo
+npm run build
 npm start
+# Saat preview berjalan, perbarui kartu sosial dari logo resmi:
+npm run social
 ```
 
-Gunakan `scripts/build-corporate.mjs` sebagai generator halaman korporat.
-`npm run brief` menjadi alias generator yang sama. Lihat `CORPORATE_ASSETS.md`
-untuk sumber gambar dan lisensi font.
+Lihat `COMPANY_POSITIONING.md`, `CORPORATE_ASSETS.md`, dan
+`UNIFABLE_SITE_PLAN.md` untuk arah perusahaan, aset, dan rencana situs studio.
 
 ### Verifikasi
 
-Saat server aktif, jalankan `npm run test:corporate`. Chromium Playwright harus
-tersedia. `COMPANY_URL` dapat diarahkan ke server preview atau domain deploy;
-`PLAYWRIGHT_MODULE` dan `CHROMIUM_EXECUTABLE` bersifat opsional untuk lingkungan khusus.
-Tes meliputi empat lebar layar, seluruh halaman produk, filter, navigasi keyboard,
-kontak, mode tanpa JavaScript, dan akses akun. Gunakan argumen `--live-smoke`
-untuk pemeriksaan domain deploy pada desktop dan mobile.
+```powershell
+$env:COMPANY_URL='http://127.0.0.1:3311'
+npm run test:corporate
+npm run test:experience
+npm run test:refinement
+```
+
+Chromium Playwright harus tersedia. `CHROMIUM_EXECUTABLE` dan `PLAYWRIGHT_MODULE`
+dapat memilih instalasi lokal. Tes mencakup empat lebar layar, profil bisnis,
+navigasi keyboard, filter, aset, kebijakan, dan alur akun. Mutasi akun memakai
+simulasi tanpa mengirim email atau mengubah data produksi. `--live-smoke`
+memeriksa domain setelah deploy pada desktop dan mobile.
 
 ---
 

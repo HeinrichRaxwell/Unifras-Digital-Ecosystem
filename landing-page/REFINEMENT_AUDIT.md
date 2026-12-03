@@ -1,0 +1,57 @@
+# Corporate refinement - 3 Desember 2026
+
+## Ruang lingkup yang diselesaikan
+
+Pekerjaan melanjutkan perubahan lokal setelah commit a5bddde. Permintaan logo
+merupakan bagian dari pembaruan seluruh pengalaman korporat.
+
+- Beranda, perusahaan, kontak, dan enam profil bisnis memakai isi dan shell
+  bersama. Setiap bisnis menjelaskan tujuan, pengguna, fokus, status, dan FAQ.
+- Hero dikembalikan ke komposisi foto kanan sesuai koreksi terakhir founder.
+  Gambar baru berasal langsung dari founder; bagian bawah dipangkas, lalu
+  frame responsif menjaga bagian bangunan dan logo tetap terlihat.
+- Gambar bangunan diberi label ilustrasi konseptual, bukan kantor operasional.
+  Foto pihak ketiga lama dan kartu sosial yang memakainya dihapus.
+- Logo korporat berasal dari dua gambar asli founder. Favicon/footer tetap
+  punya alas putih. Logo produk asli dipertahankan.
+- Menu bisnis desktop dan daftar seluler mencakup seluruh portofolio. Header
+  merapat saat scroll; menu akun/sesi dan akses profil tetap dipertahankan.
+- Klik kanan dan drag pada area logo/hero dibatasi. Hero memakai background
+  CSS, logo memakai pointer-events dan user-drag yang sesuai. Ini bukan DRM;
+  DevTools, pengambilan URL aset, dan screenshot tetap mungkin.
+- Login, register, reset, profil, kebijakan, dan 404 memakai desain yang sama.
+  Snapshot isi kebijakan tidak diubah.
+- Metadata sosial memakai kartu orisinal 1200 x 630; ikon manifest/Apple
+  memiliki versi cache baru untuk identitas yang diperbarui.
+
+## Arah visual
+
+Corporate editorial: navy, mineral biru-abu, Source Sans 3 variable,
+identitas asli, ruang baca, dan hierarki informasi. Hero foto dipertahankan
+sesuai pilihan founder. Tidak ada display italic atau angka pencapaian fiktif.
+DFII internal: impact 4, fit 5, feasibility 5, performance 5, risk 4 = 15.
+
+## Pemeriksaan
+
+- Build produksi: lulus.
+- Wrangler deploy dry run: lulus.
+- check-corporate.cjs: lulus pada 1440, 768, 390, 320 px; filter, navigasi,
+  tautan produk, kontak, mode tanpa JavaScript, dan menu akun.
+- check-site-experience.cjs: lulus; shell/halaman, keterbacaan, aset, kebijakan,
+  login, daftar, reset, profil, avatar, kode keamanan dan logout.
+- check-refinement.cjs: metadata, kontras teks, referensi aset, menu bisnis,
+  navigasi responsif, halaman 404, hero/media dan error state profil.
+- Screenshot desktop dan seluler diperiksa langsung. Artefak lokal berada
+  di .audit dan tidak dimasukkan ke Git.
+- Seluruh mutasi akun selama tes menggunakan API simulasi, tanpa membuat
+  akun, mengirim email, mengubah data produksi atau menjalankan pembayaran.
+- Tidak ada blanket ignore desain baru atau penekanan temuan lewat override.
+
+## Batas dan pekerjaan berikutnya
+
+- Profil pendiri/tim, alamat lengkap, nomor bisnis, legalitas tambahan, dan
+  bukti produk tetap menunggu informasi asli yang disetujui founder.
+- Rancangan unifable.unifras.com disiapkan di UNIFABLE_SITE_PLAN.md; host
+  studio, DNS, katalog judul, atau rilis game belum dibuat/diumumkan.
+- Pembaruan ini hanya untuk landing korporat. Relay IP Digiflazz dan integrasi
+  wallet Central Brain tetap merupakan pekerjaan backend terpisah.

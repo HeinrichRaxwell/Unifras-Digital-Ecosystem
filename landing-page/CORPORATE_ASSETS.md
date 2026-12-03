@@ -1,50 +1,62 @@
-# Aset visual website korporat
+# Aset visual website UNIFRAS
 
-- `public/assets/company-architecture.jpg`: ilustrasi fotografi arsitektur,
-  diunduh dari `https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1600&q=85&fm=jpg`.
-  Sumber: Unsplash, lisensi platform https://unsplash.com/license.
-  Tidak digunakan sebagai foto kantor, aset properti, atau proyek UNIFRAS.
-- `public/assets/unifable-logo.webp`: logo asli dari gambar yang diberikan
-  founder (`WhatsApp Image 2026-11-30 at 6.42.49 PM.jpeg`). Ruang putih luar
-  dipangkas; simbol UF, orbit, controller dan wordmark tidak digambar ulang.
-- `public/assets/pediatrika-logo.webp`: salinan logo penuh asli dari aplikasi
+## Identitas korporat
+
+- `src/brand/unifras-official-emblem.jpg` dan `unifras-official-full.jpg`: gambar
+  asli dari founder, diberikan pada 3 Desember 2026.
+- `scripts/build-brand.py`: turunan dibuat dengan Pillow tanpa menggambar ulang
+  geometri. Lockup horizontal menggabungkan piksel lambang dan wordmark asli.
+- `public/assets/unifras-emblem.webp`: lambang transparan.
+- `public/assets/unifras-lockup.webp`: lambang dan wordmark horizontal beralas
+  putih untuk header/footer. `unifras-logo-full.webp` menyimpan versi lengkap.
+- Favicon PNG/ICO/SVG, ikon Apple dan manifest memakai lambang beralas putih
+  supaya terbaca di browser gelap. SVG kompatibilitas berisi bitmap resmi.
+
+## Identitas bisnis
+
+- `public/assets/unifable-logo.webp`: gambar founder dari
+  `WhatsApp Image 2026-11-30 at 6.42.49 PM.jpeg`. Simbol, orbit, controller,
+  dan wordmark asli dipertahankan.
+- `public/assets/pediatrika-logo.webp`: logo penuh asli dari
   `D:/Mobile Project/Flutter/Pediatrika/assets/logo/pediatrika_logo_full.png`.
-  Lambang jerapah dan anak serta tagline asli dipertahankan.
-- `public/fonts/plex-sans-{400,500,600,700}.woff2`: IBM Plex Sans self-hosted,
-  diambil dari distribusi Google Fonts. Lisensi: `public/fonts/IBMPlexSans-OFL.txt`.
-  IBM Plex Sans dipakai untuk teks dan form, Switzer untuk display.
-- Instrument Serif dan ilustrasi brand pengganti tidak digunakan pada shell
-  korporat; berkas lama dipertahankan untuk kompatibilitas.
-- `public/assets/company-og-v2.png`: kartu sosial dengan tipografi dan warna
-  terbaru, ukuran 1200 × 630.
-- `public/assets/favicon.svg`: logo yang sudah ada di workspace dipertahankan;
-  tidak diganti dengan simbol atau logo hasil rancangan ulang.
+  Lambang, wordmark, dan tagline asli dipertahankan.
+- Brand lain memakai lambang induk; bukan pengenalan logo bisnis baru.
 
-Logo korporat: `company-symbol.svg` menyalin logo yang tersedia di workspace
-tanpa perubahan bentuk. PNG 512/192/180 dirender dari SVG yang sama untuk
-schema, manifest, dan ikon Apple. Logo header dan produk memakai transparansi.
-Favicon dan footer memakai varian beralas putih, dengan bentuk logo yang sama.
+## Tipografi dan permukaan
 
-## Halaman akun dan kebijakan
+Source Sans 3 variable di-host sendiri, dengan lisensi SIL OFL dalam
+`public/fonts/SourceSans3-OFL.txt`. Shell aktif hanya mengimpor
+`public/css/company.css`, tanpa display italic. Palet mengikuti identitas:
+navy, mineral biru-abu, putih untuk permukaan baca. Pola garis pada hero dibuat
+di CSS, bukan foto bangunan atau kantor yang diklaim dimiliki perusahaan.
 
-- `src/site-layout.mjs`: satu sumber header, footer, metadata dan versi aset.
-- `scripts/build-account.mjs` dan `public/js/account.js`: halaman akun tanpa
-  Panda, ikon OAuth yang tidak berfungsi, atau ilustrasi pengganti identitas.
-- `src/legal/*.html`: snapshot isi kebijakan yang sudah dipublikasikan sebelum
-  perubahan desain ini. Build hanya memperbarui penyajiannya.
-- `npm run legal:review-vault`: mengimpor vault ke `.audit/legal-vault-review`
-  untuk peninjauan editorial; tidak menimpa kebijakan publik secara otomatis.
-- Uji UI: `npm run test:corporate` dan `npm run test:experience`.
-  Mutasi akun pada pengujian disimulasikan, tanpa mengirim email atau membuat
-  akun produksi. `COMPANY_URL` memilih origin; `PLAYWRIGHT_MODULE` dan
-  `CHROMIUM_EXECUTABLE` dapat memilih instalasi browser yang sudah tersedia.
+## Foto kantor dan kartu sosial
 
-Arah visual terbaru: corporate architectural, navy dan abu mineral.
-Switzer self-hosted digunakan untuk display, IBM Plex Sans untuk teks/form.
-Tidak ada font italic dalam shell. `corporate-theme.css` memusatkan tema lintas
-halaman. Header merapat lewat IntersectionObserver, tanpa handler scroll per-frame.
-Unifable memakai alfa transparan; logo Pediatrika mempertahankan alfa sumber asli.
+Foto arsitektur pihak ketiga dan kartu sosial lamanya dikeluarkan.
+Gambar baru disediakan langsung oleh founder pada sesi lanjutan:
+`codex-clipboard-0MV8ZL.jpeg` (1376 x 768). Turunannya ada di
+`public/assets/unifras-architecture-concept.webp` (1376 x 712): hanya dipangkas
+bagian bawah dan dikompresi. Frame responsif menyesuaikan crop seperti hero lama.
+Gambar diberi label ilustrasi konseptual, bukan dokumentasi kantor operasional.
+Tidak ada klaim bahwa agent meng-generate foto ini atau memverifikasi haknya.
 
-Pembaruan kontras: `company-symbol-backed.svg` menambahkan alas putih pada
-logo yang sama, khusus footer, favicon, manifest dan ikon Apple. Header serta
-logo Pediatrika/Unifable tetap menggunakan aset transparan.
+Hero memakai CSS background; logo tidak dapat di-drag dan klik kanan pada
+area media diblokir. Ini penghambat unduh langsung, bukan DRM: screenshot,
+DevTools dan pengambilan URL aset tetap mungkin di browser publik.
+
+`public/assets/company-og-v3.png` adalah desain grafis identitas korporat,
+1200 x 630, dibuat dari logo resmi dan teks melalui `scripts/build-social.cjs`.
+Ini komposisi grafis kartu berbagi, bukan foto AI. Jalankan `npm run social`
+saat preview aktif; set `COMPANY_URL` dan `CHROMIUM_EXECUTABLE` bila diperlukan.
+
+## Sumber halaman dan verifikasi
+
+- `src/site-layout.mjs`: header, footer, metadata, versi aset.
+- `src/corporate-pages.mjs`: halaman korporat dan profil bisnis.
+- `src/business-details.js`: tujuan, pengguna, fokus, FAQ per bisnis.
+- `scripts/build-account.mjs`, `public/js/account.js`: halaman dan alur akun.
+- `src/legal/*.html`: snapshot kebijakan publik; build mempertahankan isinya.
+- `npm run legal:review-vault`: impor vault untuk peninjauan editorial terpisah.
+- `npm run test:corporate` dan `npm run test:experience`: pengujian tampilan,
+  navigasi, aset, keterbacaan, dan akun. Mutasi akun disimulasikan tanpa membuat
+  akun, mengirim email, atau mengubah data produksi.

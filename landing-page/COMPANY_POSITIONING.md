@@ -96,11 +96,11 @@ semua ide. Pengunjung tetap diarahkan ke portofolio yang dapat disaring.
 
 ## Sistem desain
 
-**Arah:** corporate architectural. Navy gelap dan abu mineral, logo brand asli,
+**Arah:** corporate editorial. Navy gelap dan abu mineral, logo brand asli,
 serta informasi bisnis yang mudah dipindai. Tidak memakai display italic.
 
-- Display: Switzer; teks/form: IBM Plex Sans, self-hosted.
-- Palet: navy `#132636`, mineral `#d9e2e8`, paper `#e9eef1`.
+- Tipografi: Source Sans 3 variable, self-hosted, dengan hierarki bobot konsisten.
+- Palet: navy `#15384d`, mineral `#dce6ec`, paper `#edf2f4`.
 - Header merapat dengan IntersectionObserver, menu akun berbasis sesi API.
 - Portofolio: direktori dengan logo, manfaat, bidang, status dan tautan detail.
 - Logo produk tetap transparan. Favicon dan logo footer memakai alas putih
@@ -143,10 +143,17 @@ izin penggunaan. Jangan mengukur kredibilitas dari banyaknya section.
 
 - `src/company.js`: positioning dan fakta perusahaan.
 - `src/portfolio.js`: nama, bidang, status, dan arah produk.
-- `scripts/build-corporate.mjs`: beranda, perusahaan, kontak, enam halaman produk.
-- `public/css/corporate.css`: sistem desain korporat.
+- `src/corporate-pages.mjs`: template halaman korporat dan profil bisnis.
+- `src/business-details.js`: tujuan, pengguna, fokus, FAQ per bisnis.
+- `scripts/build-corporate.mjs`: menjalankan generator korporat.
+- `public/css/company.css`: sistem desain korporat aktif.
 - `public/js/corporate.js`: navigasi, filter, salin email, status akun.
 - `scripts/build-seo.mjs`: sitemap, manifest, JSON-LD, llms.txt.
 
 Jalankan `npm run corporate` lalu `npm run seo` dari `landing-page/` setelah
 mengubah isi. Alur `npm run build` juga menggunakan generator korporat ini.
+
+## Situs studio Unifable
+
+Rancangan subdomain dan katalog multi-judul ada di `UNIFABLE_SITE_PLAN.md`.
+Profil korporat tetap di `/produk/unifable`; situs studio belum dipublikasikan.

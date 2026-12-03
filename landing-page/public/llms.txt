@@ -5,7 +5,7 @@
 ## Portofolio pengembangan
 
 - [Pediatrika](https://unifras.com/produk/pediatrika): Aplikasi untuk membantu orang tua mengikuti pertumbuhan, perkembangan, dan riwayat kesehatan anak. Status: Dalam pengembangan.
-- [Unifable](https://unifras.com/produk/unifable): Studio game yang mengeksplorasi cerita, dunia, dan pengalaman bermain dengan karakter sendiri. Status: Dalam pengembangan.
+- [Unifable](https://unifras.com/produk/unifable): Studio pengembangan game untuk berbagai judul, dunia, cerita, dan pengalaman bermain. Status: Dalam pengembangan.
 - [UnifrasCell](https://unifras.com/produk/cell): Layanan pulsa, paket data, token listrik, dan produk digital untuk kebutuhan sehari-hari. Status: Tahap uji coba.
 - [UNIFRAS Market](https://unifras.com/produk/market): Pengembangan perangkat informasi untuk membaca pasar dan perubahan ekonomi. Status: Dalam pengembangan.
 - [UNIFRAS Bisnis](https://unifras.com/produk/saas): Perangkat lunak untuk membantu pelaku usaha menata pekerjaan dan operasionalnya. Status: Dalam pengembangan.

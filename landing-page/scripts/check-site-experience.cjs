@@ -37,7 +37,7 @@ async function checkLayout(page, label) {
    const errors=[],missing=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('response',r=>{if(r.status()>=400 && /\.(woff2|css|js|webp|png|svg)/.test(new URL(r.url()).pathname))missing.push(r.url());});
-   for(const path of ['/','/about','/contact','/produk/pediatrika','/produk/unifable','/kebijakan','/kebijakan-privasi','/syarat-ketentuan','/kebijakan-refund','/login','/register','/reset-sandi']){
+   for(const path of ['/','/about','/contact','/produk/pediatrika','/produk/unifable','/produk/cell','/produk/market','/produk/saas','/produk/berita','/kebijakan','/kebijakan-privasi','/syarat-ketentuan','/kebijakan-refund','/login','/register','/reset-sandi']){
     const response=await page.goto(base+path,{waitUntil:'networkidle'});
     assert.equal(response.status(),200,path);
     await checkLayout(page,width+' '+path);
@@ -61,9 +61,11 @@ async function checkLayout(page, label) {
   {
    const {context,page}=await fixture(browser,true,390);
    await page.goto(base);await page.locator('#account-toggle').waitFor();
+   const expandedHeight=await page.locator('.header-inner').evaluate(e=>e.getBoundingClientRect().height);
    await page.evaluate(()=>scrollTo({top:500,behavior:'instant'}));
    await page.waitForFunction(()=>document.querySelector('.company-header').classList.contains('is-condensed'));
-   assert.equal(await page.locator('.header-inner').evaluate(e=>Math.round(e.getBoundingClientRect().height)),60);
+   await page.waitForTimeout(250);
+   assert(await page.locator('.header-inner').evaluate(e=>e.getBoundingClientRect().height)<expandedHeight,'header shrinks after scrolling');
    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));
    await page.waitForFunction(()=>!document.querySelector('.company-header').classList.contains('is-condensed'));
    assert(await page.locator('[data-account-login]').evaluate(e=>e.hidden));

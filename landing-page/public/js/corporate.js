@@ -2,8 +2,46 @@
 (() => {
   'use strict';
   document.documentElement.classList.add('js');
+  // Discourage direct image saving without disabling normal text selection,
+  // keyboard navigation, or links elsewhere. Public browser assets remain retrievable.
+  const mediaSelector = '[data-protected-media],.company-brand,.directory-identity,.brand-art,.business-identity';
+  document.querySelectorAll(mediaSelector).forEach(element => {
+    element.querySelectorAll('img').forEach(img => { img.draggable = false; });
+  });
+  document.addEventListener('contextmenu', event => {
+    if (event.target.closest(mediaSelector)) event.preventDefault();
+  });
+  document.addEventListener('dragstart', event => {
+    if (event.target.closest(mediaSelector)) event.preventDefault();
+  });
   // Observe one threshold instead of running layout work on every scroll event.
   const header = document.querySelector('.company-header');
+  const businessToggle = document.getElementById('business-toggle');
+  const businessMenu = document.getElementById('business-menu');
+  function closeBusiness(focus = false) {
+    if (!businessToggle || !businessMenu) return;
+    businessToggle.setAttribute('aria-expanded', 'false');
+    businessMenu.hidden = true;
+    if (focus) businessToggle.focus();
+  }
+  businessToggle?.addEventListener('click', () => {
+    const open = businessMenu.hidden;
+    closeMenu(); closeAccount();
+    businessMenu.hidden = !open;
+    businessToggle.setAttribute('aria-expanded', String(open));
+    if (open) businessMenu.querySelector('a')?.focus();
+  });
+  document.addEventListener('click', event => {
+    if (!businessMenu?.contains(event.target) && !businessToggle?.contains(event.target)) closeBusiness();
+    if (businessMenu?.contains(event.target) && event.target.closest('a')) closeBusiness();
+  });
+  document.addEventListener('focusin', event => {
+    if (!businessMenu?.contains(event.target) && !businessToggle?.contains(event.target)) closeBusiness();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && businessMenu && !businessMenu.hidden) closeBusiness(true);
+  });
+  window.matchMedia('(max-width:960px)').addEventListener('change', event => { if (event.matches) closeBusiness(); });
   if (header && 'IntersectionObserver' in window) {
     const sentinel = document.createElement('span');
     sentinel.className = 'scroll-sentinel';
@@ -24,6 +62,7 @@
     if (returnFocus) toggle.focus();
   }
   toggle?.addEventListener('click', () => {
+    closeBusiness();
     closeAccount();
     const open = toggle.getAttribute('aria-expanded') !== 'true';
     toggle.setAttribute('aria-expanded', String(open));
@@ -83,17 +122,6 @@
     if (link) link.href = `mailto:partnership@unifras.com?subject=${encodeURIComponent('Percakapan tentang ' + topic)}`;
   }
 
-  // All copy stays visible without JS. Only a small entrance is enhanced.
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!reduceMotion && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } });
-    }, { threshold: .08 });
-    document.querySelectorAll('.intro-grid,.section-heading,.featured-brand,.approach-grid,.partnership-content').forEach(element => {
-      element.setAttribute('data-enter', ''); observer.observe(element);
-    });
-  }
-
   const accountToggle = document.getElementById('account-toggle');
   const accountMenu = document.getElementById('account-menu');
   function closeAccount(focus = false) {
@@ -103,6 +131,7 @@
     if (focus) accountToggle.focus();
   }
   accountToggle?.addEventListener('click', () => {
+    closeBusiness();
     const open = accountMenu.hidden;
     closeMenu();
     accountMenu.hidden = !open;

@@ -8,6 +8,7 @@
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { VERSION } from '../src/site-layout.mjs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -86,9 +87,9 @@ const manifest = {
   background_color: '#ffffff',
   theme_color: '#ffffff',
   icons: [
-    { src: '/assets/company-mark-192.png', sizes: '192x192', type: 'image/png' },
-    { src: '/assets/company-mark-512.png', sizes: '512x512', type: 'image/png' },
-    { src: '/assets/company-mark-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: '/assets/company-mark-192.png?v=' + VERSION, sizes: '192x192', type: 'image/png' },
+    { src: '/assets/company-mark-512.png?v=' + VERSION, sizes: '512x512', type: 'image/png' },
+    { src: '/assets/company-mark-512.png?v=' + VERSION, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 };
 await writeFile(
