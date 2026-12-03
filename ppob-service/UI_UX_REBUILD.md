@@ -1,6 +1,6 @@
 # UnifrasCell UI UX Rebuild
 
-Status: pengerjaan dimulai pada 3 Desember 2026; belum dipublikasikan.
+Status: redesign dipublikasikan dan diverifikasi pada 3 Desember 2026.
 
 ## Arah dan tujuan
 Utility storefront: pembelian produk digital yang ringkas, mobile-first, navy UNIFRAS dengan aksen teal dan permukaan terang. Tujuan -> produk -> periksa pesanan -> pembayaran. Identitas utama: input tujuan yang menonjol, kartu nominal yang terbaca, dan ringkasan pesanan seperti struk. DFII: impact4 + fit4 + feasibility4 + performance4 - consistency3 =13 (strong).
@@ -19,8 +19,8 @@ Utility storefront: pembelian produk digital yang ringkas, mobile-first, navy UN
 - [x] Perbaikan interaksi: pilihan dengan keyboard, pencarian produk, state loading/error/empty dan ringkasan seluler.
 - [x] QA fixture terisolasi dengan JS asli: pulsa/prefix mismatch, game/Zone, PLN, metode, pesanan, receipt/status/history, guest/member dan kegagalan jaringan.
 - [x] Periksa screenshot desktop/tablet/HP, overflow, fokus, kontras, reduced-motion dan muat aset.
-- [ ] Review diff, dry-run deploy, publikasikan setelah pemeriksaan lulus; verifikasi produksi hanya read-only.
-- [ ] Sinkron checkpoint akhir ke Obsidian dan handoff.
+- [x] Review diff, dry-run deploy, publikasikan setelah pemeriksaan lulus; verifikasi produksi hanya read-only.
+- [x] Sinkron checkpoint akhir ke Obsidian dan handoff.
 
 ## Lokasi
 HTML: public/index.html. CSS: public/css/cell.css dan payment-panel.css. JS: public/js/cell.js. Worker produksi: ../cloudflare/cell-worker. Baseline .audit/cell-before-{1440,390}.png di root proyek.
@@ -41,3 +41,15 @@ HTML/CSS dan interaksi telah ditulis. Uji pertama 5/7 lulus; pencarian angka dip
 - Worker dry-run berhasil; DB binding dan backend tidak diubah. Deployment produksi masih pending pada checkpoint ini.
 - Tes UI memakai server statis terisolasi dan API fixture. Tidak membuktikan penyelesaian pembayaran/provider produksi atau verifikasi inbox.
 - Jalankan npm run test:ui dari ppob-service; dependency browser memakai instalasi Playwright landing-page yang sudah ada.
+
+
+## Publikasi dan verifikasi akhir - 3 Desember 2026
+
+- Implementasi: commit2c73e53. Perbaikan fokus/reduced-motion:54eeed9. Keduanya sudah push master.
+- Worker unifras-cell: version fe148785-1919-494f-92ce-8d68b54751d3, cache20261203u2, domain cell.unifras.com.
+- Sepuluh skenario tersedia/tervalidasi melalui pengujian inti dan pengujian tambahan: alur utama7, race katalog, kontras, serta fokus pembukaan dialog pada reduce/no-preference. Perbaikan setelah pemeriksaan produksi menonaktifkan transisi secara penuh pada reduced-motion agar turunan visibility tidak menunda fokus.
+- Produksi1440/390/768: katalog asli24produk pada operator yang diuji, pemilihan produk, review pesanan/dock, dialog dan fokus/Escape lulus. Pemeriksaan memblokir seluruh metode API selain GET/HEAD; tidak ada mutasi yang dicoba.
+- SHA256 CSS, payment-panel.css, JS dan font produksi identik dengan lokal. Bukti .audit/cell-live-verification.json, cell-live-*.png dan cell-live-review-*.png.
+- Vault D:/unifras/unifras disinkronkan: UnifrasCell UI UX Rebuild, PPOB Service, Weekly Task Checklist; indeks Master Plan dan Skill Mapping menautkan catatan rebuild.
+- Batas: UI/UX selesai untuk putaran ini. Tidak menyatakan pembayaran/pengisian nyata sudah diuji ulang, seluruh revocation SSO terpadu, atau kebijakan operasional telah final. Tidak mengubah backend, D1 binding, driver atau harga server.
+- Untuk pekerjaan berikutnya, baca checkpoint terbaru ini dan handoff; jangan mengulang tahap yang lulus kecuali ada perubahan atau kegagalan baru.
