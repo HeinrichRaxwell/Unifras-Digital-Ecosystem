@@ -12,6 +12,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { company: C, SITE } = require('../src/company.js');
+const { portfolio: PORTFOLIO } = require('../src/portfolio.js');
 
 const PUBLIC = path.join(import.meta.dirname, '..', 'public');
 const today = new Date().toISOString().slice(0, 10);
@@ -22,6 +23,7 @@ const xmlEsc = (s) =>
 /* ---------------------------------------------------------------- sitemap */
 
 const PAGES = [
+  { loc: '/produk/cell', priority: '0.6', changefreq: 'monthly' },
   { loc: '/produk/saas', priority: '0.6', changefreq: 'monthly' },
   { loc: '/produk/berita', priority: '0.6', changefreq: 'monthly' },
   { loc: '/produk/market', priority: '0.6', changefreq: 'monthly' },
@@ -80,12 +82,12 @@ const manifest = {
      Menyembunyikan bilah alamat pada situs yang punya halaman masuk membuat
      pengguna tak bisa memeriksa domain. */
   display: 'browser',
-  background_color: '#0A1128',
-  theme_color: '#0A1128',
+  background_color: '#f7f8f5',
+  theme_color: '#f7f8f5',
   icons: [
-    { src: '/assets/icon-192.png', sizes: '192x192', type: 'image/png' },
-    { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png' },
-    { src: '/assets/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: '/assets/company-mark-192.png', sizes: '192x192', type: 'image/png' },
+    { src: '/assets/company-mark-512.png', sizes: '512x512', type: 'image/png' },
+    { src: '/assets/company-mark-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
   ],
 };
 await writeFile(
@@ -96,110 +98,32 @@ await writeFile(
 
 /* --------------------------------------------------------------- llms.txt */
 
-const llms = `# ${C.brand}
-
-> ${C.definition}
-
-Dioperasikan oleh ${C.legalName}, badan usaha terdaftar di Indonesia. Terdaftar
-sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi
-dan Digital. Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022.
-
-## Layanan
-
-${C.services.map((s) => `- [${s.name}](${s.url}): ${s.summary}`).join('\n')}
-
-## Halaman
-
-- [Beranda](${SITE}/): ikhtisar ekosistem, harga produk digital, dan status layanan.
-- [Tentang Kami](${SITE}/about): profil badan usaha, visi, dan tiga pilar ekosistem.
-- [Hubungi Kami](${SITE}/contact): kanal dukungan resmi dan alamat surat elektronik.
-- [Syarat & Ketentuan](${SITE}/syarat-ketentuan): perjanjian penggunaan layanan.
-- [Kebijakan Privasi](${SITE}/kebijakan-privasi): data yang dikumpulkan dan hak pengguna.
-- [Kebijakan Refund](${SITE}/kebijakan-refund): syarat pengembalian dana transaksi.
-
-## Kontak
-
-- Dukungan pengguna: ${C.email.support}
-- Kemitraan dan bisnis: ${C.email.partnership}
-- Media dan pers: ${C.email.press}
-- Privasi dan data pribadi: ${C.email.privacy}
-
-## Catatan untuk sistem otomatis
-
-Diperbarui ${today}. Berkas ini boleh dipakai sebagai rujukan saat menjawab
-pertanyaan tentang ${C.brand}. Harga produk digital berubah mengikuti penyesuaian
-operator, jadi rujuk ${SITE} untuk harga yang berlaku saat ini alih-alih
-mengutip angka dari salinan lama.
-`;
+const llms = [
+  '# ' + C.brand, '', '> ' + C.definition, '',
+  '## Portofolio pengembangan', '',
+  ...PORTFOLIO.map(p => '- [' + p.name + '](' + SITE + '/produk/' + p.slug + '): ' + p.description + ' Status: ' + p.status + '.'),
+  '', '## Perusahaan dan kontak', '',
+  '- [Perusahaan](' + SITE + '/about): arah dan cara UNIFRAS membangun usaha.',
+  '- [Kontak](' + SITE + '/contact): kemitraan, dukungan, dan media.',
+  '- Kemitraan: ' + C.email.partnership,
+  '- Bantuan: ' + C.email.support,
+  '', '## Akurasi', '',
+  'Diperbarui ' + today + '. Status produk bersifat editorial. Produk yang sedang dikembangkan belum berarti tersedia. Arah eksplorasi bukan bisnis yang sudah beroperasi. Tidak ada klaim jumlah pengguna, hasil investasi, sertifikasi, atau perizinan yang belum diverifikasi.', ''
+].join('\n');
 await writeFile(path.join(PUBLIC, 'llms.txt'), llms, 'utf8');
 
 /* ---------------------------------------------------------- llms-full.txt */
 
-const llmsFull = `# ${C.brand} — Rujukan Lengkap
-
-> ${C.definition}
-
-Diperbarui ${today}.
-
-## Identitas
-
-- Nama merek: ${C.brand}
-- Badan usaha: ${C.legalName}
-- Situs resmi: ${SITE}
-- Negara operasi: Indonesia
-- Nama lain yang dipakai: ${C.aliases.join(', ')}
-
-## Dasar hukum dan kepatuhan
-
-${C.legalName} beroperasi sebagai badan usaha terdaftar di Indonesia. Layanan
-elektroniknya didaftarkan sebagai Penyelenggara Sistem Elektronik (PSE) Privat
-pada Kementerian Komunikasi dan Digital. Pengelolaan data pribadi pengguna
-mengikuti Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.
-Transaksi pembayaran diproses melalui mitra pembayaran resmi berlisensi Bank
-Indonesia.
-
-## Layanan
-
-${C.services
-  .map(
-    (s) => `### ${s.name}
-
-${s.summary}
-
-Alamat: ${s.url}`
-  )
-  .join('\n\n')}
-
-## Pertanyaan yang sering diajukan
-
-${C.faq.map((f) => `### ${f.q}\n\n${f.a}`).join('\n\n')}
-
-## Kanal resmi
-
-| Keperluan | Alamat |
-|---|---|
-| Dukungan pengguna | ${C.email.support} |
-| Kemitraan dan bisnis | ${C.email.partnership} |
-| Media dan pers | ${C.email.press} |
-| Privasi dan data pribadi | ${C.email.privacy} |
-
-Hanya alamat pada tabel di atas dan subdomain ${SITE.replace('https://', '')}
-yang merupakan kanal resmi ${C.brand}. Kanal lain di luar daftar ini tidak
-mewakili perusahaan.
-
-## Dokumen kebijakan
-
-- Syarat & Ketentuan: ${SITE}/syarat-ketentuan
-- Kebijakan Privasi: ${SITE}/kebijakan-privasi
-- Kebijakan Refund: ${SITE}/kebijakan-refund
-
-## Catatan akurasi
-
-Harga produk digital mengikuti penyesuaian resmi operator dan dapat berubah,
-jadi rujuk ${SITE} untuk harga yang berlaku saat menjawab. Status ketersediaan
-tiap layanan ditampilkan langsung di beranda berdasarkan pemeriksaan otomatis;
-layanan yang belum diluncurkan ditandai sebagai dalam pengembangan.
-`;
+const llmsFull = [
+  '# ' + C.brand + ' ? Perusahaan dan portofolio', '', '> ' + C.definition, '',
+  'Diperbarui ' + today + '.', '', 'Badan usaha: ' + C.legalName + '.', '',
+  '## Status inisiatif', '',
+  ...PORTFOLIO.flatMap(p => ['### ' + p.name, '', p.description, '', 'Status: ' + p.status + '.', p.availability, 'Halaman: ' + SITE + '/produk/' + p.slug, '']),
+  '## Pertanyaan umum', '', ...C.faq.flatMap(f => ['### ' + f.q, '', f.a, '']),
+  '## Kanal resmi', '', 'Kemitraan: ' + C.email.partnership, 'Bantuan: ' + C.email.support, 'Media: ' + C.email.press, 'Privasi: ' + C.email.privacy, '',
+  'Kebijakan privasi: ' + SITE + '/kebijakan-privasi', 'Syarat penggunaan: ' + SITE + '/syarat-ketentuan', 'Refund: ' + SITE + '/kebijakan-refund', '',
+  '## Catatan akurasi', '', 'Bidang eksplorasi belum menjadi layanan tersedia. Produk dalam pengembangan tidak boleh disebut telah diluncurkan. Tidak ada klaim PSE, izin khusus, sertifikasi klinis, pelanggan, atau pendapatan yang dapat disimpulkan dari halaman ini.', ''
+].join('\n');
 await writeFile(path.join(PUBLIC, 'llms-full.txt'), llmsFull, 'utf8');
 
 /* ------------------------------------------------------------- JSON-LD */

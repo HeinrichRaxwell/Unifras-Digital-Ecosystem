@@ -1,96 +1,90 @@
-# UNIFRAS — Rujukan Lengkap
+# UNIFRAS ? Perusahaan dan portofolio
 
-> UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell), informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable, dengan satu akun terpadu.
+> UNIFRAS adalah perusahaan Indonesia yang membangun dan mengembangkan berbagai produk dan bisnis secara bertahap. Portofolio pengembangannya mencakup teknologi, kesehatan keluarga melalui Pediatrika, studio game Unifable, serta inisiatif media dan perangkat usaha. Dioperasikan oleh PT Unifras Digital Ekosistem.
 
-Diperbarui 2026-12-02.
+Diperbarui 2026-12-03.
 
-## Identitas
+Badan usaha: PT Unifras Digital Ekosistem.
 
-- Nama merek: UNIFRAS
-- Badan usaha: PT Unifras Digital Ekosistem
-- Situs resmi: https://unifras.com
-- Negara operasi: Indonesia
-- Nama lain yang dipakai: Unifras, PT Unifras Digital Ekosistem, Unifras Digital Ecosystem, UnifrasCell
+## Status inisiatif
 
-## Dasar hukum dan kepatuhan
+### Pediatrika
 
-PT Unifras Digital Ekosistem beroperasi sebagai badan usaha terdaftar di Indonesia. Layanan
-elektroniknya didaftarkan sebagai Penyelenggara Sistem Elektronik (PSE) Privat
-pada Kementerian Komunikasi dan Digital. Pengelolaan data pribadi pengguna
-mengikuti Undang-Undang No. 27 Tahun 2022 tentang Pelindungan Data Pribadi.
-Transaksi pembayaran diproses melalui mitra pembayaran resmi berlisensi Bank
-Indonesia.
+Aplikasi untuk membantu orang tua mengikuti pertumbuhan, perkembangan, dan riwayat kesehatan anak.
 
-## Layanan
+Status: Dalam pengembangan.
+Masih dalam pengembangan. Fitur, pengelolaan data, dan ketersediaan akan dijelaskan sebelum produk dibuka untuk publik. Pediatrika tidak diposisikan sebagai pengganti pemeriksaan tenaga kesehatan.
+Halaman: https://unifras.com/produk/pediatrika
+
+### Unifable
+
+Studio game yang mengeksplorasi cerita, dunia, dan pengalaman bermain dengan karakter sendiri.
+
+Status: Dalam pengembangan.
+Studio masih dalam pengembangan. Belum ada game, platform rilis, atau tanggal peluncuran yang diumumkan.
+Halaman: https://unifras.com/produk/unifable
 
 ### UnifrasCell
 
-Pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga akhir tampil sebelum pembayaran, dan dana kembali ke saldo jika pengisian gagal.
+Layanan pulsa, paket data, token listrik, dan produk digital untuk kebutuhan sehari-hari.
 
-Alamat: https://cell.unifras.com
+Status: Tahap uji coba.
+Masih dalam tahap uji coba. Alur pembayaran sandbox dan integrasi penyedia belum diposisikan sebagai layanan production yang siap dipakai umum.
+Halaman: https://unifras.com/produk/cell
 
 ### UNIFRAS Market
 
-Pantau kurs, IHSG, dan indikator ekonomi dunia dalam satu tampilan. Data berasal dari sumber pihak ketiga dan dapat tertunda. Tahap beta.
+Pengembangan perangkat informasi untuk membaca pasar dan perubahan ekonomi.
 
-Alamat: https://market.unifras.com
+Status: Dalam pengembangan.
+Sedang dikembangkan. Halaman ini memperkenalkan arah produk, bukan layanan nasihat investasi atau penawaran hasil investasi.
+Halaman: https://unifras.com/produk/market
 
-## Pertanyaan yang sering diajukan
+### UNIFRAS Bisnis
 
-### Apa itu UNIFRAS?
+Perangkat lunak untuk membantu pelaku usaha menata pekerjaan dan operasionalnya.
 
-UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell) dan informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable. Semuanya terhubung lewat satu akun.
+Status: Dalam pengembangan.
+Sedang dikembangkan. Paket, harga, dan ketersediaan belum diumumkan.
+Halaman: https://unifras.com/produk/saas
 
-### Produk apa saja yang sudah bisa dipakai?
+### UNIFRAS News
 
-Saat ini yang tersedia adalah UnifrasCell dan UNIFRAS Market dalam tahap beta. Produk lain sedang dikembangkan. Setiap produk diberi status Live, Beta, Dalam Pengembangan, atau Segera di halaman utama.
+Inisiatif media untuk menyajikan informasi, cerita, dan pengetahuan yang berguna.
 
-### Siapa yang mengelola UNIFRAS?
+Status: Dalam perencanaan.
+Masih dalam perencanaan. Belum ada kanal redaksi publik atau jadwal terbit yang diumumkan.
+Halaman: https://unifras.com/produk/berita
 
-UNIFRAS dikelola oleh PT Unifras Digital Ekosistem, badan usaha terdaftar di Indonesia. Pendaftaran sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi dan Digital sedang diproses; nomor tanda daftar akan dicantumkan setelah terbit.
+## Pertanyaan umum
 
-### Apa itu UnifrasCell?
+### Apa hubungan UNIFRAS dengan produk-produknya?
 
-UnifrasCell adalah layanan transaksi digital UNIFRAS di cell.unifras.com untuk membeli pulsa, paket data, token listrik PLN, voucher game, dan membayar tagihan. Harga akhir ditampilkan sebelum pembayaran, dan jika pengisian gagal dana dikembalikan ke saldo UNIFRAS pengguna sesuai Kebijakan Refund.
+UNIFRAS adalah perusahaan yang menaungi pengembangan berbagai produk dan bisnis. Masing-masing memiliki fokus, identitas, dan pengguna sendiri, termasuk Pediatrika, Unifable, dan UnifrasCell.
 
-### Apakah satu akun bisa dipakai di semua produk?
+### Apakah semua produk sudah tersedia?
 
-Ya, untuk produk yang sudah terhubung. Anda cukup mendaftar sekali. Saldo UNIFRAS dipakai untuk bertransaksi di dalam ekosistem, bukan tabungan, dan tidak dapat dicairkan ke luar sistem.
+Belum. UnifrasCell berada dalam tahap uji coba. Pediatrika, Unifable, UNIFRAS Market, dan UNIFRAS Bisnis sedang dikembangkan; UNIFRAS News masih dalam perencanaan. Status masing-masing ditampilkan di portofolio.
 
-### Bagaimana UNIFRAS melindungi data saya, terutama data anak di Pediatrika?
+### Apakah UNIFRAS akan berkembang ke bidang lain?
 
-Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022. Kata sandi disimpan sebagai hash satu arah. Data anak hanya diproses dengan persetujuan orang tua atau wali dan disimpan terpisah dari data transaksi. Rincian ada di Kebijakan Privasi.
+Kami terbuka untuk peluang di bidang lain. Pembelajaran, perdagangan, infrastruktur digital, dan kebutuhan hidup merupakan arah eksplorasi jangka panjang, belum menjadi layanan yang tersedia.
 
-### Apakah UNIFRAS Market memberi nasihat investasi?
+### Bagaimana mengusulkan kerja sama?
 
-Tidak. Informasi di UNIFRAS Market bersifat umum dan bukan nasihat investasi. Data berasal dari sumber pihak ketiga dan dapat tertunda. Keputusan investasi sepenuhnya ada pada pengguna.
-
-### Bagaimana cara bermitra, bergabung sebagai penulis, atau menghubungi UNIFRAS?
-
-Untuk kemitraan, tulis ke partnership@unifras.com. Untuk media, press@unifras.com. Untuk bantuan transaksi, support@unifras.com atau halaman Kontak. Integrasi API untuk mitra sedang disiapkan.
+Hubungi partnership@unifras.com dengan gambaran singkat tentang Anda, gagasan kerja sama, dan hal yang ingin dibangun bersama. Untuk bantuan produk atau transaksi, gunakan support@unifras.com.
 
 ## Kanal resmi
 
-| Keperluan | Alamat |
-|---|---|
-| Dukungan pengguna | support@unifras.com |
-| Kemitraan dan bisnis | partnership@unifras.com |
-| Media dan pers | press@unifras.com |
-| Privasi dan data pribadi | privacy@unifras.com |
+Kemitraan: partnership@unifras.com
+Bantuan: support@unifras.com
+Media: press@unifras.com
+Privasi: privacy@unifras.com
 
-Hanya alamat pada tabel di atas dan subdomain unifras.com
-yang merupakan kanal resmi UNIFRAS. Kanal lain di luar daftar ini tidak
-mewakili perusahaan.
-
-## Dokumen kebijakan
-
-- Syarat & Ketentuan: https://unifras.com/syarat-ketentuan
-- Kebijakan Privasi: https://unifras.com/kebijakan-privasi
-- Kebijakan Refund: https://unifras.com/kebijakan-refund
+Kebijakan privasi: https://unifras.com/kebijakan-privasi
+Syarat penggunaan: https://unifras.com/syarat-ketentuan
+Refund: https://unifras.com/kebijakan-refund
 
 ## Catatan akurasi
 
-Harga produk digital mengikuti penyesuaian resmi operator dan dapat berubah,
-jadi rujuk https://unifras.com untuk harga yang berlaku saat menjawab. Status ketersediaan
-tiap layanan ditampilkan langsung di beranda berdasarkan pemeriksaan otomatis;
-layanan yang belum diluncurkan ditandai sebagai dalam pengembangan.
+Bidang eksplorasi belum menjadi layanan tersedia. Produk dalam pengembangan tidak boleh disebut telah diluncurkan. Tidak ada klaim PSE, izin khusus, sertifikasi klinis, pelanggan, atau pendapatan yang dapat disimpulkan dari halaman ini.

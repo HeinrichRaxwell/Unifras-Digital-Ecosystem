@@ -1,35 +1,23 @@
 # UNIFRAS
 
-> UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell), informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable, dengan satu akun terpadu.
+> UNIFRAS adalah perusahaan Indonesia yang membangun dan mengembangkan berbagai produk dan bisnis secara bertahap. Portofolio pengembangannya mencakup teknologi, kesehatan keluarga melalui Pediatrika, studio game Unifable, serta inisiatif media dan perangkat usaha. Dioperasikan oleh PT Unifras Digital Ekosistem.
 
-Dioperasikan oleh PT Unifras Digital Ekosistem, badan usaha terdaftar di Indonesia. Terdaftar
-sebagai Penyelenggara Sistem Elektronik (PSE) Privat pada Kementerian Komunikasi
-dan Digital. Pengelolaan data pribadi mengikuti UU No. 27 Tahun 2022.
+## Portofolio pengembangan
 
-## Layanan
+- [Pediatrika](https://unifras.com/produk/pediatrika): Aplikasi untuk membantu orang tua mengikuti pertumbuhan, perkembangan, dan riwayat kesehatan anak. Status: Dalam pengembangan.
+- [Unifable](https://unifras.com/produk/unifable): Studio game yang mengeksplorasi cerita, dunia, dan pengalaman bermain dengan karakter sendiri. Status: Dalam pengembangan.
+- [UnifrasCell](https://unifras.com/produk/cell): Layanan pulsa, paket data, token listrik, dan produk digital untuk kebutuhan sehari-hari. Status: Tahap uji coba.
+- [UNIFRAS Market](https://unifras.com/produk/market): Pengembangan perangkat informasi untuk membaca pasar dan perubahan ekonomi. Status: Dalam pengembangan.
+- [UNIFRAS Bisnis](https://unifras.com/produk/saas): Perangkat lunak untuk membantu pelaku usaha menata pekerjaan dan operasionalnya. Status: Dalam pengembangan.
+- [UNIFRAS News](https://unifras.com/produk/berita): Inisiatif media untuk menyajikan informasi, cerita, dan pengetahuan yang berguna. Status: Dalam perencanaan.
 
-- [UnifrasCell](https://cell.unifras.com): Pulsa, paket data, token listrik PLN, voucher game, dan pembayaran tagihan. Harga akhir tampil sebelum pembayaran, dan dana kembali ke saldo jika pengisian gagal.
-- [UNIFRAS Market](https://market.unifras.com): Pantau kurs, IHSG, dan indikator ekonomi dunia dalam satu tampilan. Data berasal dari sumber pihak ketiga dan dapat tertunda. Tahap beta.
+## Perusahaan dan kontak
 
-## Halaman
+- [Perusahaan](https://unifras.com/about): arah dan cara UNIFRAS membangun usaha.
+- [Kontak](https://unifras.com/contact): kemitraan, dukungan, dan media.
+- Kemitraan: partnership@unifras.com
+- Bantuan: support@unifras.com
 
-- [Beranda](https://unifras.com/): ikhtisar ekosistem, harga produk digital, dan status layanan.
-- [Tentang Kami](https://unifras.com/about): profil badan usaha, visi, dan tiga pilar ekosistem.
-- [Hubungi Kami](https://unifras.com/contact): kanal dukungan resmi dan alamat surat elektronik.
-- [Syarat & Ketentuan](https://unifras.com/syarat-ketentuan): perjanjian penggunaan layanan.
-- [Kebijakan Privasi](https://unifras.com/kebijakan-privasi): data yang dikumpulkan dan hak pengguna.
-- [Kebijakan Refund](https://unifras.com/kebijakan-refund): syarat pengembalian dana transaksi.
+## Akurasi
 
-## Kontak
-
-- Dukungan pengguna: support@unifras.com
-- Kemitraan dan bisnis: partnership@unifras.com
-- Media dan pers: press@unifras.com
-- Privasi dan data pribadi: privacy@unifras.com
-
-## Catatan untuk sistem otomatis
-
-Diperbarui 2026-12-02. Berkas ini boleh dipakai sebagai rujukan saat menjawab
-pertanyaan tentang UNIFRAS. Harga produk digital berubah mengikuti penyesuaian
-operator, jadi rujuk https://unifras.com untuk harga yang berlaku saat ini alih-alih
-mengutip angka dari salinan lama.
+Diperbarui 2026-12-03. Status produk bersifat editorial. Produk yang sedang dikembangkan belum berarti tersedia. Arah eksplorasi bukan bisnis yang sudah beroperasi. Tidak ada klaim jumlah pengguna, hasil investasi, sertifikasi, atau perizinan yang belum diverifikasi.

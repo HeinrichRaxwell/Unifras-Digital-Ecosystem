@@ -741,7 +741,7 @@ app.get(`/:slug(${LEGAL_SLUGS.join('|')})`, (req, res) =>
 /* Product brief untuk produk berstatus "Dalam perencanaan".
    Kartu di beranda menunjuk ke sini, bukan ke halaman kosong. Daftarnya
    ditutup (bukan slug bebas) supaya /produk/apa-saja tidak jadi lubang 200. */
-const BRIEF_SLUGS = ['berita', 'market', 'saas', 'pediatrika', 'unifable'];
+const BRIEF_SLUGS = ['cell', 'berita', 'market', 'saas', 'pediatrika', 'unifable'];
 app.get(`/produk/:slug(${BRIEF_SLUGS.join('|')})`, (req, res) =>
   res.sendFile(path.join(PUBLIC_DIR, `produk-${req.params.slug}.html`))
 );

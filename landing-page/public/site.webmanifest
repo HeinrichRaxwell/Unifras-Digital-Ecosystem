@@ -1,26 +1,26 @@
 {
   "name": "PT Unifras Digital Ekosistem",
   "short_name": "UNIFRAS",
-  "description": "UNIFRAS adalah grup produk digital Indonesia yang dioperasikan PT Unifras Digital Ekosistem. Produknya mencakup layanan transaksi (UnifrasCell), informasi pasar (UNIFRAS Market), serta produk lain yang sedang dikembangkan: UNIFRAS News, UNIFRAS Bisnis, Pediatrika, dan Unifable, dengan satu akun terpadu.",
+  "description": "UNIFRAS adalah perusahaan Indonesia yang membangun dan mengembangkan berbagai produk dan bisnis secara bertahap. Portofolio pengembangannya mencakup teknologi, kesehatan keluarga melalui Pediatrika, studio game Unifable, serta inisiatif media dan perangkat usaha. Dioperasikan oleh PT Unifras Digital Ekosistem.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",
   "display": "browser",
-  "background_color": "#0A1128",
-  "theme_color": "#0A1128",
+  "background_color": "#f7f8f5",
+  "theme_color": "#f7f8f5",
   "icons": [
     {
-      "src": "/assets/icon-192.png",
+      "src": "/assets/company-mark-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/assets/icon-512.png",
+      "src": "/assets/company-mark-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "/assets/icon-512.png",
+      "src": "/assets/company-mark-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

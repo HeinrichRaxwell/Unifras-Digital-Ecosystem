@@ -1,4 +1,37 @@
-# UNIFRAS Landing Page
+# UNIFRAS Corporate Website
+
+## Panduan korporat ? Desember 2026
+
+Beranda, halaman perusahaan, kontak, dan enam halaman produk sekarang mengikuti
+`COMPANY_POSITIONING.md`. UNIFRAS diposisikan sebagai perusahaan dengan portofolio
+berbagai usaha. Status produk diatur di `src/portfolio.js`, bukan disimpulkan dari
+uptime API. CSS korporat berdiri sendiri; alur akun dan API tetap dipertahankan.
+
+```powershell
+npm run corporate
+npm run seo
+npm start
+```
+
+Gunakan `scripts/build-corporate.mjs` sebagai generator halaman korporat.
+`npm run brief` menjadi alias generator yang sama. Lihat `CORPORATE_ASSETS.md`
+untuk sumber gambar dan lisensi font.
+
+### Verifikasi
+
+Saat server aktif, jalankan `npm run test:corporate`. Chromium Playwright harus
+tersedia. `COMPANY_URL` dapat diarahkan ke server preview atau domain deploy;
+`PLAYWRIGHT_MODULE` dan `CHROMIUM_EXECUTABLE` bersifat opsional untuk lingkungan khusus.
+Tes meliputi empat lebar layar, seluruh halaman produk, filter, navigasi keyboard,
+kontak, mode tanpa JavaScript, dan akses akun. Gunakan argumen `--live-smoke`
+untuk pemeriksaan domain deploy pada desktop dan mobile.
+
+---
+
+## Dokumentasi integrasi sebelumnya
+
+Bagian di bawah menyimpan referensi endpoint dan integrasi lama. Referensi visual
+Stitch, palet navy, dan susunan beranda lama telah digantikan oleh panduan korporat.
 
 Landing page `unifras.com` — **port 3001** (ADR D5), tanpa database.
 
