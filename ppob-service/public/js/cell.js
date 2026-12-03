@@ -1274,8 +1274,11 @@
         || (!t.refund_destination && ['wallet', 'saldo'].includes(String(t.payment_method || t.payment_gateway || '').toLowerCase()));
       return { cls: 'failed', label: keSaldo ? 'Dana dikembalikan ke saldo UNIFRAS' : 'Dana dikembalikan ke metode pembayaran asal' };
     }
+    if (['PENDING', 'PROCESSING', 'QUEUED', 'REQUESTED'].includes(String(t.refund_status || '').toUpperCase())) {
+      return { cls: 'pending', label: order === 'FAILED' ? 'Pengisian gagal · refund sedang diproses' : 'Pengembalian dana sedang diproses' };
+    }
     if (order === 'SUCCESS') return { cls: 'success', label: 'Sukses' };
-    if (order === 'FAILED') return { cls: 'failed', label: 'Pengisian gagal' };
+    if (order === 'FAILED') return { cls: 'failed', label: t.refund_status === 'MANUAL_REVIEW' ? 'Pengisian gagal · perlu bantuan admin' : 'Pengisian gagal' };
     if (['FAILED', 'EXPIRED', 'CANCELLED'].includes(bayar)) return { cls: 'failed', label: 'Pembayaran ' + bayar.toLowerCase() };
     if (bayar === 'PAID') return { cls: 'pending', label: 'Diproses' };
     return { cls: 'pending', label: 'Menunggu pembayaran' };
@@ -1286,6 +1289,7 @@
     if (refund === 'SUCCESS' || String(t.payment_status).toUpperCase() === 'REFUNDED') return 'Selesai';
     if (['PENDING', 'PROCESSING', 'QUEUED', 'REQUESTED'].includes(refund)) return 'Sedang diproses';
     if (refund === 'FAILED') return 'Belum berhasil - hubungi bantuan';
+    if (refund === 'MANUAL_REVIEW') return 'Perlu ditangani admin';
     return 'Belum diproses';
   }
 
@@ -1648,10 +1652,10 @@
             const message = payment === 'PAID' && product === 'FAILED'
               ? `Pembayaran terkonfirmasi. ${alasanPengisianGagal(latest)} Status refund: ${statusRefund(latest).toLowerCase()}.`
               : `Status transaksi: ${statusTransaksi(latest).label}.`;
-            show(message, 'error');
-            break;
-          }
-          if (payment === 'PAID') {
+            const refundWaiting = ['PENDING', 'PROCESSING', 'QUEUED', 'REQUESTED'].includes(String(latest.refund_status || '').toUpperCase());
+            show(message, refundWaiting ? 'warning' : 'error');
+            if (!refundWaiting) break;
+          } else if (payment === 'PAID') {
             show('Pembayaran terkonfirmasi. Pesanan sedang diproses; status akan diperbarui otomatis.', 'success');
           } else {
             show(verificationUnavailable ? 'Konfirmasi Midtrans belum bisa diakses. Kami akan mencoba memeriksa lagi...' : 'Menunggu konfirmasi pembayaran dari Midtrans...', 'warning');

@@ -6,6 +6,7 @@ import { createHmac, createHash } from 'node:crypto';
 import worker from './src/index.js';
 import { normalisasiTujuan } from './src/tujuan.js';
 import { tafsirkanHasil, cekSaldo } from './src/digiflazz.js';
+import { prosesRefundOtomatis, prosesOrder, catatMeta, cekRefundMenggantung, refundKeSaldo } from './src/pesanan.js';
 
 /* ---------------------------------------------------------- tiruan D1 */
 function buatD1() {
@@ -43,6 +44,8 @@ let priceList = [];
 const order = [];
 let terakhirSnap = null;
 const snapInvoices = new Map();
+const refundRequests = [];
+let refundMode = 'confirmed';
 globalThis.fetch = async (url, init = {}) => {
   const u = String(url);
   const body = init.body ? JSON.parse(init.body) : {};
@@ -70,6 +73,20 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.includes('midtrans.com/snap/v1/transactions/') && u.endsWith('/status')) {
     const token = decodeURIComponent(u.split('/transactions/')[1].split('/status')[0]);
     return resp(snapInvoices.get(token) || { status_code: '404' });
+  }
+  if (u.includes('midtrans.com/v2/') && u.endsWith('/refund')) {
+    const id = decodeURIComponent(u.split('/v2/')[1].split('/refund')[0]);
+    const invoice = [...snapInvoices.values()].find(p => p.transaction_id === id);
+    refundRequests.push({ url: u, ...body });
+    if (refundMode === 'timeout-before') throw new Error('refund network timeout');
+    if (refundMode === 'rejected') return new Response(JSON.stringify({ status_code: '403' }), { status: 403 });
+    if (refundMode === 'duplicate') return resp({ status_code: '406', status_message: 'Duplicate refund ID' });
+    if (!invoice) return new Response(JSON.stringify({ status_code: '404' }), { status: 404 });
+    Object.assign(invoice, { transaction_status: 'refund', refund_amount: String(body.amount), refunds: [
+      { refund_key: body.refund_key, refund_amount: String(body.amount), bank_confirmed_at: refundMode === 'confirmed' ? new Date().toISOString() : null },
+    ] });
+    if (refundMode === 'timeout-after') throw new Error('refund accepted but network timeout');
+    return resp({ status_code: '200', transaction_status: 'refund' });
   }
   if (u.includes('midtrans.com/v2/')) {
     const id = decodeURIComponent(u.split('/v2/')[1].split('/status')[0]);
@@ -443,7 +460,9 @@ async function kasusRefund({ payment = 'PAID', fulfilment = 'FAILED', provider =
   const hasil = await panggil('POST', '/checkout', { product_code: 'tsel10', target_number: '081234567890', payment_method: 'ewallet' });
   const ref = hasil.data.transaction.reference_id;
   const trusted = [...snapInvoices.values()].find(v => v.order_id === ref);
-  Object.assign(trusted, { transaction_status: 'refund', refund_amount: '10700.00' }, provider);
+  Object.assign(trusted, { transaction_status: 'refund', refund_amount: '10700.00', refunds: [
+    { refund_amount: '10700.00', bank_confirmed_at: new Date().toISOString() },
+  ] }, provider);
   db.raw.prepare('UPDATE transactions SET payment_status = ?, ppob_status = ? WHERE reference_id = ?').run(payment, fulfilment, ref);
   const body = { order_id: ref, transaction_id: trusted.transaction_id, status_code: '200', gross_amount: '10700.00', transaction_status: 'refund', refund_amount: '10700.00' };
   body.signature_key = createHash('sha512').update(`${ref}20010700.00${env.MIDTRANS_SERVER_KEY}`).digest('hex');
@@ -513,6 +532,139 @@ orderSebelumRefund = order.length;
 const bersamaan = await Promise.all([panggil('POST', '/webhook/midtrans', kasus.body), panggil('POST', '/webhook/midtrans', kasus.body)]);
 t('dua refund bersamaan hanya mencatat sekali', bersamaan.filter(v => v.data.processed === true).length === 1 && trx(kasus.ref).payment_status === 'REFUNDED');
 t('refund tidak mengubah hasil produk atau mengirim ulang', trx(kasus.ref).ppob_status === 'SUCCESS' && order.length === orderSebelumRefund);
+
+// --- probe URL tidak pernah mengubah transaksi
+const sebelumProbe = JSON.stringify(db.raw.prepare('SELECT * FROM transactions ORDER BY reference_id').all());
+for (const method of ['GET', 'HEAD', 'POST']) {
+  const response = await worker.fetch(new Request('https://cell.unifras.com/api/webhook/midtrans', { method }), env, ctx);
+  t(`probe webhook ${method} mendapat 200`, response.status === 200 && (method === 'HEAD' || (await response.json()).processed === false));
+}
+const unknown = { order_id: 'UNFTEST_UNKNOWN', status_code: '200', gross_amount: '1.00', transaction_status: 'settlement' };
+unknown.signature_key = createHash('sha512').update(`${unknown.order_id}2001.00${env.MIDTRANS_SERVER_KEY}`).digest('hex');
+r = await panggil('POST', '/webhook/midtrans', unknown);
+t('notifikasi valid referensi tak dikenal di-ack tanpa proses', r.status === 200 && r.data.processed === false);
+t('probe tidak mengubah transaksi', sebelumProbe === JSON.stringify(db.raw.prepare('SELECT * FROM transactions ORDER BY reference_id').all()));
+
+// --- autorefund pembayaran eksternal
+const autoEnv = { ...env, MIDTRANS_AUTO_REFUND: 'true' };
+const mundur = ref => db.raw.prepare("UPDATE transactions SET updated_at = datetime('now','-6 minutes') WHERE reference_id = ?").run(ref);
+async function kasusAuto(provider = {}) {
+  const k = await kasusRefund({ provider: { transaction_status: 'settlement', payment_type: 'dana', refund_amount: undefined, refunds: [], ...provider } });
+  db.raw.prepare("UPDATE transactions SET provider_status = 'Gagal', provider_rc = '45' WHERE reference_id = ?").run(k.ref);
+  return k;
+}
+let a = await kasusAuto();
+let nRefund = refundRequests.length;
+let nOrder = order.length;
+let nSaldo = saldo();
+await Promise.all([prosesRefundOtomatis(autoEnv, db, a.ref), prosesRefundOtomatis(autoEnv, db, a.ref)]);
+t('kegagalan final DANA otomatis direfund satu kali', trx(a.ref).payment_status === 'REFUNDED' && trx(a.ref).refund_status === 'SUCCESS' && refundRequests.length === nRefund + 1);
+t('autorefund memakai transaction_id dan nominal invoice penuh', refundRequests.at(-1).url.endsWith(`/${a.trusted.transaction_id}/refund`) && refundRequests.at(-1).amount === 10700);
+t('sandbox refund tetap ke sandbox dan tidak mengubah saldo/topup', refundRequests.at(-1).url.startsWith('https://api.sandbox.midtrans.com/') && saldo() === nSaldo && order.length === nOrder);
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('transaksi sudah refund tidak diajukan lagi', refundRequests.length === nRefund + 1);
+
+refundMode = 'accepted';
+a = await kasusAuto();
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+nRefund = refundRequests.length;
+t('refund approved belum dianggap dana sudah kembali', trx(a.ref).payment_status === 'PAID' && trx(a.ref).refund_status === 'PENDING');
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('lease mencegah pengajuan ulang saat proses', refundRequests.length === nRefund);
+mundur(a.ref); await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('poll refund diterima tidak mengirim POST kedua', refundRequests.length === nRefund && trx(a.ref).refund_status === 'PENDING');
+a.trusted.refunds[0].bank_confirmed_at = new Date().toISOString();
+mundur(a.ref); await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('bank confirmed menyelesaikan refund pending', trx(a.ref).payment_status === 'REFUNDED' && trx(a.ref).refund_status === 'SUCCESS');
+
+refundMode = 'timeout-before';
+a = await kasusAuto();
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+const keyTimeout = refundRequests.at(-1).refund_key;
+t('timeout refund tetap pending', trx(a.ref).payment_status === 'PAID' && trx(a.ref).refund_status === 'PENDING');
+refundMode = 'confirmed';
+mundur(a.ref); await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('retry setelah timeout memakai refund_key yang sama', refundRequests.at(-1).refund_key === keyTimeout && trx(a.ref).payment_status === 'REFUNDED');
+
+refundMode = 'timeout-after';
+a = await kasusAuto();
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+nRefund = refundRequests.length;
+mundur(a.ref); await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('timeout setelah diterima dipulihkan lewat GET tanpa POST lagi', refundRequests.length === nRefund && trx(a.ref).refund_status === 'PENDING');
+refundMode = 'confirmed';
+
+for (const [nama, provider] of [ ['virtual account', { payment_type: 'bank_transfer' }], ['refund parsial', { transaction_status: 'partial_refund', refund_amount: '5000.00' }] ]) {
+  a = await kasusAuto(provider); nRefund = refundRequests.length;
+  await prosesRefundOtomatis(autoEnv, db, a.ref);
+  t(`${nama} masuk review tanpa refund ganda`, trx(a.ref).refund_status === 'MANUAL_REVIEW' && refundRequests.length === nRefund && saldo() === nSaldo);
+}
+for (const status of ['PENDING', 'SUCCESS']) {
+  a = await kasusAuto(); nRefund = refundRequests.length;
+  db.raw.prepare('UPDATE transactions SET ppob_status = ? WHERE reference_id = ?').run(status, a.ref);
+  await prosesRefundOtomatis(autoEnv, db, a.ref);
+  t(`pengisian ${status} tidak direfund otomatis`, refundRequests.length === nRefund && trx(a.ref).refund_status === 'NONE');
+}
+a = await kasusAuto(); nRefund = refundRequests.length;
+db.raw.prepare('UPDATE transactions SET provider_status = NULL WHERE reference_id = ?').run(a.ref);
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('gagal ambigu tanpa konfirmasi provider masuk review', trx(a.ref).refund_status === 'MANUAL_REVIEW' && refundRequests.length === nRefund);
+
+refundMode = 'rejected';
+a = await kasusAuto(); await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('refund API tidak aktif masuk review tanpa kredit wallet', trx(a.ref).refund_status === 'MANUAL_REVIEW' && trx(a.ref).payment_status === 'PAID' && saldo() === nSaldo);
+refundMode = 'confirmed';
+
+a = await kasusAuto(); nRefund = refundRequests.length;
+await catatMeta(db, `refund:${a.ref}`, { first_attempt_at: new Date(Date.now() - 8 * 86400000).toISOString(), refund_key: `UNF-REFUND-${a.ref}`, attempts: 1 });
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('refund_key lewat 7 hari tidak diganti untuk mencoba lagi', trx(a.ref).refund_status === 'MANUAL_REVIEW' && refundRequests.length === nRefund);
+
+a = await kasusAuto(); nRefund = refundRequests.length;
+await prosesRefundOtomatis(env, db, a.ref);
+t('flag mati tidak melakukan refund', refundRequests.length === nRefund && trx(a.ref).refund_status === 'NONE');
+
+a = await kasusAuto(); nRefund = refundRequests.length;
+db.raw.prepare("UPDATE transactions SET ppob_status = 'PENDING', provider_status = NULL WHERE reference_id = ?").run(a.ref);
+jawabanDigiflazz.set(a.ref, { status: 'Gagal', rc: '45', message: 'IP tidak diizinkan' });
+await prosesOrder(autoEnv, db, a.ref);
+t('alur order gagal langsung menjalankan autorefund', trx(a.ref).payment_status === 'REFUNDED' && refundRequests.length === nRefund + 1);
+
+a = await kasusAuto(); nRefund = refundRequests.length;
+db.raw.prepare("UPDATE transactions SET updated_at = datetime('now', '-6 hours') WHERE reference_id = ?").run(a.ref);
+await cekRefundMenggantung(autoEnv, db, 1);
+t('cron memulihkan refund gagal yang belum diantrikan', trx(a.ref).payment_status === 'REFUNDED' && refundRequests.length === nRefund + 1);
+
+a = await kasusAuto(); nRefund = refundRequests.length;
+db.raw.prepare("UPDATE transactions SET refund_status = 'PROCESSING' WHERE reference_id = ?").run(a.ref);
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('lease aktif tidak direbut worker kedua', refundRequests.length === nRefund);
+mundur(a.ref); await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('lease kedaluwarsa bisa dipulihkan', trx(a.ref).payment_status === 'REFUNDED' && refundRequests.length === nRefund + 1);
+
+a = await kasusAuto();
+db.raw.prepare("UPDATE transactions SET user_id='u1', refund_status='PROCESSING' WHERE reference_id=?").run(a.ref);
+const nSaldoLock = saldo();
+await refundKeSaldo(db, trx(a.ref), 'uji race');
+t('refund wallet admin tidak bisa balapan dengan refund gateway', saldo() === nSaldoLock && trx(a.ref).payment_status === 'PAID');
+
+a = await kasusAuto({ transaction_status: 'pending' }); nRefund = refundRequests.length;
+await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('pembayaran belum settlement tidak diajukan refund', refundRequests.length === nRefund && trx(a.ref).refund_status === 'PENDING');
+
+refundMode = 'duplicate';
+a = await kasusAuto(); await prosesRefundOtomatis(autoEnv, db, a.ref);
+t('jawaban duplicate refund ID tetap direkonsiliasi', trx(a.ref).payment_status === 'PAID' && trx(a.ref).refund_status === 'PENDING');
+refundMode = 'confirmed';
+
+a = await kasusAuto();
+db.raw.prepare("UPDATE transactions SET ppob_status='PENDING', provider_status=NULL WHERE reference_id=?").run(a.ref);
+const failedEvent = { data: { ref_id: a.ref, status: 'Gagal', rc: '45', message: 'IP tidak dikenali' } };
+const failedSig = 'sha1=' + createHmac('sha1', env.DIGIFLAZZ_WEBHOOK_SECRET).update(JSON.stringify(failedEvent)).digest('hex');
+env.MIDTRANS_AUTO_REFUND = 'true';
+await panggil('POST', '/webhook/digiflazz', failedEvent, null, { 'X-Hub-Signature': failedSig });
+delete env.MIDTRANS_AUTO_REFUND;
+t('callback gagal Digiflazz memicu refund background', trx(a.ref).payment_status === 'REFUNDED');
 
 console.log(`\nHASIL: ${lulus} lulus, ${gagal} gagal`);
 process.exit(gagal ? 1 : 0);

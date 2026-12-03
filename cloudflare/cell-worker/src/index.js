@@ -21,6 +21,8 @@ import {
   refundKeSaldo,
   cekPembayaranMenggantung,
   cekOrderMenggantung,
+  cekRefundMenggantung,
+  prosesRefundOtomatis,
   daftarBermasalah,
   tutupTagihanKedaluwarsa,
   catatMeta,
@@ -122,6 +124,7 @@ export default {
       (async () => {
         await cekPembayaranMenggantung(env, db);
         await cekOrderMenggantung(env, db);
+        await cekRefundMenggantung(env, db);
         await tutupTagihanKedaluwarsa(db);
       })().catch((err) => console.error('Cek pesanan menggantung gagal:', err.message))
     );
@@ -335,6 +338,14 @@ export default {
         }
       }
 
+      if (env.MIDTRANS_AUTO_REFUND === 'true' && row.payment_status === 'PAID' && row.ppob_status === 'FAILED'
+        && METODE_MIDTRANS.includes(gw) && ['NONE', 'QUEUED', 'PENDING', 'PROCESSING', 'FAILED'].includes(row.refund_status)) {
+        if (row.refund_status === 'NONE') {
+          await db.prepare("UPDATE transactions SET refund_status = 'QUEUED' WHERE reference_id = ?1 AND payment_status = 'PAID' AND refund_status = 'NONE'").bind(ref).run();
+          row = await ambil();
+        }
+        ctx.waitUntil(prosesRefundOtomatis(env, db, ref));
+      }
       return json({ success: true, transaction: row, payment_verification: paymentVerification }, 200, { 'Cache-Control': 'no-store' });
     }
 
@@ -560,10 +571,19 @@ export default {
       }
     }
 
+    /* Health check hanya memeriksa keterjangkauan, tidak mengubah pembayaran. */
+    if (pathApi === '/webhook/midtrans' && ['GET', 'HEAD'].includes(method)) {
+      return new Response(method === 'HEAD' ? null : JSON.stringify({ success: true, service: 'midtrans-webhook', processed: false }), {
+        headers: { ...JSON_HEADERS, 'Cache-Control': 'no-store', 'X-Unifras-Webhook': 'midtrans' },
+      });
+    }
+
     /* ----------------------------------------- POST /webhook/midtrans */
     if (pathApi === '/webhook/midtrans' && method === 'POST') {
       const body = await request.json().catch(() => null);
-      if (!body) return json({ success: false, message: 'Payload tidak valid.' }, 400);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return json({ success: true, message: 'Endpoint aktif; payload tidak diproses.', processed: false });
+      }
 
       const orderId = String(body.order_id || '');
       const valid = await verifikasiSignature(env, {
@@ -580,7 +600,7 @@ export default {
       }
 
       const ada = await db.prepare('SELECT reference_id, amount, payment_method FROM transactions WHERE reference_id = ?1').bind(orderId).first();
-      if (!ada) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
+      if (!ada) return json({ success: true, message: 'Referensi tidak dikenal; notifikasi diabaikan.', processed: false });
       if (!Number.isFinite(Number(body.gross_amount))
         || Math.round(Number(body.gross_amount) * 100) !== Math.round(Number(ada.amount) * 100)) {
         return json({ success: false, message: 'Nominal pembayaran tidak cocok.' }, 400);
@@ -602,7 +622,8 @@ export default {
             return json({ success: false, message: 'Refund belum terkonfirmasi; notifikasi perlu dicoba ulang.' }, 503, { 'Retry-After': '60' });
           }
           const processed = await catatRefundMidtrans(db, ada, terkini);
-          return json({ success: true, status: 'REFUNDED', processed });
+          const tercatat = await db.prepare('SELECT payment_status, refund_status FROM transactions WHERE reference_id = ?1').bind(orderId).first();
+          return json({ success: true, status: tercatat.payment_status, refund_status: tercatat.refund_status, processed });
         } catch (err) {
           console.error('Verifikasi refund Midtrans gagal', orderId, err.message);
           return json({ success: false, message: 'Refund belum dapat diverifikasi; notifikasi perlu dicoba ulang.' }, 502);
@@ -654,6 +675,7 @@ export default {
       const ppobStatus = checked
         ? await terapkanHasilDigiflazz(db, refId, data)
         : await prosesOrder(env, db, refId);
+      if (ppobStatus === 'FAILED') ctx.waitUntil(prosesRefundOtomatis(env, db, refId));
       return json({ success: true, ref_id: refId, ppob_status: ppobStatus, signature_checked: checked });
     }
 

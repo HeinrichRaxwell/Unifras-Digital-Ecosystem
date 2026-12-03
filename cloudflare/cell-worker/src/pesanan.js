@@ -5,7 +5,7 @@
  *   payment_status: PENDING -> PAID | FAILED | EXPIRED | CANCELLED, PAID -> REFUNDED
  *   ppob_status:    NULL/QUEUED/PENDING (belum final) -> SUCCESS | FAILED */
 import { kirimOrder, tafsirkanHasil } from './digiflazz.js';
-import { ambilStatusMidtrans, isMidtransSandbox, petakanStatusMidtrans } from './midtrans.js';
+import { ambilStatusMidtrans, ajukanRefundMidtrans, isMidtransSandbox, petakanStatusMidtrans } from './midtrans.js';
 
 export const METODE_MIDTRANS = ['midtrans', 'ewallet', 'va', 'qris'];
 
@@ -44,11 +44,17 @@ export async function catatRefundMidtrans(db, trx, pembayaran) {
     || Math.round(refund * 100) !== Math.round(nominal * 100)) {
     throw new Error('Refund penuh belum terkonfirmasi oleh Midtrans.');
   }
-  const hasil = await db.prepare(`UPDATE transactions SET payment_status = 'REFUNDED',
-      refund_status = 'SUCCESS', updated_at = datetime('now')
+  const terkonfirmasi = (Array.isArray(pembayaran.refunds) ? pembayaran.refunds : []).reduce((total, item) =>
+    total + (item.bank_confirmed_at && Number.isFinite(Number(item.refund_amount)) ? Number(item.refund_amount) : 0), 0);
+  const selesai = Math.round(terkonfirmasi * 100) >= Math.round(nominal * 100);
+  const status = selesai ? 'REFUNDED' : 'PAID';
+  const refundStatus = selesai ? 'SUCCESS' : 'PENDING';
+  const hasil = await db.prepare(`UPDATE transactions SET payment_status = ?2,
+      refund_status = ?3, updated_at = datetime('now')
       WHERE reference_id = ?1 AND payment_status IN ('PENDING', 'PAID')
+        AND (payment_status <> ?2 OR refund_status <> ?3)
         AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va', 'qris')`)
-    .bind(trx.reference_id).run();
+    .bind(trx.reference_id, status, refundStatus).run();
   return hasil.meta.changes > 0;
 }
 
@@ -57,7 +63,8 @@ export async function catatRefundMidtrans(db, trx, pembayaran) {
  * ganda mustahil walau dipanggil berulang. Return true bila refund terjadi. */
 export async function refundKeSaldo(db, trx, keterangan) {
   const ref = trx.reference_id;
-  const syarat = `EXISTS (SELECT 1 FROM transactions WHERE reference_id = ?1 AND payment_status = 'PAID' AND ppob_status = 'FAILED')
+  const syarat = `EXISTS (SELECT 1 FROM transactions WHERE reference_id = ?1 AND payment_status = 'PAID' AND ppob_status = 'FAILED'
+      AND refund_status IN ('NONE', 'FAILED', 'MANUAL_REVIEW'))
     AND EXISTS (SELECT 1 FROM wallets WHERE user_id = ?3)`;
   const hasil = await db.batch([
     db.prepare(`UPDATE wallets SET balance = balance + ?2, updated_at = datetime('now') WHERE user_id = ?3 AND ${syarat}`)
@@ -67,6 +74,7 @@ export async function refundKeSaldo(db, trx, keterangan) {
       .bind(ref, Number(trx.amount), trx.user_id, crypto.randomUUID(), `REFUND-${ref}`, keterangan || `Refund ${ref}`),
     db.prepare(`UPDATE transactions SET payment_status = 'REFUNDED', refund_status = 'SUCCESS', updated_at = datetime('now')
                 WHERE reference_id = ?1 AND payment_status = 'PAID' AND ppob_status = 'FAILED'
+                  AND refund_status IN ('NONE', 'FAILED', 'MANUAL_REVIEW')
                   AND EXISTS (SELECT 1 FROM wallets WHERE user_id = ?2)`)
       .bind(ref, trx.user_id),
   ]);
@@ -134,7 +142,95 @@ export async function prosesOrder(env, db, ref) {
   } catch (err) {
     console.error('Kirim order Digiflazz gagal (jaringan)', ref, err.message);
   }
-  return terapkanHasilDigiflazz(db, ref, res?.data);
+  const status = await terapkanHasilDigiflazz(db, ref, res?.data);
+  if (status === 'FAILED') await prosesRefundOtomatis(env, db, ref);
+  return status;
+}
+
+/* Pekerjaan refund disimpan pada transaksi + app_meta, lalu dikerjakan di
+ * background/cron Worker. CAS PROCESSING adalah lease, refund_key tidak berubah
+ * setelah timeout/restart, dan refund ambigu tidak dialihkan ke saldo wallet. */
+export async function prosesRefundOtomatis(env, db, ref) {
+  if (env.MIDTRANS_AUTO_REFUND !== 'true') return { state: 'disabled' };
+  const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(ref).first();
+  if (!trx || trx.payment_status !== 'PAID' || trx.ppob_status !== 'FAILED'
+    || !METODE_MIDTRANS.includes(String(trx.payment_method || '').toLowerCase())) return { state: 'ineligible' };
+  const lock = await db.prepare(`UPDATE transactions SET refund_status = 'PROCESSING', updated_at = datetime('now')
+    WHERE reference_id = ?1 AND payment_status = 'PAID' AND ppob_status = 'FAILED'
+      AND (refund_status IN ('NONE', 'QUEUED', 'FAILED')
+        OR (refund_status = 'PENDING' AND updated_at < datetime('now', '-1 minute'))
+        OR (refund_status = 'PROCESSING' AND updated_at < datetime('now', '-5 minutes')))`)
+    .bind(ref).run();
+  if (!lock.meta.changes) return { state: 'busy' };
+  const key = `refund:${ref}`;
+  let job = await bacaMeta(db, key) || {};
+  const refundKey = job.refund_key || `UNF-REFUND-${ref}`;
+  const finish = async (state, extra = {}) => {
+    job = { ...job, refund_key: refundKey, ...extra };
+    await catatMeta(db, key, job);
+    await db.prepare(`UPDATE transactions SET refund_status = ?2, updated_at = datetime('now')
+      WHERE reference_id = ?1 AND payment_status = 'PAID' AND refund_status = 'PROCESSING'`)
+      .bind(ref, state).run();
+    return { state };
+  };
+  // Hanya kegagalan eksplisit dari provider: timeout / pending bukan gagal.
+  if (!/^(gagal|failed)$/i.test(String(trx.provider_status || '')) || ['03', '99'].includes(String(trx.provider_rc || ''))) {
+    return finish('MANUAL_REVIEW', { reason: 'Kegagalan pengisian belum memiliki konfirmasi final provider.' });
+  }
+  if (job.first_attempt_at && Date.now() - Date.parse(job.first_attempt_at) >= 7 * 86400000) {
+    return finish('MANUAL_REVIEW', { reason: 'Jendela penggunaan ulang refund_key sudah berakhir.' });
+  }
+  const created = String(trx.created_at || '').replace(' ', 'T');
+  const createdAt = Date.parse(/[Zz]$|[+-]\d\d:\d\d$/.test(created) ? created : `${created}Z`);
+  if (!Number.isFinite(createdAt) || Date.now() - createdAt >= 7 * 86400000) {
+    return finish('MANUAL_REVIEW', { reason: 'Transaksi di luar jendela refund otomatis 7 hari.' });
+  }
+  try {
+    const mt = await ambilPembayaranMidtrans(env, db, trx);
+    if (mt.transaction_status === 'refund') {
+      await catatRefundMidtrans(db, trx, mt);
+      return finish('PENDING', { reason: 'Refund yang sudah ada diperiksa; menunggu konfirmasi penyedia jika belum final.' });
+    }
+    if (mt.transaction_status === 'partial_refund' || (Array.isArray(mt.refunds) && mt.refunds.length)) {
+      return finish('MANUAL_REVIEW', { reason: 'Sudah ada refund lain/parsial; tidak mengajukan refund penuh kedua.' });
+    }
+    if (mt.transaction_status !== 'settlement') return finish('PENDING', { reason: 'Menunggu pembayaran settlement.' });
+    if (!['dana', 'gopay', 'shopeepay', 'ovo', 'qris', 'credit_card', 'kredivo', 'akulaku'].includes(mt.payment_type)) {
+      return finish('MANUAL_REVIEW', { reason: 'Metode pembayaran tidak mendukung Refund API otomatis.' });
+    }
+    if (!mt.transaction_id) return finish('MANUAL_REVIEW', { reason: 'ID pembayaran terverifikasi tidak tersedia.' });
+    if ((job.attempts || 0) >= 6) return finish('MANUAL_REVIEW', { reason: 'Batas percobaan refund otomatis tercapai.' });
+    if (job.submitted_at && Date.now() - Date.parse(job.submitted_at) < 10 * 60000) {
+      return finish('PENDING', { reason: 'Permintaan refund diterima; menunggu status penyedia.' });
+    }
+    job = { ...job, refund_key: refundKey, first_attempt_at: job.first_attempt_at || new Date().toISOString(),
+      last_attempt_at: new Date().toISOString(), attempts: (job.attempts || 0) + 1 };
+    await catatMeta(db, key, job); // Persist SEBELUM POST, termasuk jika jaringan putus.
+    const masihGagal = await db.prepare("SELECT reference_id FROM transactions WHERE reference_id = ?1 AND payment_status = 'PAID' AND ppob_status = 'FAILED' AND refund_status = 'PROCESSING'").bind(ref).first();
+    if (!masihGagal) return finish('MANUAL_REVIEW', { reason: 'Status pesanan berubah; refund otomatis dihentikan.' });
+    await ajukanRefundMidtrans(env, { transactionId: mt.transaction_id, refundKey, amount: Number(trx.amount) });
+    await finish('PENDING', { submitted_at: new Date().toISOString(), reason: 'Permintaan refund diterima Midtrans.' });
+    try {
+      const terbaru = await ambilPembayaranMidtrans(env, db, trx);
+      if (terbaru.transaction_status === 'refund') await catatRefundMidtrans(db, trx, terbaru);
+    } catch { /* Cron mengulang Get Status; tidak mengajukan refund baru. */ }
+    return { state: 'PENDING', submitted: true };
+  } catch (err) {
+    console.error('Refund otomatis belum selesai', ref, err.message);
+    return finish(err.retryable === false ? 'MANUAL_REVIEW' : 'PENDING', { reason: err.message });
+  }
+}
+
+export async function cekRefundMenggantung(env, db, batas = 10) {
+  if (env.MIDTRANS_AUTO_REFUND !== 'true') return 0;
+  const { results } = await db.prepare(`SELECT reference_id FROM transactions
+    WHERE payment_status = 'PAID' AND ppob_status = 'FAILED'
+      AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va', 'qris')
+      AND refund_status IN ('NONE', 'QUEUED', 'FAILED', 'PENDING', 'PROCESSING')
+      AND updated_at < datetime('now', '-1 minute') AND created_at > datetime('now', '-7 days')
+    ORDER BY updated_at ASC LIMIT ?1`).bind(batas).all();
+  for (const trx of results || []) await prosesRefundOtomatis(env, db, trx.reference_id);
+  return results?.length || 0;
 }
 
 /* Simpan identitas provider hanya setelah Server Key memverifikasi order dan

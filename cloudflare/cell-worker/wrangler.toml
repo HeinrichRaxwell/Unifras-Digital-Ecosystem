@@ -21,6 +21,7 @@ run_worker_first = true
 [vars]
 NODE_ENV = "production"
 COOKIE_DOMAIN = ".unifras.com"
+MIDTRANS_AUTO_REFUND = "true"
 
 # Cron Trigger (UTC). Harus sama persis dengan CRON_KATALOG di src/index.js.
 #   */30 : sinkron katalog Digiflazz (produk seller nonaktif ikut nonaktif)

@@ -173,4 +173,26 @@ export async function ambilStatusMidtrans(env, { orderId, transactionId = null, 
   return data;
 }
 
+/* Ajukan refund dengan kunci deterministik; HTTP 200 berarti permintaan
+ * diterima, bukan bukti dana sudah sampai. Konfirmasi dibaca lewat Get Status. */
+export async function ajukanRefundMidtrans(env, { transactionId, refundKey, amount }) {
+  const cfg = midtransConfig(env);
+  if (!cfg.serverKey || !transactionId || !/^[A-Za-z0-9_-]{1,46}$/.test(refundKey)
+    || !Number.isSafeInteger(amount) || amount <= 0) throw new Error('Parameter refund tidak valid.');
+  const base = cfg.isSandbox ? 'https://api.sandbox.midtrans.com/v2' : 'https://api.midtrans.com/v2';
+  const response = await fetch(`${base}/${encodeURIComponent(transactionId)}/refund`, {
+    method: 'POST', signal: AbortSignal.timeout(10000),
+    headers: { Authorization: `Basic ${btoa(`${cfg.serverKey}:`)}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ refund_key: refundKey, amount, reason: 'Pengisian produk gagal. Pengembalian otomatis UNIFRAS Cell.' }),
+  });
+  const data = await response.json().catch(() => null);
+  const code = Number(data?.status_code);
+  if (!response.ok || !Number.isFinite(code) || code < 200 || code >= 300) {
+    const err = new Error(`Permintaan refund ditolak (HTTP ${response.status}, kode ${data?.status_code || 'tidak tersedia'}).`);
+    err.retryable = response.status === 429 || response.status >= 500 || [406, 409, 429].includes(code) || code >= 500;
+    throw err;
+  }
+  return { accepted: true };
+}
+
 const enc = new TextEncoder();
