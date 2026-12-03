@@ -2,6 +2,17 @@
 (() => {
   'use strict';
   document.documentElement.classList.add('js');
+  // Observe one threshold instead of running layout work on every scroll event.
+  const header = document.querySelector('.company-header');
+  if (header && 'IntersectionObserver' in window) {
+    const sentinel = document.createElement('span');
+    sentinel.className = 'scroll-sentinel';
+    sentinel.setAttribute('aria-hidden', 'true');
+    document.body.prepend(sentinel);
+    new IntersectionObserver(([entry]) => {
+      header.classList.toggle('is-condensed', !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }).observe(sentinel);
+  }
   const toggle = document.querySelector('.menu-toggle');
   const menu = document.getElementById('company-menu');
   function closeMenu(returnFocus = false) {
@@ -13,6 +24,7 @@
     if (returnFocus) toggle.focus();
   }
   toggle?.addEventListener('click', () => {
+    closeAccount();
     const open = toggle.getAttribute('aria-expanded') !== 'true';
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', open ? 'Tutup navigasi' : 'Buka navigasi');
@@ -82,11 +94,98 @@
     });
   }
 
-  // Preserve account access without exposing a user's name in public markup.
-  fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' })
-    .then(response => response.ok ? response.json() : null)
-    .then(data => {
-      if (!data?.authenticated || !data.user) return;
-      document.querySelectorAll('[data-account-link]').forEach(link => { link.href = '/profile'; link.textContent = 'Akun saya'; });
-    }).catch(() => { /* Login links remain usable when session lookup is unavailable. */ });
+  const accountToggle = document.getElementById('account-toggle');
+  const accountMenu = document.getElementById('account-menu');
+  function closeAccount(focus = false) {
+    if (!accountToggle || !accountMenu) return;
+    accountToggle.setAttribute('aria-expanded', 'false');
+    accountMenu.hidden = true;
+    if (focus) accountToggle.focus();
+  }
+  accountToggle?.addEventListener('click', () => {
+    const open = accountMenu.hidden;
+    closeMenu();
+    accountMenu.hidden = !open;
+    accountToggle.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-account-shell]')) closeAccount();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && accountMenu && !accountMenu.hidden) closeAccount(true);
+  });
+  document.addEventListener('focusin', event => {
+    if (!event.target.closest('[data-account-shell]')) closeAccount();
+  });
+  function renderAvatar(element, user) {
+    if (!element) return;
+    element.replaceChildren();
+    element.textContent = (user.name || user.email || 'U').trim().slice(0, 1).toUpperCase();
+    const picture = String(user.picture || '');
+    if (!/^https:\/\//i.test(picture) && !/^data:image\/(png|jpeg|webp);base64,/i.test(picture)) return;
+    const img = document.createElement('img');
+    img.src = picture; img.alt = ''; img.referrerPolicy = 'no-referrer';
+    img.addEventListener('error', () => { img.remove(); });
+    element.append(img);
+  }
+  function renderSession(user) {
+    const signedIn = Boolean(user);
+    const guest = document.querySelector('[data-account-login]');
+    if (guest) guest.hidden = signedIn;
+    if (accountToggle) accountToggle.hidden = !signedIn;
+    if (!signedIn) closeAccount();
+    document.querySelectorAll('[data-account-link]').forEach(link => {
+      link.href = signedIn ? '/profile' : '/login';
+      link.textContent = signedIn ? 'Akun saya' : 'Akun UNIFRAS';
+    });
+    if (!user) return;
+    const fullName = user.name || 'Akun UNIFRAS';
+    const name = document.querySelector('[data-account-name]');
+    const email = document.querySelector('[data-account-email]');
+    const short = document.querySelector('[data-account-shortname]');
+    if (name) name.textContent = fullName;
+    if (short) short.textContent = fullName.trim().split(/\s+/)[0];
+    if (email) email.textContent = user.email || '';
+    renderAvatar(document.querySelector('[data-account-avatar]'), user);
+  }
+  let sessionRequest;
+  async function refreshSession() {
+    if (sessionRequest) return sessionRequest;
+    sessionRequest = (async () => {
+      try {
+        const response = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
+        if (!response.ok) throw new Error('session unavailable');
+        const data = await response.json();
+        let user = data.authenticated ? data.user : null;
+        renderSession(user);
+        if (user) {
+          const profile = await fetch('/api/users/profile', { credentials: 'same-origin', cache: 'no-store' });
+          if (profile.status === 401) { renderSession(null); return; }
+          if (profile.ok) { const result = await profile.json(); if (result.profile) renderSession(result.profile); }
+        }
+      } catch {
+        const notice = document.querySelector('[data-session-notice]');
+        if (notice) notice.textContent = 'Status akun belum dapat dimuat. Gunakan tautan akun untuk melanjutkan.';
+      }
+    })();
+    try { await sessionRequest; } finally { sessionRequest = null; }
+  }
+  document.querySelector('[data-account-logout]')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+      if (!response.ok) throw new Error('logout failed');
+      const data = await response.json();
+      if (!data.success) throw new Error('logout failed');
+      location.assign('/');
+    } catch {
+      document.querySelector('.account-menu-notice').textContent = 'Belum berhasil keluar. Coba kembali.';
+      button.disabled = false;
+    }
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshSession(); });
+  window.addEventListener('unifras:session-changed', refreshSession);
+  window.UnifrasAccount = { renderAvatar };
+  refreshSession();
 })();

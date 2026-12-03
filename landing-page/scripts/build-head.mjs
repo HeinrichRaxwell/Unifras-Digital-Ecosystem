@@ -19,6 +19,9 @@ const PETA = {
   'kebijakan-refund.html': { jalur: '/kebijakan-refund', indeks: true },
   /* Halaman tindakan: tak ada gunanya di hasil pencarian dan bisa memecah
      otoritas halaman utama, jadi diminta tidak diindeks. */
+  'kebijakan.html': { jalur: '/kebijakan', indeks: true },
+  'profile.html': { jalur: '/profile', indeks: false },
+  'reset-sandi.html': { jalur: '/reset-sandi', indeks: false },
   'login.html': { jalur: '/login', indeks: false },
   'register.html': { jalur: '/register', indeks: false },
   '404.html': { jalur: null, indeks: false },

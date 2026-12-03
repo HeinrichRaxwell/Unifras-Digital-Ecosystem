@@ -31,6 +31,7 @@ const PAGES = [
   { loc: '/produk/unifable', priority: '0.6', changefreq: 'monthly' },
   { loc: '/', priority: '1.0', changefreq: 'weekly' },
   { loc: '/about', priority: '0.8', changefreq: 'monthly' },
+  { loc: '/kebijakan', priority: '0.4', changefreq: 'yearly' },
   { loc: '/contact', priority: '0.7', changefreq: 'monthly' },
   { loc: '/syarat-ketentuan', priority: '0.4', changefreq: 'yearly' },
   { loc: '/kebijakan-privasi', priority: '0.4', changefreq: 'yearly' },
@@ -82,8 +83,8 @@ const manifest = {
      Menyembunyikan bilah alamat pada situs yang punya halaman masuk membuat
      pengguna tak bisa memeriksa domain. */
   display: 'browser',
-  background_color: '#f7f8f5',
-  theme_color: '#f7f8f5',
+  background_color: '#ffffff',
+  theme_color: '#ffffff',
   icons: [
     { src: '/assets/company-mark-192.png', sizes: '192x192', type: 'image/png' },
     { src: '/assets/company-mark-512.png', sizes: '512x512', type: 'image/png' },

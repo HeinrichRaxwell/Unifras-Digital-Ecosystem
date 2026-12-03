@@ -387,7 +387,7 @@ export default {
     /* ------------------------------------------------------------ /api/auth/* */
     if (path === '/api/auth/me') {
       const decoded = cookies.auth_token ? await verifyJwt(cookies.auth_token, secret) : null;
-      return json(decoded ? { authenticated: true, user: decoded } : { authenticated: false });
+      return json(decoded ? { authenticated: true, user: decoded } : { authenticated: false }, 200, { 'Cache-Control': 'private, no-store', Vary: 'Cookie' });
     }
 
     if (path === '/api/auth/sso-ticket') {
@@ -457,9 +457,9 @@ export default {
             phone: stored.phone || decoded.phone || '',
             picture: stored.picture || decoded.picture || null,
             role: decoded.role || 'user',
-            created_at: stored.created_at || '2026-09-01T00:00:00.000Z',
+            created_at: stored.created_at || decoded.created_at || null,
           },
-        });
+        }, 200, { 'Cache-Control': 'private, no-store', Vary: 'Cookie' });
       }
 
       if (request.method === 'PUT') {
@@ -474,7 +474,7 @@ export default {
           updated_at: new Date().toISOString(),
         };
         await env.UNIFRAS_KV?.put(`profile:${decoded.email}`, JSON.stringify(baru));
-        return json({ success: true, message: 'Profil berhasil diperbarui.', profile: { ...decoded, ...baru } });
+        return json({ success: true, message: 'Profil berhasil diperbarui.', profile: { ...decoded, ...baru } }, 200, { 'Cache-Control': 'private, no-store', Vary: 'Cookie' });
       }
     }
 

@@ -733,7 +733,7 @@ app.get('/sitemap.xml', (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'sitemap.xml'));
 });
 
-const LEGAL_SLUGS = ['about', 'contact', 'kebijakan-privasi', 'syarat-ketentuan', 'kebijakan-refund'];
+const LEGAL_SLUGS = ['kebijakan', 'about', 'contact', 'kebijakan-privasi', 'syarat-ketentuan', 'kebijakan-refund'];
 app.get(`/:slug(${LEGAL_SLUGS.join('|')})`, (req, res) =>
   res.sendFile(path.join(PUBLIC_DIR, `${req.params.slug}.html`))
 );
@@ -832,6 +832,7 @@ const bodyJson = (req, res, next) =>
    FITUR PROFIL & KEAMANAN AKUN (PASSWORD CHANGE WITH EMAIL OTP)
    ============================================================ */
 app.get('/api/users/profile', (req, res) => {
+  res.set('Cache-Control', 'private, no-store'); res.vary('Cookie');
   const token = req.cookies?.auth_token;
   // Kepatuhan auth-implementation-patterns: endpoint status pasif merespons 200
   // untuk tamu agar tidak mencemari console browser dengan 401.
@@ -863,6 +864,7 @@ app.get('/api/users/profile', (req, res) => {
 });
 
 app.put('/api/users/profile', bodyJson, (req, res) => {
+  res.set('Cache-Control', 'private, no-store'); res.vary('Cookie');
   const token = req.cookies?.auth_token;
   if (!token) {
     return res.status(401).json({ success: false, message: 'Sesi belum masuk.' });
@@ -1235,6 +1237,7 @@ app.get('/api/auth/google/callback', async (req, res) => {
 
 /* Cek Status Sesi Pengguna Aktif */
 app.get('/api/auth/me', (req, res) => {
+  res.set('Cache-Control', 'private, no-store'); res.vary('Cookie');
   const token = req.cookies?.auth_token;
   if (!token) {
     return res.json({ authenticated: false });
