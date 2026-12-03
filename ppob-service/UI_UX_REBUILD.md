@@ -86,3 +86,18 @@ HTML/CSS dan interaksi telah ditulis. Uji pertama 5/7 lulus; pencarian angka dip
 - QA:13skenario UI fixture lulus;18halaman discovery lulus. Browser produksi320/390/1440: copy baru, prefix+62, penolakan0808, layout dan nol error aplikasi lulus. Screenshot .audit/cell-copy-live-invalid-*.png diperiksa pada390. SHA256JS/CSS/favicons/manifest dan llms cocok lokal. Produksi hanya GET/HEAD;9request telemetry/challenge Cloudflare diblokir, tidak ada mutasi API aplikasi atau pembelian nyata.
 - Deploy Cell:838005ee-f3a7-436c-92b7-fdc6f8b9ceb1, aset20261203u5. Landing:dd7f38f6-8453-4109-8a79-3015f7045f0b. Binding D1 dan LandingAccounts Durable Object dipertahankan.
 - Bukti: .audit/cell-copy-live-verification.json. Tidak menyatakan Google/ChromeAI sudah memperbarui indeks/ringkasan. Sumber ringkasan AI kiriman user tidak memiliki atribusi; sumber privasi lama terbukti serupa, bukan bukti penyebab tunggal.
+
+
+## Helper telepon dihapus dan prioritas UX berikutnya - 3 Desember 2026
+
+Teks "Kode negara +62 sudah disertakan." dihapus sesuai feedback; prefix+62 tetap tampil di input. Helper kosong disembunyikan, sedangkan instruksi PLN/game/e-wallet dipertahankan. Border input mengikuti aria-invalid sehingga pesan kesalahan memiliki penanda visual pada kolomnya.
+
+Empat regresi terkait lulus: copy/operator/awalan, normalisasi nomor, komposisi lima ukuran layar dan kontras. Produksi320/390/1440 lulus untuk helper tersembunyi, border error, instruksi PLN tetap tersedia dan tanpa overflow/error aplikasi. SHA256JS/CSS cocok lokal; tidak ada mutasi API aplikasi. Bukti .audit/cell-helper-removal-verification.json dan screenshot390. Deploy36e2611f-0a57-494f-ab82-42cce8cc063e, aset20261203u6.
+
+Prioritas berikutnya dari pembacaan kode; BELUM diimplementasikan:
+1. Simpan isian tujuan per kategori/provider. selectCategory saat ini mempertahankan input yang sama; hindari nomor HP terbawa menjadi ID game/PLN.
+2. Validasi khusus setiap inputType. Validasi penuh awalan masih khusus pulsa; target lain memakai batas minimal4karakter ditambah pemeriksaan PLN/Zone yang sudah ada. Perkuat aturan tanpa mengubah kontrak provider.
+3. Pulihkan draft setelah katalog selesai dimuat. restoreFormDraft masih menggunakan setTimeout600ms untuk produk sehingga koneksi lambat dapat melewatkan pilihan.
+4. Pisahkan riwayat tujuan telepon dari ID pelanggan/game. saveNumber saat checkout saat ini menyimpan seluruh target dengan panjang>=10tanpa kategori; jangan menawarkan ID game sebagai nomor telepon terakhir.
+
+Ini usulan perbaikan interaksi berdasarkan sumber yang diperiksa, bukan pengumuman fitur selesai. Tidak mengubah backend, harga atau pembayaran.

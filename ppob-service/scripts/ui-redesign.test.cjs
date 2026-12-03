@@ -68,11 +68,17 @@ test('operator labels distinguish selection and invalid prefixes are rejected wh
   await page.locator('.product-card').first().waitFor();
   assert.match(await page.locator('#detected-badge').innerText(),/Operator pilihan:[\s\S]*Smartfren/);
   assert(!/terdeteksi/.test(await page.locator('#detected-badge').innerText()));
-  assert.equal(await page.locator('#target-helper-text').innerText(),'Kode negara +62 sudah disertakan.');
+  assert(!(await page.locator('#target-helper-text').isVisible()));
   await page.locator('.product-card').first().click();
   for(const number of ['0808','0808080808080','071234567890','081234567890123']){
     await page.fill('#target-input',number);
     assert.equal(await page.locator('#target-input').getAttribute('aria-invalid'),'true',number);
+    const colors=await page.locator('#target-input').evaluate(e=>{
+      const probe=document.createElement('span');probe.style.color='var(--danger)';document.body.append(probe);
+      const result={border:getComputedStyle(e).borderTopColor,error:getComputedStyle(probe).color};
+      probe.remove();return result;
+    });
+    assert.equal(colors.border,colors.error);
     assert.match(await page.locator('#target-validation').innerText(),/Periksa kembali nomor tujuan/);
     assert(await page.locator('#btn-pay').isDisabled());
     assert.equal(await page.locator('.target-validation-action').count(),0);

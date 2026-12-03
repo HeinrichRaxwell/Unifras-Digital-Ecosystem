@@ -572,7 +572,7 @@
       el.targetLabel.textContent = 'Nomor handphone tujuan';
       el.targetInput.placeholder = 'Masukkan nomor HP tujuan';
       el.targetInput.type = 'tel';
-      el.targetHelperText.textContent = 'Kode negara +62 sudah disertakan.';
+      el.targetHelperText.textContent = '';
       el.targetExtraGroup.style.display = 'none';
       el.detectedBadge.style.display = 'none';
       syncPhoneInput();
@@ -587,7 +587,7 @@
 
     // Dynamic Helper Text per Category
     if (cat === 'pulsa') {
-      el.targetHelperText.textContent = 'Kode negara +62 sudah disertakan.';
+      el.targetHelperText.textContent = '';
     } else if (cat === 'game') {
       el.targetHelperText.textContent = 'Masukkan ID akun sesuai profil game.';
     } else if (cat === 'pln') {
@@ -639,6 +639,7 @@
     el.inputWrapper?.classList.toggle('is-phone', isPhone);
     const prefix = document.getElementById('phone-country-code');
     if (prefix) prefix.hidden = !isPhone;
+    el.targetHelperText.hidden = state.activeCategory === 'pulsa' || !el.targetHelperText.textContent.trim();
     if (!isPhone) {
       el.targetInput.autocomplete = 'off';
       return;
@@ -659,7 +660,6 @@
       }
     }
     input.placeholder = '812 3456 7890';
-    if (state.activeCategory === 'pulsa') el.targetHelperText.textContent = 'Kode negara +62 sudah disertakan.';
   }
 
   function checkInputClearVisibility() {
