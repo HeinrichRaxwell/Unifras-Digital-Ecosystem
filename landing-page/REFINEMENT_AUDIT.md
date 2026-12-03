@@ -66,6 +66,20 @@ DFII internal: impact 4, fit 5, feasibility 5, performance 5, risk 4 = 15.
   HTTP, browser tanpa mock API, dan workerd/SQLite terisolasi dibedakan dari
   suite tampilan yang tetap memakai API fixture. Lihat ACCOUNT_BACKEND.md.
 
+### Triage hook lanjutan: app.css
+
+Tiga laporan `gray-on-color` pada CSS hasil build lama memasangkan utility
+`text-slate-300/400/500` dengan `bg-emerald-500` yang didefinisikan terpisah.
+Tidak satu pun dari 18 HTML aktif mereferensikan app.css. Pemeriksaan browser
+produksi pada beranda, login, register, profil, Unifable dan syarat penggunaan
+menunjukkan hanya company.css yang dimuat, tanpa elemen bg-emerald-500.
+
+Exception `gray-on-color` dibatasi ke `landing-page/public/css/app.css` melalui
+CLI `impeccable hooks ignore-value`, bukan global rule/file ignore. CSS dan
+tampilan produksi tidak diubah. Tiga temuan warna tidak muncul lagi pada scan
+configured. Advisory bounce-easing lama pada stylesheet yang sama tetap
+berdiri dan tidak termasuk triage tiga temuan warna ini.
+
 ## Batas dan pekerjaan berikutnya
 
 - Profil pendiri/tim, alamat lengkap, nomor bisnis, legalitas tambahan, dan

@@ -92,6 +92,15 @@
         ],
         "createdAt": "2026-12-03T07:16:54.571Z",
         "reason": "Agent verified three contact links serve account-security, dispute-resolution and general-contact clauses in the published legal snapshot; repeated destination labels are contextual legal navigation."
+      },
+      {
+        "rule": "gray-on-color",
+        "value": "*",
+        "files": [
+          "landing-page/public/css/app.css"
+        ],
+        "createdAt": "2026-12-03T08:01:09.617Z",
+        "reason": "Agent verified 18 generated HTML files have no app.css reference and six production pages load only company.css; findings pair standalone Tailwind text-slate and bg-emerald utilities, not rendered elements."
       }
     ]
   }
