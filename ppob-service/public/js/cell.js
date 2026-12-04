@@ -587,10 +587,11 @@
     const p = state.selectedProvider;
     const cat = state.activeCategory;
 
+    el.targetInput.disabled = !p && cat !== 'pulsa';
     if (!p) {
-      el.targetLabel.textContent = 'Nomor handphone tujuan';
-      el.targetInput.placeholder = 'Masukkan nomor HP tujuan';
-      el.targetInput.type = 'tel';
+      el.targetLabel.textContent = cat === 'pulsa' ? 'Nomor handphone tujuan' : cat === 'game' ? 'ID akun game' : 'Nomor atau ID pelanggan';
+      el.targetInput.placeholder = cat === 'pulsa' ? 'Masukkan nomor HP tujuan' : cat === 'game' ? 'Pilih game yang tersedia terlebih dahulu' : 'Pilih layanan yang tersedia terlebih dahulu';
+      el.targetInput.type = cat === 'pulsa' ? 'tel' : 'text';
       el.targetHelperText.textContent = '';
       el.targetExtraGroup.style.display = 'none';
       el.detectedBadge.style.display = 'none';
@@ -908,7 +909,7 @@
       el.productsGrid.innerHTML = `<div class="state-box"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(body)}</span>${retry ? '<button type="button" data-retry-products>Coba lagi</button>' : ''}</div>`;
       if (retry) el.productsGrid.querySelector('button').addEventListener('click', () => loadProductsForBrand(state.selectedProvider.brand));
     };
-    if (!state.selectedProvider) { showState('Produk belum ditampilkan', 'Masukkan nomor tujuan atau pilih operator untuk melihat produk.'); return; }
+    if (!state.selectedProvider) { showState(state.activeCategory === 'pulsa' ? 'Produk belum ditampilkan' : 'Produk belum tersedia', state.activeCategory === 'pulsa' ? 'Masukkan nomor tujuan atau pilih operator untuk melihat produk.' : 'Pilihan produk akan muncul setelah katalog layanan tersedia.'); return; }
     if (state.productsLoading) { showState('Sebentar, katalog sedang dimuat.', 'Menyiapkan pilihan produk untuk '+state.selectedProvider.name+'.'); return; }
     if (state.productsError) { showState('Katalog belum bisa dimuat.', 'Periksa koneksi lalu coba kembali. Pilihan tujuan tetap tersimpan.', true); return; }
     let filtered = state.products.filter(p => state.activeSubcategory === 'all' || p.category === state.activeSubcategory);

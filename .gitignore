@@ -42,3 +42,6 @@ landing-page/data/registered-users.json
 landing-page/data/auth-state.json
 landing-page/data/*.tmp
 .dev.vars
+
+# Local Cloudflare/D1 state, never source or production backups.
+**/.wrangler/

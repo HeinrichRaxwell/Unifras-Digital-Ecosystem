@@ -53,7 +53,7 @@ async function scenario(options={}){
   await context.route('**/api/**',async route=>{
     const req=route.request(),u=new URL(req.url());const send=(body,status=200)=>route.fulfill({status,json:body});
     if(u.pathname==='/api/me')return send(options.member?{success:true,user:{id:'fixture-member',name:'QA Member'},balance:20000}:{success:true,authenticated:false,user:null});
-    if(u.pathname==='/api/providers')return providerFailures-->0?send({success:false},503):send({success:true,providers});
+    if(u.pathname==='/api/providers')return providerFailures-->0?send({success:false},503):send({success:true,providers:options.emptyGame?providers.map(p=>p.category==='game'?{...p,isAvailable:false}:p):providers});
     if(u.pathname==='/api/payment-methods')return methodFailures-->0?send({success:false},503):send({success:true,methods:options.noMethods?[]:methods});
     if(u.pathname==='/api/products'){const delay=typeof options.delayProducts==='object'?options.delayProducts[u.searchParams.get('brand')]:options.delayProducts;if(delay)await new Promise(r=>setTimeout(r,delay));return productFailures-->0?send({success:false},503):send({success:true,products:options.emptyProducts?[]:products(u.searchParams.get('brand'))});}
     if(u.pathname==='/api/inquiry-pln')return options.badPln?send({success:false,message:'Nomor pelanggan tidak ditemukan'},404):send({success:true,nama:'PELANGGAN UJI',daya:'1300 VA'});
@@ -71,6 +71,14 @@ async function scenario(options={}){
   return {page,context,errors,orders,close:async()=>{assert.deepEqual(errors,[]);await context.close();}};
 }
 async function phone(page){await page.fill('#target-input','081234567890');await page.locator('button.product-card').first().waitFor();}
+
+test('empty game catalog shows an ID field without enabling an unrelated phone input',async()=>{
+  const s=await scenario({emptyGame:true,width:390});await s.page.locator('[data-category=game]').click();
+  assert.equal(await s.page.locator('#target-label').innerText(),'ID akun game');assert(await s.page.locator('#target-input').isDisabled());
+  assert.equal(await s.page.locator('#phone-country-code').isVisible(),false);assert.match(await s.page.locator('#provider-grid').innerText(),/Belum ada produk/);
+  await s.page.screenshot({path:path.join(audit,'cell-game-empty-390.png'),fullPage:true});
+  await s.page.locator('[data-category=pulsa]').click();assert(!(await s.page.locator('#target-input').isDisabled()));await s.close();
+});
 
 function storedDraft(category='game',providerId='mobile_legends',productCode='ml-10000'){
   const key=category==='pulsa'?'pulsa':category+':'+providerId;

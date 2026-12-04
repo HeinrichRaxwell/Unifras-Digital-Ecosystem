@@ -6,17 +6,23 @@
  *   ppob_status:    NULL/QUEUED/PENDING (belum final) -> SUCCESS | FAILED */
 import { kirimOrder, tafsirkanHasil } from './digiflazz.js';
 import { ambilStatusMidtrans, ajukanRefundMidtrans, isMidtransSandbox, petakanStatusMidtrans } from './midtrans.js';
+import { auditStatement } from './admin-security.js';
+import { supplierSettingInfo } from './supplier-settings.js';
+
+const internalRequest=new Request('https://cell.unifras.com/internal');
+const statusAudit=(db,action,ref,after)=>auditStatement(db,internalRequest,{id:'system'},action,ref,null,after,true);
 
 export const METODE_MIDTRANS = ['midtrans', 'ewallet', 'va', 'qris'];
 
 const BELUM_FINAL = "(ppob_status IS NULL OR ppob_status IN ('QUEUED', 'PENDING'))";
 
-const adaKredensial = (env) => Boolean(env.DIGIFLAZZ_USERNAME && env.DIGIFLAZZ_API_KEY);
+const adaKredensial = async (env) => Boolean(env.DIGIFLAZZ_USERNAME && env.DIGIFLAZZ_API_KEY)||Boolean(await supplierSettingInfo(env));
 const dibayarPakaiSaldo = (trx) => ['wallet', 'saldo'].includes(String(trx?.payment_method || '').toLowerCase());
 
 /* Pembayaran Midtrans sandbox itu uang mainan. Order dari sana dikirim ke
  * Digiflazz dalam mode testing agar tidak memotong deposit sungguhan. */
 export function perluModeTesting(env, trx) {
+  if(trx.is_test!==undefined&&trx.is_test!==null)return Number(trx.is_test)===1;
   return METODE_MIDTRANS.includes(String(trx?.payment_method || '').toLowerCase()) && isMidtransSandbox(env);
 }
 
@@ -24,10 +30,10 @@ export function perluModeTesting(env, trx) {
  * PAID/REFUNDED. Return true bila transaksi baru saja menjadi PAID. */
 export async function terapkanStatusBayar(db, ref, baru) {
   if (!baru || baru === 'PENDING') return false;
-  const upd = await db
-    .prepare("UPDATE transactions SET payment_status = ?1, updated_at = datetime('now') WHERE reference_id = ?2 AND payment_status = 'PENDING'")
-    .bind(baru, ref)
-    .run();
+  const [upd] = await db.batch([
+    db.prepare("UPDATE transactions SET payment_status = ?1, paid_at=CASE WHEN ?1='PAID' THEN COALESCE(paid_at,datetime('now')) ELSE paid_at END, updated_at = datetime('now') WHERE reference_id = ?2 AND payment_status = 'PENDING'").bind(baru,ref),
+    statusAudit(db,'payment.status',ref,{payment_status:baru}),
+  ]);
   return upd.meta.changes > 0 && baru === 'PAID';
 }
 
@@ -49,12 +55,12 @@ export async function catatRefundMidtrans(db, trx, pembayaran) {
   const selesai = Math.round(terkonfirmasi * 100) >= Math.round(nominal * 100);
   const status = selesai ? 'REFUNDED' : 'PAID';
   const refundStatus = selesai ? 'SUCCESS' : 'PENDING';
-  const hasil = await db.prepare(`UPDATE transactions SET payment_status = ?2,
+  const [hasil] = await db.batch([db.prepare(`UPDATE transactions SET payment_status = ?2,
       refund_status = ?3, updated_at = datetime('now')
       WHERE reference_id = ?1 AND payment_status IN ('PENDING', 'PAID')
         AND (payment_status <> ?2 OR refund_status <> ?3)
         AND LOWER(payment_method) IN ('midtrans', 'ewallet', 'va', 'qris')`)
-    .bind(trx.reference_id, status, refundStatus).run();
+    .bind(trx.reference_id, status, refundStatus),statusAudit(db,'refund.gateway_status',trx.reference_id,{payment_status:status,refund_status:refundStatus})]);
   return hasil.meta.changes > 0;
 }
 
@@ -77,6 +83,7 @@ export async function refundKeSaldo(db, trx, keterangan) {
                   AND refund_status IN ('NONE', 'FAILED', 'MANUAL_REVIEW')
                   AND EXISTS (SELECT 1 FROM wallets WHERE user_id = ?2)`)
       .bind(ref, trx.user_id),
+    statusAudit(db,'refund.wallet',ref,{payment_status:'REFUNDED',refund_status:'SUCCESS'}),
   ]);
   return (hasil[2]?.meta?.changes ?? 0) > 0;
 }
@@ -96,12 +103,17 @@ export async function terapkanHasilDigiflazz(db, ref, data) {
     return null;
   }
 
-  const upd = await db
-    .prepare(`UPDATE transactions SET ppob_status = ?1, sn_code = COALESCE(?2, sn_code),
-                provider_status = ?3, provider_rc = ?4, provider_message = ?5, updated_at = datetime('now')
+  const cost=Number(data?.price);
+  const actualCost=data?.price!=null&&data.price!==''&&Number.isFinite(cost)&&cost>=0?cost:null;
+  const [upd] = await db.batch([
+    db.prepare(`UPDATE transactions SET ppob_status = ?1, sn_code = COALESCE(?2, sn_code),
+                provider_status = ?3, provider_rc = ?4, provider_message = ?5, actual_cost=CASE WHEN ?1='SUCCESS' THEN COALESCE(?7,actual_cost) ELSE actual_cost END,
+                cost_source=CASE WHEN ?1='SUCCESS' AND ?7 IS NOT NULL THEN 'supplier' ELSE cost_source END,
+                fulfilled_at=CASE WHEN ?1 IN ('SUCCESS','FAILED') THEN COALESCE(fulfilled_at,datetime('now')) ELSE fulfilled_at END,updated_at = datetime('now')
               WHERE reference_id = ?6 AND payment_status = 'PAID' AND COALESCE(ppob_status, '') <> 'SUCCESS'`)
-    .bind(h.status, h.sn, h.statusMentah, h.rc, h.pesan, ref)
-    .run();
+    .bind(h.status, h.sn, h.statusMentah, h.rc, h.pesan, ref,actualCost),
+    statusAudit(db,'fulfillment.status',ref,{ppob_status:h.status,rc:h.rc}),
+  ]);
 
   if (h.status === 'FAILED' && upd.meta.changes > 0) {
     const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(ref).first();
@@ -118,7 +130,7 @@ export async function terapkanHasilDigiflazz(db, ref, data) {
 
 /* Kirim (atau cek ulang) order untuk transaksi PAID yang belum final. */
 export async function prosesOrder(env, db, ref) {
-  if (!adaKredensial(env)) return null;
+  if (!await adaKredensial(env)) return null;
   const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(ref).first();
   if (!trx || trx.payment_status !== 'PAID') return null;
   if (trx.ppob_status === 'SUCCESS' || trx.ppob_status === 'FAILED') return trx.ppob_status;
@@ -138,6 +150,7 @@ export async function prosesOrder(env, db, ref) {
       sku: trx.product_code,
       customerNo: trx.target_number,
       testing: perluModeTesting(env, trx),
+      maxPrice: trx.max_cost ?? null,
     });
   } catch (err) {
     console.error('Kirim order Digiflazz gagal (jaringan)', ref, err.message);
@@ -288,7 +301,7 @@ export async function cekPembayaranMenggantung(env, db, batas = 10) {
 /* Cron: order PAID yang belum final (belum terkirim, terputus, atau Pending di
  * Digiflazz) dikirim ulang dengan ref_id sama = cek status. */
 export async function cekOrderMenggantung(env, db, batas = 10) {
-  if (!adaKredensial(env)) return 0;
+  if (!await adaKredensial(env)) return 0;
   const { results } = await db
     .prepare(`SELECT reference_id FROM transactions
               WHERE payment_status = 'PAID' AND ${BELUM_FINAL}
@@ -325,10 +338,13 @@ export async function daftarBermasalah(db) {
  * berlaku 60 menit (dulu default Midtrans 24 jam), jadi
  * setelah 25 jam tagihan itu pasti sudah tidak bisa dibayar. */
 export async function tutupTagihanKedaluwarsa(db) {
-  const r = await db
-    .prepare(`UPDATE transactions SET payment_status = 'EXPIRED', updated_at = datetime('now')
+  const [,r] = await db.batch([
+    db.prepare(`INSERT INTO cell_audit(id,actor_id,action,resource,after_json)
+      SELECT lower(hex(randomblob(16))),'system','payment.expired',reference_id,'{"payment_status":"EXPIRED"}'
+      FROM transactions WHERE payment_status='PENDING' AND created_at<datetime('now','-25 hours')`),
+    db.prepare(`UPDATE transactions SET payment_status = 'EXPIRED', updated_at = datetime('now')
               WHERE payment_status = 'PENDING' AND created_at < datetime('now', '-25 hours')`)
-    .run();
+  ]);
   return r?.meta?.changes || 0;
 }
 

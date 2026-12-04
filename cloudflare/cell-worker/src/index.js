@@ -11,6 +11,9 @@ import { cekSaldo, inquiryPln } from './digiflazz.js';
 import { verifikasiWebhookDigiflazz } from './digiflazz-webhook.js';
 import { sinkronProduk, kunciBrand, BRAND_SQL } from './katalog.js';
 import { normalisasiTujuan } from './tujuan.js';
+import { guardAdmin, privateHeaders, reply, recordVisit, auditStatement, purgeActivity } from './admin-security.js';
+import { handleAdmin } from './admin.js';
+import { manualLogin } from './manual-admin.js';
 import {
   METODE_MIDTRANS,
   ambilPembayaranMidtrans,
@@ -29,7 +32,7 @@ import {
   bacaMeta,
 } from './pesanan.js';
 
-const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
+const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff' };
 
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
@@ -42,7 +45,9 @@ const CRON_KATALOG = '*/30 * * * *';
 const METODE_DIDUKUNG = ['ewallet', 'qris', 'wallet', ...METODE_MIDTRANS];
 
 /* Kolom SN di D1 bernama sn_code; frontend membaca serial_number. */
-const SELECT_TRX_DENGAN_NAMA = `SELECT t.*, t.sn_code AS serial_number, p.product_name,
+const SELECT_TRX_DENGAN_NAMA = `SELECT t.id,t.reference_id,t.user_id,t.target_number,t.product_code,t.amount,
+  t.payment_status,t.ppob_status,t.refund_status,t.payment_method,t.provider_status,t.provider_rc,t.provider_message,
+  t.created_at,t.updated_at,t.sn_code AS serial_number, COALESCE(t.product_name_snapshot,p.product_name) product_name,
   CASE WHEN EXISTS (SELECT 1 FROM wallet_transactions w WHERE w.reference_id = 'REFUND-' || t.reference_id AND w.type = 'REFUND')
     THEN 'wallet' WHEN t.payment_status = 'REFUNDED' THEN 'original' ELSE NULL END AS refund_destination FROM transactions t
   LEFT JOIN products p ON p.product_code = t.product_code`;
@@ -109,6 +114,7 @@ export default {
      menggantung dicek ulang tiap 5 menit. */
   async scheduled(event, env, ctx) {
     const db = env.DB;
+    ctx.waitUntil(purgeActivity(db).catch(()=>console.error('Activity retention cleanup failed')));
     if (event.cron === CRON_KATALOG) {
       ctx.waitUntil(
         sinkronProduk(env, db)
@@ -137,6 +143,23 @@ export default {
     const method = request.method;
     const db = env.DB;
 
+    if(pathApi==='/admin/login')return manualLogin(request,env).catch(()=>reply({success:false,message:'Login admin belum tersedia. Coba kembali.'},503));
+    const adminPath=pathApi.startsWith('/admin/')||pathApi==='/admin'||pathApi==='/products/sync';
+    let adminAuth=null;
+    if(adminPath) {
+      adminAuth=await guardAdmin(request,env);
+      if(adminAuth.response) {
+        ctx.waitUntil(Promise.resolve().then(()=>auditStatement(db,request,null,'admin.access_denied',pathApi,null,{status:adminAuth.response.status}).run()).catch(()=>{}));
+        return adminAuth.response;
+      }
+      const handled=await handleAdmin(request,env,ctx,adminAuth);
+      if(handled)return handled;
+      if(!['/admin/diagnosa','/admin/konfirmasi-bayar','/admin/transaksi-bermasalah','/admin/proses-ulang','/products/sync'].includes(pathApi))
+        return reply({success:false,message:'Rute admin tidak ditemukan.'},404);
+      // Reads and attempts against legacy operational endpoints are also audited.
+      await auditStatement(db,request,adminAuth.user,'admin.operation',pathApi).run();
+    }
+
     if (method === 'OPTIONS') {
       return new Response(null, {
         status: 204,
@@ -153,7 +176,7 @@ export default {
     if (pathApi === '/products' && method === 'GET') {
       const kategori = url.searchParams.get('category');
       const brand = url.searchParams.get('brand');
-      let sql = "SELECT * FROM products WHERE status = 'active'";
+      let sql = "SELECT product_code,product_name,category,brand,selling_price,status,updated_at FROM products WHERE status = 'active'";
       const binds = [];
       if (kategori) { sql += ' AND LOWER(category) = ?'; binds.push(kategori.toLowerCase()); }
       if (brand) { sql += ` AND ${BRAND_SQL} = ?`; binds.push(kunciBrand(brand)); }
@@ -182,7 +205,7 @@ export default {
 
     /* -------------------------------------------------------------- GET /me */
     if (pathApi === '/me' && method === 'GET') {
-      const { user } = await resolveViewer(request, env);
+      const { user } = adminAuth || await resolveViewer(request, env);
       if (!user) return json({ success: true, user: null, message: 'Tamu' });
       const saldo = await db
         .prepare('SELECT balance FROM wallets WHERE user_id = ?')
@@ -258,7 +281,7 @@ export default {
     /* Kaitkan transaksi tamu (tersimpan di localStorage) ke akun setelah login.
        Hanya baris ber-user_id 'guest' yang bisa diklaim. */
     if (pathApi === '/riwayat/claim' && method === 'POST') {
-      const { user } = await resolveViewer(request, env);
+      const { user } = adminAuth || await resolveViewer(request, env);
       if (!user) return json({ success: false, message: 'Masuk dulu.' }, 401);
       const body = await request.json().catch(() => null);
       const refs = (Array.isArray(body?.reference_ids) ? body.reference_ids : [])
@@ -276,7 +299,7 @@ export default {
 
     /* ------------------------------------------------------ GET /riwayat */
     if (pathApi === '/riwayat' && method === 'GET') {
-      const { user } = await resolveViewer(request, env);
+      const { user } = adminAuth || await resolveViewer(request, env);
       /* Endpoint status pasif: tamu tak boleh kena 401, balas 200
          authenticated:false agar frontend memakai riwayat lokal tamu. */
       if (!user) {
@@ -351,8 +374,8 @@ export default {
 
     /* ---------------------------------------------- GET /egress-ip (admin) */
     if (pathApi === '/egress-ip' && method === 'GET') {
-      const { user } = await resolveViewer(request, env);
-      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const { user } = adminAuth || await resolveViewer(request, env);
+      if (!['owner','admin'].includes(user?.role)) return json({ success: false, message: 'Hanya admin.' }, 403);
       let egressIp = null;
       try {
         const t = await fetch('https://www.cloudflare.com/cdn-cgi/trace', {
@@ -399,7 +422,7 @@ export default {
       const body = await request.json().catch(() => null);
       if (!body) return json({ success: false, message: 'Format permintaan tidak valid.' }, 400);
 
-      const { user } = await resolveViewer(request, env);
+      const { user } = adminAuth || await resolveViewer(request, env);
       const kode = String(body.product_code || '').trim();
       let metode = String(body.payment_method || body.payment_gateway || 'midtrans').trim().toLowerCase();
       /* Frontend mengirim 'wallet'; dulu backend hanya mengenal 'saldo', sehingga
@@ -455,16 +478,18 @@ export default {
            dipotong lebih dulu, lalu INSERT terpisah — gagal di tengah = uang hilang. */
         const sudahTercatat = 'EXISTS (SELECT 1 FROM transactions WHERE reference_id = ?2)';
         const hasil = await db.batch([
-          db.prepare(`INSERT INTO transactions (id, reference_id, user_id, target_number, product_code, amount, payment_status, payment_method, created_at)
-                      SELECT ?1, ?2, ?3, ?4, ?5, ?6, 'PAID', 'wallet', datetime('now')
+          db.prepare(`INSERT INTO transactions (id, reference_id, user_id, target_number, product_code, amount, payment_status, payment_method, created_at,
+                      cost_snapshot,max_cost,gateway_fee,is_test,product_name_snapshot,paid_at)
+                      SELECT ?1, ?2, ?3, ?4, ?5, ?6, 'PAID', 'wallet', datetime('now'),?7,?7,0,0,?8,datetime('now')
                       WHERE EXISTS (SELECT 1 FROM wallets WHERE user_id = ?3 AND balance >= ?6)`)
-            .bind(id, reference, user.id, target, kode, nominal),
+            .bind(id, reference, user.id, target, kode, nominal,Number(produk.cost_price),produk.product_name),
           db.prepare(`UPDATE wallets SET balance = balance - ?3, updated_at = datetime('now')
                       WHERE user_id = ?1 AND ${sudahTercatat}`)
             .bind(user.id, reference, nominal),
           db.prepare(`INSERT INTO wallet_transactions (id, user_id, reference_id, amount, type, description, created_at)
                       SELECT ?3, ?1, ?2, ?4, 'PAYMENT', ?5, datetime('now') WHERE ${sudahTercatat}`)
             .bind(user.id, reference, crypto.randomUUID(), -nominal, `Pembelian ${produk.product_name}`),
+          auditStatement(db,request,user,'checkout.created',reference,null,{product_code:kode,amount:nominal,payment_method:'wallet',is_test:0},true),
         ]);
         if (!hasil[0].meta.changes) {
           return json({ success: false, message: 'Saldo tidak cukup.' }, 400);
@@ -487,10 +512,12 @@ export default {
       }
 
       await db
-        .prepare(`INSERT INTO transactions (id, reference_id, user_id, target_number, product_code, amount, payment_status, payment_method, created_at)
-                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'PENDING', ?7, datetime('now'))`)
-        .bind(id, reference, user?.id || 'guest', target, kode, nominal, metode)
+        .prepare(`INSERT INTO transactions (id, reference_id, user_id, target_number, product_code, amount, payment_status, payment_method, created_at,
+                  cost_snapshot,max_cost,is_test,product_name_snapshot)
+                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, 'PENDING', ?7, datetime('now'),?8,?8,?9,?10)`)
+        .bind(id, reference, user?.id || 'guest', target, kode, nominal, metode,Number(produk.cost_price),gatewayMidtrans&&isMidtransSandbox(env)?1:0,produk.product_name)
         .run();
+      await auditStatement(db,request,user,'checkout.created',reference,null,{product_code:kode,amount:nominal,payment_method:metode,is_test:gatewayMidtrans&&isMidtransSandbox(env)?1:0}).run();
 
       if (gatewayMidtrans) {
         const enabledPayments = {
@@ -537,8 +564,8 @@ export default {
     /* Cek kesehatan integrasi tanpa membuka kredensial: saldo deposit
        Digiflazz, ringkasan price list, mode Midtrans, dan antrean pesanan. */
     if (pathApi === '/admin/diagnosa' && method === 'GET') {
-      const { user } = await resolveViewer(request, env);
-      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const { user } = adminAuth || await resolveViewer(request, env);
+      if (!['owner','admin'].includes(user?.role)) return json({ success: false, message: 'Hanya admin.' }, 403);
       const hasil = { midtrans: { aktif: Boolean(env.MIDTRANS_SERVER_KEY), sandbox: isMidtransSandbox(env) } };
       try {
         const s = await cekSaldo(env);
@@ -555,8 +582,8 @@ export default {
     /* --------------------------------------------- POST /products/sync (admin) */
     /* Sinkron manual; versi otomatis jalan lewat Cron Trigger tiap 30 menit. */
     if (pathApi === '/products/sync' && method === 'POST') {
-      const { user } = await resolveViewer(request, env);
-      if (user?.role !== 'admin') {
+      const { user } = adminAuth || await resolveViewer(request, env);
+      if (!['owner','admin'].includes(user?.role)) {
         return json({ success: false, message: 'Hanya admin.' }, 403);
       }
       try {
@@ -681,8 +708,8 @@ export default {
 
     /* ------------------------- POST /admin/konfirmasi-bayar (admin, QRIS manual) */
     if (pathApi === '/admin/konfirmasi-bayar' && method === 'POST') {
-      const { user } = await resolveViewer(request, env);
-      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const { user } = adminAuth || await resolveViewer(request, env);
+      if (!['owner','admin'].includes(user?.role)) return json({ success: false, message: 'Hanya admin.' }, 403);
       const body = await request.json().catch(() => null);
       const refId = String(body?.reference_id || body?.ref || '').trim();
       if (!refId) return json({ success: false, message: 'reference_id wajib.' }, 400);
@@ -692,6 +719,7 @@ export default {
         return json({ success: true, message: `Status sudah ${trx.payment_status}; tidak diubah.`, reference_id: refId, idempotent: true });
       }
       await terapkanStatusBayar(db, refId, 'PAID');
+      await auditStatement(db,request,adminAuth.user,'payment.manual_confirm',refId,{payment_status:trx.payment_status},{payment_status:'PAID'}).run();
       ctx.waitUntil(prosesOrder(env, db, refId));
       return json({ success: true, message: 'Pembayaran dikonfirmasi; produk diproses.', reference_id: refId });
     }
@@ -700,8 +728,8 @@ export default {
     /* Sudah dibayar tapi order gagal / menggantung > 30 menit. Yang dibayar
        pakai saldo sudah di-refund otomatis; sisanya perlu ditangani di sini. */
     if (pathApi === '/admin/transaksi-bermasalah' && method === 'GET') {
-      const { user } = await resolveViewer(request, env);
-      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const { user } = adminAuth || await resolveViewer(request, env);
+      if (!['owner','admin'].includes(user?.role)) return json({ success: false, message: 'Hanya admin.' }, 403);
       const daftar = await daftarBermasalah(db);
       return json({ success: true, count: daftar.length, transactions: daftar });
     }
@@ -711,8 +739,8 @@ export default {
        aksi 'refund' : order FAILED -> kembalikan dana ke saldo UNIFRAS pembeli
                        (pembeli harus punya akun; tamu di-refund manual di luar sistem). */
     if (pathApi === '/admin/proses-ulang' && method === 'POST') {
-      const { user } = await resolveViewer(request, env);
-      if (user?.role !== 'admin') return json({ success: false, message: 'Hanya admin.' }, 403);
+      const { user } = adminAuth || await resolveViewer(request, env);
+      if (!['owner','admin'].includes(user?.role)) return json({ success: false, message: 'Hanya admin.' }, 403);
       const body = await request.json().catch(() => null);
       const refId = String(body?.reference_id || '').trim();
       const aksi = String(body?.aksi || 'cek');
@@ -720,6 +748,9 @@ export default {
       const trx = await db.prepare('SELECT * FROM transactions WHERE reference_id = ?1').bind(refId).first();
       if (!trx) return json({ success: false, message: 'Transaksi tidak ditemukan.' }, 404);
 
+      await auditStatement(db,request,adminAuth.user,aksi==='refund'?'refund.request':'fulfillment.recheck',refId,
+        {payment_status:trx.payment_status,ppob_status:trx.ppob_status},
+        {reason:String(body?.reason||'Pemeriksaan manual oleh admin').slice(0,300)}).run();
       if (aksi === 'refund') {
         if (trx.payment_status !== 'PAID' || trx.ppob_status !== 'FAILED') {
           return json({ success: false, message: 'Refund hanya untuk transaksi PAID dengan order FAILED.' }, 400);
@@ -752,13 +783,22 @@ export default {
 
     if (path === '/') {
       if (!env.ASSETS) return json({ service: 'unifras-cell' });
+      if(url.searchParams.get('login')==='adminmanual') {
+        const resp=await env.ASSETS.fetch(new Request(new URL('/admin.html',url),{method:'GET'}));
+        return new Response(resp.body,{status:resp.status,headers:{...Object.fromEntries(resp.headers),...privateHeaders,
+          'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+          'Permissions-Policy':'camera=(), microphone=(), geolocation=()', 'X-Frame-Options':'DENY'}});
+      }
       const resp = await env.ASSETS.fetch(new Request(new URL('/', url), request));
       const headers = new Headers(resp.headers);
       headers.set('Cache-Control', 'no-store');
       headers.set('X-Content-Type-Options', 'nosniff');
       headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+      try{const {user}=await resolveViewer(request,env);headers.append('Set-Cookie',await recordVisit(request,env,user));}catch{console.error('Cell visit recording unavailable');}
       return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
     }
+
+    if(path==='/admin.html')return new Response(null,{status:303,headers:{Location:'/?login=adminmanual',...privateHeaders}});
 
     /* ---------------------------------------------------- aset statis */
     if (env.ASSETS) {

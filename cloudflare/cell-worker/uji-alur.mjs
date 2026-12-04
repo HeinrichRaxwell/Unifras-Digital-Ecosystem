@@ -3,6 +3,7 @@
  * D1 ditiru dengan node:sqlite (in-memory), fetch ke Digiflazz/Midtrans dipalsukan. */
 import { DatabaseSync } from 'node:sqlite';
 import { createHmac, createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import worker from './src/index.js';
 import { normalisasiTujuan } from './src/tujuan.js';
 import { tafsirkanHasil, cekSaldo } from './src/digiflazz.js';
@@ -17,6 +18,8 @@ function buatD1() {
     CREATE TABLE transactions (id TEXT PRIMARY KEY, reference_id TEXT UNIQUE NOT NULL, user_id TEXT NOT NULL, target_number TEXT NOT NULL, product_code TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0, payment_status TEXT NOT NULL DEFAULT 'PENDING', ppob_status TEXT NOT NULL DEFAULT 'PENDING', sn_code TEXT, provider_status TEXT, provider_rc TEXT, provider_message TEXT, refund_status TEXT NOT NULL DEFAULT 'NONE', created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), payment_method TEXT NOT NULL DEFAULT 'qris');
     CREATE TABLE wallets (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, balance REAL NOT NULL DEFAULT 0, updated_at TEXT NOT NULL DEFAULT (datetime('now')));
     CREATE TABLE wallet_transactions (id TEXT PRIMARY KEY, user_id TEXT NOT NULL, reference_id TEXT UNIQUE NOT NULL, amount REAL NOT NULL, type TEXT NOT NULL, description TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now')));`);
+  raw.exec(readFileSync(new URL('./migrations/0001_cell_admin.sql',import.meta.url),'utf8'));
+  raw.exec(readFileSync(new URL('./migrations/0002_manual_admin.sql',import.meta.url),'utf8'));
   const stmt = (sql, args = []) => ({
     sql, args,
     bind: (...a) => stmt(sql, a),
@@ -107,9 +110,12 @@ const USER = jwt({ id: 'u1', name: 'Uji', email: 'u@x', role: 'user' });
 const ADMIN = jwt({ id: 'adm', name: 'Admin', role: 'admin' });
 
 const db = buatD1();
+const INTERNAL_ADMIN='d'.repeat(64);
+const adminNow=Math.floor(Date.now()/1000);db.raw.exec("INSERT INTO cell_admins(id,username,name,password_hash,role) VALUES('adm','admin-fixture','Admin','fixture-unusable','owner')");db.raw.prepare('INSERT INTO cell_admin_sessions(token_hash,admin_id,auth_version,created_at,last_seen,expires_at) VALUES(?,?,?,?,?,?)').run(createHash('sha256').update(INTERNAL_ADMIN).digest('hex'),'adm',0,adminNow,adminNow,adminNow+28800);
 const env = {
   DB: db, JWT_SECRET: SECRET, WALLET_ENABLED: 'true',
   DIGIFLAZZ_USERNAME: 'usr', DIGIFLAZZ_API_KEY: 'key', MIDTRANS_SERVER_KEY: 'SB-Mid-server-x',
+  LANDING:{fetch:async r=>Response.json(r.headers.get('Cookie')===`auth_token=${ADMIN}`?{authenticated:true,user:{id:'adm',role:'admin',name:'Admin'}}:{authenticated:true,user:{id:'u1',role:'user'}})},
 };
 let tunggu = [];
 const ctx = { waitUntil: (p) => tunggu.push(p) };
@@ -117,7 +123,12 @@ const selesai = async () => { const t = tunggu; tunggu = []; await Promise.all(t
 
 async function panggil(method, path, body, token, extraHeaders = {}) {
   const headers = { 'Content-Type': 'application/json', ...extraHeaders };
-  if (token) headers.Cookie = `auth_token=${token}`;
+  if (token) headers.Cookie = token===ADMIN?`__Host-cell_admin=${INTERNAL_ADMIN}`:`auth_token=${token}`;
+  if(token===ADMIN&&method!=='GET'){
+    const session=await worker.fetch(new Request('https://cell.unifras.com/api/admin/session',{headers:{Cookie:headers.Cookie}}),env,ctx);
+    headers['X-CSRF-Token']=(await session.json()).csrf;
+    headers.Origin='https://cell.unifras.com';
+  }
   const res = await worker.fetch(new Request('https://cell.unifras.com/api' + path, {
     method, headers, body: body ? JSON.stringify(body) : undefined,
   }), env, ctx);
@@ -144,7 +155,7 @@ priceList = [
   item('xl10', 'XL', 'Pulsa', 10300, { unlimited_stock: false, stock: 0 }),
 ];
 db.raw.exec("INSERT INTO products (product_code, product_name, category, brand) VALUES ('lama1','Lama','pulsa','XL')");
-t('sync ditolak non-admin', (await panggil('POST', '/products/sync', null, USER)).status === 403);
+t('sync ditolak non-admin', (await panggil('POST', '/products/sync', null, USER)).status === 401);
 let r = await panggil('POST', '/products/sync', null, ADMIN);
 t('sync admin sukses', r.data.success && r.data.total === 4 && r.data.aktif === 2);
 const st = (c) => db.raw.prepare('SELECT status FROM products WHERE product_code = ?').get(c)?.status;
